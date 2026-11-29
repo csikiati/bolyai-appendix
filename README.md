@@ -10,7 +10,7 @@ This repository takes it apart and puts it back together in three ways:
 | [`graph/`](graph/), [`docs/`](docs/) | A dependency graph of the 43 sections: every citation, every concept, and the axioms each proof relies on — viewable in the browser |
 | [`Bolyai/`](Bolyai/) | Lean 4 + Mathlib proofs that machine-check selected steps of the text |
 
-**[Open the interactive graph →](https://YOUR-USER.github.io/YOUR-REPO/)**
+**[Open the interactive graph →](https://csikiati.github.io/bolyai-appendix/)**
 <!-- replace with your GitHub Pages address after enabling Pages (see below) -->
 
 ## The graph
