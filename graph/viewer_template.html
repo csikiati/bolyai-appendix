@@ -86,9 +86,9 @@
  <div style="overflow-x:auto"><table id="matrix"></table></div></div>
 <script>
 const D = /*DATA*/null;
-const W = 1500, PAD = 40, AX = 470, step = (W - 2*PAD) / 42;
+const W = 1500, PAD = 40, AX = 640, step = (W - 2*PAD) / 42;
 const svg = document.getElementById('g');
-svg.setAttribute('viewBox', `0 0 ${W} 560`); svg.setAttribute('width', W); svg.setAttribute('height', 560);
+svg.setAttribute('viewBox', `0 0 ${W} 750`); svg.setAttribute('width', W); svg.setAttribute('height', 750);
 const NS = 'http://www.w3.org/2000/svg';
 const X = n => PAD + (n-1)*step;
 const colorOf = c => getComputedStyle(document.documentElement).getPropertyValue({absolute:'--abs',S:'--S',branch:'--branch',definition:'--def',meta:'--meta'}[c]);
