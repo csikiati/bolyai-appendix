@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bolyai Appendix — dependency graph</title>
+<style>
+ :root{--bg:#faf8f3;--ink:#2b2a27;--muted:#8a857a;--line:#cfc9bc;
+       --abs:#3f7d5c;--S:#b5452f;--branch:#c08a1e;--def:#4a5fa8;--meta:#8a857a;
+       --anc:#2f6fb5;--desc:#d07a1a;}
+ body{margin:0;font:14px/1.45 Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink)}
+ header{padding:18px 24px 6px} h1{font-size:22px;margin:0 0 2px;font-weight:normal;letter-spacing:.02em}
+ header p{margin:0;color:var(--muted);font-style:italic}
+ .bar{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:8px 24px;font-size:13px}
+ .legend span{display:inline-flex;align-items:center;gap:5px;margin-right:12px}
+ .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+ label{cursor:pointer;user-select:none}
+ #wrap{overflow-x:auto;padding:0 12px}
+ svg text{font-family:Georgia,serif}
+ .node{cursor:pointer}
+ .arc{fill:none;stroke:var(--line);stroke-width:1.1}
+ .arc.errata_corrected,.arc.errata_added{stroke:#7b4fa8;stroke-dasharray:5 3;stroke-width:1.6}
+ .arc.uncertain{stroke:#7b4fa8;stroke-dasharray:1.5 3;stroke-width:1.8}
+ .arc.hl-anc{stroke:var(--anc);stroke-width:2}
+ .arc.hl-desc{stroke:var(--desc);stroke-width:2}
+ .arc.dim,.node.dim{opacity:.15}
+ #panel{margin:8px 24px 24px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px}
+ .card{background:#fff;border:1px solid #e6e1d6;border-radius:6px;padding:14px 18px}
+ .card h2{font-size:16px;margin:0 0 8px;font-weight:normal}
+ .tag{display:inline-block;padding:1px 8px;border-radius:10px;color:#fff;font-size:12px;margin-left:6px}
+ .small{font-size:12.5px;color:var(--muted)}
+ ul{margin:4px 0 0;padding-left:18px} li{margin:2px 0}
+ a.sec{color:var(--anc);cursor:pointer;text-decoration:none;border-bottom:1px dotted}
+ table{border-collapse:collapse;font-size:12.5px;width:100%} td,th{padding:3px 6px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+ th{font-weight:normal;color:var(--muted)}
+ #matrixCard{margin:0 24px 32px}
+ #routeCard{margin:0 24px 24px}
+ #routeCard select,#routeCard button{font:inherit;font-size:13px;padding:3px 6px}
+ #routeCard .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:6px 0}
+ .arc.route{stroke:#2b2a27;stroke-width:3}
+ .steps{counter-reset:st;list-style:none;padding-left:0} .steps li{margin:4px 0}
+ .chip{display:inline-block;border:1px solid #d9d3c6;border-radius:10px;padding:0 7px;margin:1px 2px;font-size:12.5px;background:#fbfaf6}
+ #matrix td,#matrix th{text-align:center;padding:2px 4px;border-bottom:1px solid #f0ece3}
+ #matrix td.lbl{text-align:left;white-space:nowrap}
+ #matrix .own{color:#2b2a27;font-size:15px} #matrix .inh{color:#8f887a;font-size:15px}
+ #matrix tr.sel{background:#eef3fa}
+ .ev{font-style:italic;color:#5c574e}
+ .latin{font-style:italic;line-height:1.6;background:#fbfaf6;border-left:3px solid #d9d3c6;padding:8px 12px;margin:8px 0;max-height:320px;overflow-y:auto;white-space:pre-line}
+ .latin .err{font-style:normal;color:#7b4fa8;font-size:12px}
+ .latin .pg{font-style:normal;color:#b9b2a3;font-size:11px}
+</style></head>
+<body>
+<header>
+ <h1>APPENDIX · scientiam spatii absolute veram exhibens</h1>
+ <p>Bolyai János, 1832 — the 43 sections as a citation graph. Arcs point from a section to the earlier sections it cites.</p>
+</header>
+<div class="bar">
+ <div class="legend">
+  <span><i class="dot" style="background:var(--abs)"></i>absolute</span>
+  <span><i class="dot" style="background:var(--S)"></i>S only</span>
+  <span><i class="dot" style="background:var(--branch)"></i>Σ / S branch</span>
+  <span><i class="dot" style="background:var(--def)"></i>definition</span>
+  <span><i class="dot" style="background:var(--meta)"></i>commentary</span>
+  <span style="color:#7b4fa8">- - Errata / uncertain</span>
+ </div>
+ <label><input type="checkbox" id="useErrata" checked> apply Errata</label>
+ <label><input type="checkbox" id="showConf"> mark unstated Σ cases</label>
+ <label>colour by <select id="mode"></select></label>
+</div>
+<div id="wrap"><svg id="g"></svg></div>
+<div id="panel">
+ <div class="card" id="info"><h2>Click a section</h2>
+  <p class="small">Blue = everything it rests on (ancestors). Orange = everything that rests on it. The footprint shows which S-only sections its proof chain passes through.</p></div>
+ <div class="card" id="findings"></div>
+</div>
+<div class="card" id="routeCard"><h2>Route between two results</h2>
+ <div class="row">
+  <label>from <select id="rA"></select></label>
+  <label>to <select id="rB"></select></label>
+  <label><input type="radio" name="rmode" value="deriv" checked> derivation (B rests on A)</label>
+  <label><input type="radio" name="rmode" value="rel"> relation (any direction)</label>
+  <label>avoid steps using <select id="rAvoid"><option value="">— nothing —</option></select></label>
+  <button id="rGo">find route</button> <button id="rClear">clear</button>
+ </div>
+ <div id="rOut" class="small">A notion stands for every section that defines or uses it. Primitive notions (Explicatio signorum) are used throughout.</div>
+</div>
+<div class="card" id="matrixCard"><h2>Axiom footprint · section × axiom group</h2>
+ <p class="small">● used in the section's own proof &nbsp; · inherited through its citations &nbsp; — hover a ● for the Latin evidence. Click a row to select the section.</p>
+ <div style="overflow-x:auto"><table id="matrix"></table></div></div>
+<script>
+const D = /*DATA*/null;
+const W = 1500, PAD = 40, AX = 470, step = (W - 2*PAD) / 42;
+const svg = document.getElementById('g');
+svg.setAttribute('viewBox', `0 0 ${W} 560`); svg.setAttribute('width', W); svg.setAttribute('height', 560);
+const NS = 'http://www.w3.org/2000/svg';
+const X = n => PAD + (n-1)*step;
+const colorOf = c => getComputedStyle(document.documentElement).getPropertyValue({absolute:'--abs',S:'--S',branch:'--branch',definition:'--def',meta:'--meta'}[c]);
+const byNum = Object.fromEntries(D.sections.map(s=>[s.num,s]));
+const conflictSet = new Set(D.conflicts.map(c=>c.num));
+let useErrata = true, selected = null, mode = 'class', route = null;
+const L2 = D.layer2, GROUPS = L2.groups;
+const modeSel = document.getElementById('mode');
+modeSel.innerHTML = '<option value="class">Σ / S class</option>' + GROUPS.map(g=>`<option value="${g.id}">${g.short} — ${g.name}</option>`).join('');
+modeSel.onchange = e => { mode = e.target.value; draw(); };
+const mismatch = new Set(L2.findings.hyp_mismatch.map(m=>m[0]));
+
+function el(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e;}
+function cls(s){return useErrata ? s.cls : s.printed;}
+function edges(){
+  const out=[];
+  for(const s of D.sections) for(const r of s.refs){
+    if(!useErrata && (r.kind==='errata_corrected'||r.kind==='errata_added')) continue;
+    out.push({from:s.num,to:r.to,kind:r.kind,note:r.note});
+  }
+  if(!useErrata){ // printed text: §34 cites "§2", §32 cites §29 where Errata says §30
+    out.push({from:34,to:2,kind:'explicit',note:'as printed'});
+  }
+  return out;
+}
+function deps(){const m={};for(const e of edges()){if(e.kind==='errata_added')continue;(m[e.from]??=new Set()).add(e.to);}return m;}
+function closure(start, m){const seen=new Set(), st=[start];while(st.length){const n=st.pop();for(const d of (m[n]||[]))if(!seen.has(d)){seen.add(d);st.push(d);}}return seen;}
+function reverse(m){const r={};for(const a in m)for(const b of m[a])(r[b]??=new Set()).add(+a);return r;}
+
+function draw(){
+  svg.innerHTML='';
+  const E = edges(), M = deps(), R = reverse(M);
+  const anc = selected? closure(selected,M):null, desc = selected? closure(selected,R):null;
+  el('line',{x1:PAD-10,x2:W-PAD+10,y1:AX,y2:AX,stroke:'#cfc9bc'});
+  for(const e of E){
+    const x1=X(e.from), x2=X(e.to), r=Math.abs(x1-x2)/2, up = e.to < e.from;
+    const d=`M${x1},${AX} A${r},${r*0.9} 0 0 ${up?0:1} ${x2},${AX}`;
+    let c='arc '+e.kind;
+    if(route){ c += route.edges.has(e.from+'>'+e.to) ? ' route' : ' dim'; }
+    else if(selected){
+      if(e.from===selected || (anc.has(e.from)&&anc.has(e.to))) c+=' hl-anc';
+      else if(e.to===selected || (desc.has(e.from)&&(desc.has(e.to)||e.to===selected))) c+=' hl-desc';
+      else c+=' dim';
+    }
+    const p=el('path',{d,class:c}); const t=el('title',{},p); t.textContent=`§${e.from} → §${e.to} ${e.kind}${e.note?' — '+e.note:''}`;
+  }
+  for(const s of D.sections){
+    const dimmed = route ? !route.nodes.has(s.num) : (selected&&s.num!==selected&&!anc.has(s.num)&&!desc.has(s.num));
+    const x=X(s.num), g=el('g',{class:'node'+(dimmed?' dim':'')});
+    if(route && route.nodes.has(s.num)) el('circle',{cx:x,cy:AX,r:13,fill:'none',stroke:'#2b2a27','stroke-width':2},g);
+    const conf = document.getElementById('showConf').checked && useErrata && mismatch.has(s.num);
+    if(selected===s.num) el('circle',{cx:x,cy:AX,r:13,fill:'none',stroke:'#2b2a27','stroke-width':1.5},g);
+    else if(selected && anc.has(s.num)) el('circle',{cx:x,cy:AX,r:12,fill:'none',stroke:'var(--anc)','stroke-width':2},g);
+    else if(selected && desc.has(s.num)) el('circle',{cx:x,cy:AX,r:12,fill:'none',stroke:'var(--desc)','stroke-width':2},g);
+    if(conf) el('circle',{cx:x,cy:AX,r:12,fill:'none',stroke:'#7b4fa8','stroke-width':2,'stroke-dasharray':'3 2'},g);
+    if(mode==='class') el('circle',{cx:x,cy:AX,r:8,fill:colorOf(cls(s))},g);
+    else { const f=(L2.foot[s.num]||{})[mode];
+      if(f && f.own) el('circle',{cx:x,cy:AX,r:8,fill:'#2b2a27'},g);
+      else if(f) el('circle',{cx:x,cy:AX,r:7,fill:'#fff',stroke:'#2b2a27','stroke-width':2},g);
+      else el('circle',{cx:x,cy:AX,r:6,fill:'#ddd8cc'},g); }
+    const t=el('text',{x:x,y:AX+26,'text-anchor':'middle','font-size':12,fill:'#2b2a27'},g); t.textContent='§'+s.num;
+    const tt=el('title',{},g); tt.textContent=`§${s.num}: ${s.title}`;
+    g.addEventListener('click',()=>{route=null; selected = selected===s.num?null:s.num; draw(); info();});
+  }
+  if(mode!=='class'){const g=GROUPS.find(g=>g.id===mode);
+    const tx=el('text',{x:PAD,y:40,'font-size':13,fill:'#2b2a27'}); tx.textContent=`${g.name}: ● used in the section itself   ○ inherited through citations   · not used`;}
+  // vertical labels for key sections
+  for(const [n,l] of [[11,'F, L defined'],[15,'Σ / S defined'],[21,'Euclid on F'],[25,'absolute sine law'],[29,'angle of parallelism'],[43,'squaring the circle']]){
+    const t=el('text',{x:X(n),y:AX+44,'text-anchor':'middle','font-size':11,fill:'#8a857a','font-style':'italic'}); t.textContent=l;
+  }
+}
+function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function latinHtml(n){
+  let x = esc((D.latin||{})[n]||'');
+  x = x.replace(/\[(Errata[^\]]*|read [^\]]*|sic[^\]]*|note[^\]]*|\?|print[^\]]*|exponent[^\]]*)\]/g, m=>`<span class="err">${m}</span>`);
+  x = x.replace(/\[p\.(\d+)\]/g, (m,p)=>`<span class="pg">[p. ${p}]</span>`);
+  x = x.replace(/§§?\s?(\d+)/g, (m,k)=> (+k>=1 && +k<=43) ? `<a class="sec" onclick="selected=${k};route=null;draw();info()">${m}</a>` : m);
+  return x;
+}
+function link(n){return `<a class="sec" onclick="selected=${n};draw();info()">§${n}</a>`;}
+function info(){
+  const box=document.getElementById('info');
+  if(!selected){box.innerHTML='<h2>Click a section</h2><p class="small">Blue = everything it rests on. Orange = everything that rests on it.</p>';return;}
+  const s=byNum[selected], M=deps(), anc=[...closure(selected,M)].sort((a,b)=>a-b), desc=[...closure(selected,reverse(M))].sort((a,b)=>a-b);
+  const sAnc=anc.filter(a=>cls(byNum[a])==='S');
+  const tag=`<span class="tag" style="background:${colorOf(cls(s))}">${cls(s)}</span>`+(s.errata&&useErrata?` <span class="small">(printed: ${s.printed})</span>`:'');
+  const refs=s.refs.filter(r=>useErrata||!r.kind.startsWith('errata')).map(r=>`<li>${link(r.to)} <span class="small">${r.kind}${r.note?' — '+r.note:''}</span></li>`).join('')||'<li class="small">no citations — rests only on axioms and definitions</li>';
+  box.innerHTML=`<h2>§${s.num} ${tag}</h2><p>${s.title}</p>
+   <p class="small">page ${s.page}${s.fig?' · Fig. '+s.fig:''}</p>
+   <b>Cites</b><ul>${refs}</ul>
+   <p><b>Rests on</b> ${anc.length} sections: ${anc.map(link).join(' ')||'—'}</p>
+   <p><b>Used by</b> ${desc.length} sections: ${desc.map(link).join(' ')||'—'}</p>
+   <p><b>S-only footprint:</b> ${sAnc.length?sAnc.map(link).join(' '):'none — the chain is absolute'}</p>
+   <b>Own assumptions</b><ul>${(L2.own[s.num]||[]).map(o=>`<li>${GROUPS.find(g=>g.id===o.g).short} <span class="small">(${o.how})</span> — <span class="ev">${o.ev}</span></li>`).join('')||'<li class="small">none beyond its citations</li>'}</ul>
+   <p><b>Hypothesis check:</b> ${L2.findings.status[s.num]}${mismatch.has(s.num)?' — <span style="color:#7b4fa8">stated absolutely; the Σ case is left unstated (trivial)</span>':''}</p>
+   <details open><summary><b>Latin text</b> <span class="small">(1832 facsimile; brackets = Errata and transcription notes)</span></summary>
+   <div class="latin">${latinHtml(s.num)}</div></details>
+   ${(D.uncited||[]).filter(u=>u.num===s.num).length?`<p class="small"><b>Uncited references:</b> ${D.uncited.filter(u=>u.num===s.num).map(u=>`<i>${u.phrase}</i> → ${u.kind}: ${u.note}`).join('; ')}</p>`:''}
+   ${L2.findings.gaps[s.num]?`<p class="small"><b>Unstated case:</b> ${L2.findings.gaps[s.num]}</p>`:''}
+   ${L2.findings.commentary[s.num]?`<p class="small" style="border-left:3px solid #c08a1e;padding-left:8px"><b>1977 commentary:</b> ${L2.findings.commentary[s.num]}</p>`:''}`;
+  document.querySelectorAll('#matrix tr').forEach(r=>r.classList.toggle('sel', r.dataset.n==selected));
+}
+function findings(){
+  const st=D.stats;
+  document.getElementById('findings').innerHTML=`<h2>What the graph shows</h2>
+  <table>
+   <tr><th>sections</th><td>${st.sections}</td></tr>
+   <tr><th>citations (proof edges)</th><td>${st.proof_edges}</td></tr>
+   <tr><th>by class</th><td>${Object.entries(st.by_class).map(([k,v])=>k+': '+v).join(' · ')}</td></tr>
+   <tr><th>most cited</th><td>${st.most_cited.map(([c,n])=>link(n)+' ('+c+')').join(' ')}</td></tr>
+   <tr><th>cite nothing</th><td>${st.no_citations.map(link).join(' ')}</td></tr>
+  </table>
+  <p><b>Unstated Σ cases.</b> ${mismatch.size} sections stated absolutely rest on an S-only step: ${[...mismatch].map(link).join(' ')}. All trace back to ${link(25)}, which uses ${link(18)} (an S result). In Σ, F is a plane and the step is the ordinary sine law, so this is a trivial case left unsaid, not a logical gap; the 1977 commentary flags no hidden assumption. ${link(20)} cites both cases (${link(16)} for Σ, ${link(19)} for S).</p>
+  <p><b>The model step.</b> ${link(21)} proves Axiom XI on F and takes the remaining Euclidean axioms on F for granted — the commentary confirms it does not check them in detail. That unchecked verification is the biggest implicit step in the Appendix.</p>
+  <p><b>The full text adds no hidden section links.</b> Every "per praec.", "pari ratione", "eodem modo" in the Latin points back inside the same section. The only reference outside the numbered sections is in ${link(39)}: "uti apud Euclidem" — Euclid's area theorems (Elements I.35–38), whose original proofs need the parallel postulate; Bolyai means the same method on his equidistant quadrilaterals.</p>
+  <p><b>Continuity is everywhere.</b> ${link(1)} constructs the boundary parallel by a continuity argument ("donec … primo non secat"), and almost everything cites ${link(1)}. Only ${L2.findings.continuity_free.map(link).join(' ')} have chains free of continuity and analysis.</p>
+  <p><b>Plane theorems, spatial proofs.</b> ${L2.findings.plane_via_space.length} sections state something about the plane but their proof chains pass through space (from ${link(7)} and ${link(9)} on): ${L2.findings.plane_via_space.map(link).join(' ')}. This is Bolyai's method — the detour through F.</p>
+  <p><b>Errata effects.</b> ${link(17)} changes from S to absolute. ${link(34)}'s "§2" becomes ${link(25)}. Two citations in ${link(32)} move from §29 to §30. The note on ${link(7)} points forward to ${link(10)}, creating the only cycle (an alternative proof, so it is kept out of the ancestry).</p>
+  <p><b>Uncertain.</b> ${link(39)} cites "§32" for an angle sum; the Errata are silent. If that citation is wrong, ${link(39)}–${link(42)} lose their S footprint beyond §20.</p>`;
+}
+document.getElementById('useErrata').onchange=e=>{useErrata=e.target.checked;draw();info();};
+document.getElementById('showConf').onchange=()=>draw();
+function matrix(){
+  const cols=GROUPS.map(g=>g.id);
+  let h='<tr><th></th>'+GROUPS.map(g=>`<th title="${g.name}">${g.short}</th>`).join('')+'<th>hypothesis</th></tr>';
+  for(const s of D.sections){
+    const f=L2.foot[s.num]||{}, own=L2.own[s.num]||[];
+    h+=`<tr data-n="${s.num}" style="cursor:pointer" onclick="selected=${s.num};draw();info()"><td class="lbl"><i class="dot" style="background:${colorOf(s.cls)}"></i> §${s.num}</td>`+
+      cols.map(c=>{ if(!f[c]) return '<td></td>';
+        if(f[c].own){const ev=own.filter(o=>o.g===c).map(o=>o.ev).join(' | ').replace(/"/g,'&quot;'); return `<td class="own" title="${ev}">●</td>`;}
+        return `<td class="inh" title="from §${f[c].from.join(', §')}">·</td>`; }).join('')+
+      `<td class="small" style="text-align:left">${s.cls==='absolute'?L2.findings.status[s.num]:''}${mismatch.has(s.num)?' ◌ Σ case unstated':''}</td></tr>`;
+  }
+  document.getElementById('matrix').innerHTML=h;
+}
+
+// ---------------- route queries ----------------
+const CONC = D.concepts;
+const conceptSections = {};
+for (const c of CONC) {
+  const set = new Set();
+  if (c.def > 0) set.add(c.def);   // 0 = primitive from Explicatio signorum
+  for (const [s, list] of Object.entries(L2 ? D.uses : {})) if (list.includes(c.id)) set.add(+s);
+  conceptSections[c.id] = set;
+}
+function endpointOptions(){
+  let h = '<optgroup label="Sections">' + D.sections.map(s=>`<option value="s${s.num}">§${s.num} — ${s.title.slice(0,60)}</option>`).join('') + '</optgroup>';
+  h += '<optgroup label="Notions">' + CONC.filter(c=>conceptSections[c.id].size).map(c=>`<option value="c${c.id}">${c.sym} — ${c.hu} / ${c.en}</option>`).join('') + '</optgroup>';
+  return h;
+}
+document.getElementById('rA').innerHTML = endpointOptions();
+document.getElementById('rB').innerHTML = endpointOptions();
+document.getElementById('rA').value = 's1'; document.getElementById('rB').value = 's43';
+document.getElementById('rAvoid').innerHTML += GROUPS.map(g=>`<option value="${g.id}">${g.short} — ${g.name}</option>`).join('');
+function resolve(v){ return v[0]==='s' ? new Set([+v.slice(1)]) : conceptSections[v.slice(1)]; }
+function labelOf(v){ if(v[0]==='s') return '§'+v.slice(1); const c=CONC.find(c=>c.id===v.slice(1)); return `${c.sym} (${c.hu})`; }
+
+// BFS from a set of sources to a set of targets, recording all shortest-path parents
+function bfs(sources, targets, nbr, allowed){
+  const dist = new Map(), par = new Map(), q = [];
+  for (const s of sources){ dist.set(s,0); par.set(s,[]); q.push(s); }
+  let found = null;
+  for (let i=0; i<q.length; i++){
+    const n = q[i];
+    if (found!==null && dist.get(n) >= found) break;
+    for (const m of (nbr[n]||[])){
+      if (!targets.has(m) && !allowed(m)) continue;
+      if (!dist.has(m)){ dist.set(m, dist.get(n)+1); par.set(m,[n]); q.push(m); if (targets.has(m)) found = dist.get(m); }
+      else if (dist.get(m) === dist.get(n)+1) par.get(m).push(n);
+    }
+  }
+  const ends = [...targets].filter(t => dist.has(t) && (sources.has(t) || dist.get(t)===found));
+  return {dist, par, ends, len: found ?? (ends.length ? 0 : null)};
+}
+function paths(res, limit=4){
+  const out = [];
+  function walk(n, acc){ if (out.length>=limit) return; const ps = res.par.get(n); if (!ps.length){ out.push([n,...acc]); return; } for (const p of ps) walk(p,[n,...acc]); }
+  for (const e of res.ends) walk(e, []);
+  return out;
+}
+function countPaths(res){
+  const memo = new Map();
+  const c = n => { if (memo.has(n)) return memo.get(n); const ps = res.par.get(n); const v = ps.length ? ps.reduce((a,p)=>a+c(p),0) : 1; memo.set(n,v); return v; };
+  return res.ends.reduce((a,e)=>a+c(e),0);
+}
+function stepLine(a, b, dirDown){
+  // a cites b (dirDown) or b cites a
+  const [from,to] = dirDown ? [a,b] : [b,a];
+  const r = byNum[from].refs.find(r=>r.to===to);
+  return r && r.kind!=='explicit' ? ` <span class="small">(${r.kind.replace('_',' ')})</span>` : '';
+}
+function runRoute(){
+  const va = document.getElementById('rA').value, vb = document.getElementById('rB').value;
+  const A = resolve(va), B = resolve(vb), rel = document.querySelector('input[name=rmode]:checked').value === 'rel';
+  const avoid = document.getElementById('rAvoid').value;
+  const allowed = n => !avoid || !(L2.own[n]||[]).some(o=>o.g===avoid);
+  const M = deps(), R = reverse(M);
+  const out = document.getElementById('rOut');
+  let nbr, res;
+  if (!rel){
+    // derivation: walk from B down its citations until reaching A
+    nbr = {}; for (const k in M) nbr[k] = [...M[k]];
+    res = bfs(B, A, nbr, allowed);
+  } else {
+    nbr = {}; for (const k in M) for (const d of M[k]){ (nbr[k]??=[]).push(d); (nbr[d]??=[]).push(+k); }
+    res = bfs(A, B, nbr, allowed);
+  }
+  const avoidTxt = avoid ? ` avoiding intermediate steps that use <b>${GROUPS.find(g=>g.id===avoid).name}</b> (the two endpoints are exempt)` : '';
+  if (res.len === null){
+    route = null; draw();
+    out.innerHTML = rel ? `<p><b>No connection</b> between ${labelOf(va)} and ${labelOf(vb)}${avoidTxt}.</p>`
+                        : `<p><b>${labelOf(vb)} does not rest on ${labelOf(va)}</b>${avoidTxt}. ${avoid?'Without that filter a route may exist — clear it to compare.':'Try “relation” to see how they are connected.'}</p>`;
+    return;
+  }
+  const ps = paths(res), total = countPaths(res);
+  const edgesSet = new Set(), nodes = new Set();
+  for (const p of ps){ p.forEach(n=>nodes.add(n)); for (let i=0;i+1<p.length;i++){ const a=p[i], b=p[i+1];
+      if (M[a] && M[a].has(b)) edgesSet.add(a+'>'+b); if (M[b] && M[b].has(a)) edgesSet.add(b+'>'+a); } }
+  route = {edges: edgesSet, nodes}; selected = null; draw();
+  const fmt = p => {
+    const seq = rel ? p : [...p].reverse(); // derivation shown from A up to B
+    return seq.map((n,i)=> (i? (rel ? (M[seq[i-1]]&&M[seq[i-1]].has(n) ? ' → ' : ' ← ') : ' ⇒ ') : '') + `<span class="chip" title="${byNum[n].title.replace(/"/g,'&quot;')}">§${n}</span>`).join('');
+  };
+  let html = `<p><b>${rel?'Shortest connection':'Shortest derivation'}</b> from ${labelOf(va)} to ${labelOf(vb)}${avoidTxt}: <b>${res.len}</b> step${res.len===1?'':'s'}, ${total} shortest route${total===1?'':'s'}${total>ps.length?` (showing ${ps.length})`:''}.</p><ul class="steps">`;
+  html += ps.map(p=>`<li>${fmt(p)}</li>`).join('') + '</ul>';
+  if (rel) html += '<p class="small">§a → §b: §a cites §b. &nbsp; §a ← §b: §b cites §a.</p>';
+  else {
+    html += '<p class="small">⇒ = is used in the proof of.</p>';
+    // deepest chain (longest path in the citation DAG), respecting the avoid filter
+    const memo = new Map();
+    const deep = n => { // longest chain from n down to any target in A; returns array or null
+      if (memo.has(n)) return memo.get(n);
+      let best = A.has(n) ? [n] : null;
+      for (const d of (M[n]||[])) {
+        if (!A.has(d) && !allowed(d)) continue;
+        const c = deep(d); if (c && (!best || c.length+1 > best.length)) best = [n, ...c];
+      }
+      memo.set(n, best); return best;
+    };
+    let longest = null; for (const b of B){ const c = deep(b); if (c && (!longest || c.length > longest.length)) longest = c; }
+    if (longest && longest.length-1 > res.len){
+      const seq = [...longest].reverse();
+      html += `<p><b>Deepest chain:</b> ${seq.length-1} steps — the full logical depth from ${labelOf(va)} to ${labelOf(vb)}:</p><ul class="steps"><li>` +
+        seq.map((n,i)=>(i?' ⇒ ':'')+`<span class="chip" title="${byNum[n].title.replace(/"/g,'&quot;')}">§${n}</span>`).join('') + '</li></ul>' +
+        '<p class="small">Shown on the diagram as well. The shortest route is the most direct citation; the deepest chain is how many layers of argument actually lie between the two.</p>';
+      for (let i=0;i+1<longest.length;i++) route.edges.add(longest[i]+'>'+longest[i+1]);
+      longest.forEach(n=>route.nodes.add(n)); draw();
+    }
+  }
+  // shared foundation
+  const ancOf = set => { const a = new Set(); for (const n of set){ a.add(n); closure(n,M).forEach(x=>a.add(x)); } return a; };
+  const ca = [...ancOf(A)].filter(x=>ancOf(B).has(x));
+  const lca = ca.filter(c => !ca.some(d => d!==c && closure(d,M).has(c)));
+  if (ca.length) html += `<p><b>Shared foundation:</b> both rest on ${ca.length} common section${ca.length===1?'':'s'}; the latest of them: ${lca.sort((a,b)=>a-b).map(n=>`<span class="chip" title="${byNum[n].title.replace(/"/g,'&quot;')}">§${n}</span>`).join('')}</p>`;
+  // footprint along the route
+  const used = new Set(); for (const n of nodes) for (const o of (L2.own[n]||[])) used.add(o.g);
+  html += `<p class="small">Axiom groups used along the shown routes: ${GROUPS.filter(g=>used.has(g.id)).map(g=>g.short).join(', ')||'none'}</p>`;
+  out.innerHTML = html;
+  document.getElementById('g').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('rGo').onclick = runRoute;
+document.getElementById('rClear').onclick = () => { route=null; draw(); document.getElementById('rOut').innerHTML=''; };
+
+draw(); findings(); matrix();
+</script>
+</body></html>

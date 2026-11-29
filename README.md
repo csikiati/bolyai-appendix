@@ -1,0 +1,106 @@
+# Bolyai's *Appendix* (1832) — text, dependency graph and Lean proofs
+
+János Bolyai's *Appendix scientiam spatii absolute veram exhibens* (1832) is the
+founding text of hyperbolic geometry: 26 pages, 43 numbered sections, in Latin.
+This repository takes it apart and puts it back together in three ways:
+
+| Folder | What it is |
+|---|---|
+| [`text/`](text/) | A full transcription of the 1832 Latin, with the original Errata applied and the misprints marked |
+| [`graph/`](graph/), [`docs/`](docs/) | A dependency graph of the 43 sections: every citation, every concept, and the axioms each proof relies on — viewable in the browser |
+| [`Bolyai/`](Bolyai/) | Lean 4 + Mathlib proofs that machine-check selected steps of the text |
+
+**[Open the interactive graph →](https://YOUR-USER.github.io/YOUR-REPO/)**
+<!-- replace with your GitHub Pages address after enabling Pages (see below) -->
+
+## The graph
+
+Each of the 43 sections is a node; each "§ n" citation is an edge (111 printed citations,
+plus 4 introduced or corrected by Bolyai's own Errata and 1 marked uncertain). Every section is classified the
+way Bolyai does it in §15:
+
+* **absolute** — true whether or not Euclid's Axiom XI holds,
+* **Σ** — Euclidean (Axiom XI true), **S** — hyperbolic (Axiom XI false),
+* **branch** — sections that state separate Σ and S results.
+
+On top of the citations, each section records which of **Hilbert's axiom groups** its own
+proof uses (incidence in the plane / in space, order, congruence, Axiom XI or its negation,
+Archimedes, continuity), plus the resources outside Hilbert's system that Bolyai relies on
+(rigid motion, real analysis, Gauss's theory of constructible polygons), each with the Latin
+phrase where it shows. The graph then computes what every section inherits through its
+citations.
+
+The viewer lets you click any section to see what it rests on, what rests on it, its
+assumptions and its Latin text; colour the graph by any axiom group; and find
+**routes** between two sections or notions — the shortest derivation, the deepest chain,
+and routes that avoid a chosen axiom.
+
+### What it shows
+
+* **The full logical depth of the Appendix is 19 steps** — from §1 to §43 the longest chain
+  runs through almost every major section in order.
+* **§43 (squaring the circle in S) can also be reached through absolute steps only**,
+  via the construction sections §34–37.
+* **Continuity runs through almost everything**: §1 builds the limiting parallel by a
+  continuity argument, and nearly every section cites §1.
+* **18 plane theorems have proofs that pass through space** — Bolyai's characteristic route
+  through the horosphere (F-surface).
+* **§21 is a model construction before models existed**: Axiom XI is proved on the
+  horosphere, the other Euclidean axioms on it are taken for granted.
+* **One unstated case**: §25 (the absolute sine law) uses §18, an S-only result, for the
+  Euclidean case too. In Σ the step is trivial — and this is now machine-checked (below).
+* **No hidden links**: every "per praec.", "pari ratione", "eodem modo" in the text points
+  inside its own section. The only reference outside the Appendix is §39's
+  "uti apud Euclidem".
+
+## The text
+
+[`text/latin.md`](text/latin.md) follows the 1832 print page by page. Bolyai's 26 Errata
+entries are listed at the end and noted in square brackets where they apply. Misprints the
+Errata missed are marked as well, for example:
+
+* p. 9 — "○hh" for ○ha;
+* p. 17 — the volume of §32.III is printed with coefficient ½; the correct value is ⅛
+  (machine-checked below).
+
+## The Lean proofs
+
+| File | Proves |
+|---|---|
+| [`Bolyai/Sec25Sigma.lean`](Bolyai/Sec25Sigma.lean) | The Euclidean case of §25 that Bolyai leaves unstated: the F-surface through c meets the parallels at a and b themselves, and §25 reduces to the ordinary sine law |
+| [`Bolyai/Sec30Limit.lean`](Bolyai/Sec30Limit.lean) | The limit of §30, 2y·I^(y/i)/(I^(2y/i) − 1) → i/log I, and Bolyai's conclusion I = e |
+| [`Bolyai/Sec32Solid.lean`](Bolyai/Sec32Solid.lean) | The solid of §32.III is ⅛pi[e^(2q/i) − e^(−2q/i)] + ½pq; the printed ½ is wrong |
+
+Every push re-checks all proofs on GitHub (see the *Actions* tab).
+
+To check them locally (Lean 4 via [elan](https://github.com/leanprover/elan)):
+
+```
+lake exe cache get   # downloads prebuilt Mathlib
+lake build
+```
+
+## Rebuilding the graph
+
+```
+cd graph
+python3 build.py .        # rebuilds bolyai.db and graph_data.json
+python3 render_viewer.py  # rewrites ../docs/index.html
+```
+
+The data lives in three Python files: `appendix_data.py` (sections, citations, concepts),
+`appendix_axioms.py` (axiom footprints with Latin evidence), `appendix_text.py`
+(uncited references). `bolyai.db` is a SQLite database of the same content.
+
+## Sources
+
+* The 1832 Latin text, read from the facsimile in the 1977 Hungarian edition
+  <!-- add the full bibliographic details of the edition here -->.
+* Notes that mention "the 1977 commentary" summarise that edition's commentary in our own
+  words; its translation and commentary are not reproduced here.
+
+## Licence
+
+* The Latin text of 1832 is in the public domain; the transcription in `text/` is dedicated
+  to the public domain under [CC0 1.0](text/LICENSE.md).
+* Code, data and proofs: [MIT](LICENSE).

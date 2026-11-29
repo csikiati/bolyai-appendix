@@ -1,0 +1,19 @@
+name: Lean proofs
+
+# Builds the Lean library on every push and pull request,
+# which re-checks every proof in Bolyai/ against Mathlib.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1

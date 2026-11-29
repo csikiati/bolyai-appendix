@@ -1,0 +1,166 @@
+"""
+Layer 2 — axiom footprint of each section's OWN proof step (what is used in the
+section itself, not inherited through citations; inheritance is computed in build.py).
+
+Framework: Hilbert, Grundlagen der Geometrie, by axiom GROUPS, plus three
+extra-axiomatic resources Bolyai uses that Hilbert's system does not provide
+directly.
+
+Each entry: (group, how, evidence)
+  how:      stated   — Bolyai's text visibly performs the step
+            implicit — the step is needed but passed over ("patet", "manifesto")
+  evidence: Latin phrase from the 1832 text (or a short description)
+
+This is a first-pass reading by Claude from the facsimile; it is meant to be
+checked against the commentary of the 1977 edition.
+"""
+
+AXIOM_GROUPS = [
+ # id, short, name, note
+ ("I.p",  "I plane", "Incidence, plane (I.1–3)", "points, lines, planes in one plane"),
+ ("I.s",  "I space", "Incidence, space (I.4–8)", "planes in space; needed whenever a proof leaves the plane"),
+ ("II",   "II",      "Order (II.1–4, incl. Pasch)", "betweenness, sides of a line, 'secat'"),
+ ("III",  "III",     "Congruence (III.1–5)", "equal segments/angles, congruent triangles"),
+ ("IV",   "Ax. XI",  "Parallel axiom (Euclid's Axiom XI) — Σ", "assumed only in Σ"),
+ ("¬IV",  "¬Ax. XI", "Negation of Axiom XI — S", "assumed only in S"),
+ ("V.1",  "V.1",     "Archimedes' axiom", "'ita porro, usquequo … prima vice >'"),
+ ("V.2",  "V.2",     "Continuity / completeness (Dedekind)", "first/last position, intermediate values, circle–line intersection"),
+ ("MOT",  "motion",  "Rigid motion (rotation, sliding of figures)", "derivable from III in principle, but used as a primitive tool by Bolyai"),
+ ("AN",   "analysis","Real analysis", "limits, sin/exp/log as functions, arc length, integration — outside Hilbert's axioms"),
+ ("NT",   "Gauss",   "Gauss's theory of constructible polygons", "number theory, external result"),
+]
+
+OWN = {
+ 1: [("I.p","stated","Si rectam am non secet plani ejusdem recta bn"),
+     ("II","stated","bc ex am … exit"),
+     ("V.2","stated","bc circa b mota, donec … primo non secat am (Errata) — first non-cutting position"),
+     ("V.1","implicit","puncto c in am abeunte in infinitum … nbc → 0")],
+ 2: [("II","stated","bd secat am … adeoque et cd secat am")],
+ 3: [("II","stated","punctum d commune haberent … (contra hyp.)")],
+ 4: [("III","stated","bcm = nam"),
+     ("V.2","stated","nam juxta am feratur … aliquando an per b transiisse")],
+ 5: [("III","stated","fm ≏ bn; ce = cb"),
+     ("V.2","stated","crescit vero u … continuo … datur itaque in ec tale f — intermediate value")],
+ 6: [("III","stated","mfbn ≡ nbfm")],
+ 7: [("I.s","stated","sunt vero am, bn, cp aut in plano, aut non"),
+     ("II","stated","intra duas reliquas"),
+     ("V.2","stated","Moto itaque bcd circa bc, donec ipsam am prima vice deserat")],
+ 8: [("III","stated","cum mabn ≡ macp")],
+ 9: [("I.s","stated","sectio … abf et amp — a plane theorem proved through space"),
+     ("MOT","stated","abf in abm ponatur (a et b manentibus)"),
+     ("II","stated","af intra bn terminari")],
+ 10: [("I.s","stated","mab et mac aut angulum efficiunt, aut in plano sunt"),
+      ("III","stated","tbgn ≡ tgcp; fb = fa = fc")],
+ 11: [("I.s","stated","sectio … cum quovis plano rectam am complectente"),
+      ("MOT","stated","per L circa am revolutum, F describi")],
+ 12: [("III","stated","inter omnes axes ipsius L, ≏ est")],
+ 13: [("III","stated","Δebg ≡ Δeaf"),
+      ("V.1","stated","ita porro, usquequo fk = vel prima vice > fr fiat")],
+ 14: [],
+ 15: [("IV","stated","hypothesi veritatis Axiomatis Euclidei XI insistens dicatur Σ"),
+      ("¬IV","stated","hypothesi contrariae superstructum sit S")],
+ 16: [("IV","stated","erit in Σ bam + abn = 2bam = 2R"),
+      ("¬IV","stated","In S vero nulla 3 puncta … in recta sunt"),
+      ("II","stated","aliquis axium … intra duos reliquos cadit")],
+ 17: [("I.s","stated","quodvis planum ad axem am … secat ipsum F in peripheria circuli"),
+      ("MOT","stated","Revolvatur F circa bn … ita sibi congruere poterit, ut a in b cadat")],
+ 18: [("¬IV","stated","sectio cum F in S peripheria circuli est (relies on §16, S part)"),
+      ("I.s","stated","Plana … rectas ab, ac ⊥riter bissecantia se mutuo secant"),
+      ("MOT","stated","revolvatur fah circa fs")],
+ 19: [("¬IV","stated","est in S tangens ipsius L"),
+      ("II","stated","L in bt praeter b nullo puncto gaudet")],
+ 20: [("I.s","stated","Per quaevis 2 puncta in F linea L determinatur")],
+ 21: [("I.s","stated","amp, bnd secant se invicem … atque F secat eorundem sectionem"),
+      ("II","stated","summam internorum < 2R … se mutuo secant"),
+      ("III","implicit","omnia, quae in Geometria Trigonometriaque (plana) asseruntur, absolute constare in F — F with L-lines must satisfy all plane axioms (a MODEL argument). Axiom XI on F is proved here; the other axioms on F are not checked (1977 commentary agrees: not gone into in detail)"),
+      ("AN","stated","peripheria … = 2πr, ⊙r (in F) = πr²")],
+ 22: [("MOT","stated","feratur prius juxta ab, tum juxta ba semper porro in infinitum"),
+      ("III","stated","bn ≏ am et ac = bd")],
+ 23: [("V.1","stated","si … ac al = n.cd, erit quoque ae = n.ef"),
+      ("V.2","implicit","manifesto etiam pro ab, ae, dc incommensurabilibus")],
+ 24: [("AN","stated","X = Y^(x/y) — exponential function"),
+      ("V.2","implicit","Idem ad casum incommensurabilitatis … facile extenditur"),
+      ("IV","stated","in Σ … X = 1"),
+      ("¬IV","stated","in S vero X > 1")],
+ 25: [("I.s","stated","Secet F ipsius cp rectas … et fascias"),
+      ("AN","stated","○ac : ○bc = 1 : sin cab — sine as a function, circumference as a length")],
+ 26: [("I.s","stated","ced ⊥ ad sphaerae radium oa"),
+      ("AN","stated","sin ac : sin bc = 1 : sin a")],
+ 27: [("MOT","stated","feratur cab juxta ab; Revoluto bacd circa ac"),
+      ("AN","stated","Quovis laterum … ad limitem o tendente … ○ab — circumference as limit of polygons"),
+      ("V.1","implicit","Remoto ac a bd in infinitum")],
+ 28: [("AN","stated","X = sin u : sin v")],
+ 29: [("¬IV","stated","erit in S, Y = cot ½u"),
+      ("AN","stated","Y = cot ½u")],
+ 30: [("¬IV","stated","resolutionem problematis Trigonometriae planae in S"),
+      ("AN","stated","limitem esse i / log nat I … I = e = 2,7182818…"),
+      ("V.2","implicit","Crescat iam p … in infinitum — existence of the limit")],
+ 31: [("¬IV","stated","omnium Δlorum rectangulorum … resolutionem … in S"),
+      ("AN","stated","(e^(c/i) − e^(−c/i)) … hyperbolic functions")],
+ 32: [("¬IV","stated","modum problemata in S resolvendi"),
+      ("AN","stated","dz, dx … limes … per integrationem"),
+      ("I.s","stated","Superficies quoque corporum … soliditas sphaerae"),
+      ("IV","stated","limitem, crescente i in infinitum, exprimere quantitatem plane pro Σ")],
+ 33: [],
+ 34: [("III","stated","○ed : ○ab = 1 : sin z"),
+      ("V.2","stated","Descriptus igitur quadrans … gaudebit puncto aliquo b vel o cum bd communi — circle–line intersection")],
+ 35: [("¬IV","stated","Si fuerit S reipsa"),
+      ("V.2","stated","ab = ac tam parvum (per §19), ut … abn > angulo dato"),
+      ("II","stated","fr secat ep")],
+ 36: [("I.s","stated","sectio ipsius cp … cum mab; data duo plana pcq, mab")],
+ 37: [("I.s","stated","omnes constructiones … quae in Σ in plano fiunt, hoc modo in F absque XI. Axiomate perfici posse"),
+      ("III","stated","db = da, et am ≏ bn")],
+ 38: [("¬IV","stated","fiat (per §35) in S"),
+      ("AN","stated","sin nbq = 1/e")],
+ 39: [("II","stated","Sive in ag … ceciderit … sive non"),
+      ("III","stated","Δdec ≡ Δbea … aequalitas eorum (uti apud Euclidem)")],
+ 40: [("II","stated","si vero bd ipsum mn non secuerit"),
+      ("III","stated","Δabc = Δabf")],
+ 41: [("III","stated","Δabk = Δabc = Δdef"),
+      ("¬IV","stated","In S converti quoque theorema potest")],
+ 42: [("V.1","stated","Δabc = mp, Δdef = np"),
+      ("V.2","implicit","Ad casum incommensurabilitatis … extendi facile patet"),
+      ("AN","stated","excessus … = z p² / 4π² (sphere)")],
+ 43: [("¬IV","stated","area Δli rectilinei in S"),
+      ("AN","stated","limes absolutus areae triangulorum … = πi²"),
+      ("NT","stated","numerus primus formae 2^m + 1 … per theoriam polygonorum ill. GAUSS")],
+}
+
+# Is the STATEMENT of the section about the plane (P) or about space (Sp)?
+# Used to find plane theorems whose proofs leave the plane.
+STATEMENT_DIM = {
+ 1:"P",2:"P",3:"P",4:"P",5:"P",6:"P",7:"Sp",8:"P",9:"P",10:"Sp",11:"Sp",12:"Sp",13:"P",14:"P",
+ 15:"-",16:"Sp",17:"Sp",18:"Sp",19:"P",20:"Sp",21:"Sp",22:"P",23:"P",24:"P",25:"P",26:"Sp",
+ 27:"P",28:"P",29:"P",30:"P",31:"P",32:"Sp",33:"-",34:"P",35:"P",36:"Sp",37:"Sp",38:"P",
+ 39:"P",40:"P",41:"P",42:"P",43:"P",
+}
+
+# Which branch of a Σ/S branch section a citation uses ("Σ", "S"); default = its absolute part.
+EDGE_PART = {
+ (18, 16): "S",   # §18 uses "in S no 3 points of F collinear"
+ (20, 16): "Σ",   # §20: "cum ex §§16 et 19 L ⊥ ad omnes suos axes" — §16 gives Σ, §19 gives S
+}
+
+# Places where one case is passed over in silence (found while checking the footprint).
+# severity: "trivial-unstated" = one case omitted because it is trivial (not a logical error)
+GAP_SEVERITY = {20: "trivial-unstated", 25: "trivial-unstated"}
+
+GAPS = {
+ 20: "First claim ('Per quaevis 2 puncta in F linea L determinatur', citing §11 and §18) is argued only for S; "
+     "in Σ, F is a plane (§16) and it is trivial. The second claim does cite both cases (§16 for Σ, §19 for S).",
+ 25: "Uses §18 (plane sections of F are circles — an S statement) for ○ec : ○dc = ○ac : ○bc; in Σ, F is a plane "
+     "and the step is trivial (X = 1, ordinary sine law), but it is not said. The 1977 commentary sees no hidden assumption here. "
+     "MACHINE-CHECKED (Lean 4 + Mathlib, Bolyai/Sec25Sigma.lean): in Σ the feet e, d of F are a, b, and §25 reduces to the Euclidean sine law.",
+}
+
+# Inside a branch section: citations that serve only one branch (not its absolute part).
+BRANCH_EDGE_SCOPE = {
+ (41, 31): "S",   # §41: "In S converti quoque theorema potest … (ex §31)"
+}
+
+# Notes from the 1977 Hungarian edition's commentary, as summarised by the user (paraphrase).
+COMMENTARY = {
+ 1:  "Reading of §1 confirmed: the boundary parallel is obtained by turning bc until it first stops meeting am (continuity).",
+ 21: "Euclidean geometry on the parasphere follows once every Euclidean axiom is checked in this model; the commentary does not go into every detail. (User: the 5th is the one Bolyai proves himself.)",
+ 25: "No hidden assumption pointed out.",
+}
