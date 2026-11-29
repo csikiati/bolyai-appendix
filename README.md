@@ -95,7 +95,7 @@ The data lives in three Python files: `appendix_data.py` (sections, citations, c
 ## Sources
 
 * The 1832 Latin text, read from the facsimile in the 1977 Hungarian edition
-  <!-- add the full bibliographic details of the edition here -->.
+  Bolyai, János: Appendix - A tér tudománya; Akadémiai Kiadó, Budapest, 1973, 1977., ISBN 963 05 1512 1
 * Notes that mention "the 1977 commentary" summarise that edition's commentary in our own
   words; its translation and commentary are not reproduced here.
 
