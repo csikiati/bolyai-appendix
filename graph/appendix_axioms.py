@@ -95,7 +95,7 @@ OWN = {
  30: [("¬IV","stated","resolutionem problematis Trigonometriae planae in S"),
       ("AN","stated","limitem esse i / log nat I … I = e = 2,7182818…"),
       ("V.2","implicit","Crescat iam p … in infinitum — existence of the limit")],
- 31: [("¬IV","stated","omnium Δlorum rectangulorum … resolutionem … in S"),
+ 31: [("¬IV","stated","omnium Δlorum rectangulorum … resolutionem … in S — MACHINE-CHECKED in the hyperboloid model: Bolyai/Sec31RightTriangle.lean proves I, II, III and cot α cot β = cosh c (i = 1)"),
       ("AN","stated","(e^(c/i) − e^(−c/i)) … hyperbolic functions")],
  32: [("¬IV","stated","modum problemata in S resolvendi"),
       ("AN","stated","dz, dx … limes … per integrationem"),
