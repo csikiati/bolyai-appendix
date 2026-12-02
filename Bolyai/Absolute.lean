@@ -40,7 +40,7 @@ Proved: every absolute axiom (A1–A9, A11) in BOTH models; A10 in `euclid`, ¬A
 `axiomXI_not_provable` / `axiomXI_not_refutable`: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved, no sorry.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-03) — all theorems proved, no sorry.
 -/
 
 namespace Bolyai.Absolute
@@ -133,6 +133,227 @@ theorem bet_trivial (h3 : G.A3) (h4 : G.A4) (A B : P) : G.Bet A B B := by
   have hBE : B = E := h3 B E B hE
   subst hBE
   exact hBet
+
+/-! ## Synthetic development: the reformulation route
+
+The first direction: re-derive Bolyai from the axioms alone, every theorem with its exact axiom
+footprint (its hypothesis list). The route follows Schwabhäuser–Szmielew–Tarski (SST):
+chapter 2 (congruence) and 3 (betweenness) below; next chapters 4–6 (collinearity, lines),
+8 (perpendiculars), angles — and then Bolyai §1, the parallel as the limit of a rotating line,
+which is where continuity (A11) enters. Nothing here uses a model. -/
+
+/-- Satz 2.4: AB ≡ CD → BA ≡ CD.  Footprint: A1, A2. -/
+theorem cong_left_comm (h1 : G.A1) (h2 : G.A2) {A B C D : P} (h : G.Cong A B C D) :
+    G.Cong B A C D :=
+  h2 A B B A C D (h1 A B) h
+
+/-- Satz 2.5: AB ≡ CD → AB ≡ DC.  Footprint: A1, A2. -/
+theorem cong_right_comm (h1 : G.A1) (h2 : G.A2) {A B C D : P} (h : G.Cong A B C D) :
+    G.Cong A B D C :=
+  cong_trans h1 h2 h (h1 C D)
+
+/-- AB ≡ CD → BA ≡ DC.  Footprint: A1, A2. -/
+theorem cong_comm (h1 : G.A1) (h2 : G.A2) {A B C D : P} (h : G.Cong A B C D) :
+    G.Cong B A D C :=
+  cong_right_comm h1 h2 (cong_left_comm h1 h2 h)
+
+/-- Satz 2.13: CC ≡ AB → A = B.  Footprint: A1, A2, A3. -/
+theorem eq_of_cong_null (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) {A B C : P}
+    (h : G.Cong C C A B) : A = B :=
+  h3 A B C (cong_symm h1 h2 h)
+
+/-- Satz 2.11: segment addition — if B is between A and C, B' between A' and C', and the parts
+are congruent, so are the wholes.  Footprint: A1–A5. -/
+theorem seg_add (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    {A B C A' B' C' : P} (hb : G.Bet A B C) (hb' : G.Bet A' B' C')
+    (e1 : G.Cong A B A' B') (e2 : G.Cong B C B' C') : G.Cong A C A' C' := by
+  by_cases hAB : A = B
+  · subst hAB
+    have h' := eq_of_cong_null h1 h2 h3 e1
+    subst h'
+    exact e2
+  · have h := h5 A B C A A' B' C' A' hAB hb hb' e1 e2 (cong_null h3 h4 A A')
+      (cong_comm h1 h2 e1)
+    exact cong_comm h1 h2 h
+
+/-- Satz 2.12: segment construction is unique — on the ray from Q through A, beyond A, there is
+only one point at a given distance from A.  Footprint: A1, A2, A3, A5. -/
+theorem construction_unique (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h5 : G.A5)
+    {Q A X X' B C : P} (hQA : Q ≠ A) (hX : G.Bet Q A X) (eX : G.Cong A X B C)
+    (hX' : G.Bet Q A X') (eX' : G.Cong A X' B C) : X = X' := by
+  have e : G.Cong A X A X' := cong_trans h1 h2 eX (cong_symm h1 h2 eX')
+  have h := h5 Q A X X Q A X' X hQA hX hX' (cong_refl h1 h2 Q A) e (cong_refl h1 h2 Q X)
+    (cong_refl h1 h2 A X)
+  exact (h3 X' X X (cong_symm h1 h2 h)).symm
+
+/-- Satz 3.2: betweenness is symmetric.  Footprint: A3, A4, A6, A7. -/
+theorem bet_symm (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {A B C : P}
+    (h : G.Bet A B C) : G.Bet C B A := by
+  obtain ⟨Z, hZ1, hZ2⟩ := h7 A B C B C h (bet_trivial h3 h4 B C)
+  have e := h6 B Z hZ1
+  subst e
+  exact hZ2
+
+/-- Satz 3.3: A lies between A and B.  Footprint: A3, A4, A6, A7. -/
+theorem bet_trivial_left (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) (A B : P) :
+    G.Bet A A B :=
+  bet_symm h3 h4 h6 h7 (bet_trivial h3 h4 B A)
+
+/-- Satz 3.4: if B is between A and C and A between B and C, then A = B.  Footprint: A6, A7. -/
+theorem bet_antisymm (h6 : G.A6) (h7 : G.A7) {A B C : P} (h : G.Bet A B C)
+    (h' : G.Bet B A C) : A = B := by
+  obtain ⟨Z, hZ1, hZ2⟩ := h7 A B C B A h h'
+  exact (h6 A Z hZ2).trans (h6 B Z hZ1).symm
+
+/-- Satz 3.5: Bet A B D → Bet B C D → Bet A B C.  Footprint: A3, A4, A6, A7. -/
+theorem bet_inner_trans (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {A B C D : P}
+    (h : G.Bet A B D) (h' : G.Bet B C D) : G.Bet A B C := by
+  obtain ⟨Z, hZ1, hZ2⟩ := h7 A B D B C h h'
+  have e := h6 B Z hZ1
+  subst e
+  exact bet_symm h3 h4 h6 h7 hZ2
+
+/-- Satz 3.6: Bet A B C → Bet A C D → Bet B C D.  Footprint: A3, A4, A6, A7. -/
+theorem bet_trans_right (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {A B C D : P}
+    (h : G.Bet A B C) (h' : G.Bet A C D) : G.Bet B C D :=
+  bet_symm h3 h4 h6 h7
+    (bet_inner_trans h3 h4 h6 h7 (bet_symm h3 h4 h6 h7 h') (bet_symm h3 h4 h6 h7 h))
+
+/-- Satz 3.7: Bet A B C → Bet B C D → B ≠ C → Bet A C D (outer transitivity).
+Footprint: A1–A7. -/
+theorem bet_outer_trans (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) {A B C D : P} (h : G.Bet A B C) (h' : G.Bet B C D)
+    (hBC : B ≠ C) : G.Bet A C D := by
+  obtain ⟨D', hD', eD'⟩ := h4 A C C D
+  have hB : G.Bet B C D' := bet_trans_right h3 h4 h6 h7 h hD'
+  have e : D = D' := construction_unique h1 h2 h3 h5 hBC h' (cong_refl h1 h2 C D) hB eD'
+  rw [e]
+  exact hD'
+
+/-- Satz 3.13: there are two distinct points.  Footprint: A3, A4, A6, A7, A8. -/
+theorem two_distinct (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) :
+    ∃ A B : P, A ≠ B := by
+  obtain ⟨A, B, C, hABC, -, -⟩ := h8
+  refine ⟨A, B, fun e => hABC ?_⟩
+  subst e
+  exact bet_trivial_left h3 h4 h6 h7 A C
+
+/-- Satz 3.14: every segment AB can be extended beyond B to a point C ≠ B.
+Footprint: A1–A4, A6–A8. -/
+theorem extend_distinct (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (A B : P) : ∃ C, G.Bet A B C ∧ B ≠ C := by
+  obtain ⟨X, Y, hXY⟩ := two_distinct h3 h4 h6 h7 h8
+  obtain ⟨C, hC, eC⟩ := h4 A B X Y
+  refine ⟨C, hC, fun e => hXY ?_⟩
+  subst e
+  exact eq_of_cong_null h1 h2 h3 eC
+
+/-! ### SST chapter 4: triangles, collinearity -/
+
+/-- Congruence of triangles (point triples). -/
+abbrev Cong3 (G : Tarski P) (A B C A' B' C' : P) : Prop :=
+  G.Cong A B A' B' ∧ G.Cong A C A' C' ∧ G.Cong B C B' C'
+
+/-- Collinearity: one of the three points lies between the other two. -/
+abbrev Col (G : Tarski P) (A B C : P) : Prop :=
+  G.Bet A B C ∨ G.Bet B C A ∨ G.Bet C A B
+
+/-- Satz 4.2: the inner five-segment theorem.  Footprint: A1–A7. -/
+theorem ifsc (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C D A' B' C' D' : P} (hb : G.Bet A B C) (hb' : G.Bet A' B' C')
+    (e1 : G.Cong A C A' C') (e2 : G.Cong B C B' C') (e3 : G.Cong A D A' D')
+    (e4 : G.Cong C D C' D') : G.Cong B D B' D' := by
+  by_cases hAC : A = C
+  · subst hAC
+    have eAB : A = B := h6 A B hb
+    have eAC' : A' = C' := eq_of_cong_null h1 h2 h3 e1
+    subst eAC'
+    have eAB' : A' = B' := h6 A' B' hb'
+    rw [← eAB, ← eAB']
+    exact e3
+  · obtain ⟨E, hE, eE⟩ := h4 A C A C
+    obtain ⟨E', hE', eE'⟩ := h4 A' C' C E
+    have hCE : C ≠ E := by
+      intro h
+      subst h
+      exact hAC (eq_of_cong_null h1 h2 h3 eE)
+    have eCE : G.Cong C E C' E' := cong_symm h1 h2 eE'
+    have eED : G.Cong E D E' D' := h5 A C E D A' C' E' D' hAC hE hE' e1 eCE e3 e4
+    have hb2 : G.Bet E C B := bet_symm h3 h4 h6 h7 (bet_trans_right h3 h4 h6 h7 hb hE)
+    have hb2' : G.Bet E' C' B' := bet_symm h3 h4 h6 h7 (bet_trans_right h3 h4 h6 h7 hb' hE')
+    exact h5 E C B D E' C' B' D' (Ne.symm hCE) hb2 hb2' (cong_comm h1 h2 eCE)
+      (cong_comm h1 h2 e2) eED e4
+
+/-- Satz 4.3: subtraction of segments — AC ≡ A'C' and BC ≡ B'C' give AB ≡ A'B'.
+Footprint: A1–A7. -/
+theorem cong_inner (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C A' B' C' : P} (hb : G.Bet A B C) (hb' : G.Bet A' B' C')
+    (e1 : G.Cong A C A' C') (e2 : G.Cong B C B' C') : G.Cong A B A' B' := by
+  have h := ifsc h1 h2 h3 h4 h5 h6 h7 hb hb' e1 e2 (cong_null h3 h4 A A') (cong_comm h1 h2 e1)
+  exact cong_comm h1 h2 h
+
+/-- Satz 4.5: a point between A and C can be transferred to any congruent segment A'C'.
+Footprint: A1–A8. -/
+theorem transfer (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C A' C' : P} (hb : G.Bet A B C) (e : G.Cong A C A' C') :
+    ∃ B', G.Bet A' B' C' ∧ G.Cong3 A B C A' B' C' := by
+  obtain ⟨D, hD, hAD⟩ := extend_distinct h1 h2 h3 h4 h6 h7 h8 C' A'
+  obtain ⟨B', hB', eB'⟩ := h4 D A' A B
+  obtain ⟨C'', hC'', eC''⟩ := h4 D B' B C
+  have hb1 : G.Bet A' B' C'' := bet_trans_right h3 h4 h6 h7 hB' hC''
+  have hb2 : G.Bet D A' C'' := by
+    by_cases hAB : A' = B'
+    · rw [hAB]; exact hC''
+    · exact bet_symm h3 h4 h6 h7 (bet_outer_trans h1 h2 h3 h4 h5 h6 h7
+        (bet_symm h3 h4 h6 h7 hb1) (bet_symm h3 h4 h6 h7 hB') (Ne.symm hAB))
+  have eAC : G.Cong A' C'' A C := seg_add h1 h2 h3 h4 h5 hb1 hb eB' eC''
+  have hC : C'' = C' :=
+    construction_unique h1 h2 h3 h5 (Ne.symm hAD) hb2 eAC (bet_symm h3 h4 h6 h7 hD)
+      (cong_symm h1 h2 e)
+  subst hC
+  exact ⟨B', hb1, cong_symm h1 h2 eB', cong_symm h1 h2 eAC, cong_symm h1 h2 eC''⟩
+
+/-- Satz 4.6: congruent triangles preserve betweenness.  Footprint: A1–A8. -/
+theorem bet_of_cong3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C A' B' C' : P} (hb : G.Bet A B C)
+    (hc : G.Cong3 A B C A' B' C') : G.Bet A' B' C' := by
+  obtain ⟨eAB, eAC, eBC⟩ := hc
+  obtain ⟨B'', hB'', eAB'', -, eBC''⟩ := transfer h1 h2 h3 h4 h5 h6 h7 h8 hb eAC
+  have e3 : G.Cong A' B'' A' B' := cong_trans h1 h2 (cong_symm h1 h2 eAB'') eAB
+  have e4 : G.Cong C' B'' C' B' :=
+    cong_comm h1 h2 (cong_trans h1 h2 (cong_symm h1 h2 eBC'') eBC)
+  have k := ifsc h1 h2 h3 h4 h5 h6 h7 hB'' hB'' (cong_refl h1 h2 A' C')
+    (cong_refl h1 h2 B'' C') e3 e4
+  have e : B'' = B' := eq_of_cong_null h1 h2 h3 k
+  rw [← e]
+  exact hB''
+
+/-- Collinearity is invariant under rotation of the triple (pure logic, no axioms). -/
+theorem col_rot {A B C : P} (h : G.Col A B C) : G.Col B C A := by
+  rcases h with h | h | h
+  · exact Or.inr (Or.inr h)
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+
+/-- Collinearity is invariant under swapping the first two points.  Footprint: A3, A4, A6, A7. -/
+theorem col_swap (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {A B C : P}
+    (h : G.Col A B C) : G.Col B A C := by
+  rcases h with h | h | h
+  · exact Or.inr (Or.inr (bet_symm h3 h4 h6 h7 h))
+  · exact Or.inr (Or.inl (bet_symm h3 h4 h6 h7 h))
+  · exact Or.inl (bet_symm h3 h4 h6 h7 h)
+
+/-- Satz 4.13: congruent triangles preserve collinearity.  Footprint: A1–A8. -/
+theorem col_of_cong3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C A' B' C' : P} (h : G.Col A B C)
+    (hc : G.Cong3 A B C A' B' C') : G.Col A' B' C' := by
+  obtain ⟨eAB, eAC, eBC⟩ := hc
+  rcases h with h | h | h
+  · exact Or.inl (bet_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 h ⟨eAB, eAC, eBC⟩)
+  · exact Or.inr (Or.inl (bet_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 h
+      ⟨eBC, cong_comm h1 h2 eAB, cong_comm h1 h2 eAC⟩))
+  · exact Or.inr (Or.inr (bet_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 h
+      ⟨cong_comm h1 h2 eAC, cong_comm h1 h2 eBC, eAB⟩))
 
 end Tarski
 
@@ -1222,6 +1443,10 @@ e.g. AB ≡ AB in the hyperbolic plane follows from `cong_refl hyper_a1 hyper_a2
 
 example (A B : HPt) : hyper.Cong A B A B := Tarski.cong_refl hyper_a1 hyper_a2 A B
 example (A B : E2) : euclid.Cong A B A B := Tarski.cong_refl euclid_a1 euclid_a2 A B
+-- the synthetic theorems hold in both models via the axiom proofs, e.g. outer transitivity:
+example (A B C D : HPt) (h : hyper.Bet A B C) (h' : hyper.Bet B C D) (hBC : B ≠ C) :
+    hyper.Bet A C D :=
+  Tarski.bet_outer_trans hyper_a1 hyper_a2 hyper_a3 hyper_a4 hyper_a5 hyper_a6 hyper_a7 h h' hBC
 -- Satz 3.1 (footprint A3, A4) now holds in both models:
 example (A B : HPt) : hyper.Bet A B B := Tarski.bet_trivial hyper_a3 hyper_a4 A B
 example (A B : E2) : euclid.Bet A B B := Tarski.bet_trivial euclid_a3 euclid_a4 A B

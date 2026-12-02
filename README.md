@@ -111,6 +111,11 @@ nor refuted from the absolute axioms. This is what Bolyai, in the last sentence 
 "reserved for a more suitable occasion": *impossibilitatem decidendi, num Σ aut aliquod S sit*.
 Machine-checked, no `sorry`.
 
+**The reformulation route** (in progress): the same file starts re-deriving the geometry from
+the axioms alone, following Schwabhäuser–Szmielew–Tarski — chapters 2–4 so far (congruence,
+betweenness, segment addition and uniqueness, the inner five-segment theorem, transfer of points,
+collinearity). Each theorem's hypotheses are its exact axiom footprint; the goal is Bolyai §1.
+
 ## Rebuilding the graph
 
 ```
