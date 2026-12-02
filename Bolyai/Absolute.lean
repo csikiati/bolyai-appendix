@@ -355,6 +355,162 @@ theorem col_of_cong3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
   · exact Or.inr (Or.inr (bet_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 h
       ⟨cong_comm h1 h2 eAC, cong_comm h1 h2 eBC, eAB⟩))
 
+/-- Satz 4.17: if C is collinear with A ≠ B, and both A and B are equidistant from P and Q,
+so is C.  Footprint: A1–A7. -/
+theorem l4_17 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C Pp Q : P} (hcol : G.Col A B C) (hAB : A ≠ B)
+    (e1 : G.Cong A Pp A Q) (e2 : G.Cong B Pp B Q) : G.Cong C Pp C Q := by
+  rcases hcol with h | h | h
+  · exact h5 A B C Pp A B C Q hAB h h (cong_refl h1 h2 A B) (cong_refl h1 h2 B C) e1 e2
+  · exact ifsc h1 h2 h3 h4 h5 h6 h7 h h (cong_refl h1 h2 B A) (cong_refl h1 h2 C A) e2 e1
+  · exact h5 B A C Pp B A C Q (Ne.symm hAB) (bet_symm h3 h4 h6 h7 h)
+      (bet_symm h3 h4 h6 h7 h) (cong_refl h1 h2 B A) (cong_refl h1 h2 A C) e2 e1
+
+/-- Satz 4.18: a point C collinear with A ≠ B is determined by its distances from A and B.
+Footprint: A1–A7. -/
+theorem l4_18 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C C' : P} (hAB : A ≠ B) (hcol : G.Col A B C)
+    (e1 : G.Cong A C A C') (e2 : G.Cong B C B C') : C = C' :=
+  eq_of_cong_null h1 h2 h3 (l4_17 h1 h2 h3 h4 h5 h6 h7 hcol hAB e1 e2)
+
+/-! ### SST chapter 5: the order of points on a line -/
+
+/-- Satz 3.5b: Bet A B D → Bet B C D → Bet A C D.  Footprint: A1–A7. -/
+theorem bet_exch2 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C D : P} (h : G.Bet A B D) (h' : G.Bet B C D) : G.Bet A C D := by
+  by_cases hBC : B = C
+  · rw [← hBC]; exact h
+  · exact bet_outer_trans h1 h2 h3 h4 h5 h6 h7 (bet_inner_trans h3 h4 h6 h7 h h') h' hBC
+
+/-- Satz 3.6b: Bet A B C → Bet A C D → Bet A B D.  Footprint: A1–A7. -/
+theorem bet_exch3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C D : P} (h : G.Bet A B C) (h' : G.Bet A C D) : G.Bet A B D :=
+  bet_symm h3 h4 h6 h7
+    (bet_exch2 h1 h2 h3 h4 h5 h6 h7 (bet_symm h3 h4 h6 h7 h') (bet_symm h3 h4 h6 h7 h))
+
+/-- **Satz 5.1** (Gupta): two points C, D beyond B on the ray from A are ordered — one of them
+lies between A and the other. Once an axiom of Tarski's, proved from the others by H. N. Gupta
+(1965). Proof: C' beyond D and D' beyond C at distance CD make a rhombus C D' C' D whose
+diagonals meet at their common midpoint E; three more points P, R, Q then collapse it, forcing
+C = C' or D = D'.  Footprint: A1–A7. -/
+theorem l5_1 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C D : P} (hAB : A ≠ B) (hC : G.Bet A B C) (hD : G.Bet A B D) :
+    G.Bet A C D ∨ G.Bet A D C := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cs : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Z W X Y := fun h => cong_symm h1 h2 h
+  have cc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Y X W Z := fun h => cong_comm h1 h2 h
+  have clc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Y X Z W := fun h => cong_left_comm h1 h2 h
+  have crc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong X Y W Z := fun h => cong_right_comm h1 h2 h
+  have ct : ∀ {X Y Z W U V : P}, G.Cong X Y Z W → G.Cong Z W U V → G.Cong X Y U V :=
+    fun h h' => cong_trans h1 h2 h h'
+  by_cases hBC : B = C
+  · left; rw [← hBC]; exact hD
+  by_cases hCD : C = D
+  · left; rw [← hCD]; exact bet_trivial h3 h4 A C
+  obtain ⟨C', hC', eC'⟩ := h4 A D C D
+  obtain ⟨D', hD', eD'⟩ := h4 A C C D
+  by_cases hCC : C = C'
+  · right; rw [hCC]; exact hC'
+  by_cases hDD : D = D'
+  · left; rw [hDD]; exact hD'
+  obtain ⟨B', hB', eB'⟩ := h4 A C' C B
+  obtain ⟨B'', hB'', eB''⟩ := h4 A D' D B
+  -- betweenness bookkeeping
+  have bBDC' : G.Bet B D C' := bet_trans_right h3 h4 h6 h7 hD hC'
+  have bB''D'C : G.Bet B'' D' C := bs (bet_trans_right h3 h4 h6 h7 hD' hB'')
+  have bABC' : G.Bet A B C' := bet_exch3 h1 h2 h3 h4 h5 h6 h7 hD hC'
+  have bBC'B' : G.Bet B C' B' := bet_trans_right h3 h4 h6 h7 bABC' hB'
+  have bACB'' : G.Bet A C B'' := bet_exch3 h1 h2 h3 h4 h5 h6 h7 hD' hB''
+  have bBCB'' : G.Bet B C B'' := bet_trans_right h3 h4 h6 h7 hC bACB''
+  have bABB' : G.Bet A B B' := bet_exch3 h1 h2 h3 h4 h5 h6 h7 bABC' hB'
+  have bABB'' : G.Bet A B B'' := bet_exch3 h1 h2 h3 h4 h5 h6 h7 hC bACB''
+  -- B' = B''
+  have k1 : G.Cong B D B'' D' := cc (cs eB'')
+  have k2 : G.Cong D C' D' C := crc (ct eC' (cs eD'))
+  have k3 : G.Cong B C' B'' C := seg_add h1 h2 h3 h4 h5 bBDC' bB''D'C k1 k2
+  have k4 : G.Cong B B' B'' B := seg_add h1 h2 h3 h4 h5 bBC'B' (bs bBCB'') k3 eB'
+  have hB'B'' : B' = B'' :=
+    construction_unique h1 h2 h3 h5 hAB bABB' (crc k4) bABB'' (cong_refl h1 h2 B B'')
+  rw [← hB'B''] at k3 bBCB''
+  -- the rhombus C D' C' D
+  have bBCD' : G.Bet B C D' := bet_trans_right h3 h4 h6 h7 hC hD'
+  have bB'C'D : G.Bet B' C' D := bs (bet_trans_right h3 h4 h6 h7 hC' hB')
+  have k5 : G.Cong B C B' C' := cc (cs eB')
+  have k6 : G.Cong C D' C' D := ct eD' (cs (clc eC'))
+  have k7 : G.Cong D' C' D C := h5 B C D' C' B' C' D C hBC bBCD' bB'C'D k5 k6 k3 (h1 C C')
+  -- its diagonals meet at E, the midpoint of both
+  obtain ⟨E, hE1, hE2⟩ := h7 D' C' B C D (bs bBCD') (bs bBDC')
+  have mE1 : G.Cong E C E C' :=
+    ifsc h1 h2 h3 h4 h5 h6 h7 hE2 hE2 (cong_refl h1 h2 D D') (cong_refl h1 h2 E D')
+      (clc (cs eC')) (ct (clc eD') (cs (crc k7)))
+  have mE2 : G.Cong E D E D' :=
+    ifsc h1 h2 h3 h4 h5 h6 h7 hE1 hE1 (cong_refl h1 h2 C C') (cong_refl h1 h2 E C')
+      (cs eD') (ct (clc eC') (cs (cc k7)))
+  -- the points P, R, Q
+  obtain ⟨Pp, hP, eP⟩ := h4 C' C C D'
+  obtain ⟨R, hR, eR⟩ := h4 D' C C E
+  obtain ⟨Q, hQ, eQ⟩ := h4 Pp R R Pp
+  have hD'C : D' ≠ C := by
+    intro e
+    rw [e] at eD'
+    exact hCD (eq_of_cong_null h1 h2 h3 eD')
+  have bPCE : G.Bet Pp C E := bet_inner_trans h3 h4 h6 h7 (bs hP) hE1
+  have k8 : G.Cong R Pp E D' :=
+    h5 D' C R Pp Pp C E D' hD'C hR bPCE (cc (cs eP)) eR (h1 D' Pp) eP
+  have k9 : G.Cong R Q E D := ct (ct eQ k8) (cs mE2)
+  by_cases hD'E : D' = E
+  · exfalso
+    apply hDD
+    rw [hD'E] at mE2
+    have e := h3 E D E mE2
+    rw [hD'E, e]
+  have k10 : G.Cong D C Q C :=
+    h5 D' E D C Pp R Q C hD'E (bs hE2) hQ (cc (cs k8)) (cs k9) (cc (cs eP)) (cc (cs eR))
+  have k11 : G.Cong C Pp C Q := ct (ct eP eD') (cc k10)
+  by_cases hRC : R = C
+  · exfalso
+    apply hCC
+    rw [hRC] at eR
+    have hCE : C = E := eq_of_cong_null h1 h2 h3 eR
+    rw [← hCE] at mE1
+    exact eq_of_cong_null h1 h2 h3 mE1
+  · have hBB' : B ≠ B' := by
+      intro e
+      rw [← e] at bBCB''
+      exact hBC (h6 B C bBCB'')
+    have q1 : G.Cong D' Pp D' Q :=
+      l4_17 h1 h2 h3 h4 h5 h6 h7 (Or.inl (bs hR)) hRC (cs eQ) k11
+    have q2 : G.Cong B Pp B Q :=
+      l4_17 h1 h2 h3 h4 h5 h6 h7 (Or.inl (bs bBCD')) hD'C q1 k11
+    have q3 : G.Cong B' Pp B' Q :=
+      l4_17 h1 h2 h3 h4 h5 h6 h7 (Or.inl bBCB'') hBC q2 k11
+    have q4 : G.Cong C' Pp C' Q :=
+      l4_17 h1 h2 h3 h4 h5 h6 h7 (Or.inr (Or.inl (bs bBC'B'))) hBB' q2 q3
+    have hPQ : Pp = Q := l4_18 h1 h2 h3 h4 h5 h6 h7 (Ne.symm hCC) (Or.inl hP) q4 k11
+    rw [← hPQ] at hQ k9
+    have hPR : Pp = R := h6 Pp R hQ
+    rw [← hPR] at k8 k9
+    have e1 := eq_of_cong_null h1 h2 h3 k8
+    have e2 := eq_of_cong_null h1 h2 h3 k9
+    exact absurd (e2.symm.trans e1) hDD
+
+/-- Satz 5.2: Bet A B C → Bet A B D → A ≠ B → Bet B C D ∨ Bet B D C.  Footprint: A1–A7. -/
+theorem l5_2 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C D : P} (hAB : A ≠ B) (hC : G.Bet A B C) (hD : G.Bet A B D) :
+    G.Bet B C D ∨ G.Bet B D C := by
+  rcases l5_1 h1 h2 h3 h4 h5 h6 h7 hAB hC hD with h | h
+  · exact Or.inl (bet_trans_right h3 h4 h6 h7 hC h)
+  · exact Or.inr (bet_trans_right h3 h4 h6 h7 hD h)
+
+/-- Satz 5.3: two points B, C on a segment AD are ordered from A.  Footprint: A1–A8. -/
+theorem l5_3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D : P} (hB : G.Bet A B D) (hC : G.Bet A C D) :
+    G.Bet A B C ∨ G.Bet A C B := by
+  obtain ⟨Pp, hP, hAP⟩ := extend_distinct h1 h2 h3 h4 h6 h7 h8 D A
+  have bPAD : G.Bet Pp A D := bet_symm h3 h4 h6 h7 hP
+  exact l5_2 h1 h2 h3 h4 h5 h6 h7 (Ne.symm hAP) (bet_inner_trans h3 h4 h6 h7 bPAD hB)
+    (bet_inner_trans h3 h4 h6 h7 bPAD hC)
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
