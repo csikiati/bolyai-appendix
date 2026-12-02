@@ -91,19 +91,25 @@ lake exe cache get   # downloads prebuilt Mathlib
 lake build
 ```
 
-### Absolute geometry (work in progress)
+### Absolute geometry: the independence of Axiom XI
 
 [`Bolyai/Absolute.lean`](Bolyai/Absolute.lean) states Tarski's axioms for plane geometry as a
 Lean structure, each axiom separately, so that a theorem's hypotheses are its exact axiom
 footprint. *Absolute* geometry (Bolyai's §15) is every axiom except Euclid's; Bolyai's Σ adds
-Euclid's axiom, his S its negation. Two models are being built against the same axioms: the
-Euclidean plane ℝ² and the hyperboloid model of S. Both already satisfy A1–A9 — every absolute axiom except continuity (A11) — and the first
-synthetic theorems hold in both without change. Euclid's axiom A10 is proved in ℝ² and
-**refuted in the hyperboloid** (`hyper_not_a10`): an explicit right angle with rational points
-and a point T inside it through which no segment meets both arms. Completing the models — the
-hyperboloid satisfying every absolute axiom while Euclid's fails — would prove what Bolyai
-"reserved for a better occasion" on his last page: that Axiom XI cannot be decided from the
-absolute axioms.
+Euclid's axiom, his S its negation. Two models are built against the same axioms:
+
+* the Euclidean plane ℝ² — every absolute axiom and Euclid's axiom (`euclid_isSigma`);
+* the hyperboloid model — every absolute axiom, and Euclid's axiom **fails**
+  (`hyper_isS`): an explicit right angle with rational points, and a point inside it through
+  which no segment meets both arms.
+
+Continuity in the hyperboloid is transferred from ℝ² through the Klein projection, which maps
+hyperbolic betweenness exactly onto segment betweenness in the unit disk.
+
+Together: `axiomXI_not_provable` and `axiomXI_not_refutable` — Axiom XI can be neither proved
+nor refuted from the absolute axioms. This is what Bolyai, in the last sentence of the Appendix,
+"reserved for a more suitable occasion": *impossibilitatem decidendi, num Σ aut aliquod S sit*.
+Machine-checked, no `sorry`.
 
 ## Rebuilding the graph
 

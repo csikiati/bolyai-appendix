@@ -35,12 +35,12 @@ Each axiom is a separate `Prop`, so a theorem can assume exactly the axioms it u
   AC (B a non-negative combination of A and C), Cong by the Minkowski form
   (cosh d = −⟨a, b⟩, so ⟨a, b⟩ = ⟨c, d⟩ iff d(a, b) = d(c, d)).
 
-Proved so far: A1–A9 in BOTH models; A10 in `euclid`, ¬A10 in `hyper` (`hyper_not_a10`, an
-explicit configuration). Still to do: A11 in both. When that is done, the hyperboloid is a model
-of absolute geometry in which Axiom XI fails: Bolyai's last sentence ("impossibilitatem …
+Proved: every absolute axiom (A1–A9, A11) in BOTH models; A10 in `euclid`, ¬A10 in `hyper`
+(`hyper_not_a10`, an explicit configuration). Hence `euclid_isSigma`, `hyper_isS`, and
+`axiomXI_not_provable` / `axiomXI_not_refutable`: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved; A1–A9 in both models, A10 in euclid, ¬A10 in hyper.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved, no sorry.
 -/
 
 namespace Bolyai.Absolute
@@ -439,6 +439,96 @@ theorem euclid_a10 : euclid.A10 := by
     exact ⟨q, hq0, hq1,
       by linear_combination -(1 - q) * hXx - q * hYx - (T.x - A.x) * hpi - p⁻¹ * hdx + p⁻¹ * hdx',
       by linear_combination -(1 - q) * hXy - q * hYy - (T.y - A.y) * hpi - p⁻¹ * hdy + p⁻¹ * hdy'⟩
+
+/-! ### A11 in ℝ² (continuity)
+
+If X ⊆ {A}, B = A works. Otherwise pick x₀ ∈ X, x₀ ≠ A, and put d = x₀ − A. Every y ∈ Y lies on
+the ray A + ℓ·d with ℓ ≥ 1 (since x₀ is between A and y), and every x ∈ X on the same ray with
+ℓ(x) ≤ ℓ(y). Take B = A + S·d, S = sup ℓ(X): then ℓ(x) ≤ S ≤ ℓ(y), so B is between x and y.
+This is the one place where the completeness of ℝ is used. -/
+
+theorem euclid_a11 : euclid.A11 := by
+  intro X Y hXY
+  obtain ⟨A, hA⟩ := hXY
+  by_cases hX : ∃ x0 ∈ X, x0 ≠ A
+  swap
+  · push Not at hX
+    refine ⟨A, fun x hx y _ => ?_⟩
+    rw [hX x hx]
+    show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ A.x = A.x + t * (y.x - A.x) ∧ A.y = A.y + t * (y.y - A.y)
+    exact ⟨0, le_refl 0, zero_le_one, by ring, by ring⟩
+  obtain ⟨x0, hx0, hx0A⟩ := hX
+  by_cases hY : Y.Nonempty
+  swap
+  · exact ⟨A, fun x _ y hy => absurd ⟨y, hy⟩ hY⟩
+  obtain ⟨y0, hy0⟩ := hY
+  obtain ⟨dx, dy, hdx, hdy⟩ : ∃ dx dy : ℝ, dx = x0.x - A.x ∧ dy = x0.y - A.y := ⟨_, _, rfl, rfl⟩
+  have hm : 0 < dx^2 + dy^2 := by
+    have h1 := d2_pos x0 A hx0A
+    have e : d2 x0 A = dx^2 + dy^2 := by simp only [d2]; rw [hdx, hdy]
+    linarith
+  have hmi : (dx^2 + dy^2) * (dx^2 + dy^2)⁻¹ = 1 := mul_inv_cancel₀ hm.ne'
+  obtain ⟨ell, hell⟩ : ∃ f : E2 → ℝ,
+      ∀ P, f P = ((P.x - A.x) * dx + (P.y - A.y) * dy) * (dx^2 + dy^2)⁻¹ := ⟨_, fun _ => rfl⟩
+  have hell_of : ∀ P : E2, ∀ l : ℝ, P.x = A.x + l * dx → P.y = A.y + l * dy → ell P = l := by
+    intro P l h1 h2
+    rw [hell P]
+    linear_combination (dx * (dx^2 + dy^2)⁻¹) * h1 + (dy * (dx^2 + dy^2)⁻¹) * h2 + l * hmi
+  -- Y lies on the ray beyond x₀
+  have hYray : ∀ y ∈ Y, 1 ≤ ell y ∧ y.x = A.x + ell y * dx ∧ y.y = A.y + ell y * dy := by
+    intro y hy
+    obtain ⟨t, ht0, ht1, h1, h2⟩ := hA x0 hx0 y hy
+    have htp : 0 < t := by
+      rcases ht0.lt_or_eq with h | h
+      · exact h
+      · rw [← h] at h1 h2
+        exact absurd (E2.ext (by linarith) (by linarith)) hx0A
+    have hti : t * t⁻¹ = 1 := mul_inv_cancel₀ htp.ne'
+    have e1 : y.x = A.x + t⁻¹ * dx := by
+      linear_combination -(y.x - A.x) * hti - t⁻¹ * h1 - t⁻¹ * hdx
+    have e2 : y.y = A.y + t⁻¹ * dy := by
+      linear_combination -(y.y - A.y) * hti - t⁻¹ * h2 - t⁻¹ * hdy
+    have hl := hell_of y t⁻¹ e1 e2
+    refine ⟨?_, by rw [hl]; exact e1, by rw [hl]; exact e2⟩
+    rw [hl]
+    have := mul_le_mul_of_nonneg_right ht1 (inv_nonneg.mpr ht0)
+    linarith
+  -- X lies on the same ray, before every point of Y
+  have hXray : ∀ x ∈ X, ∀ y ∈ Y, 0 ≤ ell x ∧ ell x ≤ ell y ∧
+      x.x = A.x + ell x * dx ∧ x.y = A.y + ell x * dy := by
+    intro x hx y hy
+    obtain ⟨hy1, hyx, hyy⟩ := hYray y hy
+    obtain ⟨t, ht0, ht1, h1, h2⟩ := hA x hx y hy
+    have e1 : x.x = A.x + (t * ell y) * dx := by rw [h1, hyx]; ring
+    have e2 : x.y = A.y + (t * ell y) * dy := by rw [h2, hyy]; ring
+    have hl := hell_of x (t * ell y) e1 e2
+    refine ⟨?_, ?_, by rw [hl]; exact e1, by rw [hl]; exact e2⟩
+    · rw [hl]; exact mul_nonneg ht0 (by linarith)
+    · rw [hl]
+      have := mul_le_mul_of_nonneg_right ht1 (by linarith : (0:ℝ) ≤ ell y)
+      linarith
+  -- the supremum
+  obtain ⟨S, hS⟩ : ∃ S : ℝ, S = sSup (ell '' X) := ⟨_, rfl⟩
+  have hbdd : BddAbove (ell '' X) :=
+    ⟨ell y0, by rintro _ ⟨x, hx, rfl⟩; exact (hXray x hx y0 hy0).2.1⟩
+  have hXS : ∀ x ∈ X, ell x ≤ S := fun x hx => by
+    rw [hS]; exact le_csSup hbdd ⟨x, hx, rfl⟩
+  have hSY : ∀ y ∈ Y, S ≤ ell y := fun y hy => by
+    rw [hS]
+    exact csSup_le ⟨ell x0, x0, hx0, rfl⟩ (by rintro _ ⟨x, hx, rfl⟩; exact (hXray x hx y hy).2.1)
+  obtain ⟨B, hBx, hBy⟩ : ∃ B : E2, B.x = A.x + S * dx ∧ B.y = A.y + S * dy := ⟨⟨_, _⟩, rfl, rfl⟩
+  refine ⟨B, fun x hx y hy => ?_⟩
+  obtain ⟨-, -, hxx, hxy⟩ := hXray x hx y hy
+  obtain ⟨-, hyx, hyy⟩ := hYray y hy
+  have h1 := mul_le_mul_of_nonneg_right (hXS x hx) hm.le
+  have h2 := mul_le_mul_of_nonneg_right (hSY y hy) hm.le
+  apply euc_bet_line (-dy) dx (by nlinarith) x B y
+  · rw [hBx, hBy, hxx, hxy]; ring
+  · rw [hyx, hyy, hxx, hxy]; ring
+  · right
+    constructor
+    · rw [hyx, hyy, hBx, hBy]; nlinarith
+    · rw [hBx, hBy, hxx, hxy]; nlinarith
 
 /-! ## Model 2: the hyperboloid model of S -/
 
@@ -982,6 +1072,148 @@ theorem hyper_not_a10 : ¬ hyper.A10 := by
   have k1 := mul_le_mul_of_nonneg_left hXle hs3
   have k2 := mul_le_mul_of_nonneg_left hYle hu3
   linarith
+
+/-! ### A11 in the hyperboloid, via the Klein projection
+
+P ↦ (x/t, y/t) maps the sheet onto the open unit disk and hyperbolic betweenness (B a
+non-negative combination of A and C) exactly onto segment betweenness. Continuity in ℝ² then
+gives a point B′ between all x′ and y′; B′ lies in the disk (the disk is convex), so it is the
+image of a point B of the sheet, which is between all x and y. -/
+
+/-- The Klein (projective) model: central projection of the sheet to the plane t = 1. -/
+noncomputable def klein (P : HPt) : E2 := ⟨P.1.x * P.1.t⁻¹, P.1.y * P.1.t⁻¹⟩
+
+theorem klein_bet {a b c : HPt} (h : hyper.Bet a b c) :
+    euclid.Bet (klein a) (klein b) (klein c) := by
+  obtain ⟨s, u, hs, hu, ht, hx, hy⟩ := h
+  have hai : a.1.t * a.1.t⁻¹ = 1 := mul_inv_cancel₀ a.2.2.ne'
+  have hbi : b.1.t * b.1.t⁻¹ = 1 := mul_inv_cancel₀ b.2.2.ne'
+  have hci : c.1.t * c.1.t⁻¹ = 1 := mul_inv_cancel₀ c.2.2.ne'
+  have hsa : 0 ≤ s * a.1.t := mul_nonneg hs a.2.2.le
+  have hτ0 : 0 ≤ u * c.1.t * b.1.t⁻¹ :=
+    mul_nonneg (mul_nonneg hu c.2.2.le) (inv_nonneg.mpr b.2.2.le)
+  have hτb : u * c.1.t * b.1.t⁻¹ * b.1.t = u * c.1.t := by
+    linear_combination (u * c.1.t) * hbi
+  have hτ1 : u * c.1.t * b.1.t⁻¹ ≤ 1 :=
+    le_of_mul_le_mul_right (by rw [hτb, one_mul]; linarith) b.2.2
+  simp only [euclid, klein]
+  refine ⟨u * c.1.t * b.1.t⁻¹, hτ0, hτ1, ?_, ?_⟩
+  · linear_combination b.1.t⁻¹ * hx - b.1.t⁻¹ * c.1.x * u * hci + a.1.x * a.1.t⁻¹ * hbi
+      - a.1.x * b.1.t⁻¹ * a.1.t⁻¹ * ht - a.1.x * b.1.t⁻¹ * s * hai
+  · linear_combination b.1.t⁻¹ * hy - b.1.t⁻¹ * c.1.y * u * hci + a.1.y * a.1.t⁻¹ * hbi
+      - a.1.y * b.1.t⁻¹ * a.1.t⁻¹ * ht - a.1.y * b.1.t⁻¹ * s * hai
+
+theorem klein_bet_inv {a b c : HPt} (h : euclid.Bet (klein a) (klein b) (klein c)) :
+    hyper.Bet a b c := by
+  simp only [euclid, klein] at h
+  obtain ⟨τ, h0, h1, hx, hy⟩ := h
+  have hai : a.1.t * a.1.t⁻¹ = 1 := mul_inv_cancel₀ a.2.2.ne'
+  have hbi : b.1.t * b.1.t⁻¹ = 1 := mul_inv_cancel₀ b.2.2.ne'
+  have hci : c.1.t * c.1.t⁻¹ = 1 := mul_inv_cancel₀ c.2.2.ne'
+  show ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ b.1.t = s * a.1.t + u * c.1.t ∧
+    b.1.x = s * a.1.x + u * c.1.x ∧ b.1.y = s * a.1.y + u * c.1.y
+  refine ⟨b.1.t * (1 - τ) * a.1.t⁻¹, b.1.t * τ * c.1.t⁻¹,
+    mul_nonneg (mul_nonneg b.2.2.le (by linarith)) (inv_nonneg.mpr a.2.2.le),
+    mul_nonneg (mul_nonneg b.2.2.le h0) (inv_nonneg.mpr c.2.2.le), ?_, ?_, ?_⟩
+  · linear_combination -(b.1.t * (1 - τ)) * hai - (b.1.t * τ) * hci
+  · linear_combination -b.1.x * hbi + b.1.t * hx
+  · linear_combination -b.1.y * hbi + b.1.t * hy
+
+/-- The Klein image lies in the open unit disk. -/
+theorem klein_disk (P : HPt) : (klein P).x^2 + (klein P).y^2 < 1 := by
+  simp only [klein]
+  have hs := P.2.1
+  simp only [mf] at hs
+  have hti : P.1.t * P.1.t⁻¹ = 1 := mul_inv_cancel₀ P.2.2.ne'
+  have hpos : 0 < (P.1.t⁻¹)^2 := pow_pos (inv_pos.mpr P.2.2) 2
+  have e : (P.1.x * P.1.t⁻¹)^2 + (P.1.y * P.1.t⁻¹)^2 = 1 - (P.1.t⁻¹)^2 := by
+    linear_combination (P.1.t⁻¹)^2 * hs + (P.1.t * P.1.t⁻¹ + 1) * hti
+  linarith
+
+/-- Every point of the open unit disk is the Klein image of a point of the sheet. -/
+theorem klein_surj (p : E2) (h : p.x^2 + p.y^2 < 1) : ∃ P : HPt, klein P = p := by
+  obtain ⟨r, hr0, hr⟩ : ∃ r : ℝ, 0 < r ∧ r^2 = 1 - p.x^2 - p.y^2 :=
+    ⟨√(1 - p.x^2 - p.y^2), Real.sqrt_pos.mpr (by linarith), Real.sq_sqrt (by linarith)⟩
+  have hri : r * r⁻¹ = 1 := mul_inv_cancel₀ hr0.ne'
+  have hsheet : mf ⟨r⁻¹, p.x * r⁻¹, p.y * r⁻¹⟩ ⟨r⁻¹, p.x * r⁻¹, p.y * r⁻¹⟩ = -1 := by
+    simp only [mf]
+    linear_combination (r⁻¹)^2 * hr - (r * r⁻¹ + 1) * hri
+  refine ⟨⟨⟨r⁻¹, p.x * r⁻¹, p.y * r⁻¹⟩, hsheet, inv_pos.mpr hr0⟩, ?_⟩
+  apply E2.ext
+  · simp only [klein, inv_inv]; linear_combination p.x * hri
+  · simp only [klein, inv_inv]; linear_combination p.y * hri
+
+/-- The open unit disk is convex. -/
+theorem disk_bet (p q r : E2) (hp : p.x^2 + p.y^2 < 1) (hr : r.x^2 + r.y^2 < 1)
+    (h : euclid.Bet p q r) : q.x^2 + q.y^2 < 1 := by
+  obtain ⟨τ, h0, h1, hx, hy⟩ := h
+  have e : q.x^2 + q.y^2 = (1 - τ) * (p.x^2 + p.y^2) + τ * (r.x^2 + r.y^2)
+      - τ * (1 - τ) * ((r.x - p.x)^2 + (r.y - p.y)^2) := by rw [hx, hy]; ring
+  have k1 : (1 - τ) * (p.x^2 + p.y^2) ≤ (1 - τ) * 1 :=
+    mul_le_mul_of_nonneg_left hp.le (by linarith)
+  have k3 : 0 ≤ τ * (1 - τ) * ((r.x - p.x)^2 + (r.y - p.y)^2) :=
+    mul_nonneg (mul_nonneg h0 (by linarith)) (by positivity)
+  rcases h0.lt_or_eq with hτ | hτ
+  · have k2 : τ * (r.x^2 + r.y^2) < τ * 1 := mul_lt_mul_of_pos_left hr hτ
+    linarith
+  · rw [← hτ] at e; linarith
+
+theorem hyper_a11 : hyper.A11 := by
+  intro X Y hXY
+  obtain ⟨A, hA⟩ := hXY
+  by_cases hX : X.Nonempty
+  swap
+  · exact ⟨A, fun x hx => absurd ⟨x, hx⟩ hX⟩
+  by_cases hY : Y.Nonempty
+  swap
+  · exact ⟨A, fun x _ y hy => absurd ⟨y, hy⟩ hY⟩
+  have hA' : ∀ x' ∈ klein '' X, ∀ y' ∈ klein '' Y, euclid.Bet (klein A) x' y' := by
+    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
+    exact klein_bet (hA x hx y hy)
+  obtain ⟨B', hB'⟩ := euclid_a11 (klein '' X) (klein '' Y) ⟨klein A, hA'⟩
+  obtain ⟨x0, hx0⟩ := hX
+  obtain ⟨y0, hy0⟩ := hY
+  have hBd : B'.x^2 + B'.y^2 < 1 :=
+    disk_bet _ _ _ (klein_disk x0) (klein_disk y0)
+      (hB' _ (Set.mem_image_of_mem klein hx0) _ (Set.mem_image_of_mem klein hy0))
+  obtain ⟨B, hB⟩ := klein_surj B' hBd
+  refine ⟨B, fun x hx y hy => klein_bet_inv ?_⟩
+  rw [hB]
+  exact hB' _ (Set.mem_image_of_mem klein hx) _ (Set.mem_image_of_mem klein hy)
+
+
+/-! ## Bolyai's last sentence
+
+Both models satisfy every absolute axiom; Euclid's axiom holds in the first and fails in the
+second. So Axiom XI can be neither proved nor refuted from the absolute axioms — "impossibilitatem
+decidendi, num Σ aut aliquod S sit". -/
+
+theorem euclid_absolute : euclid.IsAbsolute :=
+  { a1 := euclid_a1, a2 := euclid_a2, a3 := euclid_a3, a4 := euclid_a4, a5 := euclid_a5,
+    a6 := euclid_a6, a7 := euclid_a7, a8 := euclid_a8, a9 := euclid_a9, a11 := euclid_a11 }
+
+theorem hyper_absolute : hyper.IsAbsolute :=
+  { a1 := hyper_a1, a2 := hyper_a2, a3 := hyper_a3, a4 := hyper_a4, a5 := hyper_a5,
+    a6 := hyper_a6, a7 := hyper_a7, a8 := hyper_a8, a9 := hyper_a9, a11 := hyper_a11 }
+
+/-- ℝ² is a model of Bolyai's Σ. -/
+theorem euclid_isSigma : euclid.IsSigma :=
+  (⟨euclid_absolute, euclid_a10⟩ : euclid.IsAbsolute ∧ euclid.A10)
+
+/-- The hyperboloid is a model of Bolyai's S. -/
+theorem hyper_isS : hyper.IsS :=
+  (⟨hyper_absolute, hyper_not_a10⟩ : hyper.IsAbsolute ∧ ¬hyper.A10)
+
+/-- **Axiom XI is independent of absolute geometry**: it is not a consequence of the absolute
+axioms … -/
+theorem axiomXI_not_provable :
+    ¬ ∀ (P : Type) (G : Tarski P), G.IsAbsolute → G.A10 :=
+  fun h => hyper_not_a10 (h HPt hyper hyper_absolute)
+
+/-- … and neither is its negation. -/
+theorem axiomXI_not_refutable :
+    ¬ ∀ (P : Type) (G : Tarski P), G.IsAbsolute → ¬G.A10 :=
+  fun h => h E2 euclid euclid_absolute euclid_a10
 
 /-! ## What the models give so far
 
