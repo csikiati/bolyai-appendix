@@ -35,12 +35,12 @@ Each axiom is a separate `Prop`, so a theorem can assume exactly the axioms it u
   AC (B a non-negative combination of A and C), Cong by the Minkowski form
   (cosh d = −⟨a, b⟩, so ⟨a, b⟩ = ⟨c, d⟩ iff d(a, b) = d(c, d)).
 
-Proved so far in BOTH models: A1, A2, A3, A4, A6, A8. Still to do: A5, A7, A9, A11 — and
+Proved so far in BOTH models: A1–A6, A8. Still to do: A7, A9, A11 — and
 A10 in `euclid`, ¬A10 in `hyper`. When those are done, the hyperboloid is a model of
 absolute geometry in which Axiom XI fails: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved, A4 included.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved, A4 and A5 included.
 -/
 
 namespace Bolyai.Absolute
@@ -215,6 +215,76 @@ theorem euclid_a4 : euclid.A4 := by
       · rw [hEy]; linear_combination (-(B.y - A.y)) * htk
     · simp only [euclid]; rw [hEx, hEy]
       linear_combination (-k^2) * hL + (k * L + r) * hkL + hr
+
+/-! ### A5 in ℝ² (five-segment axiom)
+
+If B = (1 − u)·A + u·C, the lengths AB and BC fix u and |AC| (since A ≠ B), and Stewart's
+theorem then fixes |CD| from |AD| and |BD|. -/
+
+/-- Squared distance in ℝ² (`euclid.Cong a b c d` is `d2 a b = d2 c d`). -/
+def d2 (a b : E2) : ℝ := (a.x - b.x)^2 + (a.y - b.y)^2
+
+theorem d2_pos (A B : E2) (h : A ≠ B) : 0 < d2 A B := by
+  simp only [d2]
+  by_contra h'
+  push Not at h'
+  have hx : (A.x - B.x)^2 = 0 := by nlinarith [sq_nonneg (A.x - B.x), sq_nonneg (A.y - B.y)]
+  have hy : (A.y - B.y)^2 = 0 := by nlinarith [sq_nonneg (A.x - B.x), sq_nonneg (A.y - B.y)]
+  have hx' := (pow_eq_zero_iff two_ne_zero).mp hx
+  have hy' := (pow_eq_zero_iff two_ne_zero).mp hy
+  exact h (by ext <;> linarith)
+
+/-- Two non-negative reals with equal squares are equal. -/
+theorem nn_eq_of_sq_eq {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x^2 = y^2) : x = y := by
+  have h0 : (x - y) * (x + y) = 0 := by linear_combination h
+  rcases mul_eq_zero.mp h0 with h1 | h1 <;> linarith
+
+/-- B = A + u·(C − A): the two partial lengths, and Stewart's theorem for any D. -/
+theorem euc_seg (A B C : E2) (u : ℝ) (hx : B.x = A.x + u * (C.x - A.x))
+    (hy : B.y = A.y + u * (C.y - A.y)) :
+    d2 A B = u^2 * d2 A C ∧ d2 B C = (1 - u)^2 * d2 A C ∧
+    ∀ D : E2, d2 B D = (1 - u) * d2 A D + u * d2 C D - u * (1 - u) * d2 A C := by
+  refine ⟨?_, ?_, fun D => ?_⟩ <;> simp only [d2]
+  · linear_combination (-A.x*u - A.x + B.x + C.x*u) * hx + (-A.y*u - A.y + B.y + C.y*u) * hy
+  · linear_combination (-A.x*u + A.x + B.x + C.x*u - 2*C.x) * hx
+      + (-A.y*u + A.y + B.y + C.y*u - 2*C.y) * hy
+  · linear_combination (-A.x*u + A.x + B.x + C.x*u - 2*D.x) * hx
+      + (-A.y*u + A.y + B.y + C.y*u - 2*D.y) * hy
+
+theorem euclid_a5 : euclid.A5 := by
+  intro A B C D A' B' C' D' hAB hBet hBet' e1 e2 e3 e4
+  have e1 : d2 A B = d2 A' B' := e1
+  have e2 : d2 B C = d2 B' C' := e2
+  have e3 : d2 A D = d2 A' D' := e3
+  have e4 : d2 B D = d2 B' D' := e4
+  show d2 C D = d2 C' D'
+  obtain ⟨u, hu0, hu1, hx, hy⟩ := hBet
+  obtain ⟨u', hu0', hu1', hx', hy'⟩ := hBet'
+  obtain ⟨fa, fb, fD⟩ := euc_seg A B C u hx hy
+  obtain ⟨fa', fb', fD'⟩ := euc_seg A' B' C' u' hx' hy'
+  rw [← e1] at fa'
+  rw [← e2] at fb'
+  have ha : 0 < d2 A B := d2_pos A B hAB
+  have hL : d2 A C ≠ 0 := by intro h; rw [h, mul_zero] at fa; linarith
+  have hL' : d2 A' C' ≠ 0 := by intro h; rw [h, mul_zero] at fa'; linarith
+  have key : ((1 - u) * u')^2 * (d2 A C * d2 A' C') = ((1 - u') * u)^2 * (d2 A C * d2 A' C') := by
+    linear_combination (-(u'^2 * d2 A' C')) * fb - d2 B C * fa' + (u^2 * d2 A C) * fb'
+      + d2 B C * fa
+  have hk : (1 - u) * u' = (1 - u') * u :=
+    nn_eq_of_sq_eq (mul_nonneg (by linarith) hu0') (mul_nonneg (by linarith) hu0)
+      (mul_right_cancel₀ (mul_ne_zero hL hL') key)
+  have huu : u = u' := by linear_combination -hk
+  rw [← huu] at fa' fD'
+  have hupos : 0 < u := by
+    rcases hu0.lt_or_eq with h | h
+    · exact h
+    · have : u^2 * d2 A C = 0 := by rw [← h]; ring
+      linarith
+  have hLL : d2 A C = d2 A' C' := by
+    have h2 : u^2 * d2 A C = u^2 * d2 A' C' := by linear_combination -fa + fa'
+    exact mul_left_cancel₀ (pow_ne_zero 2 hupos.ne') h2
+  apply mul_left_cancel₀ hupos.ne'
+  linear_combination -fD D + fD' D' + e4 - (1 - u) * e3 + u * (1 - u) * hLL
 
 /-! ## Model 2: the hyperboloid model of S -/
 
@@ -435,6 +505,82 @@ theorem hyper_a4 : hyper.A4 := by
     · linear_combination (-B.1.t) * hDi - (K + β * c)⁻¹ * het - (K + β * c)⁻¹ * β * hvt
     · linear_combination (-B.1.x) * hDi - (K + β * c)⁻¹ * hex - (K + β * c)⁻¹ * β * hvx
     · linear_combination (-B.1.y) * hDi - (K + β * c)⁻¹ * hey - (K + β * c)⁻¹ * β * hvy
+
+/-! ### A5 in the hyperboloid
+
+If B = s·A + u·C, then ⟨D, B⟩ = s⟨D, A⟩ + u⟨D, C⟩ for every D (linearity). The lengths AB and
+BC fix s and u: with α = cosh AB, β = cosh BC, γ = cosh AC,
+α = s + uγ, β = sγ + u, s² + 2suγ + u² = 1, hence α² − 1 = u²(γ² − 1), β² − 1 = s²(γ² − 1),
+sα + uβ = 1 — enough to pin s and u down (A ≠ B gives α > 1). -/
+
+theorem hyp_seg (A B C : HPt) (s u : ℝ) (ht : B.1.t = s * A.1.t + u * C.1.t)
+    (hx : B.1.x = s * A.1.x + u * C.1.x) (hy : B.1.y = s * A.1.y + u * C.1.y) :
+    -mf A.1 B.1 = s + u * (-mf A.1 C.1) ∧ -mf B.1 C.1 = s * (-mf A.1 C.1) + u ∧
+    s^2 + 2 * s * u * (-mf A.1 C.1) + u^2 = 1 ∧
+    ∀ D : P3, mf B.1 D = s * mf A.1 D + u * mf C.1 D := by
+  have hA := A.2.1
+  have hB := B.2.1
+  have hC := C.2.1
+  simp only [mf] at hA hB hC ⊢
+  refine ⟨?_, ?_, ?_, fun D => ?_⟩
+  · linear_combination A.1.t * ht - A.1.x * hx - A.1.y * hy - s * hA
+  · linear_combination C.1.t * ht - C.1.x * hx - C.1.y * hy - u * hC
+  · linear_combination (-A.1.t*s - B.1.t - C.1.t*u) * ht + (A.1.x*s + B.1.x + C.1.x*u) * hx
+      + (A.1.y*s + B.1.y + C.1.y*u) * hy + s^2 * hA + u^2 * hC - hB
+  · linear_combination (-D.t) * ht + D.x * hx + D.y * hy
+
+/-- The coefficients of a point on a segment are fixed by the two partial lengths. -/
+theorem seg_unique (α β γ γ' s u s' u' : ℝ) (hα : 1 < α) (hs : 0 ≤ s) (hu : 0 ≤ u)
+    (hs' : 0 ≤ s') (hu' : 0 ≤ u')
+    (h1 : α = s + u * γ) (h2 : β = s * γ + u) (h3 : s^2 + 2 * s * u * γ + u^2 = 1)
+    (h1' : α = s' + u' * γ') (h2' : β = s' * γ' + u') (h3' : s'^2 + 2 * s' * u' * γ' + u'^2 = 1) :
+    s = s' ∧ u = u' ∧ 0 < u := by
+  have hX : α^2 - 1 = u^2 * (γ^2 - 1) := by linear_combination (α + s + u * γ) * h1 + h3
+  have hY : β^2 - 1 = s^2 * (γ^2 - 1) := by linear_combination (β + s * γ + u) * h2 + h3
+  have hX' : α^2 - 1 = u'^2 * (γ'^2 - 1) := by linear_combination (α + s' + u' * γ') * h1' + h3'
+  have hY' : β^2 - 1 = s'^2 * (γ'^2 - 1) := by linear_combination (β + s' * γ' + u') * h2' + h3'
+  have hXp : 0 < α^2 - 1 := by nlinarith
+  have hG : γ^2 - 1 ≠ 0 := by intro h; rw [h, mul_zero] at hX; linarith
+  have hG' : γ'^2 - 1 ≠ 0 := by intro h; rw [h, mul_zero] at hX'; linarith
+  have key : (s * u')^2 * ((γ^2 - 1) * (γ'^2 - 1)) = (s' * u)^2 * ((γ^2 - 1) * (γ'^2 - 1)) := by
+    linear_combination (-(u'^2 * (γ'^2 - 1))) * hY - (β^2 - 1) * hX' + (u^2 * (γ^2 - 1)) * hY'
+      + (β^2 - 1) * hX
+  have hk : s * u' = s' * u :=
+    nn_eq_of_sq_eq (mul_nonneg hs hu') (mul_nonneg hs' hu)
+      (mul_right_cancel₀ (mul_ne_zero hG hG') key)
+  have hsum : s * α + u * β = 1 := by linear_combination s * h1 + u * h2 + h3
+  have hsum' : s' * α + u' * β = 1 := by linear_combination s' * h1' + u' * h2' + h3'
+  have huu : u = u' := by linear_combination u' * hsum - u * hsum' - α * hk
+  have hupos : 0 < u := by
+    rcases hu.lt_or_eq with h | h
+    · exact h
+    · have : u^2 * (γ^2 - 1) = 0 := by rw [← h]; ring
+      linarith
+  have hss : s = s' := mul_right_cancel₀ hupos.ne' (by linear_combination hk + s * huu)
+  exact ⟨hss, huu, hupos⟩
+
+theorem hyper_a5 : hyper.A5 := by
+  intro A B C D A' B' C' D' hAB hBet hBet' e1 e2 e3 e4
+  have e1 : mf A.1 B.1 = mf A'.1 B'.1 := e1
+  have e2 : mf B.1 C.1 = mf B'.1 C'.1 := e2
+  have e3 : mf A.1 D.1 = mf A'.1 D'.1 := e3
+  have e4 : mf B.1 D.1 = mf B'.1 D'.1 := e4
+  show mf C.1 D.1 = mf C'.1 D'.1
+  obtain ⟨s, u, hs, hu, ht, hx, hy⟩ := hBet
+  obtain ⟨s', u', hs', hu', ht', hx', hy'⟩ := hBet'
+  obtain ⟨h1, h2, h3, h4⟩ := hyp_seg A B C s u ht hx hy
+  obtain ⟨h1', h2', h3', h4'⟩ := hyp_seg A' B' C' s' u' ht' hx' hy'
+  rw [← e1] at h1'
+  rw [← e2] at h2'
+  have hα : 1 < -mf A.1 B.1 :=
+    lt_of_le_of_ne (one_le_neg_mf A B) (fun h => hAB (eq_of_mf A B (by linarith)))
+  obtain ⟨hss, huu, hupos⟩ :=
+    seg_unique _ _ _ _ s u s' u' hα hs hu hs' hu' h1 h2 h3 h1' h2' h3'
+  have k := h4 D.1
+  have k' := h4' D'.1
+  rw [← hss, ← huu] at k'
+  apply mul_left_cancel₀ hupos.ne'
+  linear_combination e4 - s * e3 - k + k'
 
 /-! ## What the models give so far
 
