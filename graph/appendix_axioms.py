@@ -72,7 +72,7 @@ OWN = {
  20: [("I.s","stated","Per quaevis 2 puncta in F linea L determinatur")],
  21: [("I.s","stated","amp, bnd secant se invicem … atque F secat eorundem sectionem"),
       ("II","stated","summam internorum < 2R … se mutuo secant"),
-      ("III","implicit","omnia, quae in Geometria Trigonometriaque (plana) asseruntur, absolute constare in F — F with L-lines must satisfy all plane axioms (a MODEL argument). Axiom XI on F is proved here; the other axioms on F are not checked (1977 commentary agrees: not gone into in detail)"),
+      ("III","implicit","omnia, quae in Geometria Trigonometriaque (plana) asseruntur, absolute constare in F — F with L-lines must satisfy all plane axioms (a MODEL argument). Axiom XI on F is proved here; the other axioms on F are not checked (1977 commentary agrees: not gone into in detail). MACHINE-CHECKED in the hyperboloid model: Bolyai/Sec21Horosphere.lean proves F with its induced metric is the Euclidean plane"),
       ("AN","stated","peripheria … = 2πr, ⊙r (in F) = πr²")],
  22: [("MOT","stated","feratur prius juxta ab, tum juxta ba semper porro in infinitum"),
       ("III","stated","bn ≏ am et ac = bd")],

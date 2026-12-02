@@ -46,7 +46,8 @@ and routes that avoid a chosen axiom.
 * **18 plane theorems have proofs that pass through space** — Bolyai's characteristic route
   through the horosphere (F-surface).
 * **§21 is a model construction before models existed**: Axiom XI is proved on the
-  horosphere, the other Euclidean axioms on it are taken for granted.
+  horosphere, the other Euclidean axioms on it are taken for granted. That F really is a
+  Euclidean plane is now machine-checked in the hyperboloid model (below).
 * **One unstated case**: §25 (the absolute sine law) uses §18, an S-only result, for the
   Euclidean case too. In Σ the step is trivial — and this is now machine-checked (below).
 * **No hidden links**: every "per praec.", "pari ratione", "eodem modo" in the text points
@@ -67,6 +68,7 @@ Errata missed are marked as well, for example:
 
 | File | Proves |
 |---|---|
+| [`Bolyai/Sec21Horosphere.lean`](Bolyai/Sec21Horosphere.lean) | §21 in the hyperboloid model of S: the F-surface (horosphere), with coordinates (p, q), is the Euclidean plane — chord = Euclidean distance, 2·sinh(d/2) = ρ, induced metric dp² + dq² |
 | [`Bolyai/Sec25Sigma.lean`](Bolyai/Sec25Sigma.lean) | The Euclidean case of §25 that Bolyai leaves unstated: the F-surface through c meets the parallels at a and b themselves, and §25 reduces to the ordinary sine law |
 | [`Bolyai/Sec30Limit.lean`](Bolyai/Sec30Limit.lean) | The limit of §30, 2y·I^(y/i)/(I^(2y/i) − 1) → i/log I, and Bolyai's conclusion I = e |
 | [`Bolyai/Sec32Solid.lean`](Bolyai/Sec32Solid.lean) | The solid of §32.III is ⅛pi[e^(2q/i) − e^(−2q/i)] + ½pq; the printed ½ is wrong |
