@@ -35,12 +35,12 @@ Each axiom is a separate `Prop`, so a theorem can assume exactly the axioms it u
   AC (B a non-negative combination of A and C), Cong by the Minkowski form
   (cosh d = −⟨a, b⟩, so ⟨a, b⟩ = ⟨c, d⟩ iff d(a, b) = d(c, d)).
 
-Proved so far in BOTH models: A1–A6, A8, A9. Still to do: A7, A11 — and
+Proved so far in BOTH models: A1–A9. Still to do: A11 — and
 A10 in `euclid`, ¬A10 in `hyper`. When those are done, the hyperboloid is a model of
 absolute geometry in which Axiom XI fails: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved, A4, A5, A9 included.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved; A1–A9 hold in both models.
 -/
 
 namespace Bolyai.Absolute
@@ -363,6 +363,51 @@ theorem euclid_a9 : euclid.A9 := by
       (by first | exact Or.inl ⟨by linarith, by linarith⟩ | exact Or.inr ⟨by linarith, by linarith⟩)))
   | exact Or.inr (Or.inr (euc_bet_of_eqd X Y hXY C A B hC hA hB
       (by first | exact Or.inl ⟨by linarith, by linarith⟩ | exact Or.inr ⟨by linarith, by linarith⟩)))
+
+/-! ### A7 in ℝ² (inner Pasch)
+
+X = A + p(C − A), Y = B + q(C − B). Then q·X + p(1−q)·B = p·Y + q(1−p)·A, both sides with
+coefficient sum σ = q + p − pq; dividing by σ gives Z on XB and on YA. If q = 0, Y = B and
+Z = Y will do. -/
+
+theorem euclid_a7 : euclid.A7 := by
+  intro A B C X Y hX hY
+  obtain ⟨p, hp0, hp1, hxx, hxy⟩ := hX
+  obtain ⟨q, hq0, hq1, hyx, hyy⟩ := hY
+  rcases hq0.lt_or_eq with hq | hq
+  · have hσ : 0 < q + p - p * q := by nlinarith [mul_nonneg hp0 (by linarith : (0:ℝ) ≤ 1 - q)]
+    have hσi : (q + p - p * q) * (q + p - p * q)⁻¹ = 1 := mul_inv_cancel₀ hσ.ne'
+    obtain ⟨r, hr⟩ : ∃ r : ℝ, r = p * (1 - q) * (q + p - p * q)⁻¹ := ⟨_, rfl⟩
+    obtain ⟨v, hv⟩ : ∃ v : ℝ, v = q * (1 - p) * (q + p - p * q)⁻¹ := ⟨_, rfl⟩
+    have hrr : r * (q + p - p * q) = p * (1 - q) := by
+      rw [hr]; linear_combination p * (1 - q) * hσi
+    have hvv : v * (q + p - p * q) = q * (1 - p) := by
+      rw [hv]; linear_combination q * (1 - p) * hσi
+    have hr0 : 0 ≤ r := by
+      rw [hr]; exact mul_nonneg (mul_nonneg hp0 (by linarith)) (inv_nonneg.mpr hσ.le)
+    have hv0 : 0 ≤ v := by
+      rw [hv]; exact mul_nonneg (mul_nonneg hq0 (by linarith)) (inv_nonneg.mpr hσ.le)
+    have hr1 : r ≤ 1 := le_of_mul_le_mul_right (by rw [hrr, one_mul]; nlinarith) hσ
+    have hv1 : v ≤ 1 := le_of_mul_le_mul_right (by rw [hvv, one_mul]; nlinarith) hσ
+    obtain ⟨Z, hzx, hzy⟩ : ∃ Z : E2, Z.x = X.x + r * (B.x - X.x) ∧ Z.y = X.y + r * (B.y - X.y) :=
+      ⟨⟨_, _⟩, rfl, rfl⟩
+    refine ⟨Z, ?_, ?_⟩
+    · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ Z.x = X.x + t * (B.x - X.x) ∧ Z.y = X.y + t * (B.y - X.y)
+      exact ⟨r, hr0, hr1, hzx, hzy⟩
+    · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ Z.x = Y.x + t * (A.x - Y.x) ∧ Z.y = Y.y + t * (A.y - Y.y)
+      refine ⟨v, hv0, hv1, ?_, ?_⟩
+      · apply mul_left_cancel₀ hσ.ne'
+        linear_combination (q + p - p * q) * hzx + (B.x - X.x) * hrr - (A.x - Y.x) * hvv
+          + q * hxx - p * hyx
+      · apply mul_left_cancel₀ hσ.ne'
+        linear_combination (q + p - p * q) * hzy + (B.y - X.y) * hrr - (A.y - Y.y) * hvv
+          + q * hxy - p * hyy
+  · refine ⟨Y, ?_, ?_⟩
+    · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ Y.x = X.x + t * (B.x - X.x) ∧ Y.y = X.y + t * (B.y - X.y)
+      exact ⟨1, zero_le_one, le_refl 1, by linear_combination hyx - (C.x - B.x) * hq,
+        by linear_combination hyy - (C.y - B.y) * hq⟩
+    · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ Y.x = Y.x + t * (A.x - Y.x) ∧ Y.y = Y.y + t * (A.y - Y.y)
+      exact ⟨0, le_refl 0, zero_le_one, by ring, by ring⟩
 
 /-! ## Model 2: the hyperboloid model of S -/
 
@@ -784,6 +829,66 @@ theorem hyper_a9 : hyper.A9 := by
     · linear_combination (-C.1.t) * hui - u⁻¹ * bt
     · linear_combination (-C.1.x) * hui - u⁻¹ * bx
     · linear_combination (-C.1.y) * hui - u⁻¹ * bY
+
+/-! ### A7 in the hyperboloid (inner Pasch)
+
+X = s₁A + u₁C, Y = s₂B + u₂C. Eliminating C: u₂X + u₁s₂B = u₁Y + u₂s₁A =: V, a non-negative
+combination on both sides. If u₂ > 0, V is future timelike, and Z = V / √(−⟨V, V⟩) is on XB
+and on YA. If u₂ = 0, Y is a multiple of B and Z = Y will do. -/
+
+/-- A positive combination aP + bQ (a > 0, b ≥ 0) of two points, rescaled onto the sheet. -/
+theorem hyper_normalize (P Q : HPt) (a b : ℝ) (ha : 0 < a) (hb : 0 ≤ b) :
+    ∃ k : ℝ, 0 < k ∧ ∃ Z : HPt, Z.1.t = k * (a * P.1.t + b * Q.1.t) ∧
+      Z.1.x = k * (a * P.1.x + b * Q.1.x) ∧ Z.1.y = k * (a * P.1.y + b * Q.1.y) := by
+  have hPQ := one_le_neg_mf P Q
+  have hab := mul_le_mul_of_nonneg_left hPQ (mul_nonneg ha.le hb)
+  have hN : 0 < a^2 - 2 * a * b * mf P.1 Q.1 + b^2 := by nlinarith [sq_nonneg b, mul_pos ha ha]
+  obtain ⟨r, hr0, hr⟩ : ∃ r : ℝ, 0 < r ∧ r^2 = a^2 - 2 * a * b * mf P.1 Q.1 + b^2 :=
+    ⟨√(a^2 - 2 * a * b * mf P.1 Q.1 + b^2), Real.sqrt_pos.mpr hN, Real.sq_sqrt hN.le⟩
+  have hkr : r⁻¹ * r = 1 := inv_mul_cancel₀ hr0.ne'
+  obtain ⟨V, hVt, hVx, hVy⟩ : ∃ V : P3, V.t = r⁻¹ * (a * P.1.t + b * Q.1.t) ∧
+      V.x = r⁻¹ * (a * P.1.x + b * Q.1.x) ∧ V.y = r⁻¹ * (a * P.1.y + b * Q.1.y) :=
+    ⟨⟨_, _, _⟩, rfl, rfl, rfl⟩
+  have hP := P.2.1
+  have hQ := Q.2.1
+  have hr' := hr
+  simp only [mf] at hP hQ hr'
+  have hVV : mf V V = -1 := by
+    simp only [mf]
+    linear_combination (-P.1.t * a * r⁻¹ - Q.1.t * b * r⁻¹ - V.t) * hVt
+      + (P.1.x * a * r⁻¹ + Q.1.x * b * r⁻¹ + V.x) * hVx
+      + (P.1.y * a * r⁻¹ + Q.1.y * b * r⁻¹ + V.y) * hVy
+      + (r⁻¹)^2 * a^2 * hP + (r⁻¹)^2 * b^2 * hQ + (r⁻¹)^2 * hr' - (r⁻¹ * r + 1) * hkr
+  have hVt0 : 0 < V.t := by
+    rw [hVt]
+    exact mul_pos (inv_pos.mpr hr0) (by linarith [mul_pos ha P.2.2, mul_nonneg hb Q.2.2.le])
+  exact ⟨r⁻¹, inv_pos.mpr hr0, ⟨V, hVV, hVt0⟩, hVt, hVx, hVy⟩
+
+theorem hyper_a7 : hyper.A7 := by
+  intro A B C X Y hX hY
+  obtain ⟨s1, u1, hs1, hu1, xt, xx, xy⟩ := hX
+  obtain ⟨s2, u2, hs2, hu2, yt, yx, yy⟩ := hY
+  rcases hu2.lt_or_eq with hu2' | hu2'
+  · obtain ⟨k, hk, Z, zt, zx, zy⟩ := hyper_normalize X B u2 (u1 * s2) hu2' (mul_nonneg hu1 hs2)
+    refine ⟨Z, ?_, ?_⟩
+    · show ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ Z.1.t = s * X.1.t + u * B.1.t ∧
+        Z.1.x = s * X.1.x + u * B.1.x ∧ Z.1.y = s * X.1.y + u * B.1.y
+      exact ⟨k * u2, k * (u1 * s2), mul_nonneg hk.le hu2, mul_nonneg hk.le (mul_nonneg hu1 hs2),
+        by linear_combination zt, by linear_combination zx, by linear_combination zy⟩
+    · show ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ Z.1.t = s * Y.1.t + u * A.1.t ∧
+        Z.1.x = s * Y.1.x + u * A.1.x ∧ Z.1.y = s * Y.1.y + u * A.1.y
+      exact ⟨k * u1, k * (u2 * s1), mul_nonneg hk.le hu1, mul_nonneg hk.le (mul_nonneg hu2 hs1),
+        by linear_combination zt + k * u2 * xt - k * u1 * yt,
+        by linear_combination zx + k * u2 * xx - k * u1 * yx,
+        by linear_combination zy + k * u2 * xy - k * u1 * yy⟩
+  · refine ⟨Y, ?_, ?_⟩
+    · show ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ Y.1.t = s * X.1.t + u * B.1.t ∧
+        Y.1.x = s * X.1.x + u * B.1.x ∧ Y.1.y = s * X.1.y + u * B.1.y
+      exact ⟨0, s2, le_refl 0, hs2, by linear_combination yt - C.1.t * hu2',
+        by linear_combination yx - C.1.x * hu2', by linear_combination yy - C.1.y * hu2'⟩
+    · show ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ Y.1.t = s * Y.1.t + u * A.1.t ∧
+        Y.1.x = s * Y.1.x + u * A.1.x ∧ Y.1.y = s * Y.1.y + u * A.1.y
+      exact ⟨1, 0, zero_le_one, le_refl 0, by ring, by ring, by ring⟩
 
 /-! ## What the models give so far
 

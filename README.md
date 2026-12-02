@@ -97,7 +97,7 @@ lake build
 Lean structure, each axiom separately, so that a theorem's hypotheses are its exact axiom
 footprint. *Absolute* geometry (Bolyai's §15) is every axiom except Euclid's; Bolyai's Σ adds
 Euclid's axiom, his S its negation. Two models are being built against the same axioms: the
-Euclidean plane ℝ² and the hyperboloid model of S. Both already satisfy A1–A6 (including segment construction and the five-segment axiom), A8 and A9 (the plane is 2-dimensional),
+Euclidean plane ℝ² and the hyperboloid model of S. Both already satisfy A1–A9 — every absolute axiom except continuity (A11) —
 and the first synthetic theorems hold in both without change. Completing the models — the
 hyperboloid satisfying every absolute axiom while Euclid's fails — would prove what Bolyai
 "reserved for a better occasion" on his last page: that Axiom XI cannot be decided from the
