@@ -35,12 +35,12 @@ Each axiom is a separate `Prop`, so a theorem can assume exactly the axioms it u
   AC (B a non-negative combination of A and C), Cong by the Minkowski form
   (cosh d = −⟨a, b⟩, so ⟨a, b⟩ = ⟨c, d⟩ iff d(a, b) = d(c, d)).
 
-Proved so far in BOTH models: A1–A6, A8. Still to do: A7, A9, A11 — and
+Proved so far in BOTH models: A1–A6, A8, A9. Still to do: A7, A11 — and
 A10 in `euclid`, ¬A10 in `hyper`. When those are done, the hyperboloid is a model of
 absolute geometry in which Axiom XI fails: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved, A4 and A5 included.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved, A4, A5, A9 included.
 -/
 
 namespace Bolyai.Absolute
@@ -285,6 +285,84 @@ theorem euclid_a5 : euclid.A5 := by
     exact mul_left_cancel₀ (pow_ne_zero 2 hupos.ne') h2
   apply mul_left_cancel₀ hupos.ne'
   linear_combination -fD D + fD' D' + e4 - (1 - u) * e3 + u * (1 - u) * hLL
+
+/-! ### A9 in ℝ² (upper dimension)
+
+Points equidistant from X ≠ Y satisfy one linear equation a·(Q − P)ₓ + b·(Q − P)ᵧ = 0 with
+(a, b) = Y − X ≠ 0: they lie on one line. Along the line take the coordinate λ(P) = −b·Pₓ + a·Pᵧ;
+of three reals one lies between the other two, and that point lies between the other two. -/
+
+/-- The coordinate along the perpendicular bisector of XY. -/
+def lam (X Y P : E2) : ℝ := -(Y.y - X.y) * P.x + (Y.x - X.x) * P.y
+
+theorem euc_bet_line (a b : ℝ) (hm : 0 < a^2 + b^2) (P Q R : E2)
+    (hQ : a * (Q.x - P.x) + b * (Q.y - P.y) = 0) (hR : a * (R.x - P.x) + b * (R.y - P.y) = 0)
+    (hbtw : (-b * P.x + a * P.y ≤ -b * Q.x + a * Q.y ∧ -b * Q.x + a * Q.y ≤ -b * R.x + a * R.y) ∨
+      (-b * R.x + a * R.y ≤ -b * Q.x + a * Q.y ∧ -b * Q.x + a * Q.y ≤ -b * P.x + a * P.y)) :
+    euclid.Bet P Q R := by
+  obtain ⟨lP, hlP⟩ : ∃ l : ℝ, l = -b * P.x + a * P.y := ⟨_, rfl⟩
+  obtain ⟨lQ, hlQ⟩ : ∃ l : ℝ, l = -b * Q.x + a * Q.y := ⟨_, rfl⟩
+  obtain ⟨lR, hlR⟩ : ∃ l : ℝ, l = -b * R.x + a * R.y := ⟨_, rfl⟩
+  rw [← hlP, ← hlQ, ← hlR] at hbtw
+  have fQx : (a^2 + b^2) * (Q.x - P.x) = -b * (lQ - lP) := by
+    linear_combination a * hQ + b * hlQ - b * hlP
+  have fQy : (a^2 + b^2) * (Q.y - P.y) = a * (lQ - lP) := by
+    linear_combination b * hQ - a * hlQ + a * hlP
+  have fRx : (a^2 + b^2) * (R.x - P.x) = -b * (lR - lP) := by
+    linear_combination a * hR + b * hlR - b * hlP
+  have fRy : (a^2 + b^2) * (R.y - P.y) = a * (lR - lP) := by
+    linear_combination b * hR - a * hlR + a * hlP
+  obtain ⟨t, ht0, ht1, ht⟩ : ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ t * (lR - lP) = lQ - lP := by
+    rcases eq_or_ne lP lR with h | h
+    · refine ⟨0, le_refl 0, zero_le_one, ?_⟩
+      rcases hbtw with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> linarith
+    · rcases hbtw with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · have hd : 0 < lR - lP := lt_of_le_of_ne (by linarith) (fun e => h (by linarith))
+        have he : (lQ - lP) * (lR - lP)⁻¹ * (lR - lP) = lQ - lP := by
+          linear_combination (lQ - lP) * inv_mul_cancel₀ hd.ne'
+        refine ⟨(lQ - lP) * (lR - lP)⁻¹, mul_nonneg (by linarith) (inv_nonneg.mpr hd.le), ?_, he⟩
+        exact le_of_mul_le_mul_right (by rw [he, one_mul]; linarith) hd
+      · have hd : 0 < lP - lR := lt_of_le_of_ne (by linarith) (fun e => h (by linarith))
+        have he : (lP - lQ) * (lP - lR)⁻¹ * (lP - lR) = lP - lQ := by
+          linear_combination (lP - lQ) * inv_mul_cancel₀ hd.ne'
+        refine ⟨(lP - lQ) * (lP - lR)⁻¹, mul_nonneg (by linarith) (inv_nonneg.mpr hd.le), ?_, ?_⟩
+        · exact le_of_mul_le_mul_right (by rw [he, one_mul]; linarith) hd
+        · linear_combination -he
+  show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ Q.x = P.x + t * (R.x - P.x) ∧ Q.y = P.y + t * (R.y - P.y)
+  refine ⟨t, ht0, ht1, ?_, ?_⟩
+  · apply mul_left_cancel₀ hm.ne'
+    linear_combination fQx - t * fRx + b * ht
+  · apply mul_left_cancel₀ hm.ne'
+    linear_combination fQy - t * fRy - a * ht
+
+theorem euc_bet_of_eqd (X Y : E2) (hXY : X ≠ Y) (P Q R : E2) (hP : d2 P X = d2 P Y)
+    (hQ : d2 Q X = d2 Q Y) (hR : d2 R X = d2 R Y)
+    (hbtw : (lam X Y P ≤ lam X Y Q ∧ lam X Y Q ≤ lam X Y R) ∨
+      (lam X Y R ≤ lam X Y Q ∧ lam X Y Q ≤ lam X Y P)) :
+    euclid.Bet P Q R := by
+  have hm : 0 < (Y.x - X.x)^2 + (Y.y - X.y)^2 := by
+    have h1 := d2_pos X Y hXY
+    have h2 : d2 X Y = (Y.x - X.x)^2 + (Y.y - X.y)^2 := by simp only [d2]; ring
+    linarith
+  simp only [d2] at hP hQ hR
+  exact euc_bet_line (Y.x - X.x) (Y.y - X.y) hm P Q R
+    (by linear_combination (hQ - hP) / 2) (by linear_combination (hR - hP) / 2) hbtw
+
+theorem euclid_a9 : euclid.A9 := by
+  intro A B C X Y hXY hA hB hC
+  have hA : d2 A X = d2 A Y := hA
+  have hB : d2 B X = d2 B Y := hB
+  have hC : d2 C X = d2 C Y := hC
+  rcases le_total (lam X Y A) (lam X Y B) with h1 | h1 <;>
+  rcases le_total (lam X Y B) (lam X Y C) with h2 | h2 <;>
+  rcases le_total (lam X Y A) (lam X Y C) with h3 | h3 <;>
+  first
+  | exact Or.inl (euc_bet_of_eqd X Y hXY A B C hA hB hC
+      (by first | exact Or.inl ⟨by linarith, by linarith⟩ | exact Or.inr ⟨by linarith, by linarith⟩))
+  | exact Or.inr (Or.inl (euc_bet_of_eqd X Y hXY B C A hB hC hA
+      (by first | exact Or.inl ⟨by linarith, by linarith⟩ | exact Or.inr ⟨by linarith, by linarith⟩)))
+  | exact Or.inr (Or.inr (euc_bet_of_eqd X Y hXY C A B hC hA hB
+      (by first | exact Or.inl ⟨by linarith, by linarith⟩ | exact Or.inr ⟨by linarith, by linarith⟩)))
 
 /-! ## Model 2: the hyperboloid model of S -/
 
@@ -581,6 +659,131 @@ theorem hyper_a5 : hyper.A5 := by
   rw [← hss, ← huu] at k'
   apply mul_left_cancel₀ hupos.ne'
   linear_combination e4 - s * e3 - k + k'
+
+/-! ### A9 in the hyperboloid (upper dimension)
+
+⟨P, X⟩ = ⟨P, Y⟩ is linear in P: A, B, C lie in one plane through the origin, so det(A, B, C) = 0.
+If A ≠ C, then w = A × C ≠ 0 (its Minkowski square is ⟨A, C⟩² − 1 > 0), and
+|w|² B = S·A + U·C with S = (B × C)·w, U = (A × B)·w. Write B = sA + uC. If s, u ≥ 0, B is
+between A and C; if s < 0 then u > 0 (B is on the upper sheet) and C is between B and A; if
+u < 0 then s > 0 and A is between C and B. -/
+
+theorem hyper_a9 : hyper.A9 := by
+  intro A B C X Y hXY hA hB hC
+  have hA : mf A.1 X.1 = mf A.1 Y.1 := hA
+  have hB : mf B.1 X.1 = mf B.1 Y.1 := hB
+  have hC : mf C.1 X.1 = mf C.1 Y.1 := hC
+  by_cases hAC : A = C
+  · rw [hAC]; right; left
+    show ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ C.1.t = s * B.1.t + u * C.1.t ∧
+      C.1.x = s * B.1.x + u * C.1.x ∧ C.1.y = s * B.1.y + u * C.1.y
+    exact ⟨0, 1, le_refl 0, zero_le_one, by ring, by ring, by ring⟩
+  have hγ : 1 < -mf A.1 C.1 :=
+    lt_of_le_of_ne (one_le_neg_mf A C) (fun h => hAC (eq_of_mf A C (by linarith)))
+  have hAA := A.2.1
+  have hCC := C.2.1
+  have hAt := A.2.2
+  have hBt := B.2.2
+  have hCt := C.2.2
+  simp only [mf] at hA hB hC hγ hAA hCC
+  -- the three points are linearly dependent
+  obtain ⟨D, hDdef⟩ : ∃ D : ℝ, D = A.1.t*B.1.x*C.1.y - A.1.t*B.1.y*C.1.x - A.1.x*B.1.t*C.1.y
+      + A.1.x*B.1.y*C.1.t + A.1.y*B.1.t*C.1.x - A.1.y*B.1.x*C.1.t := ⟨_, rfl⟩
+  have hD0 : D = 0 := by
+    by_contra hD
+    have e0 : D * (-(X.1.t - Y.1.t)) = 0 := by
+      linear_combination (B.1.x*C.1.y - B.1.y*C.1.x) * hA + (-A.1.x*C.1.y + A.1.y*C.1.x) * hB
+        + (A.1.x*B.1.y - A.1.y*B.1.x) * hC + (-X.1.t + Y.1.t) * hDdef
+    have e1 : D * (X.1.x - Y.1.x) = 0 := by
+      linear_combination (-B.1.t*C.1.y + B.1.y*C.1.t) * hA + (A.1.t*C.1.y - A.1.y*C.1.t) * hB
+        + (-A.1.t*B.1.y + A.1.y*B.1.t) * hC + (X.1.x - Y.1.x) * hDdef
+    have e2 : D * (X.1.y - Y.1.y) = 0 := by
+      linear_combination (B.1.t*C.1.x - B.1.x*C.1.t) * hA + (-A.1.t*C.1.x + A.1.x*C.1.t) * hB
+        + (A.1.t*B.1.x - A.1.x*B.1.t) * hC + (X.1.y - Y.1.y) * hDdef
+    have f0 := (mul_eq_zero.mp e0).resolve_left hD
+    have f1 := (mul_eq_zero.mp e1).resolve_left hD
+    have f2 := (mul_eq_zero.mp e2).resolve_left hD
+    exact hXY (Subtype.ext (P3.ext (by linarith) (by linarith) (by linarith)))
+  -- w = A × C is nonzero
+  obtain ⟨w0, w1, w2, hw0, hw1, hw2⟩ : ∃ w0 w1 w2 : ℝ, w0 = A.1.x*C.1.y - A.1.y*C.1.x ∧
+      w1 = -(A.1.t*C.1.y) + A.1.y*C.1.t ∧ w2 = A.1.t*C.1.x - A.1.x*C.1.t :=
+    ⟨_, _, _, rfl, rfl, rfl⟩
+  have hww : -w0^2 + w1^2 + w2^2 = (-(A.1.t*C.1.t) + A.1.x*C.1.x + A.1.y*C.1.y)^2 - 1 := by
+    linear_combination -(w0 + (A.1.x*C.1.y - A.1.y*C.1.x)) * hw0
+      + (w1 + (-(A.1.t*C.1.y) + A.1.y*C.1.t)) * hw1 + (w2 + (A.1.t*C.1.x - A.1.x*C.1.t)) * hw2
+      - (-(C.1.t*C.1.t) + C.1.x*C.1.x + C.1.y*C.1.y) * hAA + hCC
+  have hpos : 0 < (-(A.1.t*C.1.t) + A.1.x*C.1.x + A.1.y*C.1.y)^2 - 1 := by nlinarith
+  have hW : 0 < w0^2 + w1^2 + w2^2 := by
+    nlinarith [sq_nonneg w0, sq_nonneg w1, sq_nonneg w2]
+  -- B in the span of A and C
+  obtain ⟨S, hS⟩ : ∃ S : ℝ, S = (B.1.x*C.1.y - B.1.y*C.1.x) * w0
+      + (-(B.1.t*C.1.y) + B.1.y*C.1.t) * w1 + (B.1.t*C.1.x - B.1.x*C.1.t) * w2 := ⟨_, rfl⟩
+  obtain ⟨U, hU⟩ : ∃ U : ℝ, U = (A.1.x*B.1.y - A.1.y*B.1.x) * w0
+      + (-(A.1.t*B.1.y) + A.1.y*B.1.t) * w1 + (A.1.t*B.1.x - A.1.x*B.1.t) * w2 := ⟨_, rfl⟩
+  have r0 : (w0^2 + w1^2 + w2^2) * B.1.t = S * A.1.t + U * C.1.t := by
+    linear_combination (-A.1.t) * hS + (-C.1.t) * hU
+      + (-A.1.t*B.1.x*C.1.y + A.1.t*B.1.y*C.1.x + A.1.x*B.1.t*C.1.y - A.1.x*B.1.y*C.1.t
+        - A.1.y*B.1.t*C.1.x + A.1.y*B.1.x*C.1.t + B.1.t*w0) * hw0
+      + (B.1.t*w1) * hw1 + (B.1.t*w2) * hw2
+      + (-A.1.x*C.1.y + A.1.y*C.1.x) * hD0 - (-A.1.x*C.1.y + A.1.y*C.1.x) * hDdef
+  have r1 : (w0^2 + w1^2 + w2^2) * B.1.x = S * A.1.x + U * C.1.x := by
+    linear_combination (-A.1.x) * hS + (-C.1.x) * hU + (B.1.x*w0) * hw0
+      + (-A.1.t*B.1.x*C.1.y + A.1.t*B.1.y*C.1.x + A.1.x*B.1.t*C.1.y - A.1.x*B.1.y*C.1.t
+        - A.1.y*B.1.t*C.1.x + A.1.y*B.1.x*C.1.t + B.1.x*w1) * hw1
+      + (B.1.x*w2) * hw2
+      + (A.1.t*C.1.y - A.1.y*C.1.t) * hD0 - (A.1.t*C.1.y - A.1.y*C.1.t) * hDdef
+  have r2 : (w0^2 + w1^2 + w2^2) * B.1.y = S * A.1.y + U * C.1.y := by
+    linear_combination (-A.1.y) * hS + (-C.1.y) * hU + (B.1.y*w0) * hw0 + (B.1.y*w1) * hw1
+      + (-A.1.t*B.1.x*C.1.y + A.1.t*B.1.y*C.1.x + A.1.x*B.1.t*C.1.y - A.1.x*B.1.y*C.1.t
+        - A.1.y*B.1.t*C.1.x + A.1.y*B.1.x*C.1.t + B.1.y*w2) * hw2
+      + (-A.1.t*C.1.x + A.1.x*C.1.t) * hD0 - (-A.1.t*C.1.x + A.1.x*C.1.t) * hDdef
+  have hWi : (w0^2 + w1^2 + w2^2) * (w0^2 + w1^2 + w2^2)⁻¹ = 1 := mul_inv_cancel₀ hW.ne'
+  obtain ⟨s, u, bt, bx, bY⟩ : ∃ s u : ℝ, B.1.t = s * A.1.t + u * C.1.t ∧
+      B.1.x = s * A.1.x + u * C.1.x ∧ B.1.y = s * A.1.y + u * C.1.y :=
+    ⟨S * (w0^2 + w1^2 + w2^2)⁻¹, U * (w0^2 + w1^2 + w2^2)⁻¹,
+      by linear_combination (-B.1.t) * hWi + (w0^2 + w1^2 + w2^2)⁻¹ * r0,
+      by linear_combination (-B.1.x) * hWi + (w0^2 + w1^2 + w2^2)⁻¹ * r1,
+      by linear_combination (-B.1.y) * hWi + (w0^2 + w1^2 + w2^2)⁻¹ * r2⟩
+  -- the sign cases
+  by_cases hs : 0 ≤ s
+  · by_cases hu : 0 ≤ u
+    · left
+      show ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ B.1.t = s * A.1.t + u * C.1.t ∧
+        B.1.x = s * A.1.x + u * C.1.x ∧ B.1.y = s * A.1.y + u * C.1.y
+      exact ⟨s, u, hs, hu, bt, bx, bY⟩
+    · push Not at hu
+      have hs' : 0 < s := by
+        by_contra h
+        push Not at h
+        have hs0 : s = 0 := le_antisymm h hs
+        have := mul_neg_of_neg_of_pos hu hCt
+        rw [hs0] at bt
+        linarith
+      have hsi : s * s⁻¹ = 1 := mul_inv_cancel₀ hs'.ne'
+      right; right
+      show ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ A.1.t = s * C.1.t + u * B.1.t ∧
+        A.1.x = s * C.1.x + u * B.1.x ∧ A.1.y = s * C.1.y + u * B.1.y
+      refine ⟨-u * s⁻¹, s⁻¹, mul_nonneg (by linarith) (inv_nonneg.mpr hs'.le),
+        inv_nonneg.mpr hs'.le, ?_, ?_, ?_⟩
+      · linear_combination (-A.1.t) * hsi - s⁻¹ * bt
+      · linear_combination (-A.1.x) * hsi - s⁻¹ * bx
+      · linear_combination (-A.1.y) * hsi - s⁻¹ * bY
+  · push Not at hs
+    have hu' : 0 < u := by
+      by_contra h
+      push Not at h
+      have h1 := mul_neg_of_neg_of_pos hs hAt
+      have h2 := mul_le_mul_of_nonneg_right h hCt.le
+      linarith
+    have hui : u * u⁻¹ = 1 := mul_inv_cancel₀ hu'.ne'
+    right; left
+    show ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ C.1.t = s * B.1.t + u * A.1.t ∧
+      C.1.x = s * B.1.x + u * A.1.x ∧ C.1.y = s * B.1.y + u * A.1.y
+    refine ⟨u⁻¹, -s * u⁻¹, inv_nonneg.mpr hu'.le,
+      mul_nonneg (by linarith) (inv_nonneg.mpr hu'.le), ?_, ?_, ?_⟩
+    · linear_combination (-C.1.t) * hui - u⁻¹ * bt
+    · linear_combination (-C.1.x) * hui - u⁻¹ * bx
+    · linear_combination (-C.1.y) * hui - u⁻¹ * bY
 
 /-! ## What the models give so far
 
