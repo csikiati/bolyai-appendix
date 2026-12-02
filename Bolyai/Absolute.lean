@@ -35,12 +35,12 @@ Each axiom is a separate `Prop`, so a theorem can assume exactly the axioms it u
   AC (B a non-negative combination of A and C), Cong by the Minkowski form
   (cosh d = −⟨a, b⟩, so ⟨a, b⟩ = ⟨c, d⟩ iff d(a, b) = d(c, d)).
 
-Proved so far in BOTH models: A1–A9. Still to do: A11 — and
-A10 in `euclid`, ¬A10 in `hyper`. When those are done, the hyperboloid is a model of
-absolute geometry in which Axiom XI fails: Bolyai's last sentence ("impossibilitatem …
+Proved so far: A1–A9 in BOTH models; A10 in `euclid`, ¬A10 in `hyper` (`hyper_not_a10`, an
+explicit configuration). Still to do: A11 in both. When that is done, the hyperboloid is a model
+of absolute geometry in which Axiom XI fails: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved; A1–A9 hold in both models.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-02) — all theorems proved; A1–A9 in both models, A10 in euclid, ¬A10 in hyper.
 -/
 
 namespace Bolyai.Absolute
@@ -408,6 +408,37 @@ theorem euclid_a7 : euclid.A7 := by
         by linear_combination hyy - (C.y - B.y) * hq⟩
     · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ Y.x = Y.x + t * (A.x - Y.x) ∧ Y.y = Y.y + t * (A.y - Y.y)
       exact ⟨0, le_refl 0, zero_le_one, by ring, by ring⟩
+
+/-! ### A10 in ℝ² (Euclid's axiom)
+
+D = A + p(T − A) with p > 0 (A ≠ D), D = B + q(C − B). Stretch from A by 1/p:
+X = A + (B − A)/p, Y = A + (C − A)/p. Then B is on AX, C on AY, and T = X + q(Y − X). -/
+
+theorem euclid_a10 : euclid.A10 := by
+  intro A B C D T hADT hBDC hAD
+  obtain ⟨p, hp0, hp1, hdx, hdy⟩ := hADT
+  obtain ⟨q, hq0, hq1, hdx', hdy'⟩ := hBDC
+  have hp : 0 < p := by
+    rcases hp0.lt_or_eq with h | h
+    · exact h
+    · rw [← h] at hdx hdy
+      exact absurd (E2.ext (by linarith) (by linarith)) hAD
+  have hpi : p * p⁻¹ = 1 := mul_inv_cancel₀ hp.ne'
+  obtain ⟨X, hXx, hXy⟩ : ∃ X : E2, X.x = A.x + p⁻¹ * (B.x - A.x) ∧ X.y = A.y + p⁻¹ * (B.y - A.y) :=
+    ⟨⟨_, _⟩, rfl, rfl⟩
+  obtain ⟨Y, hYx, hYy⟩ : ∃ Y : E2, Y.x = A.x + p⁻¹ * (C.x - A.x) ∧ Y.y = A.y + p⁻¹ * (C.y - A.y) :=
+    ⟨⟨_, _⟩, rfl, rfl⟩
+  refine ⟨X, Y, ?_, ?_, ?_⟩
+  · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ B.x = A.x + t * (X.x - A.x) ∧ B.y = A.y + t * (X.y - A.y)
+    exact ⟨p, hp0, hp1, by linear_combination -(B.x - A.x) * hpi - p * hXx,
+      by linear_combination -(B.y - A.y) * hpi - p * hXy⟩
+  · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ C.x = A.x + t * (Y.x - A.x) ∧ C.y = A.y + t * (Y.y - A.y)
+    exact ⟨p, hp0, hp1, by linear_combination -(C.x - A.x) * hpi - p * hYx,
+      by linear_combination -(C.y - A.y) * hpi - p * hYy⟩
+  · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ T.x = X.x + t * (Y.x - X.x) ∧ T.y = X.y + t * (Y.y - X.y)
+    exact ⟨q, hq0, hq1,
+      by linear_combination -(1 - q) * hXx - q * hYx - (T.x - A.x) * hpi - p⁻¹ * hdx + p⁻¹ * hdx',
+      by linear_combination -(1 - q) * hXy - q * hYy - (T.y - A.y) * hpi - p⁻¹ * hdy + p⁻¹ * hdy'⟩
 
 /-! ## Model 2: the hyperboloid model of S -/
 
@@ -889,6 +920,68 @@ theorem hyper_a7 : hyper.A7 := by
     · show ∃ s u : ℝ, 0 ≤ s ∧ 0 ≤ u ∧ Y.1.t = s * Y.1.t + u * A.1.t ∧
         Y.1.x = s * Y.1.x + u * A.1.x ∧ Y.1.y = s * Y.1.y + u * A.1.y
       exact ⟨1, 0, zero_le_one, le_refl 0, by ring, by ring, by ring⟩
+
+/-! ### ¬A10 in the hyperboloid: Euclid's axiom fails
+
+A right angle at A = (1, 0, 0) with arms along the x- and y-axes. D = (19/17, 6/17, 6/17) lies
+between B = (17/15, 8/15, 0) and C = (25/7, 0, 24/7), and between A and T = (3, 2, 2). But no
+segment XY with X on the x-arm and Y on the y-arm passes through T: such X, Y have y = 0,
+x ≤ t and x = 0, y ≤ t respectively, so every point of XY has x + y ≤ t, while T has
+2 + 2 > 3. (In the Klein picture T lies beyond the line joining the two ends at infinity of
+the arms — Bolyai's figure of the angle whose arms are both parallel to one line.) -/
+
+noncomputable def pa : HPt := ⟨⟨1, 0, 0⟩, by norm_num [mf], by norm_num⟩
+noncomputable def pb : HPt := ⟨⟨17/15, 8/15, 0⟩, by norm_num [mf], by norm_num⟩
+noncomputable def pc : HPt := ⟨⟨25/7, 0, 24/7⟩, by norm_num [mf], by norm_num⟩
+noncomputable def pd : HPt := ⟨⟨19/17, 6/17, 6/17⟩, by norm_num [mf], by norm_num⟩
+noncomputable def pt : HPt := ⟨⟨3, 2, 2⟩, by norm_num [mf], by norm_num⟩
+
+theorem hyper_not_a10 : ¬ hyper.A10 := by
+  intro h
+  have hADT : hyper.Bet pa pd pt := by
+    simp only [hyper]
+    refine ⟨10/17, 3/17, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [pa, pd, pt]
+  have hBDC : hyper.Bet pb pd pc := by
+    simp only [hyper]
+    refine ⟨45/68, 7/68, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [pb, pd, pc]
+  have hAD : pa ≠ pd := by
+    intro e
+    have := congrArg (fun p : HPt => p.1.t) e
+    norm_num [pa, pd] at this
+  obtain ⟨X, Y, hX, hY, hXTY⟩ := h pa pb pc pd pt hADT hBDC hAD
+  obtain ⟨s1, u1, hs1, hu1, -, b_x, b_y⟩ := hX
+  obtain ⟨s2, u2, hs2, hu2, -, c_x, c_y⟩ := hY
+  obtain ⟨s3, u3, hs3, hu3, t_t, t_x, t_y⟩ := hXTY
+  simp only [pa, pb, pc, pt] at b_x b_y c_x c_y t_t t_x t_y
+  -- X is on the x-arm, Y on the y-arm
+  have hu1p : 0 < u1 := by
+    rcases hu1.lt_or_eq with h1 | h1
+    · exact h1
+    · rw [← h1] at b_x; linarith
+  have hu2p : 0 < u2 := by
+    rcases hu2.lt_or_eq with h1 | h1
+    · exact h1
+    · rw [← h1] at c_y; linarith
+  have hXy : X.1.y = 0 := by
+    have : u1 * X.1.y = 0 := by linarith
+    exact (mul_eq_zero.mp this).resolve_left hu1p.ne'
+  have hYx : Y.1.x = 0 := by
+    have : u2 * Y.1.x = 0 := by linarith
+    exact (mul_eq_zero.mp this).resolve_left hu2p.ne'
+  have hXs := X.2.1
+  have hYs := Y.2.1
+  have hXt := X.2.2
+  have hYt := Y.2.2
+  simp only [mf] at hXs hYs
+  rw [hXy] at hXs
+  rw [hYx] at hYs
+  have hXle : X.1.x ≤ X.1.t := by nlinarith
+  have hYle : Y.1.y ≤ Y.1.t := by nlinarith
+  rw [hXy] at t_y
+  rw [hYx] at t_x
+  have k1 := mul_le_mul_of_nonneg_left hXle hs3
+  have k2 := mul_le_mul_of_nonneg_left hYle hu3
+  linarith
 
 /-! ## What the models give so far
 
