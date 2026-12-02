@@ -121,7 +121,7 @@ OWN = {
  42: [("V.1","stated","Δabc = mp, Δdef = np"),
       ("V.2","implicit","Ad casum incommensurabilitatis … extendi facile patet"),
       ("AN","stated","excessus … = z p² / 4π² (sphere)")],
- 43: [("¬IV","stated","area Δli rectilinei in S"),
+ 43: [("¬IV","stated","area Δli rectilinei in S — MACHINE-CHECKED in the hyperboloid model: Bolyai/Sec43Area.lean proves area = defect for right triangles (i = 1), the circle area of §32.IV, and that the disc of radius 2·log((1+√5)/2) and Bolyai's figure of eight triangles (R, ½R, ¼R) both have area π"),
       ("AN","stated","limes absolutus areae triangulorum … = πi²"),
       ("NT","stated","numerus primus formae 2^m + 1 … per theoriam polygonorum ill. GAUSS")],
 }

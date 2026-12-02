@@ -50,6 +50,9 @@ and routes that avoid a chosen axiom.
   Euclidean plane is now machine-checked in the hyperboloid model (below).
 * **One unstated case**: §25 (the absolute sine law) uses §18, an S-only result, for the
   Euclidean case too. In Σ the step is trivial — and this is now machine-checked (below).
+* **Squaring the circle, machine-checked**: in S (i = 1) Bolyai's figure of eight triangles with
+  angles R, ½R, ¼R has area π, and so has the disc of radius 2·log((1+√5)/2) — the golden ratio
+  appears as the radius of the circle that can be squared.
 * **No hidden links**: every "per praec.", "pari ratione", "eodem modo" in the text points
   inside its own section. The only reference outside the Appendix is §39's
   "uti apud Euclidem".
@@ -71,11 +74,12 @@ Errata missed are marked as well, for example:
 | [`Bolyai/Sec21Horosphere.lean`](Bolyai/Sec21Horosphere.lean) | §21 in the hyperboloid model of S: the F-surface (horosphere), with coordinates (p, q), is the Euclidean plane — chord = Euclidean distance, 2·sinh(d/2) = ρ, induced metric dp² + dq² |
 | [`Bolyai/Sec29Parallel.lean`](Bolyai/Sec29Parallel.lean) | §29, the angle of parallelism, in the hyperboloid model: with a right angle at a, ab = y and bn ||| am, the angle u at b satisfies cot(u/2) = e^y — Bolyai's Y = cot ½u (i = 1) |
 | [`Bolyai/Sec31RightTriangle.lean`](Bolyai/Sec31RightTriangle.lean) | §31, right triangles in S: I. sin α · sinh c = sinh a, II. cos α = cosh a · sin β, III. cosh c = cosh a · cosh b (hyperbolic Pythagoras), and cot α · cot β = cosh c (i = 1) |
+| [`Bolyai/Sec43Area.lean`](Bolyai/Sec43Area.lean) | §43 and §32.IV: area element sinh t dt dθ; circle area π(e^x − 2 + e^(−x)); a right triangle's area equals its defect π − (angle sum); squaring the circle — eight triangles with angles R, ½R, ¼R and the disc of radius 2·log((1+√5)/2) both have area π (i = 1) |
 | [`Bolyai/Sec25Sigma.lean`](Bolyai/Sec25Sigma.lean) | The Euclidean case of §25 that Bolyai leaves unstated: the F-surface through c meets the parallels at a and b themselves, and §25 reduces to the ordinary sine law |
 | [`Bolyai/Sec30Limit.lean`](Bolyai/Sec30Limit.lean) | The limit of §30, 2y·I^(y/i)/(I^(2y/i) − 1) → i/log I, and Bolyai's conclusion I = e |
 | [`Bolyai/Sec32Solid.lean`](Bolyai/Sec32Solid.lean) | The solid of §32.III is ⅛pi[e^(2q/i) − e^(−2q/i)] + ½pq; the printed ½ is wrong |
 
-§21, §29 and §31 are checked in the hyperboloid model of S (hyperbolic space as the sheet ⟨v, v⟩ = −1
+§21, §29, §31 and §43 are checked in the hyperboloid model of S (hyperbolic space as the sheet ⟨v, v⟩ = −1
 of Minkowski space): they show the results are true in S, not Bolyai's synthetic derivation.
 
 Every push re-checks all proofs on GitHub (see the *Actions* tab).

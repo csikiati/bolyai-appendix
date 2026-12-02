@@ -4,3 +4,4 @@ import Bolyai.Sec29Parallel
 import Bolyai.Sec30Limit
 import Bolyai.Sec31RightTriangle
 import Bolyai.Sec32Solid
+import Bolyai.Sec43Area
