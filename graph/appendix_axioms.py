@@ -90,7 +90,7 @@ OWN = {
       ("AN","stated","Quovis laterum … ad limitem o tendente … ○ab — circumference as limit of polygons"),
       ("V.1","implicit","Remoto ac a bd in infinitum")],
  28: [("AN","stated","X = sin u : sin v")],
- 29: [("¬IV","stated","erit in S, Y = cot ½u"),
+ 29: [("¬IV","stated","erit in S, Y = cot ½u — MACHINE-CHECKED in the hyperboloid model: Bolyai/Sec29Parallel.lean proves cot(u/2) = e^y (i = 1)"),
       ("AN","stated","Y = cot ½u")],
  30: [("¬IV","stated","resolutionem problematis Trigonometriae planae in S"),
       ("AN","stated","limitem esse i / log nat I … I = e = 2,7182818…"),
