@@ -2322,7 +2322,7 @@
     {
      "g": "I.p",
      "how": "stated",
-     "ev": "Si rectam am non secet plani ejusdem recta bn — MACHINE-CHECKED (the definition): Bolyai/Absolute.lean states it from Tarski's axioms as BolyaiPar and proves bolyai_par_os — a parallel ray bn makes a proper angle abn and runs on am's side of ab (A1–A8, no continuity, no parallel axiom); the existence step (V.2) is not yet checked"
+     "ev": "Si rectam am non secet plani ejusdem recta bn — MACHINE-CHECKED (the definition): Bolyai/Absolute.lean states it from Tarski's axioms as BolyaiPar and proves bolyai_par_os — a parallel ray bn makes a proper angle abn and runs on am's side of ab (A1–A8, no continuity, no parallel axiom); it also proves uniqueness (bolyai_par_unique, A1–A9) and existence (bolyai_par_exists) of the parallel"
     },
     {
      "g": "II",
@@ -2332,7 +2332,7 @@
     {
      "g": "V.2",
      "how": "stated",
-     "ev": "bc circa b mota, donec … primo non secat am (Errata) — first non-cutting position"
+     "ev": "bc circa b mota, donec … primo non secat am (Errata) — first non-cutting position — MACHINE-CHECKED: Bolyai/Absolute.lean proves the existence of the parallel (bolyai_par_exists) from Tarski's Dedekind axiom A11, as the cut on a crossbar between the meeting and the non-meeting rays"
     },
     {
      "g": "V.1",
@@ -2344,14 +2344,14 @@
     {
      "g": "II",
      "how": "stated",
-     "ev": "bd secat am … adeoque et cd secat am"
+     "ev": "bd secat am … adeoque et cd secat am — MACHINE-CHECKED for c on bn (bolyai_2a, A1–A8: the 'adeoque' is inner Pasch plus outer Pasch twice); the case c behind b, which uses the parallel bq, is not yet formalized"
     }
    ],
    "3": [
     {
      "g": "II",
      "how": "stated",
-     "ev": "punctum d commune haberent … (contra hyp.)"
+     "ev": "punctum d commune haberent … (contra hyp.) — MACHINE-CHECKED: bolyai_3 (A1–A9), via §2 and the uniqueness of the parallel"
     }
    ],
    "4": [
