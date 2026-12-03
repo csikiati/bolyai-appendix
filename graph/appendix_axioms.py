@@ -45,7 +45,7 @@ OWN = {
  7: [("I.s","stated","sunt vero am, bn, cp aut in plano, aut non"),
      ("II","stated","intra duas reliquas — MACHINE-CHECKED for the plane: Bolyai/Absolute.lean proves that one of three parallels lies between the other two (inside bolyai_7, from the symmetry bolyai_par_symm), and §7 in the plane (bolyai_7: bn ∥ am, cp ∥ am ⇒ bn ∥ cp; bolyai_7_mid when am is in the middle) — A1–A9, A11 and AngleCont; the case in space is outside the planar axioms"),
      ("V.2","stated","Moto itaque bcd circa bc, donec ipsam am prima vice deserat")],
- 8: [("III","stated","cum mabn ≡ macp")],
+ 8: [("III","stated","cum mabn ≡ macp — MACHINE-CHECKED: Bolyai/Absolute.lean proves §8 (bolyai_8: if bn ∥ cq with cbn ≡ bcq, the perpendicular am at the midpoint a of bc is parallel to bn); every point of am is equidistant from b and c (isosceles), A1–A9 with no continuity")],
  9: [("I.s","stated","sectio … abf et amp — a plane theorem proved through space"),
      ("MOT","stated","abf in abm ponatur (a et b manentibus)"),
      ("II","stated","af intra bn terminari")],

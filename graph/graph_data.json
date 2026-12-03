@@ -2406,7 +2406,7 @@
     {
      "g": "III",
      "how": "stated",
-     "ev": "cum mabn ≡ macp"
+     "ev": "cum mabn ≡ macp — MACHINE-CHECKED: Bolyai/Absolute.lean proves §8 (bolyai_8: if bn ∥ cq with cbn ≡ bcq, the perpendicular am at the midpoint a of bc is parallel to bn); every point of am is equidistant from b and c (isosceles), A1–A9 with no continuity"
     }
    ],
    "9": [
