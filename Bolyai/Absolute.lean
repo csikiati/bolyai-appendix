@@ -672,6 +672,97 @@ theorem l6_21 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : 
   have kC : G.Col X Y C := col3 h1 h2 h3 h4 h5 h6 h7 h8 hCD hX2 hY2 (Or.inr (Or.inl (bet_trivial h3 h4 D C)))
   exact hnc (col3 h1 h2 h3 h4 h5 h6 h7 h8 hXY kA kB kC)
 
+/-! ### SST chapter 7: midpoints and point reflection -/
+
+/-- `Midpoint M A B`: M is between A and B, equally far from both. -/
+abbrev Midpoint (G : Tarski P) (M A B : P) : Prop := G.Bet A M B ∧ G.Cong A M M B
+
+/-- Satz 7.2: the midpoint relation is symmetric in the endpoints.  Footprint: A1–A4, A6, A7. -/
+theorem midpoint_symm (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7)
+    {M A B : P} (h : G.Midpoint M A B) : G.Midpoint M B A :=
+  ⟨bet_symm h3 h4 h6 h7 h.1, cong_comm h1 h2 (cong_symm h1 h2 h.2)⟩
+
+/-- Satz 7.3: M is the midpoint of AA only if M = A.  Footprint: A6. -/
+theorem midpoint_self (h6 : G.A6) {M A : P} (h : G.Midpoint M A A) : M = A :=
+  (h6 A M h.1).symm
+
+/-- Satz 7.4 (existence): every point A has a mirror image in M.  Footprint: A1, A2, A4. -/
+theorem reflect_exists (h1 : G.A1) (h2 : G.A2) (h4 : G.A4) (M A : P) :
+    ∃ A', G.Midpoint M A A' := by
+  obtain ⟨E, hE, eE⟩ := h4 A M A M
+  exact ⟨E, hE, cong_symm h1 h2 eE⟩
+
+/-- Satz 7.4 (uniqueness): the mirror image of A in M is unique.  Footprint: A1, A2, A3, A5. -/
+theorem reflect_unique (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h5 : G.A5) {M A B B' : P}
+    (h : G.Midpoint M A B) (h' : G.Midpoint M A B') : B = B' := by
+  by_cases hAM : A = M
+  · rw [hAM] at h h'
+    exact (eq_of_cong_null h1 h2 h3 h.2).symm.trans (eq_of_cong_null h1 h2 h3 h'.2)
+  · exact construction_unique h1 h2 h3 h5 hAM h.1 (cong_symm h1 h2 h.2) h'.1
+      (cong_symm h1 h2 h'.2)
+
+/-- **Satz 7.13**: point reflection is an isometry — if M is the midpoint of AA' and of BB',
+then AB ≡ A'B'. Proof (SST, after Gupta): extend both segments through M to X, X' and Y, Y',
+all at distance AM + BM from M; the outer five-segment axiom gives XY' … X'Y ≡ YX, and two
+inner five-segment steps bring it back to AB ≡ A'B'.  Footprint: A1–A7. -/
+theorem l7_13 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {M A A' B B' : P} (hA : G.Midpoint M A A') (hB : G.Midpoint M B B') :
+    G.Cong A B A' B' := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cs : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Z W X Y := fun h => cong_symm h1 h2 h
+  have cc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Y X W Z := fun h => cong_comm h1 h2 h
+  have clc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Y X Z W := fun h => cong_left_comm h1 h2 h
+  have crc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong X Y W Z := fun h => cong_right_comm h1 h2 h
+  have ct : ∀ {X Y Z W U V : P}, G.Cong X Y Z W → G.Cong Z W U V → G.Cong X Y U V :=
+    fun h h' => cong_trans h1 h2 h h'
+  have mA : G.Bet A' M A := bs hA.1
+  have eA : G.Cong M A M A' := clc hA.2
+  have mB : G.Bet B' M B := bs hB.1
+  have eB : G.Cong M B M B' := clc hB.2
+  by_cases hMA : M = A
+  · rw [← hMA] at hA ⊢
+    have e : M = A' := eq_of_cong_null h1 h2 h3 hA.2
+    rw [← e]
+    exact eB
+  obtain ⟨X, hX, eX⟩ := h4 A' A B M
+  obtain ⟨X', hX', eX'⟩ := h4 X A' B M
+  obtain ⟨Y, hY, eY⟩ := h4 B' B A M
+  obtain ⟨Y', hY', eY'⟩ := h4 Y B' A M
+  have bMAX : G.Bet M A X := bet_trans_right h3 h4 h6 h7 mA hX
+  have bXMA' : G.Bet X M A' := bs (bet_exch3 h1 h2 h3 h4 h5 h6 h7 mA hX)
+  have bMA'X' : G.Bet M A' X' := bet_trans_right h3 h4 h6 h7 bXMA' hX'
+  have bXMX' : G.Bet X M X' := bet_exch3 h1 h2 h3 h4 h5 h6 h7 bXMA' hX'
+  have bMBY : G.Bet M B Y := bet_trans_right h3 h4 h6 h7 mB hY
+  have bYMB' : G.Bet Y M B' := bs (bet_exch3 h1 h2 h3 h4 h5 h6 h7 mB hY)
+  have bMB'Y' : G.Bet M B' Y' := bet_trans_right h3 h4 h6 h7 bYMB' hY'
+  have bYMY' : G.Bet Y M Y' := bet_exch3 h1 h2 h3 h4 h5 h6 h7 bYMB' hY'
+  have c1 : G.Cong M X M X' := seg_add h1 h2 h3 h4 h5 bMAX bMA'X' eA (ct eX (cs eX'))
+  have c2 : G.Cong M Y M Y' := seg_add h1 h2 h3 h4 h5 bMBY bMB'Y' eB (ct eY (cs eY'))
+  have c3 : G.Cong X M M Y := seg_add h1 h2 h3 h4 h5 (bs bMAX) bMBY (cc eX) (cs eY)
+  have hXM : X ≠ M := by
+    intro e
+    rw [e] at bMAX
+    exact hMA (h6 M A bMAX)
+  have k : G.Cong X' Y' Y X :=
+    h5 X M X' Y' Y' M Y X hXM bXMX' (bs bYMY') (crc (ct c3 c2)) (ct (cs c1) (clc c3))
+      (h1 X Y') (ct (cs c2) (cs (clc c3)))
+  have k1 : G.Cong B X B' X' :=
+    ifsc h1 h2 h3 h4 h5 h6 h7 (bs bMBY) (bs bMB'Y') (cc c2) (cc eB) (crc (cs k)) c1
+  exact ifsc h1 h2 h3 h4 h5 h6 h7 (bs bMAX) (bs bMA'X') (cc c1) (cc eA) (cc k1) eB
+
+/-- Satz 7.15: point reflection preserves betweenness.  Footprint: A1–A8. -/
+theorem l7_15 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {M A B C A' B' C' : P} (hA : G.Midpoint M A A')
+    (hB : G.Midpoint M B B') (hC : G.Midpoint M C C') (h : G.Bet A B C) : G.Bet A' B' C' :=
+  bet_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 h ⟨l7_13 h1 h2 h3 h4 h5 h6 h7 hA hB, l7_13 h1 h2 h3 h4 h5 h6 h7 hA hC, l7_13 h1 h2 h3 h4 h5 h6 h7 hB hC⟩
+
+/-- Satz 7.16: point reflection preserves congruence.  Footprint: A1–A7. -/
+theorem l7_16 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {M A B C D A' B' C' D' : P} (hA : G.Midpoint M A A') (hB : G.Midpoint M B B')
+    (hC : G.Midpoint M C C') (hD : G.Midpoint M D D') (h : G.Cong A B C D) :
+    G.Cong A' B' C' D' :=
+  cong_trans h1 h2 (cong_trans h1 h2 (cong_symm h1 h2 (l7_13 h1 h2 h3 h4 h5 h6 h7 hA hB)) h) (l7_13 h1 h2 h3 h4 h5 h6 h7 hC hD)
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
