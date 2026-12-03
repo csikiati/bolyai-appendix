@@ -40,7 +40,7 @@ Proved: every absolute axiom (A1–A9, A11) in BOTH models; A10 in `euclid`, ¬A
 `axiomXI_not_provable` / `axiomXI_not_refutable`: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-03) — all theorems proved, no sorry.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-03) — all theorems proved, no sorry, no warnings.
 -/
 
 namespace Bolyai.Absolute
@@ -762,6 +762,538 @@ theorem l7_16 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : 
     (hC : G.Midpoint M C C') (hD : G.Midpoint M D D') (h : G.Cong A B C D) :
     G.Cong A' B' C' D' :=
   cong_trans h1 h2 (cong_trans h1 h2 (cong_symm h1 h2 (l7_13 h1 h2 h3 h4 h5 h6 h7 hA hB)) h) (l7_13 h1 h2 h3 h4 h5 h6 h7 hC hD)
+
+/-- Satz 4.19: if B is between A and C, a point D with AD ≡ AB and CD ≡ CB is B itself.
+Footprint: A1–A7. -/
+theorem l4_19 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C D : P} (hb : G.Bet A B C) (e1 : G.Cong A B A D) (e2 : G.Cong C B C D) :
+    B = D := by
+  by_cases hAC : A = C
+  · rw [← hAC] at hb
+    have eAB : A = B := h6 A B hb
+    rw [← eAB] at e1
+    exact eAB.symm.trans (eq_of_cong_null h1 h2 h3 e1)
+  · exact l4_18 h1 h2 h3 h4 h5 h6 h7 hAC (Or.inr (Or.inl (bet_symm h3 h4 h6 h7 hb))) e1 e2
+
+/-- Satz 7.17: a segment has at most one midpoint. Proof: reflect the second midpoint M' in the
+first; the image has the same distances from A and B as M', so by 4.19 it is M' itself.
+Footprint: A1–A7. -/
+theorem l7_17 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {M M' A B : P} (h : G.Midpoint M A B) (h' : G.Midpoint M' A B) : M = M' := by
+  obtain ⟨x, hx⟩ := reflect_exists h1 h2 h4 M M'
+  have k1 : G.Cong A M' B x := l7_13 h1 h2 h3 h4 h5 h6 h7 h hx
+  have k2 : G.Cong B M' A x := l7_13 h1 h2 h3 h4 h5 h6 h7 (midpoint_symm h1 h2 h3 h4 h6 h7 h) hx
+  have e : M' = x := l4_19 h1 h2 h3 h4 h5 h6 h7 h'.1
+    (cong_trans h1 h2 (cong_right_comm h1 h2 h'.2) k2)
+    (cong_trans h1 h2 (cong_right_comm h1 h2 (cong_comm h1 h2 (cong_symm h1 h2 h'.2))) k1)
+  rw [← e] at hx
+  exact midpoint_self h6 hx
+
+/-- Satz 7.20: on a line, a point M equidistant from A and B is their midpoint (or A = B).
+Footprint: A1–A7. -/
+theorem l7_20 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A M B : P} (hcol : G.Col A M B) (e : G.Cong M A M B) :
+    A = B ∨ G.Midpoint M A B := by
+  rcases hcol with h | h | h
+  · exact Or.inr ⟨h, cong_left_comm h1 h2 e⟩
+  · exact Or.inl (between_cong h1 h2 h3 h4 h5 h6 h7 h (cong_symm h1 h2 e)).symm
+  · exact Or.inl (between_cong h1 h2 h3 h4 h5 h6 h7 (bet_symm h3 h4 h6 h7 h) e)
+
+/-- Satz 7.25: if C is equidistant from A and B, the segment AB has a midpoint. Proof (SST):
+extend CA by AP and CB by BQ ≡ AP; then AQ ≡ BP and the crossing point R of AQ and BP is
+equidistant from A and B (it is unique by 6.21); the point X where CR meets AB is the midpoint.
+Footprint: A1–A8. -/
+theorem l7_25 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C : P} (e : G.Cong C A C B) : ∃ X, G.Midpoint X A B := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cs : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Z W X Y := fun h => cong_symm h1 h2 h
+  have cc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Y X W Z := fun h => cong_comm h1 h2 h
+  by_cases hcol : G.Col A B C
+  · rcases l7_20 h1 h2 h3 h4 h5 h6 h7 (col_rot (col_swap h3 h4 h6 h7 hcol)) e with h | h
+    · rw [h]; exact ⟨B, bet_trivial h3 h4 B B, cong_refl h1 h2 B B⟩
+    · exact ⟨C, h⟩
+  have hAB : A ≠ B := by
+    intro h; rw [h] at hcol; exact hcol (Or.inl (bet_trivial_left h3 h4 h6 h7 B C))
+  have hCA : C ≠ A := by
+    intro h; rw [h] at hcol; exact hcol (Or.inr (Or.inl (bet_trivial h3 h4 B A)))
+  obtain ⟨Pp, hP, hAP⟩ := extend_distinct h1 h2 h3 h4 h6 h7 h8 C A
+  obtain ⟨Q, hQ, eQ⟩ := h4 C B A Pp
+  have hBQ : B ≠ Q := by
+    intro h; rw [← h] at eQ; exact hAP (eq_of_cong_null h1 h2 h3 eQ)
+  have hAQ : A ≠ Q := by
+    intro h; rw [← h] at hQ
+    exact hAB (between_cong h1 h2 h3 h4 h5 h6 h7 hQ (cs e)).symm
+  have hBP : B ≠ Pp := by
+    intro h; rw [← h] at hP
+    exact hAB (between_cong h1 h2 h3 h4 h5 h6 h7 hP e)
+  -- AQ ≡ BP
+  have kPB : G.Cong Pp B Q A :=
+    h5 C A Pp B C B Q A hCA hP hQ e (cs eQ) (cs e) (h1 A B)
+  -- R = AQ ∩ BP, and X on AB with R, X, C in line
+  obtain ⟨R, hR1, hR2⟩ := h7 Pp Q C A B (bs hP) (bs hQ)
+  obtain ⟨X, hX1, hX2⟩ := h7 A C Q R B hR1 hQ
+  -- RA ≡ RB
+  obtain ⟨R', hR', eR⟩ := transfer h1 h2 h3 h4 h5 h6 h7 h8 hR1 (cs (cc kPB))
+  obtain ⟨eAR, -, eRQ⟩ := eR
+  have i1 : G.Cong R' A R B :=
+    ifsc h1 h2 h3 h4 h5 h6 h7 hR' hR1 (cc kPB) (cs eRQ) (h1 B A) (cc (cs eQ))
+  have i2 : G.Cong R' Q R Pp :=
+    ifsc h1 h2 h3 h4 h5 h6 h7 hR' hR1 (cc kPB) (cs eRQ) eQ (h1 Pp Q)
+  have cR' : G.Col A R' Q :=
+    col_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 (Or.inl hR2) ⟨cs (cc i1), cc kPB, cs i2⟩
+  have hnc : ¬ G.Col A Q B := by
+    intro h
+    exact hcol (col3 h1 h2 h3 h4 h5 h6 h7 h8 hBQ (col_swap h3 h4 h6 h7 (col_rot h)) (Or.inr (Or.inl (bet_trivial h3 h4 Q B)))
+      (col_rot (Or.inl hQ)))
+  have hRR : R = R' :=
+    l6_21 h1 h2 h3 h4 h5 h6 h7 h8 hAQ hBP hnc (Or.inr (Or.inl (bs hR1)))
+      (col_swap h3 h4 h6 h7 (col_rot (col_rot cR')))
+      (Or.inr (Or.inl (bs hR2))) (Or.inr (Or.inl (bs hR')))
+  rw [← hRR] at eAR
+  have eRAB : G.Cong R A R B := cc eAR
+  -- X is equidistant from A and B
+  have eX : G.Cong X A X B := by
+    by_cases hRC : R = C
+    · rw [hRC] at hX1
+      rw [← h6 C X hX1]
+      exact e
+    · exact l4_17 h1 h2 h3 h4 h5 h6 h7 (Or.inr (Or.inl (bs hX1))) hRC eRAB e
+  exact ⟨X, bs hX2, cong_left_comm h1 h2 eX⟩
+
+/-! ### SST chapter 5 (continued): comparing segments -/
+
+/-- `Le A B C D`: the segment AB is at most CD — some y between C and D has AB ≡ Cy. -/
+abbrev Le (G : Tarski P) (A B C D : P) : Prop := ∃ y, G.Bet C y D ∧ G.Cong A B C y
+
+/-- `Lt A B C D`: AB is shorter than CD. -/
+abbrev Lt (G : Tarski P) (A B C D : P) : Prop := G.Le A B C D ∧ ¬ G.Cong A B C D
+
+/-- Satz 5.5 (⇒): AB ≤ CD gives an extension of AB to the length of CD.  Footprint: A1–A5. -/
+theorem le_ext (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) {A B C D : P}
+    (h : G.Le A B C D) : ∃ x, G.Bet A B x ∧ G.Cong A x C D := by
+  obtain ⟨y, hy, ey⟩ := h
+  obtain ⟨x, hx, ex⟩ := h4 A B y D
+  exact ⟨x, hx, seg_add h1 h2 h3 h4 h5 hx hy ey ex⟩
+
+/-- Satz 5.5 (⇐).  Footprint: A1–A8. -/
+theorem le_of_ext (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D : P} (h : ∃ x, G.Bet A B x ∧ G.Cong A x C D) :
+    G.Le A B C D := by
+  obtain ⟨x, hx, ex⟩ := h
+  obtain ⟨y, hy, hc⟩ := transfer h1 h2 h3 h4 h5 h6 h7 h8 hx ex
+  exact ⟨y, hy, hc.1⟩
+
+/-- Satz 5.7: AB ≤ AB.  Footprint: A1–A4. -/
+theorem le_refl (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (A B : P) : G.Le A B A B :=
+  ⟨B, bet_trivial h3 h4 A B, cong_refl h1 h2 A B⟩
+
+/-- A part is at most the whole: Bet A B C → AB ≤ AC.  Footprint: A1, A2. -/
+theorem le_of_bet (h1 : G.A1) (h2 : G.A2) {A B C : P} (h : G.Bet A B C) : G.Le A B A C :=
+  ⟨B, h, cong_refl h1 h2 A B⟩
+
+/-- The null segment is at most every segment.  Footprint: A3, A4, A6, A7. -/
+theorem le_zero (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) (A C D : P) : G.Le A A C D :=
+  ⟨C, bet_trivial_left h3 h4 h6 h7 C D, cong_null h3 h4 A C⟩
+
+/-- Satz 5.6: ≤ respects congruence.  Footprint: A1–A8. -/
+theorem le_cong (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D A' B' C' D' : P} (h : G.Le A B C D)
+    (e1 : G.Cong A B A' B') (e2 : G.Cong C D C' D') : G.Le A' B' C' D' := by
+  obtain ⟨y, hy, ey⟩ := h
+  obtain ⟨y', hy', hc⟩ := transfer h1 h2 h3 h4 h5 h6 h7 h8 hy e2
+  exact ⟨y', hy', cong_trans h1 h2 (cong_symm h1 h2 e1) (cong_trans h1 h2 ey hc.1)⟩
+
+/-- Satz 5.8: ≤ is transitive.  Footprint: A1–A8. -/
+theorem le_trans (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D E F : P} (h : G.Le A B C D) (h' : G.Le C D E F) :
+    G.Le A B E F := by
+  obtain ⟨y, hy, ey⟩ := h
+  obtain ⟨z, hz, ez⟩ := h'
+  obtain ⟨y', hy', hc⟩ := transfer h1 h2 h3 h4 h5 h6 h7 h8 hy ez
+  exact ⟨y', bet_exch3 h1 h2 h3 h4 h5 h6 h7 hy' hz, cong_trans h1 h2 ey hc.1⟩
+
+/-- Satz 5.9: ≤ is antisymmetric up to congruence.  Footprint: A1–A8. -/
+theorem le_antisymm (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D : P} (h : G.Le A B C D) (h' : G.Le C D A B) :
+    G.Cong A B C D := by
+  obtain ⟨y, hy, ey⟩ := h
+  obtain ⟨z, hz, ez⟩ := le_cong h1 h2 h3 h4 h5 h6 h7 h8 h' (cong_refl h1 h2 C D) ey
+  have hzD : z = D := between_cong h1 h2 h3 h4 h5 h6 h7 (bet_exch3 h1 h2 h3 h4 h5 h6 h7 hz hy) (cong_symm h1 h2 ez)
+  rw [hzD] at hz
+  have hyD : y = D := bet_antisymm h6 h7 (bet_symm h3 h4 h6 h7 hz) (bet_symm h3 h4 h6 h7 hy)
+  rw [hyD] at ey
+  exact ey
+
+/-- Satz 5.10: any two segments are comparable.  Footprint: A1–A8. -/
+theorem le_cases (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (A B C D : P) : G.Le A B C D ∨ G.Le C D A B := by
+  by_cases hAB : A = B
+  · left; rw [hAB]; exact le_zero h3 h4 h6 h7 B C D
+  by_cases hCD : C = D
+  · right; rw [hCD]; exact le_zero h3 h4 h6 h7 D A B
+  obtain ⟨X, hX, eX⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hAB) hCD
+  obtain ⟨-, -, h⟩ := hX
+  rcases h with h | h
+  · exact Or.inr ⟨X, h, cong_symm h1 h2 eX⟩
+  · exact Or.inl (le_of_ext h1 h2 h3 h4 h5 h6 h7 h8 ⟨X, h, eX⟩)
+
+/-- On a ray from C, the shorter segment is the inner one: Out C A X → CA ≤ CX → Bet C A X.
+Footprint: A1–A7. -/
+theorem bet_of_out_le (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {C A X : P} (hout : G.Out C A X) (hle : G.Le C A C X) : G.Bet C A X := by
+  obtain ⟨-, -, h⟩ := hout
+  rcases h with h | h
+  · exact h
+  · obtain ⟨y, hy, ey⟩ := hle
+    have e : y = A := between_cong h1 h2 h3 h4 h5 h6 h7 (bet_exch3 h1 h2 h3 h4 h5 h6 h7 hy h) (cong_symm h1 h2 ey)
+    rw [e] at hy
+    exact hy
+
+/-! ### The Krippenlemma (SST 7.22) -/
+
+/-- Satz 3.17: if B is on AC, B' on A'C, and P on AA', then PC and BB' meet.
+Footprint: A1–A7. -/
+theorem l3_17 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C A' B' Pp : P} (hb : G.Bet A B C) (hb' : G.Bet A' B' C)
+    (hp : G.Bet A Pp A') : ∃ Q, G.Bet Pp Q C ∧ G.Bet B Q B' := by
+  obtain ⟨R, hR1, hR2⟩ := h7 A C A' Pp B' hp (bet_symm h3 h4 h6 h7 hb')
+  obtain ⟨Q, hQ1, hQ2⟩ := h7 C B' A B R (bet_symm h3 h4 h6 h7 hb) hR2
+  exact ⟨Q, bet_exch2 h1 h2 h3 h4 h5 h6 h7 hR1 hQ2, hQ1⟩
+
+/-- Point reflection maps midpoints to midpoints.  Footprint: A1–A8. -/
+theorem midpoint_reflect (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {Z A B C D E F : P} (hA : G.Midpoint Z A D)
+    (hB : G.Midpoint Z B E) (hC : G.Midpoint Z C F) (h : G.Midpoint B A C) :
+    G.Midpoint E D F :=
+  ⟨l7_15 h1 h2 h3 h4 h5 h6 h7 h8 hA hB hC h.1,
+    cong_trans h1 h2 (cong_trans h1 h2 (cong_symm h1 h2 (l7_13 h1 h2 h3 h4 h5 h6 h7 hA hB)) h.2) (l7_13 h1 h2 h3 h4 h5 h6 h7 hB hC)⟩
+
+/-- The Krippenlemma, case CA₁ ≤ CA₂. Reflect A₂, B₂, M₂ in C to X, X₀, X₁ (X₁ is the
+midpoint of XX₀); A₁ lies on CX and B₁ on CX₀; the segment X₁C meets A₁B₁ in a point Q
+equidistant from A₁ and B₁ — so Q = M₁, and C lies between M₁ and M₂.  Footprint: A1–A8. -/
+theorem krippen_aux (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A1 A2 B1 B2 C M1 M2 : P} (hA : G.Bet A1 C A2)
+    (hB : G.Bet B1 C B2) (e1 : G.Cong C A1 C B1) (e2 : G.Cong C A2 C B2)
+    (hM1 : G.Midpoint M1 A1 B1) (hM2 : G.Midpoint M2 A2 B2) (hle : G.Le C A1 C A2) :
+    G.Bet M1 C M2 := by
+  by_cases hA1 : A1 = C
+  · rw [hA1] at e1 hM1
+    have hCB1 : C = B1 := eq_of_cong_null h1 h2 h3 e1
+    rw [← hCB1] at hM1
+    rw [midpoint_self h6 hM1]
+    exact bet_trivial_left h3 h4 h6 h7 C M2
+  have hA2 : A2 ≠ C := by
+    intro h
+    rw [h] at hle
+    obtain ⟨y, hy, ey⟩ := hle
+    have hy' : C = y := h6 C y hy
+    rw [← hy'] at ey
+    exact hA1 (h3 C A1 C ey).symm
+  have hB1 : B1 ≠ C := by
+    intro h; rw [h] at e1; exact hA1 (h3 C A1 C e1).symm
+  have hB2 : B2 ≠ C := by
+    intro h; rw [h] at e2; exact hA2 (h3 C A2 C e2).symm
+  obtain ⟨X, hX⟩ := reflect_exists h1 h2 h4 C A2
+  obtain ⟨X0, hX0⟩ := reflect_exists h1 h2 h4 C B2
+  obtain ⟨X1, hX1⟩ := reflect_exists h1 h2 h4 C M2
+  have hXX : G.Midpoint X1 X X0 := midpoint_reflect h1 h2 h3 h4 h5 h6 h7 h8 hX hX1 hX0 hM2
+  have eCX : G.Cong C A2 C X := cong_left_comm h1 h2 hX.2
+  have eCX0 : G.Cong C B2 C X0 := cong_left_comm h1 h2 hX0.2
+  have hXC : X ≠ C := by
+    intro h; rw [h] at eCX; exact hA2 (h3 C A2 C eCX).symm
+  have hX0C : X0 ≠ C := by
+    intro h; rw [h] at eCX0; exact hB2 (h3 C B2 C eCX0).symm
+  have bA1X : G.Bet C A1 X :=
+    bet_of_out_le h1 h2 h3 h4 h5 h6 h7 (out_of_bet_bet h1 h2 h3 h4 h5 h6 h7 hA1 hXC hA2 hA (bet_symm h3 h4 h6 h7 hX.1))
+      (le_cong h1 h2 h3 h4 h5 h6 h7 h8 hle (cong_refl h1 h2 C A1) eCX)
+  have bB1X0 : G.Bet C B1 X0 :=
+    bet_of_out_le h1 h2 h3 h4 h5 h6 h7 (out_of_bet_bet h1 h2 h3 h4 h5 h6 h7 hB1 hX0C hB2 hB (bet_symm h3 h4 h6 h7 hX0.1))
+      (le_cong h1 h2 h3 h4 h5 h6 h7 h8 hle e1 (cong_trans h1 h2 e2 eCX0))
+  obtain ⟨Q, hQ1, hQ2⟩ :=
+    l3_17 h1 h2 h3 h4 h5 h6 h7 (bet_symm h3 h4 h6 h7 bA1X) (bet_symm h3 h4 h6 h7 bB1X0) hXX.1
+  have eX1 : G.Cong A1 X1 B1 X1 :=
+    ifsc h1 h2 h3 h4 h5 h6 h7 (bet_symm h3 h4 h6 h7 bA1X) (bet_symm h3 h4 h6 h7 bB1X0)
+      (cong_comm h1 h2 (cong_trans h1 h2 (cong_symm h1 h2 eCX) (cong_trans h1 h2 e2 eCX0)))
+      (cong_comm h1 h2 e1) (cong_right_comm h1 h2 hXX.2) (cong_refl h1 h2 C X1)
+  have eQ : G.Cong Q A1 Q B1 := by
+    by_cases hCX1 : C = X1
+    · rw [← hCX1] at hQ1
+      rw [← h6 C Q hQ1]
+      exact e1
+    · exact l4_17 h1 h2 h3 h4 h5 h6 h7 (Or.inr (Or.inl hQ1)) hCX1 e1 (cong_comm h1 h2 eX1)
+  have hQM : Q = M1 := l7_17 h1 h2 h3 h4 h5 h6 h7 ⟨hQ2, cong_left_comm h1 h2 eQ⟩ hM1
+  rw [← hQM]
+  exact bet_trans_right h3 h4 h6 h7 hQ1 (bet_symm h3 h4 h6 h7 hX1.1)
+
+/-- **Satz 7.22, the Krippenlemma**: if C lies on A₁A₂ and on B₁B₂ with CA₁ ≡ CB₁ and
+CA₂ ≡ CB₂, then C lies between the midpoints M₁ of A₁B₁ and M₂ of A₂B₂.
+Footprint: A1–A8. -/
+theorem l7_22 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A1 A2 B1 B2 C M1 M2 : P} (hA : G.Bet A1 C A2)
+    (hB : G.Bet B1 C B2) (e1 : G.Cong C A1 C B1) (e2 : G.Cong C A2 C B2)
+    (hM1 : G.Midpoint M1 A1 B1) (hM2 : G.Midpoint M2 A2 B2) : G.Bet M1 C M2 := by
+  rcases le_cases h1 h2 h3 h4 h5 h6 h7 h8 C A1 C A2 with h | h
+  · exact krippen_aux h1 h2 h3 h4 h5 h6 h7 h8 hA hB e1 e2 hM1 hM2 h
+  · exact bet_symm h3 h4 h6 h7 (krippen_aux h1 h2 h3 h4 h5 h6 h7 h8 (bet_symm h3 h4 h6 h7 hA)
+      (bet_symm h3 h4 h6 h7 hB) e2 e1 hM2 hM1 h)
+
+/-! ### SST chapter 8: right angles -/
+
+/-- `Per A B C`: the angle ABC is right — A is equally far from C and from C's mirror image in B.
+(No angle measure: Bolyai's "⊥" in Tarski's language.) -/
+abbrev Per (G : Tarski P) (A B C : P) : Prop := ∃ C', G.Midpoint B C C' ∧ G.Cong A C A C'
+
+/-- Satz 8.2: a right angle is right from either side.  Footprint: A1–A7. -/
+theorem per_symm (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C : P} (h : G.Per A B C) : G.Per C B A := by
+  obtain ⟨C', hC', e⟩ := h
+  obtain ⟨A', hA'⟩ := reflect_exists h1 h2 h4 B A
+  refine ⟨A', hA', ?_⟩
+  have k : G.Cong A C' A' C := l7_13 h1 h2 h3 h4 h5 h6 h7 hA' (midpoint_symm h1 h2 h3 h4 h6 h7 hC')
+  exact cong_trans h1 h2 (h1 C A) (cong_trans h1 h2 e (cong_trans h1 h2 k (h1 A' C)))
+
+/-- Satz 8.3: the leg BA of a right angle at B may be replaced by any point of its line.
+Footprint: A1–A7. -/
+theorem per_col (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C A' : P} (h : G.Per A B C) (hAB : A ≠ B) (hcol : G.Col B A A') :
+    G.Per A' B C := by
+  obtain ⟨C', hC', e⟩ := h
+  exact ⟨C', hC', l4_17 h1 h2 h3 h4 h5 h6 h7 hcol (Ne.symm hAB) (cong_left_comm h1 h2 hC'.2) e⟩
+
+/-- Satz 8.5: every angle ABB is right (degenerate).  Footprint: A1–A4. -/
+theorem per_trivial (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (A B : P) : G.Per A B B :=
+  ⟨B, ⟨bet_trivial h3 h4 B B, cong_refl h1 h2 B B⟩, cong_refl h1 h2 A B⟩
+
+/-- Satz 8.6: if ABC and A'BC are right and C is between A and A', then B = C.
+Footprint: A1–A7. -/
+theorem per_per_bet (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A A' B C : P} (h : G.Per A B C) (h' : G.Per A' B C) (hb : G.Bet A C A') :
+    B = C := by
+  obtain ⟨C', hC', e⟩ := h
+  obtain ⟨C'', hC'', e'⟩ := h'
+  rw [← reflect_unique h1 h2 h3 h5 hC' hC''] at e'
+  have hCC : C = C' := l4_19 h1 h2 h3 h4 h5 h6 h7 hb e e'
+  rw [← hCC] at hC'
+  exact midpoint_self h6 hC'
+
+/-- Satz 8.7: a triangle has at most one right angle on a side — Per A B C and Per A C B force
+B = C.  Footprint: A1–A7. -/
+theorem per_per_eq (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C : P} (h : G.Per A B C) (h' : G.Per A C B) : B = C := by
+  by_contra hBC
+  obtain ⟨C', hC', e⟩ := h
+  have k : G.Per C' C A :=
+    per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 h') hBC (Or.inl hC'.1)
+  obtain ⟨A', hA', e'⟩ := k
+  have hper : G.Per A' B C :=
+    ⟨C', hC', cong_trans h1 h2 (cong_left_comm h1 h2 (cong_symm h1 h2 hA'.2))
+      (cong_trans h1 h2 e (cong_comm h1 h2 e'))⟩
+  exact hBC (per_per_bet h1 h2 h3 h4 h5 h6 h7 ⟨C', hC', e⟩ hper hA'.1)
+
+/-- Satz 8.8: Per A B A forces A = B.  Footprint: A1–A7. -/
+theorem per_self (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B : P} (h : G.Per A B A) : A = B := by
+  obtain ⟨B', hB'⟩ := reflect_exists h1 h2 h4 A B
+  exact (per_per_eq h1 h2 h3 h4 h5 h6 h7 h ⟨B', hB', cong_left_comm h1 h2 hB'.2⟩).symm
+
+/-- Satz 8.9: a right angle with collinear legs is degenerate.  Footprint: A1–A7 (no A8). -/
+theorem per_col_eq (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C : P} (h : G.Per A B C) (hcol : G.Col A B C) :
+    A = B ∨ C = B := by
+  by_cases hAB : A = B
+  · exact Or.inl hAB
+  · exact Or.inr (per_self h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 h hAB (col_swap h3 h4 h6 h7 hcol)))
+
+/-- Satz 8.10: right angles are preserved by congruent triangles.  Footprint: A1–A5 only —
+no betweenness axioms beyond construction, no Pasch. -/
+theorem per_cong3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    {A B C A' B' C' : P} (h : G.Per A B C) (hc : G.Cong3 A B C A' B' C') :
+    G.Per A' B' C' := by
+  obtain ⟨eAB, eAC, eBC⟩ := hc
+  by_cases hCB : C = B
+  · rw [hCB] at eBC
+    rw [← eq_of_cong_null h1 h2 h3 eBC]
+    exact per_trivial h1 h2 h3 h4 A' B'
+  obtain ⟨D, hD, eD⟩ := h
+  obtain ⟨D', hD'⟩ := reflect_exists h1 h2 h4 B' C'
+  have eBD : G.Cong B D B' D' :=
+    cong_trans h1 h2 (cong_symm h1 h2 (cong_left_comm h1 h2 hD.2))
+      (cong_trans h1 h2 eBC (cong_left_comm h1 h2 hD'.2))
+  have k : G.Cong D A D' A' :=
+    h5 C B D A C' B' D' A' hCB hD.1 hD'.1 (cong_comm h1 h2 eBC) eBD (cong_comm h1 h2 eAC)
+      (cong_comm h1 h2 eAB)
+  exact ⟨D', hD', cong_trans h1 h2 (cong_symm h1 h2 eAC)
+    (cong_trans h1 h2 eD (cong_comm h1 h2 k))⟩
+
+/-- **Satz 8.18, dropping a perpendicular**: from a point C off the line AB there is a foot X
+on AB such that every point U of the line makes a right angle UXC. Proof (SST): put Y on AB
+with AY ≡ AC, let P be the midpoint of CY; by reflections build Z, Q, Q', C' with a right
+angle at Z; the Krippenlemma puts the midpoint X of CC' on the line AB.  Footprint: A1–A8. -/
+theorem perp_foot (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C : P} (hnc : ¬ G.Col A B C) :
+    ∃ X, G.Col A B X ∧ ∀ U, G.Col A B U → G.Per U X C := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cs : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Z W X Y := fun h => cong_symm h1 h2 h
+  have cc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Y X W Z := fun h => cong_comm h1 h2 h
+  have hAB : A ≠ B := by
+    intro h; rw [h] at hnc; exact hnc (Or.inl (bet_trivial_left h3 h4 h6 h7 B C))
+  obtain ⟨Y, hY, eY⟩ := h4 B A A C
+  have cY : G.Col A B Y := Or.inr (Or.inr (bs hY))
+  have hYC : Y ≠ C := by
+    intro h; rw [h] at cY; exact hnc cY
+  have hAY : A ≠ Y := by
+    intro h
+    rw [← h] at eY
+    have e := eq_of_cong_null h1 h2 h3 eY
+    rw [← e] at hnc
+    exact hnc (Or.inr (Or.inl (bet_trivial h3 h4 B A)))
+  obtain ⟨Pm, hPm⟩ := l7_25 h1 h2 h3 h4 h5 h6 h7 h8 (cs eY)
+  have hPY : Pm ≠ Y := by
+    intro h; rw [h] at hPm; exact hYC (h3 C Y Y hPm.2).symm
+  have hper1 : G.Per A Pm Y := ⟨C, midpoint_symm h1 h2 h3 h4 h6 h7 hPm, eY⟩
+  obtain ⟨Z, hZ, eZ⟩ := h4 A Y Y Pm
+  obtain ⟨Q, hQ, eQ⟩ := h4 Pm Y Y A
+  obtain ⟨Q', hQ', eQ'⟩ := h4 Q Z Q Z
+  obtain ⟨C', hC', eC'⟩ := h4 Q' Y Y C
+  obtain ⟨X, hX⟩ := l7_25 h1 h2 h3 h4 h5 h6 h7 h8 (cs eC')
+  have mZ : G.Midpoint Z Q Q' := ⟨hQ', cs eQ'⟩
+  have kZQ : G.Cong Z Q Pm A := h5 A Y Z Q Q Y Pm A hAY hZ (bs hQ) (cs (cc eQ)) eZ (h1 A Q) eQ
+  have hper2 : G.Per Q Z Y :=
+    per_cong3 h1 h2 h3 h4 h5 hper1 ⟨cs (cc kZQ), cs (cc eQ), cs (cc eZ)⟩
+  obtain ⟨Q'', hQ'', eQ''⟩ := per_symm h1 h2 h3 h4 h5 h6 h7 hper2
+  rw [← reflect_unique h1 h2 h3 h5 mZ hQ''] at eQ''
+  have bQYC : G.Bet Q Y C := bs (bet_outer_trans h1 h2 h3 h4 h5 h6 h7 hPm.1 hQ hPY)
+  have bZYX : G.Bet Z Y X := l7_22 h1 h2 h3 h4 h5 h6 h7 h8 bQYC hC' eQ'' (cs eC') mZ hX
+  have hperX : G.Per Y X C := ⟨C', hX, cs eC'⟩
+  have hYZ : Y ≠ Z := by
+    intro h; rw [← h] at eZ; exact hPY (eq_of_cong_null h1 h2 h3 eZ).symm
+  have bBYZ : G.Bet B Y Z := bet_outer_trans h1 h2 h3 h4 h5 h6 h7 hY hZ hAY
+  have cZ : G.Col A B Z := Or.inr (Or.inr (bs (bet_exch3 h1 h2 h3 h4 h5 h6 h7 hY bBYZ)))
+  have hQQ : Q ≠ Q' := by
+    intro h
+    rw [← h] at mZ
+    have hZQ : Z = Q := midpoint_self h6 mZ
+    have cQ : G.Col A B Q := hZQ ▸ cZ
+    have hYQ : Y ≠ Q := hZQ ▸ hYZ
+    have cYCQ : G.Col Y C Q := Or.inr (Or.inr bQYC)
+    exact hnc (col3 h1 h2 h3 h4 h5 h6 h7 h8 hYQ (col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB cY cQ (Or.inr (Or.inl (bet_trivial h3 h4 B A))))
+      (col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB cY cQ (Or.inl (bet_trivial h3 h4 A B)))
+      (col_swap h3 h4 h6 h7 (col_rot (col_rot cYCQ))))
+  have hXY : X ≠ Y := by
+    intro h
+    rw [h] at hX
+    have hYC' : Y ≠ C' := by
+      intro h'; rw [← h'] at eC'; exact hYC (eq_of_cong_null h1 h2 h3 eC')
+    have c1 : G.Col Y C' Q' := Or.inr (Or.inr hC')
+    have c2 : G.Col Y C' C := Or.inr (Or.inr hX.1)
+    have c3 : G.Col Y C Q' := col_trans h1 h2 h3 h4 h5 h6 h7 h8 hYC' c2 c1
+    have c4 : G.Col Q Y Q' :=
+      col3 h1 h2 h3 h4 h5 h6 h7 h8 hYC (Or.inr (Or.inr bQYC)) (Or.inr (Or.inl (bet_trivial h3 h4 C Y))) c3
+    rcases l7_20 h1 h2 h3 h4 h5 h6 h7 c4 eQ'' with h' | h'
+    · exact hQQ h'
+    · exact hYZ (l7_17 h1 h2 h3 h4 h5 h6 h7 h' mZ)
+  have cX : G.Col A B X :=
+    col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hYZ) (Or.inl (bs hZ)) (Or.inl (bs bBYZ)) (Or.inl bZYX)
+  exact ⟨X, cX, fun U hU => per_col h1 h2 h3 h4 h5 h6 h7 hperX (Ne.symm hXY) (col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB cX cY hU)⟩
+
+/-- Satz 8.4: a right angle ABC stays right when C is replaced by its mirror image in B.
+Footprint: A1–A7. -/
+theorem per_reflect (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C C' : P} (h : G.Per A B C) (hC' : G.Midpoint B C C') : G.Per A B C' := by
+  obtain ⟨D, hD, eD⟩ := h
+  rw [reflect_unique h1 h2 h3 h5 hD hC'] at eD
+  exact ⟨C, midpoint_symm h1 h2 h3 h4 h6 h7 hC', cong_symm h1 h2 eD⟩
+
+/-- Satz 6.25: off every line there is a point.  Footprint: A1–A8. -/
+theorem not_col_exists (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {A B : P} (hAB : A ≠ B) : ∃ C, ¬ G.Col A B C := by
+  have h8c := h8
+  obtain ⟨P1, P2, P3, n1, n2, n3⟩ := h8c
+  by_contra h
+  have hall : ∀ C, G.Col A B C := fun C => by
+    by_contra hc
+    exact h ⟨C, hc⟩
+  rcases col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB (hall P1) (hall P2) (hall P3) with c | c | c
+  · exact n1 c
+  · exact n2 c
+  · exact n3 c
+
+/-- Satz 8.20: from a right angle at B, a right angle at A. If ABC is right, C' is the mirror
+image of C in A, D that of C in B, and P the midpoint of C'D, then BAP is right.
+Footprint: A1–A8. -/
+theorem l8_20_1 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C C' D Pp : P} (hper : G.Per A B C)
+    (hP : G.Midpoint Pp C' D) (hA : G.Midpoint A C' C) (hB : G.Midpoint B D C) :
+    G.Per B A Pp := by
+  by_cases hAB : A = B
+  · rw [← hAB]
+    obtain ⟨Q, hQ⟩ := reflect_exists h1 h2 h4 A Pp
+    exact ⟨Q, hQ, cong_left_comm h1 h2 hQ.2⟩
+  obtain ⟨B', hB'⟩ := reflect_exists h1 h2 h4 A B
+  obtain ⟨D', hD'⟩ := reflect_exists h1 h2 h4 A D
+  obtain ⟨P', hP'⟩ := reflect_exists h1 h2 h4 A Pp
+  have hA' : G.Midpoint A C C' := midpoint_symm h1 h2 h3 h4 h6 h7 hA
+  have mB' : G.Midpoint B' D' C' := midpoint_reflect h1 h2 h3 h4 h5 h6 h7 h8 hD' hB' hA' hB
+  have mP' : G.Midpoint P' C D' := midpoint_reflect h1 h2 h3 h4 h5 h6 h7 h8 hA hP' hD' hP
+  have k1 : G.Per B' B C := per_col h1 h2 h3 h4 h5 h6 h7 hper hAB (Or.inl hB'.1)
+  have k2 : G.Per B B' C' := per_cong3 h1 h2 h3 h4 h5 k1
+    ⟨l7_13 h1 h2 h3 h4 h5 h6 h7 (midpoint_symm h1 h2 h3 h4 h6 h7 hB') hB',
+      l7_13 h1 h2 h3 h4 h5 h6 h7 (midpoint_symm h1 h2 h3 h4 h6 h7 hB') hA', l7_13 h1 h2 h3 h4 h5 h6 h7 hB' hA'⟩
+  obtain ⟨E, hE, eE⟩ := k2
+  rw [reflect_unique h1 h2 h3 h5 hE (midpoint_symm h1 h2 h3 h4 h6 h7 mB')] at eE
+  have c1 : G.Cong C' D C D' := l7_13 h1 h2 h3 h4 h5 h6 h7 hA hD'
+  have c3 : G.Cong Pp D P' C :=
+    cong_trans h1 h2 (l7_13 h1 h2 h3 h4 h5 h6 h7 hP' hD') (cong_right_comm h1 h2 (cong_symm h1 h2 mP'.2))
+  have k : G.Cong Pp B P' B :=
+    ifsc h1 h2 h3 h4 h5 h6 h7 hP.1 (bet_symm h3 h4 h6 h7 mP'.1) (cong_right_comm h1 h2 c1) c3
+      (cong_comm h1 h2 eE) (cong_right_comm h1 h2 hB.2)
+  exact ⟨P', hP', cong_comm h1 h2 k⟩
+
+/-- Satz 8.20, second half: in that configuration A ≠ P when B ≠ C.  Footprint: A1–A3, A5, A6. -/
+theorem l8_20_2 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h5 : G.A5) (h6 : G.A6)
+    {A B C C' D Pp : P} (hP : G.Midpoint Pp C' D) (hA : G.Midpoint A C' C)
+    (hB : G.Midpoint B D C) (hBC : B ≠ C) : A ≠ Pp := by
+  intro h
+  rw [← h] at hP
+  have e := reflect_unique h1 h2 h3 h5 hA hP
+  rw [← e] at hB
+  exact hBC (midpoint_self h6 hB)
+
+/-- **Satz 8.21, raising a perpendicular**: if C is off the line AB, there is a point P with
+BAP a right angle (P ≠ A), and a point T of the line between C and P — the perpendicular at A
+on the side opposite to C.  Footprint: A1–A8. -/
+theorem perp_raise (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C : P} (hnc : ¬ G.Col A B C) :
+    ∃ Pp T, G.Per B A Pp ∧ Pp ≠ A ∧ G.Col A B T ∧ G.Bet C T Pp := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  obtain ⟨X, hX, hperp⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 hnc
+  have hXC : X ≠ C := by
+    intro h; rw [h] at hX; exact hnc hX
+  have cAA : G.Col A B A := Or.inr (Or.inl (bet_trivial h3 h4 B A))
+  obtain ⟨C'', hC''⟩ := reflect_exists h1 h2 h4 A C
+  by_cases hAX : A = X
+  · have hp : G.Per B A C := by
+      rw [hAX]; exact hperp B (Or.inl (bet_trivial h3 h4 A B))
+    have hC''A : C'' ≠ A := by
+      intro h
+      rw [h] at hC''
+      have e : C = A := h3 C A A hC''.2
+      rw [e] at hnc
+      exact hnc cAA
+    exact ⟨C'', A, per_reflect h1 h2 h3 h4 h5 h6 h7 hp hC'', hC''A, cAA, hC''.1⟩
+  obtain ⟨C', hC', eC'⟩ := hperp A cAA
+  obtain ⟨Pp, hPp⟩ :=
+    l7_25 h1 h2 h3 h4 h5 h6 h7 h8 (cong_trans h1 h2 (cong_symm h1 h2 eC') (cong_left_comm h1 h2 hC''.2))
+  have hPer : G.Per X A Pp :=
+    l8_20_1 h1 h2 h3 h4 h5 h6 h7 h8 ⟨C', hC', eC'⟩ (midpoint_symm h1 h2 h3 h4 h6 h7 hPp)
+      (midpoint_symm h1 h2 h3 h4 h6 h7 hC'') (midpoint_symm h1 h2 h3 h4 h6 h7 hC')
+  have hAP : A ≠ Pp :=
+    l8_20_2 h1 h2 h3 h5 h6 (midpoint_symm h1 h2 h3 h4 h6 h7 hPp)
+      (midpoint_symm h1 h2 h3 h4 h6 h7 hC'') (midpoint_symm h1 h2 h3 h4 h6 h7 hC') hXC
+  obtain ⟨T, hT1, hT2⟩ := l3_17 h1 h2 h3 h4 h5 h6 h7 (bs hC''.1) (bs hC'.1) (bs hPp.1)
+  have cAXB : G.Col A X B := col_rot (col_swap h3 h4 h6 h7 hX)
+  exact ⟨Pp, T, per_col h1 h2 h3 h4 h5 h6 h7 hPer (Ne.symm hAX) cAXB, Ne.symm hAP,
+    col_trans h1 h2 h3 h4 h5 h6 h7 h8 hAX cAXB (Or.inr (Or.inl (bs hT2))), bs hT1⟩
 
 end Tarski
 
