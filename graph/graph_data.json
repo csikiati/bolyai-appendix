@@ -2358,12 +2358,12 @@
     {
      "g": "III",
      "how": "stated",
-     "ev": "bcm = nam"
+     "ev": "bcm = nam — MACHINE-CHECKED: Bolyai/Absolute.lean proves §4 (bolyai_4) and Bolyai's step 'datur per §1 bdm > nam' (bolyai_4_step, from the parallel and an isosceles triangle, A1–A9 and A11)"
     },
     {
      "g": "V.2",
      "how": "stated",
-     "ev": "nam juxta am feratur … aliquando an per b transiisse"
+     "ev": "nam juxta am feratur … aliquando an per b transiisse — in the Lean proof this sliding is one explicitly named principle, AngleCont (the angle bXe passes through every intermediate value as X slides along am); it holds in absolute geometry with A11, but its derivation from the axioms is not yet formalized"
     }
    ],
    "5": [
