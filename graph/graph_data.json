@@ -2370,12 +2370,12 @@
     {
      "g": "III",
      "how": "stated",
-     "ev": "fm ≏ bn; ce = cb"
+     "ev": "fm ≏ bn; ce = cb — MACHINE-CHECKED: Bolyai/Absolute.lean proves §5 (bolyai_5: if bn ∥ am there is f on the line am with bn ∥ fw and bfw ≡ fbn), with Bolyai's two ends — c from §4 (par_far_point) and e with ce ≡ cb (par_near_point, the isosceles step); A1–A9, A11 and AngleCont"
     },
     {
      "g": "V.2",
      "how": "stated",
-     "ev": "crescit vero u … continuo … datur itaque in ec tale f — intermediate value"
+     "ev": "crescit vero u … continuo … datur itaque in ec tale f — intermediate value — MACHINE-CHECKED: u increases (u_increasing, the exterior-angle theorem) and v decreases (v_decreasing); f is the Dedekind cut of ec (bolyai_5_cut, A11), and AngleCont rules out a jump at f (bolyai_5_not_uv, bolyai_5_not_vu)"
     }
    ],
    "6": [
