@@ -2491,12 +2491,12 @@
     {
      "g": "IV",
      "how": "stated",
-     "ev": "erit in Σ bam + abn = 2bam = 2R"
+     "ev": "erit in Σ bam + abn = 2bam = 2R — MACHINE-CHECKED in the plane: Bolyai/Absolute.lean proves bolyai_16_sigma (L is the perpendicular to am), via §13 and per_of_supp"
     },
     {
      "g": "¬IV",
      "how": "stated",
-     "ev": "In S vero nulla 3 puncta … in recta sunt"
+     "ev": "In S vero nulla 3 puncta … in recta sunt — MACHINE-CHECKED for L in the plane (bolyai_16_S, via §14 and §7); for F, and for three points none of them a, it would need §13 across planes and §12"
     },
     {
      "g": "II",
