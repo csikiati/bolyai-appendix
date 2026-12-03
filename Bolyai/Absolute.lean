@@ -511,6 +511,167 @@ theorem l5_3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G
   exact l5_2 h1 h2 h3 h4 h5 h6 h7 (Ne.symm hAP) (bet_inner_trans h3 h4 h6 h7 bPAD hB)
     (bet_inner_trans h3 h4 h6 h7 bPAD hC)
 
+/-! ### SST chapter 6: rays and lines -/
+
+/-- `Out O A B`: A and B lie on the same ray from O (both ≠ O). -/
+abbrev Out (G : Tarski P) (O A B : P) : Prop :=
+  A ≠ O ∧ B ≠ O ∧ (G.Bet O A B ∨ G.Bet O B A)
+
+/-- Satz 6.5: a ray contains its points.  Footprint: A3, A4. -/
+theorem out_refl (h3 : G.A3) (h4 : G.A4) {O A : P} (h : A ≠ O) : G.Out O A A :=
+  ⟨h, h, Or.inl (bet_trivial h3 h4 O A)⟩
+
+/-- Satz 6.6: symmetry (pure logic). -/
+theorem out_symm {O A B : P} (h : G.Out O A B) : G.Out O B A :=
+  ⟨h.2.1, h.1, h.2.2.symm⟩
+
+/-- Satz 6.7: transitivity — a ray is determined by any of its points.  Footprint: A1–A8. -/
+theorem out_trans (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {O A B C : P} (hab : G.Out O A B) (hbc : G.Out O B C) :
+    G.Out O A C := by
+  obtain ⟨hA, hB, h⟩ := hab
+  obtain ⟨-, hC, h'⟩ := hbc
+  refine ⟨hA, hC, ?_⟩
+  rcases h with h | h <;> rcases h' with h' | h'
+  · exact Or.inl (bet_exch3 h1 h2 h3 h4 h5 h6 h7 h h')
+  · exact l5_3 h1 h2 h3 h4 h5 h6 h7 h8 h h'
+  · exact l5_1 h1 h2 h3 h4 h5 h6 h7 (Ne.symm hB) h h'
+  · exact Or.inr (bet_exch3 h1 h2 h3 h4 h5 h6 h7 h' h)
+
+/-- Satz 6.2 (⇐): if O is between A and C and between B and C, then A, B are on one ray from O.
+Footprint: A1–A7. -/
+theorem out_of_bet_bet (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {O A B C : P} (hA : A ≠ O) (hB : B ≠ O) (hC : C ≠ O) (ha : G.Bet A O C)
+    (hb : G.Bet B O C) : G.Out O A B :=
+  ⟨hA, hB, l5_2 h1 h2 h3 h4 h5 h6 h7 hC (bet_symm h3 h4 h6 h7 ha) (bet_symm h3 h4 h6 h7 hb)⟩
+
+/-- Satz 6.2 (⇒): if A, B are on one ray from O and O is between A and C, then O is between
+B and C.  Footprint: A1–A7. -/
+theorem bet_of_out_bet (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {O A B C : P} (hout : G.Out O A B) (h : G.Bet A O C) : G.Bet B O C := by
+  obtain ⟨hA, -, hb⟩ := hout
+  have hc : G.Bet C O A := bet_symm h3 h4 h6 h7 h
+  rcases hb with hb | hb
+  · exact bet_symm h3 h4 h6 h7
+      (bet_exch3 h1 h2 h3 h4 h5 h6 h7 hc (bet_outer_trans h1 h2 h3 h4 h5 h6 h7 hc hb (Ne.symm hA)))
+  · exact bet_symm h3 h4 h6 h7 (bet_inner_trans h3 h4 h6 h7 hc hb)
+
+/-- Points of a ray are collinear with its origin.  Footprint: A3, A4, A6, A7. -/
+theorem col_of_out (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {O A B : P}
+    (h : G.Out O A B) : G.Col O A B := by
+  rcases h.2.2 with h | h
+  · exact Or.inl h
+  · exact Or.inr (Or.inl (bet_symm h3 h4 h6 h7 h))
+
+/-- Satz 6.4 (⇒, second half): the origin of a ray is not between two of its points.
+Footprint: A3, A4, A6, A7. -/
+theorem not_bet_of_out (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {O A B : P}
+    (h : G.Out O A B) : ¬ G.Bet A O B := by
+  intro hb
+  obtain ⟨hA, hB, h'⟩ := h
+  rcases h' with h' | h'
+  · exact hA (bet_antisymm h6 h7 h' hb).symm
+  · exact hB (bet_antisymm h6 h7 h' (bet_symm h3 h4 h6 h7 hb)).symm
+
+/-- Satz 6.4 (⇐): collinear, distinct from O, and O not between them ⇒ on one ray.
+Footprint: A3, A4, A6, A7. -/
+theorem out_of_col (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {O A B : P} (hA : A ≠ O)
+    (hB : B ≠ O) (hcol : G.Col A O B) (hn : ¬ G.Bet A O B) : G.Out O A B := by
+  refine ⟨hA, hB, ?_⟩
+  rcases hcol with h | h | h
+  · exact absurd h hn
+  · exact Or.inr h
+  · exact Or.inl (bet_symm h3 h4 h6 h7 h)
+
+/-- Two points collinear with O (and ≠ O) are on one ray from O or on opposite rays.
+Footprint: A3, A4, A6, A7. -/
+theorem bet_or_out (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {O A B : P} (hA : A ≠ O)
+    (hB : B ≠ O) (hcol : G.Col A O B) : G.Bet A O B ∨ G.Out O A B := by
+  by_cases h : G.Bet A O B
+  · exact Or.inl h
+  · exact Or.inr (out_of_col h3 h4 h6 h7 hA hB hcol h)
+
+/-- If B is between A and C and AB ≡ AC, then B = C.  Footprint: A1–A7. -/
+theorem between_cong (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A B C : P} (h : G.Bet A B C) (e : G.Cong A B A C) : B = C := by
+  have k := cong_inner h1 h2 h3 h4 h5 h6 h7 (bet_symm h3 h4 h6 h7 h) (bet_trivial_left h3 h4 h6 h7 C A)
+    (cong_refl h1 h2 C A) (cong_comm h1 h2 e)
+  exact (h3 C B C k).symm
+
+/-- Satz 6.11 (existence): on every ray from A there is a point at any given distance BC.
+Footprint: A1–A8. -/
+theorem out_construct (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A R B C : P} (hRA : R ≠ A) (hBC : B ≠ C) :
+    ∃ X, G.Out A X R ∧ G.Cong A X B C := by
+  obtain ⟨Q, hQ, hAQ⟩ := extend_distinct h1 h2 h3 h4 h6 h7 h8 R A
+  obtain ⟨X, hX, eX⟩ := h4 Q A B C
+  have hXA : X ≠ A := by
+    intro e
+    rw [e] at eX
+    exact hBC (eq_of_cong_null h1 h2 h3 eX)
+  exact ⟨X, out_of_bet_bet h1 h2 h3 h4 h5 h6 h7 hXA hRA (Ne.symm hAQ) (bet_symm h3 h4 h6 h7 hX) hQ, eX⟩
+
+/-- Two points on one ray at the same distance from its origin coincide.  Footprint: A1–A7. -/
+theorem out_cong_eq (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {A X Y : P} (hout : G.Out A X Y) (e : G.Cong A X A Y) : X = Y := by
+  obtain ⟨-, -, h⟩ := hout
+  rcases h with h | h
+  · exact between_cong h1 h2 h3 h4 h5 h6 h7 h e
+  · exact (between_cong h1 h2 h3 h4 h5 h6 h7 h (cong_symm h1 h2 e)).symm
+
+/-- Satz 6.11 (uniqueness).  Footprint: A1–A8. -/
+theorem out_construct_unique (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {A R B C X Y : P} (hX : G.Out A X R)
+    (hY : G.Out A Y R) (eX : G.Cong A X B C) (eY : G.Cong A Y B C) : X = Y :=
+  out_cong_eq h1 h2 h3 h4 h5 h6 h7 (out_trans h1 h2 h3 h4 h5 h6 h7 h8 hX (out_symm hY)) (cong_trans h1 h2 eX (cong_symm h1 h2 eY))
+
+/-- Satz 6.16-type: collinearity is transitive along a line — if C and D are on the line AB
+(A ≠ B), then A, C, D are collinear.  Footprint: A1–A8. -/
+theorem col_trans (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D : P} (hAB : A ≠ B) (hC : G.Col A B C)
+    (hD : G.Col A B D) : G.Col A C D := by
+  by_cases hCA : C = A
+  · rw [hCA]; exact Or.inl (bet_trivial_left h3 h4 h6 h7 A D)
+  by_cases hDA : D = A
+  · rw [hDA]; exact Or.inr (Or.inl (bet_trivial h3 h4 C A))
+  have hBA : B ≠ A := Ne.symm hAB
+  rcases bet_or_out h3 h4 h6 h7 hCA hBA (col_rot (col_rot hC)) with hc | hc <;>
+  rcases bet_or_out h3 h4 h6 h7 hDA hBA (col_rot (col_rot hD)) with hd | hd
+  · exact col_of_out h3 h4 h6 h7 (out_of_bet_bet h1 h2 h3 h4 h5 h6 h7 hCA hDA hBA hc hd)
+  · exact Or.inr (Or.inr (bet_of_out_bet h1 h2 h3 h4 h5 h6 h7 (out_symm hd) (bet_symm h3 h4 h6 h7 hc)))
+  · exact Or.inr (Or.inr (bet_symm h3 h4 h6 h7
+      (bet_of_out_bet h1 h2 h3 h4 h5 h6 h7 (out_symm hc) (bet_symm h3 h4 h6 h7 hd))))
+  · exact col_of_out h3 h4 h6 h7 (out_trans h1 h2 h3 h4 h5 h6 h7 h8 hc (out_symm hd))
+
+/-- The same, seen from B: if C and D are on the line AB (A ≠ B), then B, C, D are collinear.
+Footprint: A1–A8. -/
+theorem col_trans2 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D : P} (hAB : A ≠ B) (hC : G.Col A B C)
+    (hD : G.Col A B D) : G.Col B C D :=
+  col_trans h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hAB) (col_swap h3 h4 h6 h7 hC) (col_swap h3 h4 h6 h7 hD)
+
+/-- Three points on the line XY (X ≠ Y) are collinear.  Footprint: A1–A8. -/
+theorem col3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {X Y A B C : P} (hXY : X ≠ Y) (hA : G.Col X Y A)
+    (hB : G.Col X Y B) (hC : G.Col X Y C) : G.Col A B C := by
+  by_cases hXA : X = A
+  · rw [← hXA]
+    exact col_trans2 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hXY) (col_swap h3 h4 h6 h7 hB) (col_swap h3 h4 h6 h7 hC)
+  · exact col_trans2 h1 h2 h3 h4 h5 h6 h7 h8 hXA (col_trans h1 h2 h3 h4 h5 h6 h7 h8 hXY hA hB) (col_trans h1 h2 h3 h4 h5 h6 h7 h8 hXY hA hC)
+
+/-- Satz 6.21: two distinct lines meet in at most one point — if C is off the line AB and
+C ≠ D, the lines AB and CD have at most one common point.  Footprint: A1–A8. -/
+theorem l6_21 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D X Y : P} (hAB : A ≠ B) (hCD : C ≠ D)
+    (hnc : ¬ G.Col A B C) (hX1 : G.Col A B X) (hY1 : G.Col A B Y) (hX2 : G.Col C D X)
+    (hY2 : G.Col C D Y) : X = Y := by
+  by_contra hXY
+  have kA : G.Col X Y A :=
+    col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB hX1 hY1 (Or.inr (Or.inl (bet_trivial h3 h4 B A)))
+  have kB : G.Col X Y B := col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB hX1 hY1 (Or.inl (bet_trivial h3 h4 A B))
+  have kC : G.Col X Y C := col3 h1 h2 h3 h4 h5 h6 h7 h8 hCD hX2 hY2 (Or.inr (Or.inl (bet_trivial h3 h4 D C)))
+  exact hnc (col3 h1 h2 h3 h4 h5 h6 h7 h8 hXY kA kB kC)
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
