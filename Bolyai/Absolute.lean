@@ -1479,6 +1479,276 @@ theorem midpoint_exists (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.
       (col_swap h3 h4 h6 h7 hT) (bet_symm h3 h4 h6 h7 hb) h
     exact ⟨X, midpoint_symm h1 h2 h3 h4 h6 h7 hX⟩
 
+/-! ### SST chapter 9: the two sides of a line -/
+
+/-- `TS U V A C`: A and C lie on opposite sides of the line UV — neither is on it, and some
+point of the line lies between them. (Bolyai's "ad diversas partes".) -/
+abbrev TS (G : Tarski P) (U V A C : P) : Prop :=
+  ¬ G.Col U V A ∧ ¬ G.Col U V C ∧ ∃ T, G.Col U V T ∧ G.Bet A T C
+
+/-- Satz 9.2: "opposite sides" is symmetric.  Footprint: A3, A4, A6, A7. -/
+theorem ts_symm (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {U V A C : P}
+    (h : G.TS U V A C) : G.TS U V C A := by
+  obtain ⟨nA, nC, T, hT, hb⟩ := h
+  exact ⟨nC, nA, T, hT, bet_symm h3 h4 h6 h7 hb⟩
+
+/-- Point reflection maps rays to rays.  Footprint: A1–A8. -/
+theorem out_reflect (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {M X Y Z X' Y' Z' : P} (h : G.Out X Y Z) (hX : G.Midpoint M X X')
+    (hY : G.Midpoint M Y Y') (hZ : G.Midpoint M Z Z') : G.Out X' Y' Z' := by
+  obtain ⟨hYX, hZX, hb⟩ := h
+  have hY' : Y' ≠ X' := by
+    intro e
+    have k := l7_13 h1 h2 h3 h4 h5 h6 h7 hX hY
+    rw [e] at k
+    exact hYX (h3 X Y X' k).symm
+  have hZ' : Z' ≠ X' := by
+    intro e
+    have k := l7_13 h1 h2 h3 h4 h5 h6 h7 hX hZ
+    rw [e] at k
+    exact hZX (h3 X Z X' k).symm
+  refine ⟨hY', hZ', ?_⟩
+  rcases hb with hb | hb
+  · exact Or.inl (l7_15 h1 h2 h3 h4 h5 h6 h7 h8 hX hY hZ hb)
+  · exact Or.inr (l7_15 h1 h2 h3 h4 h5 h6 h7 h8 hX hZ hY hb)
+
+/-- Satz 7.21, second half: the crossing point of the diagonals also bisects BD.
+Footprint: A1–A8. -/
+theorem l7_21b (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D Pp : P} (hnc : ¬ G.Col A B C) (hBD : B ≠ D)
+    (e1 : G.Cong A B C D) (e2 : G.Cong B C D A) (c1 : G.Col A Pp C) (c2 : G.Col B Pp D) :
+    G.Midpoint Pp B D := by
+  have m1 : G.Midpoint Pp A C := l7_21 h1 h2 h3 h4 h5 h6 h7 h8 hnc hBD e1 e2 c1 c2
+  have hAC : A ≠ C := by
+    intro h; rw [h] at hnc; exact hnc (Or.inr (Or.inl (bet_trivial h3 h4 B C)))
+  have hPC : Pp ≠ C := by
+    intro h; rw [h] at m1; exact hAC (h3 A C C m1.2)
+  have hnc' : ¬ G.Col B C D := by
+    intro h
+    have cPCB : G.Col Pp C B :=
+      col3 h1 h2 h3 h4 h5 h6 h7 h8 hBD (col_swap h3 h4 h6 h7 (col_rot (col_rot c2))) (col_rot (col_swap h3 h4 h6 h7 h))
+        (Or.inr (Or.inl (bet_trivial h3 h4 D B)))
+    exact hnc (col3 h1 h2 h3 h4 h5 h6 h7 h8 hPC (Or.inr (Or.inr m1.1)) cPCB (Or.inl (bet_trivial h3 h4 Pp C)))
+  have hCA : C ≠ A := Ne.symm hAC
+  exact l7_21 h1 h2 h3 h4 h5 h6 h7 h8 hnc' hCA e2 (cong_symm h1 h2 e1) c2
+    (col_rot (col_rot (col_swap h3 h4 h6 h7 c1)))
+
+/-- Satz 8.24: right angles at A (to P) and at B (to Q) on opposite sides of AB, R on BQ with
+BR ≡ AP; then one point is the midpoint of both AB and PR.  Footprint: A1–A8. -/
+theorem l8_24 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B Pp Q R T : P} (hAB : A ≠ B) (hQ : G.Per A B Q) (hQB : Q ≠ B)
+    (hP : G.Per B A Pp) (hPA : Pp ≠ A) (hT : G.Col A B T) (hb : G.Bet Q T Pp)
+    (hR : G.Bet B R Q) (eR : G.Cong A Pp B R) :
+    ∃ X, G.Midpoint X A B ∧ G.Midpoint X Pp R := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  obtain ⟨X, hX1, hX2⟩ := h7 B Pp Q R T hR (bs hb)
+  have cX : G.Col A B X := by
+    by_cases hTB : T = B
+    · rw [hTB] at hX2
+      rw [← h6 B X hX2]
+      exact Or.inl (bet_trivial h3 h4 A B)
+    · exact col3 h1 h2 h3 h4 h5 h6 h7 h8 hTB (col_rot (col_rot (col_swap h3 h4 h6 h7 hT)))
+        (Or.inl (bet_trivial h3 h4 T B)) (Or.inr (Or.inl (bs hX2)))
+  have hPerR : G.Per A B R :=
+    per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 hQ) hQB (Or.inr (Or.inl (bs hR))))
+  have hPR : Pp ≠ R := by
+    intro h
+    rw [← h] at hPerR
+    exact hAB (per_per_eq h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 hP) (per_symm h1 h2 h3 h4 h5 h6 h7 hPerR))
+  have k : G.Cong A R Pp B := per_cong h1 h2 h3 h4 h5 h6 h7 h8 hAB (Ne.symm hPA) hP hPerR eR cX (bs hX1)
+  have hnc : ¬ G.Col A Pp B := by
+    intro h
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 hP (col_rot (col_rot h)) with h' | h'
+    · exact hAB h'.symm
+    · exact hPA h'
+  have e2 : G.Cong Pp B R A := cong_right_comm h1 h2 (cong_symm h1 h2 k)
+  have c1 : G.Col A X B := col_rot (col_swap h3 h4 h6 h7 cX)
+  have c2 : G.Col Pp X R := Or.inl (bs hX1)
+  exact ⟨X, l7_21 h1 h2 h3 h4 h5 h6 h7 h8 hnc hPR eR e2 c1 c2, l7_21b h1 h2 h3 h4 h5 h6 h7 h8 hnc hPR eR e2 c1 c2⟩
+
+/-- A point between two points of the line UV is on the line.  Footprint: A1–A8. -/
+theorem col_of_bet_line (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {U V M R X : P} (hUV : U ≠ V) (hM : G.Col U V M)
+    (hR : G.Col U V R) (hb : G.Bet M X R) : G.Col U V X := by
+  by_cases hMR : M = R
+  · rw [hMR] at hb
+    rw [← h6 R X hb]
+    exact hR
+  · exact col3 h1 h2 h3 h4 h5 h6 h7 h8 hMR (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hM hR (Or.inr (Or.inl (bet_trivial h3 h4 V U))))
+      (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hM hR (Or.inl (bet_trivial h3 h4 U V)))
+      (Or.inr (Or.inl (bet_symm h3 h4 h6 h7 hb)))
+
+/-- The mirror image of a point R of the line UV in a point M of the line is on the line.
+Footprint: A1–A8. -/
+theorem col_of_reflect_line (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {U V M R R' : P} (hUV : U ≠ V) (hM : G.Col U V M)
+    (hR : G.Col U V R) (hm : G.Midpoint M R R') : G.Col U V R' := by
+  by_cases hMR : M = R
+  · rw [← hMR] at hm
+    rw [← eq_of_cong_null h1 h2 h3 hm.2]
+    exact hM
+  · exact col3 h1 h2 h3 h4 h5 h6 h7 h8 hMR (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hM hR (Or.inr (Or.inl (bet_trivial h3 h4 V U))))
+      (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hM hR (Or.inl (bet_trivial h3 h4 U V)))
+      (Or.inr (Or.inr (bet_symm h3 h4 h6 h7 hm.1)))
+
+/-- Satz 9.3: if A, C are on opposite sides of UV and the midpoint M of AC is on the line,
+then every point B of a ray from a point R of the line through A is opposite to C too.
+Proof: if B is between R and A, inner Pasch; otherwise reflect B and R in M and use inner
+Pasch in the image.  Footprint: A1–A8. -/
+theorem l9_3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A B C M R : P} (hts : G.TS U V A C) (hM : G.Col U V M)
+    (mM : G.Midpoint M A C) (hR : G.Col U V R) (hout : G.Out R A B) : G.TS U V B C := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  obtain ⟨nA, nC, -, -, -⟩ := hts
+  have hUV : U ≠ V := by
+    intro h; rw [h] at nA; exact nA (Or.inl (bet_trivial_left h3 h4 h6 h7 V A))
+  have cUU : G.Col U V U := Or.inr (Or.inl (bet_trivial h3 h4 V U))
+  have cVV : G.Col U V V := Or.inl (bet_trivial h3 h4 U V)
+  have nB : ¬ G.Col U V B := by
+    intro h
+    have hRB : R ≠ B := Ne.symm hout.2.1
+    exact nA (col3 h1 h2 h3 h4 h5 h6 h7 h8 hRB (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hR h cUU) (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hR h cVV)
+      (col_rot (col_swap h3 h4 h6 h7 (col_of_out h3 h4 h6 h7 hout))))
+  rcases hout.2.2 with hb | hb
+  · obtain ⟨B', hB'⟩ := reflect_exists h1 h2 h4 M B
+    obtain ⟨R', hR'⟩ := reflect_exists h1 h2 h4 M R
+    have k : G.Bet R' C B' := l7_15 h1 h2 h3 h4 h5 h6 h7 h8 hR' mM hB' hb
+    obtain ⟨X, hX1, hX2⟩ := h7 B R' B' M C hB'.1 k
+    exact ⟨nB, nC, X, col_of_bet_line h1 h2 h3 h4 h5 h6 h7 h8 hUV hM (col_of_reflect_line h1 h2 h3 h4 h5 h6 h7 h8 hUV hM hR hR') hX1,
+      bs hX2⟩
+  · obtain ⟨X, hX1, hX2⟩ := h7 R C A B M hb (bs mM.1)
+    exact ⟨nB, nC, X, col_of_bet_line h1 h2 h3 h4 h5 h6 h7 h8 hUV hM hR hX2, hX1⟩
+
+/-- A line through two distinct points: a point off it forces U ≠ V.  Footprint: A3, A4, A6, A7. -/
+theorem ne_of_not_col (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {U V A : P}
+    (h : ¬ G.Col U V A) : U ≠ V := by
+  intro e; rw [e] at h; exact h (Or.inl (bet_trivial_left h3 h4 h6 h7 V A))
+
+/-- A ray from a point of the line through a point off the line stays off the line.
+Footprint: A1–A8. -/
+theorem not_col_of_out (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {U V A B R : P} (nA : ¬ G.Col U V A)
+    (hR : G.Col U V R) (hout : G.Out R A B) : ¬ G.Col U V B := by
+  have hUV := ne_of_not_col h3 h4 h6 h7 nA
+  intro h
+  exact nA (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hout.2.1)
+    (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hR h (Or.inr (Or.inl (bet_trivial h3 h4 V U))))
+    (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hR h (Or.inl (bet_trivial h3 h4 U V)))
+    (col_rot (col_swap h3 h4 h6 h7 (col_of_out h3 h4 h6 h7 hout))))
+
+/-- If A' is the foot of A on UV, it is also the foot of every point D of the ray A'A.
+Footprint: A1–A7. -/
+theorem foot_ray (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {U V A A' D : P} (pA : ∀ W, G.Col U V W → G.Per W A' A) (hAA' : A ≠ A')
+    (hout : G.Out A' D A) : ∀ W, G.Col U V W → G.Per W A' D := fun W hW =>
+  per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (pA W hW)) hAA'
+    (col_rot (col_swap h3 h4 h6 h7 (col_of_out h3 h4 h6 h7 hout))))
+
+/-- Satz 9.4, core: A, C on opposite sides of UV with feet R, S and M the midpoint of RS; if
+SC ≤ RA, the mirror image of C in M lies on the perpendicular ray RA.  Footprint: A1–A8. -/
+theorem foot_aux (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A C R S M T : P} (hUV : U ≠ V) (nA : ¬ G.Col U V A) (nC : ¬ G.Col U V C) (hT : G.Col U V T)
+    (hb : G.Bet A T C) (hR : G.Col U V R) (pR : ∀ W, G.Col U V W → G.Per W R A)
+    (hS : G.Col U V S) (pS : ∀ W, G.Col U V W → G.Per W S C)
+    (mM : G.Midpoint M R S) (hle : G.Le S C R A) : ∃ Cs, G.Midpoint M C Cs ∧ G.Out R Cs A := by
+  have hAR : A ≠ R := by intro e; rw [e] at nA; exact nA hR
+  have hCS : C ≠ S := by intro e; rw [e] at nC; exact nC hS
+  by_cases hRS : R = S
+  · rw [← hRS] at mM pS
+    have eMR : M = R := midpoint_self h6 mM
+    have hTR : T = R := by
+      by_contra hTR
+      exact hTR (per_per_bet h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (pR T hT)) (per_symm h1 h2 h3 h4 h5 h6 h7 (pS T hT)) hb).symm
+    obtain ⟨Cs, hCs⟩ := reflect_exists h1 h2 h4 M C
+    refine ⟨Cs, hCs, ?_⟩
+    rw [← eMR]
+    have hb' : G.Bet A M C := by rw [eMR, ← hTR]; exact hb
+    have hCM : C ≠ M := by rw [eMR, hRS]; exact hCS
+    have hAM : A ≠ M := by rw [eMR]; exact hAR
+    have hCsM : Cs ≠ M := by
+      intro e; rw [e] at hCs; exact hCM (h3 C M M hCs.2)
+    exact out_of_bet_bet h1 h2 h3 h4 h5 h6 h7 hCsM hAM hCM (bet_symm h3 h4 h6 h7 hCs.1) hb'
+  · obtain ⟨D, hD, eD⟩ := hle
+    obtain ⟨X, mX1, mX2⟩ := l8_24 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hRS) (pR S hS) hAR (pS R hR) hCS
+      (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hS hR hT) hb hD eD
+    have eXM : X = M := l7_17 h1 h2 h3 h4 h5 h6 h7 (midpoint_symm h1 h2 h3 h4 h6 h7 mX1) mM
+    rw [eXM] at mX2
+    have hDR : D ≠ R := by
+      intro e; rw [e] at eD; exact hCS (h3 S C R eD).symm
+    exact ⟨D, mX2, hDR, hAR, Or.inl hD⟩
+
+/-- **Satz 9.4.1**: with A, C on opposite sides of UV, feet R, S, and M the midpoint of RS, a
+point X is on the perpendicular ray RA exactly when its mirror image X' in M is on the ray SC.
+Footprint: A1–A8. -/
+theorem l9_4_1 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A C R S M T : P} (hUV : U ≠ V) (nA : ¬ G.Col U V A) (nC : ¬ G.Col U V C) (hT : G.Col U V T)
+    (hb : G.Bet A T C) (hR : G.Col U V R) (pR : ∀ W, G.Col U V W → G.Per W R A)
+    (hS : G.Col U V S) (pS : ∀ W, G.Col U V W → G.Per W S C)
+    (mM : G.Midpoint M R S) :
+    ∀ X X', G.Midpoint M X X' → (G.Out R X A ↔ G.Out S X' C) := by
+  intro X X' hX
+  have mM' : G.Midpoint M S R := midpoint_symm h1 h2 h3 h4 h6 h7 mM
+  rcases le_cases h1 h2 h3 h4 h5 h6 h7 h8 S C R A with hle | hle
+  · obtain ⟨Cs, hCs, hout⟩ := foot_aux h1 h2 h3 h4 h5 h6 h7 h8 hUV nA nC hT hb hR pR hS pS mM hle
+    constructor
+    · intro h
+      exact out_reflect h1 h2 h3 h4 h5 h6 h7 h8 (out_trans h1 h2 h3 h4 h5 h6 h7 h8 h (out_symm hout)) mM hX
+        (midpoint_symm h1 h2 h3 h4 h6 h7 hCs)
+    · intro h
+      exact out_trans h1 h2 h3 h4 h5 h6 h7 h8 (out_reflect h1 h2 h3 h4 h5 h6 h7 h8 h mM' (midpoint_symm h1 h2 h3 h4 h6 h7 hX) hCs) hout
+  · obtain ⟨As, hAs, hout⟩ :=
+      foot_aux h1 h2 h3 h4 h5 h6 h7 h8 hUV nC nA hT (bet_symm h3 h4 h6 h7 hb) hS pS hR pR mM' hle
+    constructor
+    · intro h
+      exact out_trans h1 h2 h3 h4 h5 h6 h7 h8 (out_reflect h1 h2 h3 h4 h5 h6 h7 h8 h mM hX hAs) hout
+    · intro h
+      exact out_reflect h1 h2 h3 h4 h5 h6 h7 h8 (out_trans h1 h2 h3 h4 h5 h6 h7 h8 h (out_symm hout)) mM'
+        (midpoint_symm h1 h2 h3 h4 h6 h7 hX) (midpoint_symm h1 h2 h3 h4 h6 h7 hAs)
+
+/-- **Satz 9.4.2**: every point of the perpendicular ray RA is opposite to every point of the
+perpendicular ray SC.  Footprint: A1–A8. -/
+theorem l9_4_2 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A C R S T X Y : P} (hUV : U ≠ V) (nA : ¬ G.Col U V A) (nC : ¬ G.Col U V C) (hT : G.Col U V T)
+    (hb : G.Bet A T C) (hR : G.Col U V R) (pR : ∀ W, G.Col U V W → G.Per W R A)
+    (hS : G.Col U V S) (pS : ∀ W, G.Col U V W → G.Per W S C)
+    (hX : G.Out R X A) (hY : G.Out S Y C) : G.TS U V X Y := by
+  obtain ⟨M, mM⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 R S
+  obtain ⟨X', hX'⟩ := reflect_exists h1 h2 h4 M X
+  have k : G.Out S X' C := (l9_4_1 h1 h2 h3 h4 h5 h6 h7 h8 hUV nA nC hT hb hR pR hS pS mM X X' hX').1 hX
+  have cM : G.Col U V M := col_of_bet_line h1 h2 h3 h4 h5 h6 h7 h8 hUV hR hS mM.1
+  have nX : ¬ G.Col U V X := not_col_of_out h1 h2 h3 h4 h5 h6 h7 h8 nA hR (out_symm hX)
+  have nX' : ¬ G.Col U V X' := not_col_of_out h1 h2 h3 h4 h5 h6 h7 h8 nC hS (out_symm k)
+  have ts : G.TS U V X' X := ⟨nX', nX, M, cM, bet_symm h3 h4 h6 h7 hX'.1⟩
+  exact ts_symm h3 h4 h6 h7
+    (l9_3 h1 h2 h3 h4 h5 h6 h7 h8 ts cM (midpoint_symm h1 h2 h3 h4 h6 h7 hX') hS (out_trans h1 h2 h3 h4 h5 h6 h7 h8 k (out_symm hY)))
+
+/-- **Satz 9.5**: if A and C are on opposite sides of UV, so are B and C for every B on a ray
+from a point R of the line through A. Proof (SST): drop the feet A', C', reflect A in the
+midpoint of A'C' to D; then A, D are opposite (9.4.2), so are B, D (9.3), and D is on the
+perpendicular ray C'C, so B, C are opposite (9.4.2).  Footprint: A1–A8. -/
+theorem l9_5 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A B C R : P} (hts : G.TS U V A C) (hR : G.Col U V R)
+    (hout : G.Out R A B) : G.TS U V B C := by
+  obtain ⟨nA, nC, T, hT, hb⟩ := hts
+  have hUV := ne_of_not_col h3 h4 h6 h7 nA
+  obtain ⟨A', hA', pA⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 nA
+  obtain ⟨C', hC', pC⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 nC
+  have nB := not_col_of_out h1 h2 h3 h4 h5 h6 h7 h8 nA hR hout
+  obtain ⟨B', hB', pB⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 nB
+  obtain ⟨M, mM⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 A' C'
+  obtain ⟨D, hD⟩ := reflect_exists h1 h2 h4 M A
+  have hAA' : A ≠ A' := by intro e; rw [e] at nA; exact nA hA'
+  have hBB' : B ≠ B' := by intro e; rw [e] at nB; exact nB hB'
+  have hCC' : C ≠ C' := by intro e; rw [e] at nC; exact nC hC'
+  have k1 : G.Out C' D C :=
+    (l9_4_1 h1 h2 h3 h4 h5 h6 h7 h8 hUV nA nC hT hb hA' pA hC' pC mM A D hD).1 (out_refl h3 h4 hAA')
+  have ts1 : G.TS U V A D :=
+    l9_4_2 h1 h2 h3 h4 h5 h6 h7 h8 hUV nA nC hT hb hA' pA hC' pC (out_refl h3 h4 hAA') k1
+  have cM : G.Col U V M := col_of_bet_line h1 h2 h3 h4 h5 h6 h7 h8 hUV hA' hC' mM.1
+  obtain ⟨-, nD, T2, hT2, hb2⟩ := l9_3 h1 h2 h3 h4 h5 h6 h7 h8 ts1 cM hD hR hout
+  exact l9_4_2 h1 h2 h3 h4 h5 h6 h7 h8 hUV nB nD hT2 hb2 hB' pB hC' (foot_ray h1 h2 h3 h4 h5 h6 h7 pC hCC' k1)
+    (out_refl h3 h4 hBB') (out_symm k1)
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
