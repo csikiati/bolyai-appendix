@@ -117,7 +117,7 @@ betweenness, segment addition and uniqueness, the inner five-segment theorem, tr
 collinearity, and Gupta's theorem 5.1 — the linear order of points on a line, once an axiom,
 here derived from A1–A7; rays and lines, two lines meeting in at most one point; midpoints, point reflection as an
 isometry, segment comparison, the Krippenlemma, right angles, dropping and raising perpendiculars, the existence of the midpoint of every
-segment, the two sides of a line, and reflection in a line as an isometry). A proof that compiles without
+segment, the two sides of a line, reflection in a line as an isometry, and — with the upper-dimension axiom A9 — plane separation). A proof that compiles without
 warnings has an exact footprint: Lean flags any axiom hypothesis a proof does not use. Each theorem's hypotheses are its exact axiom footprint; the goal is Bolyai §1.
 
 ## Rebuilding the graph

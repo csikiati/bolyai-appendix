@@ -1945,6 +1945,78 @@ theorem reflectL_per (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
     G.Per A' B' C' :=
   per_cong3 h1 h2 h3 h4 h5 hp ⟨l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV hA hB, l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV hA hC, l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV hB hC⟩
 
+/-- **Satz 10.15** (at a point of the line): for C off the line AB there is a perpendicular
+AQ to AB with Q on C's side — raise the perpendicular on the far side (8.21) and reflect it in
+A.  Footprint: A1–A8. -/
+theorem l10_15 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C : P} (nC : ¬ G.Col A B C) :
+    ∃ Q, G.Per B A Q ∧ G.OS A B C Q := by
+  have hAB := ne_of_not_col h3 h4 h6 h7 nC
+  obtain ⟨Q, T, pQ, hQA, hT, hb⟩ := perp_raise h1 h2 h3 h4 h5 h6 h7 h8 nC
+  have nQ : ¬ G.Col A B Q := by
+    intro h
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 pQ (col_swap h3 h4 h6 h7 h) with e | e
+    · exact hAB e.symm
+    · exact hQA e
+  have cA : G.Col A B A := Or.inr (Or.inl (bet_trivial h3 h4 B A))
+  obtain ⟨Q2, mQ⟩ := reflect_exists h1 h2 h4 A Q
+  have nQ2 : ¬ G.Col A B Q2 := fun h =>
+    nQ (col_of_reflect_line h1 h2 h3 h4 h5 h6 h7 h8 hAB cA h (midpoint_symm h1 h2 h3 h4 h6 h7 mQ))
+  exact ⟨Q2, per_reflect h1 h2 h3 h4 h5 h6 h7 pQ mQ, Q, ⟨nC, nQ, T, hT, hb⟩,
+    ⟨nQ2, nQ, A, cA, bet_symm h3 h4 h6 h7 mQ.1⟩⟩
+
+/-! ### The upper-dimension axiom enters -/
+
+/-- **Two perpendiculars at one point coincide** (SST, from 10.12 on; GeoCoq `per_per_col`):
+if AXC and BXC are right angles with X ≠ C, then A, B, X are collinear. Proof: A, B and X are
+all equidistant from C and its mirror image in X, so A9 puts them on one line.
+Footprint: A1, A2, A3, A5, A6, A9 — the first theorem of the synthetic route that needs A9. -/
+theorem per_per_col (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h5 : G.A5) (h6 : G.A6) (h9 : G.A9)
+    {A B C X : P} (hA : G.Per A X C) (hB : G.Per B X C) (hXC : X ≠ C) : G.Col A B X := by
+  obtain ⟨C', mC, eA⟩ := hA
+  obtain ⟨C'', mC', eB⟩ := hB
+  rw [reflect_unique h1 h2 h3 h5 mC' mC] at eB
+  have hCC : C ≠ C' := by
+    intro e
+    rw [← e] at mC
+    exact hXC (midpoint_self h6 mC)
+  exact h9 A B X C C' hCC eA eB (cong_left_comm h1 h2 mC.2)
+
+/-- **Plane separation** (SST ch. 9 in the plane): two points off a line are on opposite sides
+or on the same side. Proof: reflect A in the midpoint M of the feet A', B'; its image A* lies on
+the perpendicular at B', and so does B (`per_per_col`, A9). Then either B' is between A* and
+B — so A and B are both opposite A*, the same side — or B is on the ray B'A*, and 9.5 makes B
+opposite A.  Footprint: A1–A9. -/
+theorem ts_or_os (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) {U V A B : P} (nA : ¬ G.Col U V A)
+    (nB : ¬ G.Col U V B) : G.TS U V A B ∨ G.OS U V A B := by
+  have hUV := ne_of_not_col h3 h4 h6 h7 nA
+  obtain ⟨A', hA', pA⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 nA
+  obtain ⟨B', hB', pB⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 nB
+  obtain ⟨M, mM⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 A' B'
+  have cM : G.Col U V M := col_of_bet_line h1 h2 h3 h4 h5 h6 h7 h8 hUV hA' hB' mM.1
+  obtain ⟨As, mA⟩ := reflect_exists h1 h2 h4 M A
+  have nAs : ¬ G.Col U V As := fun h =>
+    nA (col_of_reflect_line h1 h2 h3 h4 h5 h6 h7 h8 hUV cM h (midpoint_symm h1 h2 h3 h4 h6 h7 mA))
+  have tA : G.TS U V A As := ⟨nA, nAs, M, cM, mA.1⟩
+  obtain ⟨W, hW, hWB⟩ : ∃ W, G.Col U V W ∧ W ≠ B' := by
+    by_cases hU : U = B'
+    · exact ⟨V, Or.inl (bet_trivial h3 h4 U V), fun e => hUV (hU.trans e.symm)⟩
+    · exact ⟨U, Or.inr (Or.inl (bet_trivial h3 h4 V U)), hU⟩
+  obtain ⟨W0, mW⟩ := reflect_exists h1 h2 h4 M W
+  have cW0 : G.Col U V W0 := col_of_reflect_line h1 h2 h3 h4 h5 h6 h7 h8 hUV cM hW mW
+  have mW' := midpoint_symm h1 h2 h3 h4 h6 h7 mW
+  have pAs : G.Per W B' As := per_cong3 h1 h2 h3 h4 h5 (pA W0 cW0)
+    ⟨l7_13 h1 h2 h3 h4 h5 h6 h7 mW' mM, l7_13 h1 h2 h3 h4 h5 h6 h7 mW' mA, l7_13 h1 h2 h3 h4 h5 h6 h7 mM mA⟩
+  have cl : G.Col As B B' :=
+    per_per_col h1 h2 h3 h5 h6 h9 (per_symm h1 h2 h3 h4 h5 h6 h7 pAs) (per_symm h1 h2 h3 h4 h5 h6 h7 (pB W hW)) hWB.symm
+  have hAsB' : As ≠ B' := by intro e; rw [e] at nAs; exact nAs hB'
+  have hBB' : B ≠ B' := by intro e; rw [e] at nB; exact nB hB'
+  rcases bet_or_out h3 h4 h6 h7 hAsB' hBB' (col_swap h3 h4 h6 h7 (col_rot (col_rot cl)))
+    with hb | ho
+  · exact Or.inr (l9_8_1 tA (ts_symm h3 h4 h6 h7 ⟨nAs, nB, B', hB', hb⟩))
+  · exact Or.inl (ts_symm h3 h4 h6 h7 (l9_5 h1 h2 h3 h4 h5 h6 h7 h8 (ts_symm h3 h4 h6 h7 tA) hB' ho))
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
