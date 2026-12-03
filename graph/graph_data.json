@@ -2382,7 +2382,7 @@
     {
      "g": "III",
      "how": "stated",
-     "ev": "mfbn ≡ nbfm"
+     "ev": "mfbn ≡ nbfm — MACHINE-CHECKED: Bolyai/Absolute.lean proves §6 (bolyai_6: if bn ∥ fw and bfw ≡ fbn then fw ∥ bn), by copying angles and SSS congruence, A1–A9 with no continuity"
     }
    ],
    "7": [

@@ -4631,6 +4631,76 @@ theorem bolyai_5 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6
     exact (bolyai_5_not_vu h1 h2 h3 h4 h5 h6 h7 h8 h9 hc h' oD' (bet_inner_trans h3 h4 h6 h7 hA'EC hEFC) hA'FD hDF hEF
       below l).elim
 
+/-- **Bolyai, Appendix §6** ("Si fm ≃ bn, erit … mfbn ≡ nbfm"): if bn ∥ fw and bfw ≡ fbn
+(f, b corresponding points), then also fw ∥ bn — the figure is the same seen from f.
+A ray fp inside bfw: copy bfp at b inside fbn; that ray meets fw at x (bn ∥ fw); cut fx' ≡ bx
+on fp; the triangles fbx' and bfx have equal sides, so fbx' ≡ bfx ≡ fbn, and x' lies on bn.
+Footprint: A1–A9 (no continuity). -/
+theorem bolyai_6 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) {B F N W : P} (h : G.BolyaiPar B N F W)
+    (c : G.CongA B F W F B N) : G.BolyaiPar F W B N := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have colray : ∀ {O R Z : P}, G.OnRay O R Z → G.Col O R Z := fun {O R Z} r => by
+    rcases r with e | o
+    · rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 R O))
+    · exact col_rot (col_swap h3 h4 h6 h7 (col_of_out h3 h4 h6 h7 o))
+  obtain ⟨-, osNW⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 h
+  have nB := h.1
+  have hFW : F ≠ W := ne_of_not_col h3 h4 h6 h7 nB
+  have hFB : F ≠ B := by
+    intro e; rw [e] at nB; exact nB (Or.inr (Or.inl (bet_trivial h3 h4 W B)))
+  have nFBW : ¬ G.Col F B W := fun k => nB (col_rot (col_swap h3 h4 h6 h7 k))
+  have hWB : W ≠ B := by
+    intro e; rw [e] at nFBW; exact nFBW (Or.inl (bet_trivial h3 h4 F B))
+  have cFB_B : G.Col F B B := Or.inl (bet_trivial h3 h4 F B)
+  have cFB_F : G.Col F B F := Or.inr (Or.inl (bet_trivial h3 h4 B F))
+  refine ⟨fun k => bolyai_par_line h1 h2 h3 h4 h5 h6 h7 h8 h9 h k (Or.inr (Or.inl (bet_trivial h3 h4 W F))),
+    Ne.symm hFW, fun ⟨X, r1, r2⟩ => h.2.2.1 ⟨X, r2, r1⟩, ?_⟩
+  intro Pp hin hno
+  by_cases oB : G.Out F B Pp
+  · exact ⟨B, Or.inr oB, Or.inl rfl⟩
+  -- p is on w's side of the line fb
+  have osW : G.OS F B W Pp := by
+    obtain ⟨-, -, -, X0, hBX0W, hX0⟩ := hin
+    rcases hX0 with e | o
+    · rw [e] at hBX0W; exact (nFBW (Or.inr (Or.inr (bs hBX0W)))).elim
+    have hX0B : X0 ≠ B := by intro e; rw [e] at o; exact oB o
+    exact os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nFBW) cFB_B ⟨hWB, hX0B, Or.inr hBX0W⟩) cFB_F o
+  -- copy bfp at b and let it meet fw
+  obtain ⟨P', inP', noP', cP'⟩ := lta_conga_right h1 h2 h3 h4 h5 h6 h7 h8 nFBW (lta_of_inangle h1 h2 h3 h4 h5 h6 h7 h8 hin hno) c
+  obtain ⟨X, rBX, rFX⟩ := h.2.2.2 P' inP' noP'
+  have hXB : X ≠ B := by intro e; rw [e] at rFX; exact nB (colray rFX)
+  have oBX : G.Out B X P' := by
+    rcases rBX with e | o
+    · exact (hXB e).elim
+    · exact o
+  have hXF : X ≠ F := by
+    intro e; rw [e] at oBX; exact oB (conga_out_zero h1 h2 h3 h4 h5 h6 h7 h8 cP' oBX)
+  have oFX : G.Out F X W := by
+    rcases rFX with e | o
+    · exact (hXF e).elim
+    · exact o
+  -- x' on fp with fx' ≡ bx
+  obtain ⟨X', oX', eX'⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hin.2.2.1 (Ne.symm hXB)
+  have osX' : G.OS F B W X' := os_out h1 h2 h3 h4 h5 h6 h7 h8 osW cFB_F (out_symm oX')
+  have nX' : ¬ G.Col F B X' := by obtain ⟨_, -, t2⟩ := osX'; exact t2.1
+  have hX'B : X' ≠ B := by intro e; rw [e] at nX'; exact nX' cFB_B
+  have e1 : G.Cong B X' F X := by
+    obtain ⟨-, -, -, -, k⟩ := cP'
+    exact k B X' F X (out_refl h3 h4 (Ne.symm hFB)) oX' (out_refl h3 h4 hFB) oBX
+      (cong_right_comm h1 h2 (cong_refl h1 h2 F B)) eX'
+  have c2 : G.CongA F B X' B F X :=
+    l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 hFB) (out_refl h3 h4 hX'B) (out_refl h3 h4 (Ne.symm hFB))
+      (out_refl h3 h4 hXF) (cong_right_comm h1 h2 (cong_refl h1 h2 B F)) e1 eX'
+  have c3 : G.CongA F B X' F B N :=
+    conga_trans h1 h2 h3 h4 h5 h6 h7 h8 c2 (conga_trans h1 h2 h3 h4 h5 h6 h7 h8
+      (conga_out h1 h2 h3 h4 h5 h6 h7 h8 (conga_refl h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hFB) (Ne.symm hFW)) (out_refl h3 h4 (Ne.symm hFB)) oFX
+        (out_refl h3 h4 (Ne.symm hFB)) (out_refl h3 h4 (Ne.symm hFW))) c)
+  have os' : G.OS B F X' N :=
+    os_sub h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hFB) (Or.inl (bet_trivial h3 h4 B F)) (Or.inr (Or.inl (bet_trivial h3 h4 F B)))
+      hFB (os_symm (os_trans h1 h2 h3 h4 h5 h6 h7 h8 osNW osX'))
+  exact ⟨X', Or.inr oX', Or.inr (conga_os_out h1 h2 h3 h4 h5 h6 h7 h8 h9 c3 os')⟩
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/

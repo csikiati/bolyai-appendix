@@ -41,7 +41,7 @@ OWN = {
      ("V.2","stated","nam juxta am feratur … aliquando an per b transiisse — in the Lean proof this sliding is one explicitly named principle, AngleCont (the angle bXe passes through every intermediate value as X slides along am); it holds in absolute geometry with A11, but its derivation from the axioms is not yet formalized")],
  5: [("III","stated","fm ≏ bn; ce = cb — MACHINE-CHECKED: Bolyai/Absolute.lean proves §5 (bolyai_5: if bn ∥ am there is f on the line am with bn ∥ fw and bfw ≡ fbn), with Bolyai's two ends — c from §4 (par_far_point) and e with ce ≡ cb (par_near_point, the isosceles step); A1–A9, A11 and AngleCont"),
      ("V.2","stated","crescit vero u … continuo … datur itaque in ec tale f — intermediate value — MACHINE-CHECKED: u increases (u_increasing, the exterior-angle theorem) and v decreases (v_decreasing); f is the Dedekind cut of ec (bolyai_5_cut, A11), and AngleCont rules out a jump at f (bolyai_5_not_uv, bolyai_5_not_vu)")],
- 6: [("III","stated","mfbn ≡ nbfm")],
+ 6: [("III","stated","mfbn ≡ nbfm — MACHINE-CHECKED: Bolyai/Absolute.lean proves §6 (bolyai_6: if bn ∥ fw and bfw ≡ fbn then fw ∥ bn), by copying angles and SSS congruence, A1–A9 with no continuity")],
  7: [("I.s","stated","sunt vero am, bn, cp aut in plano, aut non"),
      ("II","stated","intra duas reliquas"),
      ("V.2","stated","Moto itaque bcd circa bc, donec ipsam am prima vice deserat")],
