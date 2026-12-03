@@ -2272,6 +2272,95 @@ theorem l11_15 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 :
     (out_refl h3 h4 hFE) (cong_symm h1 h2 eD) (l10_12 h1 h2 h3 h4 h5 h6 h7 h8 (pX B cBA_B) (pL E cED_E) eBX eF')
     (l10_12 h1 h2 h3 h4 h5 h6 h7 h8 (pX A cBA_A) (pL D0 cD0) eAX eF'), os_symm os2⟩
 
+/-! ### Bolyai §1: the parallel ray -/
+
+/-- X lies on the ray (half-line) from O through A, the endpoint included. -/
+abbrev OnRay (G : Tarski P) (O A X : P) : Prop := X = O ∨ G.Out O X A
+
+/-- Definition 11.23 (SST): the ray BPp lies in the angle ABC — it crosses the segment AC
+(possibly at B itself, for a straight angle). -/
+abbrev InAngle (G : Tarski P) (Pp A B C : P) : Prop :=
+  A ≠ B ∧ C ≠ B ∧ Pp ≠ B ∧ ∃ X, G.Bet A X C ∧ (X = B ∨ G.Out B X Pp)
+
+/-- **Bolyai, Appendix §1**: the ray BN is *parallel* to the ray AM (B off the line AM) if it
+does not meet AM, but every ray BPp turning into the angle ABN — other than BN itself — does. -/
+abbrev BolyaiPar (G : Tarski P) (B N A M : P) : Prop :=
+  ¬ G.Col A M B ∧ N ≠ B ∧ (¬ ∃ X, G.OnRay B N X ∧ G.OnRay A M X) ∧
+  ∀ Pp, G.InAngle Pp A B N → ¬ G.Out B Pp N → ∃ X, G.OnRay B Pp X ∧ G.OnRay A M X
+
+/-- A ray from B, off the line AB, that meets the ray AM runs on M's side of AB.
+Footprint: A1–A8. -/
+theorem meet_side (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B M Pp : P} (nB : ¬ G.Col A M B) (nP : ¬ G.Col A B Pp)
+    (hX : ∃ X, G.OnRay B Pp X ∧ G.OnRay A M X) : G.OS A B Pp M := by
+  obtain ⟨X, rB, rA⟩ := hX
+  have hAB : A ≠ B := by
+    intro e; rw [e] at nB; exact nB (Or.inr (Or.inl (bet_trivial h3 h4 M B)))
+  have nM : ¬ G.Col A B M := fun h => nB (col_swap h3 h4 h6 h7 (col_rot (col_rot h)))
+  have cAB_A : G.Col A B A := Or.inr (Or.inl (bet_trivial h3 h4 B A))
+  have cAB_B : G.Col A B B := Or.inl (bet_trivial h3 h4 A B)
+  rcases rB with eXB | oX
+  · rw [eXB] at rA
+    rcases rA with e | o
+    · exact (hAB e.symm).elim
+    · exact (nM (col_of_out h3 h4 h6 h7 o)).elim
+  · rcases rA with eXA | oA
+    · rw [eXA] at oX
+      exact (nP (col_swap h3 h4 h6 h7 (col_of_out h3 h4 h6 h7 oX))).elim
+    · exact os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nP) cAB_B (out_symm oX))
+        (os_symm (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nM) cAB_A (out_symm oA)))
+
+/-- **§1, the picture made precise**: if BN is parallel to AM, the angle ABN is a proper angle
+and N lies on M's side of the line AB. Proof: if N were on the line AB, either the ray BN would
+contain A (and meet AM), or ABN would be a straight angle, and the ray opposite to BM would
+have to meet AM on the wrong side. Otherwise the ray to the midpoint of AN meets AM, so it runs
+on M's side, and so does N.  Footprint: A1–A8 — no continuity, no parallel axiom. -/
+theorem bolyai_par_os (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B M N : P} (h : G.BolyaiPar B N A M) :
+    ¬ G.Col A B N ∧ G.OS A B N M := by
+  obtain ⟨nB, hNB, nomeet, meets⟩ := h
+  have hAB : A ≠ B := by
+    intro e; rw [e] at nB; exact nB (Or.inr (Or.inl (bet_trivial h3 h4 M B)))
+  have hMB : M ≠ B := by
+    intro e; rw [e] at nB; exact nB (Or.inl (bet_trivial h3 h4 A B))
+  have nM : ¬ G.Col A B M := fun h => nB (col_swap h3 h4 h6 h7 (col_rot (col_rot h)))
+  have cAB_A : G.Col A B A := Or.inr (Or.inl (bet_trivial h3 h4 B A))
+  have cAB_B : G.Col A B B := Or.inl (bet_trivial h3 h4 A B)
+  by_cases cN : G.Col A B N
+  · exfalso
+    rcases bet_or_out h3 h4 h6 h7 hNB hAB (col_rot (col_rot (col_swap h3 h4 h6 h7 cN)))
+      with hb | ho
+    · obtain ⟨Q, mQ⟩ := reflect_exists h1 h2 h4 B M
+      have hQB : Q ≠ B := by
+        intro e; rw [e] at mQ; exact hMB (h3 M B B mQ.2)
+      have nQ : ¬ G.Col A B Q := fun hq =>
+        nM (col_of_reflect_line h1 h2 h3 h4 h5 h6 h7 h8 hAB cAB_B hq (midpoint_symm h1 h2 h3 h4 h6 h7 mQ))
+      have hin : G.InAngle Q A B N := ⟨hAB, hNB, hQB, B, bet_symm h3 h4 h6 h7 hb, Or.inl rfl⟩
+      have hnout : ¬ G.Out B Q N := fun o =>
+        nQ (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hNB) (col_rot cN) (Or.inr (Or.inl (bet_trivial h3 h4 N B)))
+          (col_of_out h3 h4 h6 h7 (out_symm o)))
+      exact l9_9 h1 h2 h3 h4 h5 h6 h7 h8 ⟨nQ, nM, B, cAB_B, bet_symm h3 h4 h6 h7 mQ.1⟩
+        (meet_side h1 h2 h3 h4 h5 h6 h7 h8 nB nQ (meets Q hin hnout))
+    · exact nomeet ⟨A, Or.inr (out_symm ho), Or.inl rfl⟩
+  · refine ⟨cN, ?_⟩
+    obtain ⟨Pm, mP⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 A N
+    have hNA : N ≠ A := by intro e; rw [e] at cN; exact cN cAB_A
+    have hPA : Pm ≠ A := by
+      intro e; rw [e] at mP; exact hNA (eq_of_cong_null h1 h2 h3 mP.2).symm
+    have hPN : Pm ≠ N := by
+      intro e; rw [e] at mP; exact hNA (h3 A N N mP.2).symm
+    have cAPN : G.Col A Pm N := Or.inl mP.1
+    have nP : ¬ G.Col A B Pm := fun hp =>
+      cN (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hPA) (Or.inr (Or.inl (bet_trivial h3 h4 Pm A)))
+        (col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB cAB_A hp cAB_B) cAPN)
+    have hPB : Pm ≠ B := by intro e; rw [e] at nP; exact nP cAB_B
+    have hin : G.InAngle Pm A B N := ⟨hAB, hNB, hPB, Pm, mP.1, Or.inr (out_refl h3 h4 hPB)⟩
+    have hnout : ¬ G.Out B Pm N := fun o =>
+      cN (col3 h1 h2 h3 h4 h5 h6 h7 h8 hPN (col_rot cAPN) (col_rot (col_of_out h3 h4 h6 h7 o))
+        (Or.inl (bet_trivial h3 h4 Pm N)))
+    exact os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_symm (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nP) cAB_A ⟨hPA, hNA, Or.inl mP.1⟩))
+      (meet_side h1 h2 h3 h4 h5 h6 h7 h8 nB nP (meets Pm hin hnout))
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
