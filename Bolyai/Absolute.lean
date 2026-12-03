@@ -35,7 +35,10 @@ Each axiom is a separate `Prop`, so a theorem can assume exactly the axioms it u
   AC (B a non-negative combination of A and C), Cong by the Minkowski form
   (cosh d = −⟨a, b⟩, so ⟨a, b⟩ = ⟨c, d⟩ iff d(a, b) = d(c, d)).
 
-Proved: every absolute axiom (A1–A9, A11) in BOTH models; A10 in `euclid`, ¬A10 in `hyper`
+* `euclid3` — Euclidean space ℝ³, for the space axioms (`euclid3_absolute3`: A1–A8, A11, `Normal3`,
+  `Upper3`), so the axioms used for §9 are consistent.
+
+Proved: every absolute axiom (A1–A9, A11) in BOTH plane models; A10 in `euclid`, ¬A10 in `hyper`
 (`hyper_not_a10`, an explicit configuration). Hence `euclid_isSigma`, `hyper_isS`, and
 `axiomXI_not_provable` / `axiomXI_not_refutable`: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
@@ -6951,6 +6954,453 @@ theorem hyper_a11 : hyper.A11 := by
   rw [hB]
   exact hB' _ (Set.mem_image_of_mem klein hx) _ (Set.mem_image_of_mem klein hy)
 
+
+/-! ## Model 3: Euclidean space ℝ³ — the space axioms are consistent
+
+The plane axioms A1–A8, A11 hold in ℝ³ as in ℝ² (the proofs below repeat those of `euclid`
+with a third coordinate), and so do the two dimension-3 axioms `Normal3` and `Upper3`. -/
+
+/-- A point of ℝ³. -/
+@[ext] structure E3 where
+  x : ℝ
+  y : ℝ
+  z : ℝ
+
+/-- Euclidean space as a Tarski geometry. -/
+def euclid3 : Tarski E3 where
+  Bet a b c := ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ b.x = a.x + t * (c.x - a.x) ∧
+    b.y = a.y + t * (c.y - a.y) ∧ b.z = a.z + t * (c.z - a.z)
+  Cong a b c d := (a.x - b.x)^2 + (a.y - b.y)^2 + (a.z - b.z)^2 =
+    (c.x - d.x)^2 + (c.y - d.y)^2 + (c.z - d.z)^2
+
+/-- Squared distance in ℝ³. -/
+def d3 (a b : E3) : ℝ := (a.x - b.x)^2 + (a.y - b.y)^2 + (a.z - b.z)^2
+
+theorem d3_pos (A B : E3) (h : A ≠ B) : 0 < d3 A B := by
+  simp only [d3]
+  by_contra h'
+  push Not at h'
+  have hx : (A.x - B.x)^2 = 0 := by
+    nlinarith [sq_nonneg (A.x - B.x), sq_nonneg (A.y - B.y), sq_nonneg (A.z - B.z)]
+  have hy : (A.y - B.y)^2 = 0 := by
+    nlinarith [sq_nonneg (A.x - B.x), sq_nonneg (A.y - B.y), sq_nonneg (A.z - B.z)]
+  have hz : (A.z - B.z)^2 = 0 := by
+    nlinarith [sq_nonneg (A.x - B.x), sq_nonneg (A.y - B.y), sq_nonneg (A.z - B.z)]
+  have hx' := (pow_eq_zero_iff two_ne_zero).mp hx
+  have hy' := (pow_eq_zero_iff two_ne_zero).mp hy
+  have hz' := (pow_eq_zero_iff two_ne_zero).mp hz
+  exact h (by ext <;> linarith)
+
+theorem euclid3_a1 : euclid3.A1 := by
+  intro A B; simp only [euclid3]; ring
+
+theorem euclid3_a2 : euclid3.A2 := by
+  intro A B C D E F h h'; simp only [euclid3] at *; linarith
+
+theorem euclid3_a3 : euclid3.A3 := by
+  intro A B C h
+  have h0 : d3 A B = 0 := by simp only [euclid3] at h; simp only [d3]; rw [h]; ring
+  by_contra hAB
+  have := d3_pos A B hAB
+  linarith
+
+theorem euclid3_a6 : euclid3.A6 := by
+  intro A B h
+  simp only [euclid3] at h
+  obtain ⟨t, -, -, hx, hy, hz⟩ := h
+  ext <;> linarith
+
+theorem euclid3_a8 : euclid3.A8 := by
+  refine ⟨⟨0, 0, 0⟩, ⟨1, 0, 0⟩, ⟨0, 1, 0⟩, ?_, ?_, ?_⟩
+  · intro h; simp only [euclid3] at h; obtain ⟨t, -, -, hx, -, -⟩ := h; linarith
+  · intro h; simp only [euclid3] at h; obtain ⟨t, -, -, -, hy, -⟩ := h; linarith
+  · intro h; simp only [euclid3] at h; obtain ⟨t, -, -, hx, hy, -⟩ := h; linarith
+
+/-- A4 in ℝ³: E = B + k·(B − A) with k = |CD| / |AB|. -/
+theorem euclid3_a4 : euclid3.A4 := by
+  intro A B C D
+  obtain ⟨r, hr0, hr⟩ : ∃ r : ℝ, 0 ≤ r ∧ r^2 = (C.x - D.x)^2 + (C.y - D.y)^2 + (C.z - D.z)^2 :=
+    ⟨√((C.x - D.x)^2 + (C.y - D.y)^2 + (C.z - D.z)^2), Real.sqrt_nonneg _,
+      Real.sq_sqrt (by positivity)⟩
+  by_cases hAB : A = B
+  · subst hAB
+    refine ⟨⟨A.x + r, A.y, A.z⟩, ?_, ?_⟩
+    · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ A.x = A.x + t * (A.x + r - A.x) ∧
+        A.y = A.y + t * (A.y - A.y) ∧ A.z = A.z + t * (A.z - A.z)
+      exact ⟨0, le_refl 0, zero_le_one, by ring, by ring, by ring⟩
+    · show (A.x - (A.x + r))^2 + (A.y - A.y)^2 + (A.z - A.z)^2 = _
+      linear_combination hr
+  · have hS : 0 < (B.x - A.x)^2 + (B.y - A.y)^2 + (B.z - A.z)^2 := by
+      have := d3_pos A B hAB
+      simp only [d3] at this; nlinarith
+    obtain ⟨L, hL0, hL⟩ : ∃ L : ℝ, 0 < L ∧ L^2 = (B.x - A.x)^2 + (B.y - A.y)^2 + (B.z - A.z)^2 :=
+      ⟨√((B.x - A.x)^2 + (B.y - A.y)^2 + (B.z - A.z)^2), Real.sqrt_pos.mpr hS, Real.sq_sqrt hS.le⟩
+    obtain ⟨k, hk0, hkL⟩ : ∃ k : ℝ, 0 ≤ k ∧ k * L = r :=
+      ⟨r * L⁻¹, mul_nonneg hr0 (inv_nonneg.mpr hL0.le),
+        by rw [mul_assoc, inv_mul_cancel₀ hL0.ne', mul_one]⟩
+    obtain ⟨t, ht0, htk⟩ : ∃ t : ℝ, 0 ≤ t ∧ t * (1 + k) = 1 :=
+      ⟨(1 + k)⁻¹, inv_nonneg.mpr (by linarith),
+        inv_mul_cancel₀ (by linarith : (0:ℝ) < 1 + k).ne'⟩
+    have ht1 : t ≤ 1 := by nlinarith [mul_nonneg ht0 hk0]
+    refine ⟨⟨B.x + k * (B.x - A.x), B.y + k * (B.y - A.y), B.z + k * (B.z - A.z)⟩, ?_, ?_⟩
+    · show ∃ t' : ℝ, 0 ≤ t' ∧ t' ≤ 1 ∧ B.x = A.x + t' * (B.x + k * (B.x - A.x) - A.x) ∧
+        B.y = A.y + t' * (B.y + k * (B.y - A.y) - A.y) ∧
+        B.z = A.z + t' * (B.z + k * (B.z - A.z) - A.z)
+      exact ⟨t, ht0, ht1, by linear_combination (-(B.x - A.x)) * htk,
+        by linear_combination (-(B.y - A.y)) * htk, by linear_combination (-(B.z - A.z)) * htk⟩
+    · show (B.x - (B.x + k * (B.x - A.x)))^2 + (B.y - (B.y + k * (B.y - A.y)))^2 +
+        (B.z - (B.z + k * (B.z - A.z)))^2 = _
+      linear_combination (-k^2) * hL + (k * L + r) * hkL + hr
+
+/-- B = A + u·(C − A): the two partial lengths, and Stewart's theorem for any D. -/
+theorem euc3_seg (A B C : E3) (u : ℝ) (hx : B.x = A.x + u * (C.x - A.x))
+    (hy : B.y = A.y + u * (C.y - A.y)) (hz : B.z = A.z + u * (C.z - A.z)) :
+    d3 A B = u^2 * d3 A C ∧ d3 B C = (1 - u)^2 * d3 A C ∧
+    ∀ D : E3, d3 B D = (1 - u) * d3 A D + u * d3 C D - u * (1 - u) * d3 A C := by
+  refine ⟨?_, ?_, fun D => ?_⟩ <;> simp only [d3]
+  · linear_combination (-A.x*u - A.x + B.x + C.x*u) * hx + (-A.y*u - A.y + B.y + C.y*u) * hy
+      + (-A.z*u - A.z + B.z + C.z*u) * hz
+  · linear_combination (-A.x*u + A.x + B.x + C.x*u - 2*C.x) * hx
+      + (-A.y*u + A.y + B.y + C.y*u - 2*C.y) * hy + (-A.z*u + A.z + B.z + C.z*u - 2*C.z) * hz
+  · linear_combination (-A.x*u + A.x + B.x + C.x*u - 2*D.x) * hx
+      + (-A.y*u + A.y + B.y + C.y*u - 2*D.y) * hy + (-A.z*u + A.z + B.z + C.z*u - 2*D.z) * hz
+
+theorem euclid3_a5 : euclid3.A5 := by
+  intro A B C D A' B' C' D' hAB hBet hBet' e1 e2 e3 e4
+  have e1 : d3 A B = d3 A' B' := e1
+  have e2 : d3 B C = d3 B' C' := e2
+  have e3 : d3 A D = d3 A' D' := e3
+  have e4 : d3 B D = d3 B' D' := e4
+  show d3 C D = d3 C' D'
+  obtain ⟨u, hu0, hu1, hx, hy, hz⟩ := hBet
+  obtain ⟨u', hu0', hu1', hx', hy', hz'⟩ := hBet'
+  obtain ⟨fa, fb, fD⟩ := euc3_seg A B C u hx hy hz
+  obtain ⟨fa', fb', fD'⟩ := euc3_seg A' B' C' u' hx' hy' hz'
+  rw [← e1] at fa'
+  rw [← e2] at fb'
+  have ha : 0 < d3 A B := d3_pos A B hAB
+  have hL : d3 A C ≠ 0 := by intro h; rw [h, mul_zero] at fa; linarith
+  have hL' : d3 A' C' ≠ 0 := by intro h; rw [h, mul_zero] at fa'; linarith
+  have key : ((1 - u) * u')^2 * (d3 A C * d3 A' C') = ((1 - u') * u)^2 * (d3 A C * d3 A' C') := by
+    linear_combination (-(u'^2 * d3 A' C')) * fb - d3 B C * fa' + (u^2 * d3 A C) * fb'
+      + d3 B C * fa
+  have hk : (1 - u) * u' = (1 - u') * u :=
+    nn_eq_of_sq_eq (mul_nonneg (by linarith) hu0') (mul_nonneg (by linarith) hu0)
+      (mul_right_cancel₀ (mul_ne_zero hL hL') key)
+  have huu : u = u' := by linear_combination -hk
+  rw [← huu] at fa' fD'
+  have hupos : 0 < u := by
+    rcases hu0.lt_or_eq with h | h
+    · exact h
+    · have : u^2 * d3 A C = 0 := by rw [← h]; ring
+      linarith
+  have hLL : d3 A C = d3 A' C' := by
+    have h2 : u^2 * d3 A C = u^2 * d3 A' C' := by linear_combination -fa + fa'
+    exact mul_left_cancel₀ (pow_ne_zero 2 hupos.ne') h2
+  apply mul_left_cancel₀ hupos.ne'
+  linear_combination -fD D + fD' D' + e4 - (1 - u) * e3 + u * (1 - u) * hLL
+
+theorem euclid3_a7 : euclid3.A7 := by
+  intro A B C X Y hX hY
+  obtain ⟨p, hp0, hp1, hxx, hxy, hxz⟩ := hX
+  obtain ⟨q, hq0, hq1, hyx, hyy, hyz⟩ := hY
+  rcases hq0.lt_or_eq with hq | hq
+  · have hσ : 0 < q + p - p * q := by nlinarith [mul_nonneg hp0 (by linarith : (0:ℝ) ≤ 1 - q)]
+    have hσi : (q + p - p * q) * (q + p - p * q)⁻¹ = 1 := mul_inv_cancel₀ hσ.ne'
+    obtain ⟨r, hr⟩ : ∃ r : ℝ, r = p * (1 - q) * (q + p - p * q)⁻¹ := ⟨_, rfl⟩
+    obtain ⟨v, hv⟩ : ∃ v : ℝ, v = q * (1 - p) * (q + p - p * q)⁻¹ := ⟨_, rfl⟩
+    have hrr : r * (q + p - p * q) = p * (1 - q) := by
+      rw [hr]; linear_combination p * (1 - q) * hσi
+    have hvv : v * (q + p - p * q) = q * (1 - p) := by
+      rw [hv]; linear_combination q * (1 - p) * hσi
+    have hr0 : 0 ≤ r := by
+      rw [hr]; exact mul_nonneg (mul_nonneg hp0 (by linarith)) (inv_nonneg.mpr hσ.le)
+    have hv0 : 0 ≤ v := by
+      rw [hv]; exact mul_nonneg (mul_nonneg hq0 (by linarith)) (inv_nonneg.mpr hσ.le)
+    have hr1 : r ≤ 1 := le_of_mul_le_mul_right (by rw [hrr, one_mul]; nlinarith) hσ
+    have hv1 : v ≤ 1 := le_of_mul_le_mul_right (by rw [hvv, one_mul]; nlinarith) hσ
+    refine ⟨⟨X.x + r * (B.x - X.x), X.y + r * (B.y - X.y), X.z + r * (B.z - X.z)⟩, ?_, ?_⟩
+    · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ X.x + r * (B.x - X.x) = X.x + t * (B.x - X.x) ∧
+        X.y + r * (B.y - X.y) = X.y + t * (B.y - X.y) ∧ X.z + r * (B.z - X.z) = X.z + t * (B.z - X.z)
+      exact ⟨r, hr0, hr1, rfl, rfl, rfl⟩
+    show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ X.x + r * (B.x - X.x) = Y.x + t * (A.x - Y.x) ∧
+      X.y + r * (B.y - X.y) = Y.y + t * (A.y - Y.y) ∧ X.z + r * (B.z - X.z) = Y.z + t * (A.z - Y.z)
+    refine ⟨v, hv0, hv1, ?_, ?_, ?_⟩
+    · apply mul_left_cancel₀ hσ.ne'
+      linear_combination (B.x - X.x) * hrr - (A.x - Y.x) * hvv + q * hxx - p * hyx
+    · apply mul_left_cancel₀ hσ.ne'
+      linear_combination (B.y - X.y) * hrr - (A.y - Y.y) * hvv + q * hxy - p * hyy
+    · apply mul_left_cancel₀ hσ.ne'
+      linear_combination (B.z - X.z) * hrr - (A.z - Y.z) * hvv + q * hxz - p * hyz
+  · refine ⟨Y, ?_, ?_⟩
+    · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ Y.x = X.x + t * (B.x - X.x) ∧ Y.y = X.y + t * (B.y - X.y) ∧
+        Y.z = X.z + t * (B.z - X.z)
+      exact ⟨1, zero_le_one, le_refl 1, by linear_combination hyx - (C.x - B.x) * hq,
+        by linear_combination hyy - (C.y - B.y) * hq, by linear_combination hyz - (C.z - B.z) * hq⟩
+    · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ Y.x = Y.x + t * (A.x - Y.x) ∧ Y.y = Y.y + t * (A.y - Y.y) ∧
+        Y.z = Y.z + t * (A.z - Y.z)
+      exact ⟨0, le_refl 0, zero_le_one, by ring, by ring, by ring⟩
+
+/-- Points A + l·d on one line, in the order of their parameters, are in betweenness order. -/
+theorem euc3_bet_ray (A P Q R : E3) (dx dy dz l1 l2 l3 : ℝ)
+    (hP : P.x = A.x + l1 * dx ∧ P.y = A.y + l1 * dy ∧ P.z = A.z + l1 * dz)
+    (hQ : Q.x = A.x + l2 * dx ∧ Q.y = A.y + l2 * dy ∧ Q.z = A.z + l2 * dz)
+    (hR : R.x = A.x + l3 * dx ∧ R.y = A.y + l3 * dy ∧ R.z = A.z + l3 * dz)
+    (hbtw : (l1 ≤ l2 ∧ l2 ≤ l3) ∨ (l3 ≤ l2 ∧ l2 ≤ l1)) : euclid3.Bet P Q R := by
+  obtain ⟨hPx, hPy, hPz⟩ := hP
+  obtain ⟨hQx, hQy, hQz⟩ := hQ
+  obtain ⟨hRx, hRy, hRz⟩ := hR
+  obtain ⟨t, ht0, ht1, ht⟩ : ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ t * (l3 - l1) = l2 - l1 := by
+    rcases eq_or_ne l1 l3 with h | h
+    · refine ⟨0, le_refl 0, zero_le_one, ?_⟩
+      rcases hbtw with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> linarith
+    · rcases hbtw with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · have hd : 0 < l3 - l1 := lt_of_le_of_ne (by linarith) (fun e => h (by linarith))
+        have he : (l2 - l1) * (l3 - l1)⁻¹ * (l3 - l1) = l2 - l1 := by
+          linear_combination (l2 - l1) * inv_mul_cancel₀ hd.ne'
+        refine ⟨(l2 - l1) * (l3 - l1)⁻¹, mul_nonneg (by linarith) (inv_nonneg.mpr hd.le), ?_, he⟩
+        exact le_of_mul_le_mul_right (by rw [he, one_mul]; linarith) hd
+      · have hd : 0 < l1 - l3 := lt_of_le_of_ne (by linarith) (fun e => h (by linarith))
+        have he : (l1 - l2) * (l1 - l3)⁻¹ * (l1 - l3) = l1 - l2 := by
+          linear_combination (l1 - l2) * inv_mul_cancel₀ hd.ne'
+        refine ⟨(l1 - l2) * (l1 - l3)⁻¹, mul_nonneg (by linarith) (inv_nonneg.mpr hd.le), ?_, ?_⟩
+        · exact le_of_mul_le_mul_right (by rw [he, one_mul]; linarith) hd
+        · linear_combination -he
+  show ∃ t' : ℝ, 0 ≤ t' ∧ t' ≤ 1 ∧ Q.x = P.x + t' * (R.x - P.x) ∧ Q.y = P.y + t' * (R.y - P.y) ∧
+    Q.z = P.z + t' * (R.z - P.z)
+  refine ⟨t, ht0, ht1, ?_, ?_, ?_⟩
+  · rw [hQx, hPx, hRx]; linear_combination (-dx) * ht
+  · rw [hQy, hPy, hRy]; linear_combination (-dy) * ht
+  · rw [hQz, hPz, hRz]; linear_combination (-dz) * ht
+
+
+theorem euclid3_a11 : euclid3.A11 := by
+  intro X Y hXY
+  obtain ⟨A, hA⟩ := hXY
+  by_cases hX : ∃ x0 ∈ X, x0 ≠ A
+  swap
+  · push Not at hX
+    refine ⟨A, fun x hx y _ => ?_⟩
+    rw [hX x hx]
+    show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ A.x = A.x + t * (y.x - A.x) ∧ A.y = A.y + t * (y.y - A.y) ∧
+      A.z = A.z + t * (y.z - A.z)
+    exact ⟨0, le_refl 0, zero_le_one, by ring, by ring, by ring⟩
+  obtain ⟨x0, hx0, hx0A⟩ := hX
+  by_cases hY : Y.Nonempty
+  swap
+  · exact ⟨A, fun x _ y hy => absurd ⟨y, hy⟩ hY⟩
+  obtain ⟨y0, hy0⟩ := hY
+  obtain ⟨dx, dy, dz, hdx, hdy, hdz⟩ : ∃ dx dy dz : ℝ,
+      dx = x0.x - A.x ∧ dy = x0.y - A.y ∧ dz = x0.z - A.z := ⟨_, _, _, rfl, rfl, rfl⟩
+  have hm : 0 < dx^2 + dy^2 + dz^2 := by
+    have h1 := d3_pos x0 A hx0A
+    have e : d3 x0 A = dx^2 + dy^2 + dz^2 := by simp only [d3]; rw [hdx, hdy, hdz]
+    linarith
+  have hmi : (dx^2 + dy^2 + dz^2) * (dx^2 + dy^2 + dz^2)⁻¹ = 1 := mul_inv_cancel₀ hm.ne'
+  obtain ⟨ell, hell⟩ : ∃ f : E3 → ℝ, ∀ P, f P =
+      ((P.x - A.x) * dx + (P.y - A.y) * dy + (P.z - A.z) * dz) * (dx^2 + dy^2 + dz^2)⁻¹ :=
+    ⟨_, fun _ => rfl⟩
+  have hell_of : ∀ P : E3, ∀ l : ℝ, P.x = A.x + l * dx → P.y = A.y + l * dy →
+      P.z = A.z + l * dz → ell P = l := by
+    intro P l h1 h2 h3
+    rw [hell P]
+    linear_combination (dx * (dx^2 + dy^2 + dz^2)⁻¹) * h1 + (dy * (dx^2 + dy^2 + dz^2)⁻¹) * h2
+      + (dz * (dx^2 + dy^2 + dz^2)⁻¹) * h3 + l * hmi
+  have hYray : ∀ y ∈ Y, 1 ≤ ell y ∧ y.x = A.x + ell y * dx ∧ y.y = A.y + ell y * dy ∧
+      y.z = A.z + ell y * dz := by
+    intro y hy
+    obtain ⟨t, ht0, ht1, h1, h2, h3⟩ := hA x0 hx0 y hy
+    have htp : 0 < t := by
+      rcases ht0.lt_or_eq with h | h
+      · exact h
+      · rw [← h] at h1 h2 h3
+        exact absurd (E3.ext (by linarith) (by linarith) (by linarith)) hx0A
+    have hti : t * t⁻¹ = 1 := mul_inv_cancel₀ htp.ne'
+    have e1 : y.x = A.x + t⁻¹ * dx := by
+      linear_combination -(y.x - A.x) * hti - t⁻¹ * h1 - t⁻¹ * hdx
+    have e2 : y.y = A.y + t⁻¹ * dy := by
+      linear_combination -(y.y - A.y) * hti - t⁻¹ * h2 - t⁻¹ * hdy
+    have e3 : y.z = A.z + t⁻¹ * dz := by
+      linear_combination -(y.z - A.z) * hti - t⁻¹ * h3 - t⁻¹ * hdz
+    have hl := hell_of y t⁻¹ e1 e2 e3
+    refine ⟨?_, by rw [hl]; exact e1, by rw [hl]; exact e2, by rw [hl]; exact e3⟩
+    rw [hl]
+    have := mul_le_mul_of_nonneg_right ht1 (inv_nonneg.mpr ht0)
+    linarith
+  have hXray : ∀ x ∈ X, ∀ y ∈ Y, ell x ≤ ell y ∧
+      x.x = A.x + ell x * dx ∧ x.y = A.y + ell x * dy ∧ x.z = A.z + ell x * dz := by
+    intro x hx y hy
+    obtain ⟨hy1, hyx, hyy, hyz⟩ := hYray y hy
+    obtain ⟨t, ht0, ht1, h1, h2, h3⟩ := hA x hx y hy
+    have e1 : x.x = A.x + (t * ell y) * dx := by rw [h1, hyx]; ring
+    have e2 : x.y = A.y + (t * ell y) * dy := by rw [h2, hyy]; ring
+    have e3 : x.z = A.z + (t * ell y) * dz := by rw [h3, hyz]; ring
+    have hl := hell_of x (t * ell y) e1 e2 e3
+    refine ⟨?_, by rw [hl]; exact e1, by rw [hl]; exact e2, by rw [hl]; exact e3⟩
+    rw [hl]
+    have := mul_le_mul_of_nonneg_right ht1 (by linarith : (0:ℝ) ≤ ell y)
+    linarith
+  obtain ⟨S, hS⟩ : ∃ S : ℝ, S = sSup (ell '' X) := ⟨_, rfl⟩
+  have hbdd : BddAbove (ell '' X) :=
+    ⟨ell y0, by rintro _ ⟨x, hx, rfl⟩; exact (hXray x hx y0 hy0).1⟩
+  have hXS : ∀ x ∈ X, ell x ≤ S := fun x hx => by
+    rw [hS]; exact le_csSup hbdd ⟨x, hx, rfl⟩
+  have hSY : ∀ y ∈ Y, S ≤ ell y := fun y hy => by
+    rw [hS]
+    exact csSup_le ⟨ell x0, x0, hx0, rfl⟩ (by rintro _ ⟨x, hx, rfl⟩; exact (hXray x hx y hy).1)
+  refine ⟨⟨A.x + S * dx, A.y + S * dy, A.z + S * dz⟩, fun x hx y hy => ?_⟩
+  obtain ⟨-, hxx, hxy, hxz⟩ := hXray x hx y hy
+  obtain ⟨-, hyx, hyy, hyz⟩ := hYray y hy
+  exact euc3_bet_ray A x ⟨A.x + S * dx, A.y + S * dy, A.z + S * dz⟩ y dx dy dz (ell x) S (ell y)
+    ⟨hxx, hxy, hxz⟩ ⟨rfl, rfl, rfl⟩ ⟨hyx, hyy, hyz⟩ (Or.inl ⟨hXS x hx, hSY y hy⟩)
+
+/-- In ℝ³, a vector n orthogonal to b − a gives a right angle b a (a + n). -/
+theorem euc3_per (A B : E3) (nx ny nz : ℝ)
+    (h : nx * (B.x - A.x) + ny * (B.y - A.y) + nz * (B.z - A.z) = 0) :
+    euclid3.Per B A ⟨A.x + nx, A.y + ny, A.z + nz⟩ := by
+  refine ⟨⟨A.x - nx, A.y - ny, A.z - nz⟩, ⟨?_, ?_⟩, ?_⟩
+  · show ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ A.x = A.x + nx + t * (A.x - nx - (A.x + nx)) ∧
+      A.y = A.y + ny + t * (A.y - ny - (A.y + ny)) ∧ A.z = A.z + nz + t * (A.z - nz - (A.z + nz))
+    exact ⟨1/2, by norm_num, by norm_num, by ring, by ring, by ring⟩
+  · show (A.x + nx - A.x)^2 + (A.y + ny - A.y)^2 + (A.z + nz - A.z)^2 =
+      (A.x - (A.x - nx))^2 + (A.y - (A.y - ny))^2 + (A.z - (A.z - nz))^2
+    ring
+  · show (B.x - (A.x + nx))^2 + (B.y - (A.y + ny))^2 + (B.z - (A.z + nz))^2 =
+      (B.x - (A.x - nx))^2 + (B.y - (A.y - ny))^2 + (B.z - (A.z - nz))^2
+    linear_combination (-4) * h
+
+/-- **`Normal3` in ℝ³**: a vector orthogonal to b − a and c − a — their cross product, or, if
+that vanishes, a cross product with a coordinate vector. -/
+theorem euclid3_normal3 : euclid3.Normal3 := by
+  intro A B C
+  obtain ⟨u1, u2, u3, v1, v2, v3, hu1, hu2, hu3, hv1, hv2, hv3⟩ : ∃ u1 u2 u3 v1 v2 v3 : ℝ,
+      u1 = B.x - A.x ∧ u2 = B.y - A.y ∧ u3 = B.z - A.z ∧ v1 = C.x - A.x ∧ v2 = C.y - A.y ∧
+      v3 = C.z - A.z := ⟨_, _, _, _, _, _, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  obtain ⟨nx, ny, nz, hn, hu, hv⟩ : ∃ nx ny nz : ℝ, (nx ≠ 0 ∨ ny ≠ 0 ∨ nz ≠ 0) ∧
+      nx * u1 + ny * u2 + nz * u3 = 0 ∧ nx * v1 + ny * v2 + nz * v3 = 0 := by
+    by_cases hc : u2 * v3 - u3 * v2 ≠ 0 ∨ u3 * v1 - u1 * v3 ≠ 0 ∨ u1 * v2 - u2 * v1 ≠ 0
+    · exact ⟨u2 * v3 - u3 * v2, u3 * v1 - u1 * v3, u1 * v2 - u2 * v1, hc, by ring, by ring⟩
+    push Not at hc
+    obtain ⟨c1, c2, c3⟩ := hc
+    by_cases h1 : u3 ≠ 0 ∨ u2 ≠ 0
+    · exact ⟨0, u3, -u2, Or.inr (h1.imp id (fun h => neg_ne_zero.mpr h)), by ring,
+        by linear_combination -c1⟩
+    push Not at h1
+    obtain ⟨e3, e2⟩ := h1
+    by_cases h2 : u1 ≠ 0
+    · exact ⟨-u3, 0, u1, Or.inr (Or.inr h2), by ring, by linear_combination -c2⟩
+    push Not at h2
+    by_cases h3 : v3 ≠ 0 ∨ v2 ≠ 0
+    · exact ⟨0, v3, -v2, Or.inr (h3.imp id (fun h => neg_ne_zero.mpr h)),
+        by linear_combination v3 * e2 - v2 * e3, by ring⟩
+    push Not at h3
+    obtain ⟨f3, f2⟩ := h3
+    by_cases h4 : v1 ≠ 0
+    · exact ⟨-v3, 0, v1, Or.inr (Or.inr h4), by linear_combination -v3 * h2 + v1 * e3, by ring⟩
+    push Not at h4
+    exact ⟨1, 0, 0, Or.inl one_ne_zero, by linear_combination h2, by linear_combination h4⟩
+  refine ⟨⟨A.x + nx, A.y + ny, A.z + nz⟩, ?_, euc3_per A B nx ny nz (by rw [← hu1, ← hu2, ← hu3]; exact hu),
+    euc3_per A C nx ny nz (by rw [← hv1, ← hv2, ← hv3]; exact hv)⟩
+  intro e
+  have ex := congrArg E3.x e
+  have ey := congrArg E3.y e
+  have ez := congrArg E3.z e
+  simp only at ex ey ez
+  rcases hn with h | h | h
+  · exact h (by linarith)
+  · exact h (by linarith)
+  · exact h (by linarith)
+
+set_option maxHeartbeats 1000000 in
+/-- **`Upper3` in ℝ³**: the plane of p₀, q₀ is m·x = const with m = q₀ − p₀, the plane of x, y is
+w·x = const with w = y − x, and m ⊥ w because x, y lie in the first plane; so the common points
+lie on the line a + ℓ·(m × w). -/
+theorem euclid3_upper3 : euclid3.Upper3 := by
+  intro P0 Q0 A B C X Y hPQ hXY hX hY hA hB hC eA eB eC
+  have hX : (X.x - P0.x)^2 + (X.y - P0.y)^2 + (X.z - P0.z)^2 =
+      (X.x - Q0.x)^2 + (X.y - Q0.y)^2 + (X.z - Q0.z)^2 := hX
+  have hY : (Y.x - P0.x)^2 + (Y.y - P0.y)^2 + (Y.z - P0.z)^2 =
+      (Y.x - Q0.x)^2 + (Y.y - Q0.y)^2 + (Y.z - Q0.z)^2 := hY
+  have hA : (A.x - P0.x)^2 + (A.y - P0.y)^2 + (A.z - P0.z)^2 =
+      (A.x - Q0.x)^2 + (A.y - Q0.y)^2 + (A.z - Q0.z)^2 := hA
+  have hB : (B.x - P0.x)^2 + (B.y - P0.y)^2 + (B.z - P0.z)^2 =
+      (B.x - Q0.x)^2 + (B.y - Q0.y)^2 + (B.z - Q0.z)^2 := hB
+  have hC : (C.x - P0.x)^2 + (C.y - P0.y)^2 + (C.z - P0.z)^2 =
+      (C.x - Q0.x)^2 + (C.y - Q0.y)^2 + (C.z - Q0.z)^2 := hC
+  have eA : (A.x - X.x)^2 + (A.y - X.y)^2 + (A.z - X.z)^2 =
+      (A.x - Y.x)^2 + (A.y - Y.y)^2 + (A.z - Y.z)^2 := eA
+  have eB : (B.x - X.x)^2 + (B.y - X.y)^2 + (B.z - X.z)^2 =
+      (B.x - Y.x)^2 + (B.y - Y.y)^2 + (B.z - Y.z)^2 := eB
+  have eC : (C.x - X.x)^2 + (C.y - X.y)^2 + (C.z - X.z)^2 =
+      (C.x - Y.x)^2 + (C.y - Y.y)^2 + (C.z - Y.z)^2 := eC
+  obtain ⟨m1, m2, m3, w1, w2, w3, hm1, hm2, hm3, hw1, hw2, hw3⟩ : ∃ m1 m2 m3 w1 w2 w3 : ℝ,
+      m1 = Q0.x - P0.x ∧ m2 = Q0.y - P0.y ∧ m3 = Q0.z - P0.z ∧ w1 = Y.x - X.x ∧ w2 = Y.y - X.y ∧
+      w3 = Y.z - X.z := ⟨_, _, _, _, _, _, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  have hmm : 0 < m1^2 + m2^2 + m3^2 := by
+    have e : m1^2 + m2^2 + m3^2 = d3 P0 Q0 := by rw [hm1, hm2, hm3]; simp only [d3]; ring
+    rw [e]; exact d3_pos P0 Q0 hPQ
+  have hww : 0 < w1^2 + w2^2 + w3^2 := by
+    have e : w1^2 + w2^2 + w3^2 = d3 X Y := by rw [hw1, hw2, hw3]; simp only [d3]; ring
+    rw [e]; exact d3_pos X Y hXY
+  have hmw : m1 * w1 + m2 * w2 + m3 * w3 = 0 := by
+    rw [hm1, hm2, hm3, hw1, hw2, hw3]; linear_combination (hY - hX) / 2
+  obtain ⟨d1, d2, d3', hd1, hd2, hd3⟩ : ∃ d1 d2 d3' : ℝ, d1 = m2 * w3 - m3 * w2 ∧
+      d2 = m3 * w1 - m1 * w3 ∧ d3' = m1 * w2 - m2 * w1 := ⟨_, _, _, rfl, rfl, rfl⟩
+  have hDD : d1^2 + d2^2 + d3'^2 = (m1^2 + m2^2 + m3^2) * (w1^2 + w2^2 + w3^2) := by
+    rw [hd1, hd2, hd3]; linear_combination (-(m1 * w1 + m2 * w2 + m3 * w3)) * hmw
+  have hD : 0 < d1^2 + d2^2 + d3'^2 := by rw [hDD]; exact mul_pos hmm hww
+  have hDi : (d1^2 + d2^2 + d3'^2) * (d1^2 + d2^2 + d3'^2)⁻¹ = 1 := mul_inv_cancel₀ hD.ne'
+  -- every common point lies on the line a + ℓ·d
+  have line : ∀ Pt : E3, (Pt.x - A.x) * m1 + (Pt.y - A.y) * m2 + (Pt.z - A.z) * m3 = 0 →
+      (Pt.x - A.x) * w1 + (Pt.y - A.y) * w2 + (Pt.z - A.z) * w3 = 0 →
+      ∃ l : ℝ, Pt.x = A.x + l * d1 ∧ Pt.y = A.y + l * d2 ∧ Pt.z = A.z + l * d3' := by
+    intro Pt pm pw
+    refine ⟨(d1 * (Pt.x - A.x) + d2 * (Pt.y - A.y) + d3' * (Pt.z - A.z)) * (d1^2 + d2^2 + d3'^2)⁻¹,
+      ?_, ?_, ?_⟩
+    · have key : (d1^2 + d2^2 + d3'^2) * (Pt.x - A.x) =
+          (d1 * (Pt.x - A.x) + d2 * (Pt.y - A.y) + d3' * (Pt.z - A.z)) * d1 := by
+        rw [hd1, hd2, hd3]
+        linear_combination ((m3 * w1 - m1 * w3) * m3 - (m1 * w2 - m2 * w1) * m2) * pw
+          - ((m3 * w1 - m1 * w3) * w3 - (m1 * w2 - m2 * w1) * w2) * pm
+      linear_combination (d1^2 + d2^2 + d3'^2)⁻¹ * key - (Pt.x - A.x) * hDi
+    · have key : (d1^2 + d2^2 + d3'^2) * (Pt.y - A.y) =
+          (d1 * (Pt.x - A.x) + d2 * (Pt.y - A.y) + d3' * (Pt.z - A.z)) * d2 := by
+        rw [hd1, hd2, hd3]
+        linear_combination ((m1 * w2 - m2 * w1) * m1 - (m2 * w3 - m3 * w2) * m3) * pw
+          - ((m1 * w2 - m2 * w1) * w1 - (m2 * w3 - m3 * w2) * w3) * pm
+      linear_combination (d1^2 + d2^2 + d3'^2)⁻¹ * key - (Pt.y - A.y) * hDi
+    · have key : (d1^2 + d2^2 + d3'^2) * (Pt.z - A.z) =
+          (d1 * (Pt.x - A.x) + d2 * (Pt.y - A.y) + d3' * (Pt.z - A.z)) * d3' := by
+        rw [hd1, hd2, hd3]
+        linear_combination ((m2 * w3 - m3 * w2) * m2 - (m3 * w1 - m1 * w3) * m1) * pw
+          - ((m2 * w3 - m3 * w2) * w2 - (m3 * w1 - m1 * w3) * w1) * pm
+      linear_combination (d1^2 + d2^2 + d3'^2)⁻¹ * key - (Pt.z - A.z) * hDi
+  obtain ⟨lB, hBx, hBy, hBz⟩ := line B
+    (by rw [hm1, hm2, hm3]; linear_combination (hB - hA) / 2)
+    (by rw [hw1, hw2, hw3]; linear_combination (eB - eA) / 2)
+  obtain ⟨lC, hCx, hCy, hCz⟩ := line C
+    (by rw [hm1, hm2, hm3]; linear_combination (hC - hA) / 2)
+    (by rw [hw1, hw2, hw3]; linear_combination (eC - eA) / 2)
+  have hAl : A.x = A.x + 0 * d1 ∧ A.y = A.y + 0 * d2 ∧ A.z = A.z + 0 * d3' :=
+    ⟨by ring, by ring, by ring⟩
+  have pA := hAl
+  have pB : B.x = A.x + lB * d1 ∧ B.y = A.y + lB * d2 ∧ B.z = A.z + lB * d3' := ⟨hBx, hBy, hBz⟩
+  have pC : C.x = A.x + lC * d1 ∧ C.y = A.y + lC * d2 ∧ C.z = A.z + lC * d3' := ⟨hCx, hCy, hCz⟩
+  rcases le_total 0 lB with h1 | h1 <;> rcases le_total lB lC with h2 | h2 <;>
+    rcases le_total 0 lC with h3 | h3 <;>
+  first
+  | exact Or.inl (euc3_bet_ray A A B C d1 d2 d3' 0 lB lC pA pB pC
+      (by first | exact Or.inl ⟨by linarith, by linarith⟩ | exact Or.inr ⟨by linarith, by linarith⟩))
+  | exact Or.inr (Or.inl (euc3_bet_ray A B C A d1 d2 d3' lB lC 0 pB pC pA
+      (by first | exact Or.inl ⟨by linarith, by linarith⟩ | exact Or.inr ⟨by linarith, by linarith⟩)))
+  | exact Or.inr (Or.inr (euc3_bet_ray A C A B d1 d2 d3' lC 0 lB pC pA pB
+      (by first | exact Or.inl ⟨by linarith, by linarith⟩ | exact Or.inr ⟨by linarith, by linarith⟩)))
+
+/-- **ℝ³ is an absolute space**: A1–A8, A11, `Normal3` and `Upper3` all hold, so the space
+axioms used for §9 are consistent (relative to the reals). -/
+theorem euclid3_absolute3 : euclid3.IsAbsolute3 :=
+  ⟨euclid3_a1, euclid3_a2, euclid3_a3, euclid3_a4, euclid3_a5, euclid3_a6, euclid3_a7, euclid3_a8,
+    euclid3_a11, euclid3_normal3, euclid3_upper3⟩
 
 /-! ## Bolyai's last sentence
 
