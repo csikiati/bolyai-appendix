@@ -2447,7 +2447,7 @@
     {
      "g": "I.s",
      "how": "stated",
-     "ev": "sectio … cum quovis plano rectam am complectente"
+     "ev": "sectio … cum quovis plano rectam am complectente — MACHINE-CHECKED: Bolyai/Absolute.lean defines F (FSurf) and L (LCurve) and proves that each parallel to am carries exactly one point of F (bolyai_11; corr_unique, A1–A9 and A11)"
     },
     {
      "g": "MOT",
@@ -2459,19 +2459,19 @@
     {
      "g": "III",
      "how": "stated",
-     "ev": "inter omnes axes ipsius L, ≏ est"
+     "ev": "inter omnes axes ipsius L, ≏ est — MACHINE-CHECKED: Bolyai/Absolute.lean proves §12 (bolyai_12, bolyai_12_L: F and L are the same from any axis bn), from §10 and §11"
     }
    ],
    "13": [
     {
      "g": "III",
      "how": "stated",
-     "ev": "Δebg ≡ Δeaf"
+     "ev": "Δebg ≡ Δeaf — MACHINE-CHECKED: Bolyai/Absolute.lean proves §13 (bolyai_13) and §14 (bolyai_14) in the plane; Δebg ≡ Δeaf is strip_reflect, the copying of mfrs ≡ pcdq is par_cong — A1–A9, A11 and AngleCont"
     },
     {
      "g": "V.1",
      "how": "stated",
-     "ev": "ita porro, usquequo fk = vel prima vice > fr fiat"
+     "ev": "ita porro, usquequo fk = vel prima vice > fr fiat — the Archimedean step; in the Lean proof replaced by Dedekind continuity A11 (strip_ray: strips narrow and double, so the cut point and its double are good)"
     }
    ],
    "14": [],
