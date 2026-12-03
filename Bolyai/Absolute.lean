@@ -2017,6 +2017,261 @@ theorem ts_or_os (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6
   · exact Or.inr (l9_8_1 tA (ts_symm h3 h4 h6 h7 ⟨nAs, nB, B', hB', hb⟩))
   · exact Or.inl (ts_symm h3 h4 h6 h7 (l9_5 h1 h2 h3 h4 h5 h6 h7 h8 (ts_symm h3 h4 h6 h7 tA) hB' ho))
 
+/-! ### Chapter 11: angles -/
+
+/-- Two segments on corresponding rays: if X, Y are on one ray from B and X', Y' on one ray
+from E, with BX ≡ EX' and BY ≡ EY', then XY ≡ X'Y'.  Footprint: A1–A8. -/
+theorem out_seg_cong (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {B X Y E X' Y' : P} (hout : G.Out B X Y) (hout' : G.Out E X' Y')
+    (eX : G.Cong B X E X') (eY : G.Cong B Y E Y') : G.Cong X Y X' Y' := by
+  rcases le_cases h1 h2 h3 h4 h5 h6 h7 h8 B X B Y with hle | hle
+  · have hb := bet_of_out_le h1 h2 h3 h4 h5 h6 h7 hout hle
+    have hb' := bet_of_out_le h1 h2 h3 h4 h5 h6 h7 hout' (le_cong h1 h2 h3 h4 h5 h6 h7 h8 hle eX eY)
+    exact cong_comm h1 h2 (cong_inner h1 h2 h3 h4 h5 h6 h7 (bet_symm h3 h4 h6 h7 hb) (bet_symm h3 h4 h6 h7 hb')
+      (cong_comm h1 h2 eY) (cong_comm h1 h2 eX))
+  · have hb := bet_of_out_le h1 h2 h3 h4 h5 h6 h7 (out_symm hout) hle
+    have hb' := bet_of_out_le h1 h2 h3 h4 h5 h6 h7 (out_symm hout') (le_cong h1 h2 h3 h4 h5 h6 h7 h8 hle eY eX)
+    exact cong_inner h1 h2 h3 h4 h5 h6 h7 (bet_symm h3 h4 h6 h7 hb) (bet_symm h3 h4 h6 h7 hb')
+      (cong_comm h1 h2 eX) (cong_comm h1 h2 eY)
+
+/-- Definition 11.2, in the equivalent form of Satz 11.4: ABC and DEF are equal angles if the
+four arms are proper and *any* points A', C' on the arms of B and D', F' on the arms of E, cut
+off at equal distances (BA' ≡ ED', BC' ≡ EF'), are equally far apart. SST's own definition asks
+for one such configuration; `l11_3_bis` below shows one is enough, so the two agree. -/
+abbrev CongA (G : Tarski P) (A B C D E F : P) : Prop :=
+  A ≠ B ∧ C ≠ B ∧ D ≠ E ∧ F ≠ E ∧
+  ∀ A' C' D' F', G.Out B A' A → G.Out B C' C → G.Out E D' D → G.Out E F' F →
+    G.Cong B A' E D' → G.Cong B C' E F' → G.Cong A' C' D' F'
+
+/-- **Satz 11.3–11.4**: one congruent configuration on the arms suffices for equal angles.
+Proof: move one point at a time along its arm with the five-segment theorem 4.16.
+Footprint: A1–A8. -/
+theorem l11_3_bis (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D E F A0 C0 D0 F0 : P} (hA : G.Out B A0 A) (hC : G.Out B C0 C)
+    (hD : G.Out E D0 D) (hF : G.Out E F0 F) (e1 : G.Cong B A0 E D0) (e2 : G.Cong B C0 E F0)
+    (e3 : G.Cong A0 C0 D0 F0) : G.CongA A B C D E F := by
+  refine ⟨hA.2.1, hC.2.1, hD.2.1, hF.2.1, fun A' C' D' F' oA oC oD oF eA eC => ?_⟩
+  have rA : G.Out B A0 A' := out_trans h1 h2 h3 h4 h5 h6 h7 h8 hA (out_symm oA)
+  have rD : G.Out E D0 D' := out_trans h1 h2 h3 h4 h5 h6 h7 h8 hD (out_symm oD)
+  have rC : G.Out B C0 C' := out_trans h1 h2 h3 h4 h5 h6 h7 h8 hC (out_symm oC)
+  have rF : G.Out E F0 F' := out_trans h1 h2 h3 h4 h5 h6 h7 h8 hF (out_symm oF)
+  have k1 : G.Cong A' C0 D' F0 :=
+    l4_16 h1 h2 h3 h4 h5 h6 h7 h8 (col_of_out h3 h4 h6 h7 rA) ⟨e1, eA, out_seg_cong h1 h2 h3 h4 h5 h6 h7 h8 rA rD e1 eA⟩ e2 e3
+      (Ne.symm hA.1)
+  exact cong_comm h1 h2 (l4_16 h1 h2 h3 h4 h5 h6 h7 h8 (col_of_out h3 h4 h6 h7 rC)
+    ⟨e2, eC, out_seg_cong h1 h2 h3 h4 h5 h6 h7 h8 rC rF e2 eC⟩ eA (cong_comm h1 h2 k1) (Ne.symm hC.1))
+
+/-- **Satz 11.6**: every proper angle equals itself.  Footprint: A1–A8. -/
+theorem conga_refl (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C : P} (hA : A ≠ B) (hC : C ≠ B) : G.CongA A B C A B C :=
+  l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 hA) (out_refl h3 h4 hC) (out_refl h3 h4 hA) (out_refl h3 h4 hC)
+    (cong_refl h1 h2 B A) (cong_refl h1 h2 B C) (cong_refl h1 h2 A C)
+
+/-- **Satz 11.7**: angle equality is symmetric.  Footprint: A1, A2. -/
+theorem conga_symm (h1 : G.A1) (h2 : G.A2) {A B C D E F : P} (h : G.CongA A B C D E F) :
+    G.CongA D E F A B C := by
+  obtain ⟨hA, hC, hD, hF, k⟩ := h
+  exact ⟨hD, hF, hA, hC, fun D' F' A' C' oD oF oA oC eD eF =>
+    cong_symm h1 h2 (k A' C' D' F' oA oC oD oF (cong_symm h1 h2 eD) (cong_symm h1 h2 eF))⟩
+
+/-- The angle ABC is the angle CBA.  Footprint: A1, A2. -/
+theorem conga_comm (h1 : G.A1) (h2 : G.A2) {A B C D E F : P} (h : G.CongA A B C D E F) :
+    G.CongA C B A F E D := by
+  obtain ⟨hA, hC, hD, hF, k⟩ := h
+  exact ⟨hC, hA, hF, hD, fun C' A' F' D' oC oA oF oD eC eA =>
+    cong_comm h1 h2 (k A' C' D' F' oA oC oD oF eA eC)⟩
+
+/-- **Satz 11.8**: angle equality is transitive — carry the cut-off points to the middle angle
+(6.11).  Footprint: A1–A8. -/
+theorem conga_trans (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D E F G' H I : P} (h : G.CongA A B C D E F)
+    (h' : G.CongA D E F G' H I) : G.CongA A B C G' H I := by
+  obtain ⟨hA, hC, hD, hF, k⟩ := h
+  obtain ⟨-, -, hG, hI, k'⟩ := h'
+  refine ⟨hA, hC, hG, hI, fun A' C' G'' I' oA oC oG oI eA eC => ?_⟩
+  obtain ⟨D', oD, eD⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hD (Ne.symm oA.1)
+  obtain ⟨F', oF, eF⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hF (Ne.symm oC.1)
+  exact cong_trans h1 h2
+    (k A' C' D' F' oA oC oD oF (cong_symm h1 h2 eD) (cong_symm h1 h2 eF))
+    (k' D' F' G'' I' oD oF oG oI (cong_trans h1 h2 eD eA) (cong_trans h1 h2 eF eC))
+
+/-- **Satz 11.10**: an angle depends only on its arms, not on the points chosen on them.
+Footprint: A1–A8. -/
+theorem conga_out (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D E F A' C' D' F' : P} (h : G.CongA A B C D E F)
+    (oA : G.Out B A' A) (oC : G.Out B C' C) (oD : G.Out E D' D) (oF : G.Out E F' F) :
+    G.CongA A' B C' D' E F' := by
+  obtain ⟨-, -, -, -, k⟩ := h
+  exact ⟨oA.1, oC.1, oD.1, oF.1, fun X Y Z W oX oY oZ oW =>
+    k X Y Z W (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oX oA) (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oY oC) (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oZ oD) (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oW oF)⟩
+
+/-- Swinging a segment about B: if BC ≡ BC1, every point A1 has a partner A2 with BA1 ≡ BA2 and
+A1C1 ≡ A2C — use the reflection in the line through B and the midpoint of CC1 (or the point
+reflection in B if that midpoint is B).  Footprint: A1–A8. -/
+theorem swing (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {B C C1 : P} (hBC : G.Cong B C B C1) (A1 : P) :
+    ∃ A2, G.Cong B A1 B A2 ∧ G.Cong A1 C1 A2 C := by
+  obtain ⟨Y, mY⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 C C1
+  by_cases hBY : B = Y
+  · rw [← hBY] at mY
+    obtain ⟨A2, mA⟩ := reflect_exists h1 h2 h4 B A1
+    exact ⟨A2, cong_left_comm h1 h2 mA.2,
+      l7_13 h1 h2 h3 h4 h5 h6 h7 mA (midpoint_symm h1 h2 h3 h4 h6 h7 mY)⟩
+  · have eY : G.Cong Y C1 Y C :=
+      cong_symm h1 h2 (cong_left_comm h1 h2 mY.2)
+    have rC : G.ReflectL B Y C1 C :=
+      ⟨Y, Or.inl (bet_trivial h3 h4 B Y), midpoint_symm h1 h2 h3 h4 h6 h7 mY,
+        fun W hW => l4_17 h1 h2 h3 h4 h5 h6 h7 hW hBY (cong_symm h1 h2 hBC) eY⟩
+    have rB : G.ReflectL B Y B B :=
+      ⟨B, Or.inr (Or.inl (bet_trivial h3 h4 Y B)), ⟨bet_trivial h3 h4 B B, cong_refl h1 h2 B B⟩,
+        fun W _ => cong_refl h1 h2 W B⟩
+    obtain ⟨A2, rA⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 B Y A1
+    exact ⟨A2, l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hBY rB rA, l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hBY rA rC⟩
+
+/-- Two right angles at B sharing the leg BC, with equal other legs BA ≡ BA2, give AC ≡ A2C.
+Proof (after IsaGeoCoq): let C0 be the mirror image of C in B; A and A2 are equidistant from C
+and C0, hence so is the midpoint Z of AA2 (4.17); the reflection in the line BZ swaps A, A2 and
+also C, C0, so AC ≡ A2C0 ≡ A2C (10.10).  Footprint: A1–A8. -/
+theorem per_per_cong (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A A2 B C : P} (hA : G.Per A B C) (hA2 : G.Per A2 B C)
+    (e : G.Cong B A B A2) : G.Cong A C A2 C := by
+  obtain ⟨C0, mC, eA⟩ := hA
+  obtain ⟨C0', mC', eA2⟩ := hA2
+  rw [reflect_unique h1 h2 h3 h5 mC' mC] at eA2
+  by_cases hAA : A = A2
+  · rw [hAA]; exact cong_refl h1 h2 A2 C
+  obtain ⟨Z, mZ⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 A A2
+  have hk : G.Cong A C A2 C0 := by
+    by_cases hBZ : B = Z
+    · rw [← hBZ] at mZ
+      exact l7_13 h1 h2 h3 h4 h5 h6 h7 mZ mC
+    · have eZ : G.Cong Z C Z C0 :=
+        l4_17 h1 h2 h3 h4 h5 h6 h7 (Or.inr (Or.inl (bet_symm h3 h4 h6 h7 mZ.1))) hAA eA eA2
+      have eB : G.Cong B C B C0 := cong_left_comm h1 h2 mC.2
+      have rC : G.ReflectL B Z C C0 :=
+        ⟨B, Or.inr (Or.inl (bet_trivial h3 h4 Z B)), mC, fun W hW => l4_17 h1 h2 h3 h4 h5 h6 h7 hW hBZ eB eZ⟩
+      have rA : G.ReflectL B Z A A2 :=
+        ⟨Z, Or.inl (bet_trivial h3 h4 B Z), mZ,
+          fun W hW => l4_17 h1 h2 h3 h4 h5 h6 h7 hW hBZ e (cong_left_comm h1 h2 mZ.2)⟩
+      exact l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hBZ rA rC
+  exact cong_trans h1 h2 hk (cong_symm h1 h2 eA2)
+
+/-- **Satz 10.12**: right triangles with equal legs have equal hypotenuses. Proof: move B' to B
+by the point reflection in the midpoint of BB' (7.13, 8.10), swing C1 onto C about B, and
+finish with `per_per_cong`.  Footprint: A1–A8 — no upper dimension needed. -/
+theorem l10_12 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C A' B' C' : P} (hp : G.Per A B C) (hp' : G.Per A' B' C')
+    (e1 : G.Cong A B A' B') (e2 : G.Cong B C B' C') : G.Cong A C A' C' := by
+  obtain ⟨X, mX⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 B B'
+  have mX' := midpoint_symm h1 h2 h3 h4 h6 h7 mX
+  obtain ⟨A1, mA⟩ := reflect_exists h1 h2 h4 X A'
+  obtain ⟨C1, mC⟩ := reflect_exists h1 h2 h4 X C'
+  have c1 : G.Cong A' B' A1 B := l7_13 h1 h2 h3 h4 h5 h6 h7 mA mX'
+  have c2 : G.Cong A' C' A1 C1 := l7_13 h1 h2 h3 h4 h5 h6 h7 mA mC
+  have c3 : G.Cong B' C' B C1 := l7_13 h1 h2 h3 h4 h5 h6 h7 mX' mC
+  have p1 : G.Per A1 B C1 := per_cong3 h1 h2 h3 h4 h5 hp' ⟨c1, c2, c3⟩
+  have eBC : G.Cong B C B C1 := cong_trans h1 h2 e2 c3
+  have eBA : G.Cong B A B A1 := cong_comm h1 h2 (cong_trans h1 h2 e1 c1)
+  obtain ⟨A2, k1, k2⟩ := swing h1 h2 h3 h4 h5 h6 h7 h8 eBC A1
+  have p2 : G.Per A2 B C :=
+    per_cong3 h1 h2 h3 h4 h5 p1 ⟨cong_comm h1 h2 k1, k2, cong_symm h1 h2 eBC⟩
+  exact cong_trans h1 h2 (per_per_cong h1 h2 h3 h4 h5 h6 h7 h8 hp p2 (cong_trans h1 h2 eBA k1))
+    (cong_trans h1 h2 (cong_symm h1 h2 k2) (cong_symm h1 h2 c2))
+
+/-- **Satz 11.16**: all right angles are equal — Euclid's fourth postulate, here a theorem of
+A1–A8.  Footprint: A1–A8. -/
+theorem l11_16 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D E F : P} (hA : A ≠ B) (hC : C ≠ B) (hD : D ≠ E) (hF : F ≠ E)
+    (p1 : G.Per A B C) (p2 : G.Per D E F) : G.CongA A B C D E F := by
+  obtain ⟨D0, oD, eD⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hD (Ne.symm hA)
+  obtain ⟨F0, oF, eF⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hF (Ne.symm hC)
+  have p3 : G.Per D0 E F0 :=
+    per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 p2 hD (col_of_out h3 h4 h6 h7 (out_symm oD))))
+      hF (col_of_out h3 h4 h6 h7 (out_symm oF)))
+  exact l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 hA) (out_refl h3 h4 hC) oD oF (cong_symm h1 h2 eD)
+    (cong_symm h1 h2 eF)
+    (l10_12 h1 h2 h3 h4 h5 h6 h7 h8 p1 p3 (cong_comm h1 h2 (cong_symm h1 h2 eD)) (cong_symm h1 h2 eF))
+
+/-- "Opposite sides" depends only on the line: two distinct points X, Y of the line UV name the
+same line.  Footprint: A1–A8. -/
+theorem ts_sub (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V X Y A B : P} (hUV : U ≠ V) (hX : G.Col U V X) (hY : G.Col U V Y)
+    (hXY : X ≠ Y) (h : G.TS X Y A B) : G.TS U V A B := by
+  obtain ⟨nA, nB, T, hT, hb⟩ := h
+  have up : ∀ Z, G.Col U V Z → G.Col X Y Z := fun Z hZ => col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hX hY hZ
+  have cU := up U (Or.inr (Or.inl (bet_trivial h3 h4 V U)))
+  have cV := up V (Or.inl (bet_trivial h3 h4 U V))
+  exact ⟨fun h => nA (up A h), fun h => nB (up B h), T, col3 h1 h2 h3 h4 h5 h6 h7 h8 hXY cU cV hT, hb⟩
+
+/-- "Same side" depends only on the line.  Footprint: A1–A8. -/
+theorem os_sub (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V X Y A B : P} (hUV : U ≠ V) (hX : G.Col U V X) (hY : G.Col U V Y)
+    (hXY : X ≠ Y) (h : G.OS X Y A B) : G.OS U V A B := by
+  obtain ⟨C, t1, t2⟩ := h
+  exact ⟨C, ts_sub h1 h2 h3 h4 h5 h6 h7 h8 hUV hX hY hXY t1, ts_sub h1 h2 h3 h4 h5 h6 h7 h8 hUV hX hY hXY t2⟩
+
+/-- Moving a point along a ray from the line keeps it on the same side (9.5).
+Footprint: A1–A8. -/
+theorem os_out (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A B B' R : P} (h : G.OS U V A B) (hR : G.Col U V R)
+    (hout : G.Out R B B') : G.OS U V A B' := by
+  obtain ⟨C, t1, t2⟩ := h
+  exact ⟨C, t1, l9_5 h1 h2 h3 h4 h5 h6 h7 h8 t2 hR hout⟩
+
+/-- **Satz 11.15 (existence)**: an angle ABC (C off the line BA) can be copied onto the ray ED,
+on the side of any given point Pp off the line ED. Proof: drop the perpendicular CX to BA;
+put D0 on ED with ED0 ≡ BA and X' on ED with BAX ≅ ED0X' (4.14); raise the perpendicular at
+X' on Pp's side (10.15) and cut off X'F ≡ XC. The right triangles BXC, EX'F and AXC, D0X'F
+have equal legs, so BC ≡ EF and AC ≡ D0F (10.12), and one configuration gives the equal
+angle (11.3).  Footprint: A1–A8. -/
+theorem l11_15 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D E Pp : P} (nC : ¬ G.Col B A C) (hDE : D ≠ E)
+    (nP : ¬ G.Col E D Pp) : ∃ F, G.CongA A B C D E F ∧ G.OS E D F Pp := by
+  have hBA := ne_of_not_col h3 h4 h6 h7 nC
+  have hED := ne_of_not_col h3 h4 h6 h7 nP
+  have cBA_B : G.Col B A B := Or.inr (Or.inl (bet_trivial h3 h4 A B))
+  have cBA_A : G.Col B A A := Or.inl (bet_trivial h3 h4 B A)
+  have cED_E : G.Col E D E := Or.inr (Or.inl (bet_trivial h3 h4 D E))
+  have cED_D : G.Col E D D := Or.inl (bet_trivial h3 h4 E D)
+  have hCB : C ≠ B := by intro e; rw [e] at nC; exact nC cBA_B
+  obtain ⟨X, hX, pX⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 nC
+  have hXC : X ≠ C := by intro e; rw [e] at hX; exact nC hX
+  obtain ⟨D0, oD, eD⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hDE hBA
+  obtain ⟨X', hc⟩ := l4_14 h1 h2 h3 h4 h5 h6 h7 h8 hX (cong_symm h1 h2 eD)
+  have cX' : G.Col E D X' :=
+    col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm oD.1) (Or.inr (Or.inl (bet_trivial h3 h4 D0 E)))
+      (col_of_out h3 h4 h6 h7 oD) (col_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 hX hc)
+  have cD0 : G.Col E D D0 := col_of_out h3 h4 h6 h7 (out_symm oD)
+  obtain ⟨W, cW, hWX⟩ : ∃ W, G.Col E D W ∧ W ≠ X' := by
+    by_cases h : X' = E
+    · exact ⟨D, cED_D, by rw [h]; exact hDE⟩
+    · exact ⟨E, cED_E, Ne.symm h⟩
+  have sup : ∀ Z, G.Col E D Z → G.Col X' W Z := fun Z hZ => col3 h1 h2 h3 h4 h5 h6 h7 h8 hED cX' cW hZ
+  have nP' : ¬ G.Col X' W Pp := fun h =>
+    nP (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hWX) (sup E cED_E) (sup D cED_D) h)
+  obtain ⟨Q, pQ, oQ⟩ := l10_15 h1 h2 h3 h4 h5 h6 h7 h8 nP'
+  have nQ : ¬ G.Col X' W Q := by
+    obtain ⟨T, -, t2⟩ := oQ
+    exact t2.1
+  have hQX : Q ≠ X' := by
+    intro e; rw [e] at nQ; exact nQ (Or.inr (Or.inl (bet_trivial h3 h4 W X')))
+  obtain ⟨F, oF, eF⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hQX hXC
+  have pL : ∀ U, G.Col E D U → G.Per U X' F := fun U hU =>
+    per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 pQ hWX (sup U hU))) hQX
+      (col_of_out h3 h4 h6 h7 (out_symm oF)))
+  have os2 : G.OS E D Pp F :=
+    os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_sub h1 h2 h3 h4 h5 h6 h7 h8 hED cX' cW (Ne.symm hWX) oQ) cX' (out_symm oF)
+  have hFE : F ≠ E := by
+    intro e
+    obtain ⟨T, -, t2⟩ := os2
+    rw [e] at t2
+    exact t2.1 cED_E
+  obtain ⟨-, eBX, eAX⟩ := hc
+  have eF' : G.Cong X C X' F := cong_symm h1 h2 eF
+  exact ⟨F, l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 (Ne.symm hBA)) (out_refl h3 h4 hCB) oD
+    (out_refl h3 h4 hFE) (cong_symm h1 h2 eD) (l10_12 h1 h2 h3 h4 h5 h6 h7 h8 (pX B cBA_B) (pL E cED_E) eBX eF')
+    (l10_12 h1 h2 h3 h4 h5 h6 h7 h8 (pX A cBA_A) (pL D0 cD0) eAX eF'), os_symm os2⟩
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
