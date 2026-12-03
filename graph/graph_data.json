@@ -2322,7 +2322,7 @@
     {
      "g": "I.p",
      "how": "stated",
-     "ev": "Si rectam am non secet plani ejusdem recta bn"
+     "ev": "Si rectam am non secet plani ejusdem recta bn — MACHINE-CHECKED (the definition): Bolyai/Absolute.lean states it from Tarski's axioms as BolyaiPar and proves bolyai_par_os — a parallel ray bn makes a proper angle abn and runs on am's side of ab (A1–A8, no continuity, no parallel axiom); the existence step (V.2) is not yet checked"
     },
     {
      "g": "II",

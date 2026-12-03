@@ -31,7 +31,7 @@ AXIOM_GROUPS = [
 ]
 
 OWN = {
- 1: [("I.p","stated","Si rectam am non secet plani ejusdem recta bn"),
+ 1: [("I.p","stated","Si rectam am non secet plani ejusdem recta bn — MACHINE-CHECKED (the definition): Bolyai/Absolute.lean states it from Tarski's axioms as BolyaiPar and proves bolyai_par_os — a parallel ray bn makes a proper angle abn and runs on am's side of ab (A1–A8, no continuity, no parallel axiom); the existence step (V.2) is not yet checked"),
      ("II","stated","bc ex am … exit"),
      ("V.2","stated","bc circa b mota, donec … primo non secat am (Errata) — first non-cutting position"),
      ("V.1","implicit","puncto c in am abeunte in infinitum … nbc → 0")],
