@@ -40,7 +40,7 @@ Proved: every absolute axiom (A1–A9, A11) in BOTH models; A10 in `euclid`, ¬A
 `axiomXI_not_provable` / `axiomXI_not_refutable`: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-03) — all theorems proved, no sorry, no warnings.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-03) — all theorems proved, no sorry.
 -/
 
 namespace Bolyai.Absolute
@@ -1294,6 +1294,190 @@ theorem perp_raise (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (
   have cAXB : G.Col A X B := col_rot (col_swap h3 h4 h6 h7 hX)
   exact ⟨Pp, T, per_col h1 h2 h3 h4 h5 h6 h7 hPer (Ne.symm hAX) cAXB, Ne.symm hAP,
     col_trans h1 h2 h3 h4 h5 h6 h7 h8 hAX cAXB (Or.inr (Or.inl (bs hT2))), bs hT1⟩
+
+/-- Satz 4.14: a point C collinear with A, B can be copied onto any congruent segment A'B'.
+Footprint: A1–A8. -/
+theorem l4_14 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C A' B' : P} (hcol : G.Col A B C) (e : G.Cong A B A' B') :
+    ∃ C', G.Cong3 A B C A' B' C' := by
+  rcases hcol with h | h | h
+  · obtain ⟨C', hC', eC'⟩ := h4 A' B' B C
+    exact ⟨C', e, seg_add h1 h2 h3 h4 h5 h hC' e (cong_symm h1 h2 eC'), cong_symm h1 h2 eC'⟩
+  · obtain ⟨C', -, hc⟩ := transfer h1 h2 h3 h4 h5 h6 h7 h8 h (cong_comm h1 h2 e)
+    obtain ⟨eBC, -, eCA⟩ := hc
+    exact ⟨C', e, cong_comm h1 h2 eCA, eBC⟩
+  · obtain ⟨C', hC', eC'⟩ := h4 B' A' A C
+    exact ⟨C', e, cong_symm h1 h2 eC',
+      seg_add h1 h2 h3 h4 h5 (bet_symm h3 h4 h6 h7 h) hC' (cong_comm h1 h2 e) (cong_symm h1 h2 eC')⟩
+
+/-- Satz 4.16: the five-segment theorem for collinear points.  Footprint: A1–A8. -/
+theorem l4_16 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D A' B' C' D' : P} (hcol : G.Col A B C)
+    (hc : G.Cong3 A B C A' B' C') (e1 : G.Cong A D A' D') (e2 : G.Cong B D B' D') (hAB : A ≠ B) :
+    G.Cong C D C' D' := by
+  obtain ⟨eAB, eAC, eBC⟩ := hc
+  rcases hcol with h | h | h
+  · exact h5 A B C D A' B' C' D' hAB h (bet_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 h ⟨eAB, eAC, eBC⟩) eAB eBC e1 e2
+  · have h' := bet_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 h ⟨eBC, cong_comm h1 h2 eAB, cong_comm h1 h2 eAC⟩
+    exact ifsc h1 h2 h3 h4 h5 h6 h7 h h' (cong_comm h1 h2 eAB) (cong_comm h1 h2 eAC) e2 e1
+  · have h' := bet_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 h ⟨cong_comm h1 h2 eAC, cong_comm h1 h2 eBC, eAB⟩
+    exact h5 B A C D B' A' C' D' (Ne.symm hAB) (bet_symm h3 h4 h6 h7 h)
+      (bet_symm h3 h4 h6 h7 h') (cong_comm h1 h2 eAB) eAC e2 e1
+
+/-- Satz 7.21: in a quadrilateral ABCD with AB ≡ CD and BC ≡ DA, the crossing point P of the
+diagonals is the midpoint of AC. Proof (SST): copy P under the symmetry B ↔ D to X; the
+collinear five-segment theorem puts X on both diagonals, so X = P by 6.21.  Footprint: A1–A8. -/
+theorem l7_21 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B C D Pp : P} (hnc : ¬ G.Col A B C) (hBD : B ≠ D)
+    (e1 : G.Cong A B C D) (e2 : G.Cong B C D A) (c1 : G.Col A Pp C) (c2 : G.Col B Pp D) :
+    G.Midpoint Pp A C := by
+  have cBDP : G.Col B D Pp := col_swap h3 h4 h6 h7 (col_rot (col_rot c2))
+  obtain ⟨X, hX⟩ := l4_14 h1 h2 h3 h4 h5 h6 h7 h8 cBDP (h1 B D)
+  have cDBX : G.Col D B X := col_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 cBDP hX
+  obtain ⟨k1, k2, k3⟩ := hX
+  have f1 : G.Cong Pp A X C :=
+    l4_16 h1 h2 h3 h4 h5 h6 h7 h8 cBDP ⟨k1, k2, k3⟩ (cong_comm h1 h2 e1) (cong_symm h1 h2 e2) hBD
+  have f2 : G.Cong Pp C X A :=
+    l4_16 h1 h2 h3 h4 h5 h6 h7 h8 cBDP ⟨k1, k2, k3⟩ e2 (cong_comm h1 h2 (cong_symm h1 h2 e1)) hBD
+  have cCXA : G.Col C X A := col_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 c1 ⟨cong_comm h1 h2 f1, h1 A C, f2⟩
+  have hAC : A ≠ C := by
+    intro h; rw [h] at hnc; exact hnc (Or.inr (Or.inl (bet_trivial h3 h4 B C)))
+  have eX : Pp = X :=
+    l6_21 h1 h2 h3 h4 h5 h6 h7 h8 hAC hBD (fun h => hnc (col_rot (col_swap h3 h4 h6 h7 h)))
+      (col_rot (col_swap h3 h4 h6 h7 c1)) (col_rot (col_rot cCXA)) cBDP (col_swap h3 h4 h6 h7 cDBX)
+  rw [← eX] at f1
+  rcases l7_20 h1 h2 h3 h4 h5 h6 h7 c1 f1 with h | h
+  · exact absurd h hAC
+  · exact h
+
+/-- Congruent right triangles across a line: right angles at A (to P) and at B (to R) with
+AP ≡ BR, and PR crossing the line AB at X; then AR ≡ PB. Proof (SST/GeoCoq `per_cong`):
+reflect P in A to P', extend P'X to R' with XR' ≡ XR, let M be the midpoint of RR'; the
+Krippenlemma puts M on AB, uniqueness of the perpendicular foot gives M = B, and two
+five-segment steps finish.  Footprint: A1–A8. -/
+theorem per_cong (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B Pp R X : P} (hAB : A ≠ B) (hAP : A ≠ Pp)
+    (hp1 : G.Per B A Pp) (hp2 : G.Per A B R) (e : G.Cong A Pp B R) (hX : G.Col A B X)
+    (hb : G.Bet Pp X R) : G.Cong A R Pp B := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cs : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Z W X Y := fun h => cong_symm h1 h2 h
+  have cc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Y X W Z := fun h => cong_comm h1 h2 h
+  have crc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong X Y W Z := fun h => cong_right_comm h1 h2 h
+  have ct : ∀ {X Y Z W U V : P}, G.Cong X Y Z W → G.Cong Z W U V → G.Cong X Y U V :=
+    fun h h' => cong_trans h1 h2 h h'
+  have hBR : B ≠ R := by
+    intro h; rw [← h] at e; exact hAP (h3 A Pp B e)
+  have hPA : Pp ≠ A := Ne.symm hAP
+  have hXA : X ≠ A := by
+    intro h
+    rw [h] at hb
+    have k : G.Per R A B := per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 hp1) hPA (Or.inr (Or.inr (bs hb)))
+    exact hAB (per_per_eq h1 h2 h3 h4 h5 h6 h7 k (per_symm h1 h2 h3 h4 h5 h6 h7 hp2))
+  have hPX : Pp ≠ X := by
+    intro h
+    rw [← h] at hX
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 hp1 (col_swap h3 h4 h6 h7 hX) with h' | h'
+    · exact hAB h'.symm
+    · exact hAP h'.symm
+  obtain ⟨P', mA⟩ := reflect_exists h1 h2 h4 A Pp
+  have hPP' : Pp ≠ P' := by
+    intro h; rw [← h] at mA; exact hAP (midpoint_self h6 mA)
+  have ePX : G.Cong X Pp X P' := by
+    obtain ⟨P'', m'', e''⟩ := per_col h1 h2 h3 h4 h5 h6 h7 hp1 (Ne.symm hAB) hX
+    rw [reflect_unique h1 h2 h3 h5 m'' mA] at e''
+    exact e''
+  have hnc : ¬ G.Col X Pp P' := by
+    intro h
+    rcases l7_20 h1 h2 h3 h4 h5 h6 h7 (col_swap h3 h4 h6 h7 h) ePX with h' | h'
+    · exact hPP' h'
+    · exact hXA (l7_17 h1 h2 h3 h4 h5 h6 h7 h' mA)
+  obtain ⟨R', hR', eR'⟩ := h4 P' X X R
+  obtain ⟨M, mM⟩ := l7_25 h1 h2 h3 h4 h5 h6 h7 h8 (cs eR')
+  have bAXM : G.Bet A X M := l7_22 h1 h2 h3 h4 h5 h6 h7 h8 hb hR' ePX (cs eR') mA mM
+  have hXR : X ≠ R := by
+    intro h
+    rw [← h] at hp2
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 hp2 hX with h' | h'
+    · exact hAB h'
+    · exact hBR (h'.symm.trans h)
+  have hXM : X ≠ M := by
+    intro h
+    rw [← h] at mM
+    have hXR' : X ≠ R' := by
+      intro h'; rw [← h'] at eR'; exact hXR (eq_of_cong_null h1 h2 h3 eR')
+    have c1 : G.Col X R Pp := Or.inr (Or.inr hb)
+    have c2 : G.Col X R' R := Or.inr (Or.inr mM.1)
+    have c3 : G.Col X R' P' := Or.inr (Or.inr hR')
+    have c4 : G.Col X R P' := col_trans h1 h2 h3 h4 h5 h6 h7 h8 hXR' c2 c3
+    exact hnc (col3 h1 h2 h3 h4 h5 h6 h7 h8 hXR (Or.inr (Or.inl (bet_trivial h3 h4 R X))) c1 c4)
+  have cAXB : G.Col A X B := col_rot (col_swap h3 h4 h6 h7 hX)
+  have cAXM : G.Col A X M := Or.inl bAXM
+  have hAX : A ≠ X := Ne.symm hXA
+  have hMB : M = B := by
+    have k1 : G.Per B M R :=
+      per_col h1 h2 h3 h4 h5 h6 h7 ⟨R', mM, cs eR'⟩ hXM
+        (col3 h1 h2 h3 h4 h5 h6 h7 h8 hAX cAXM (Or.inl (bet_trivial h3 h4 A X)) cAXB)
+    have k2 : G.Per M B R :=
+      per_col h1 h2 h3 h4 h5 h6 h7 hp2 hAB (col3 h1 h2 h3 h4 h5 h6 h7 h8 hAX cAXB (Or.inr (Or.inl (bet_trivial h3 h4 X A))) cAXM)
+    exact per_per_eq h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 k1) (per_symm h1 h2 h3 h4 h5 h6 h7 k2)
+  rw [hMB] at mM
+  have k : G.Cong R P' R' Pp :=
+    h5 Pp X R P' P' X R' Pp hPX hb hR' (cc ePX) (cs eR') (h1 Pp P') (cs ePX)
+  have s : G.Cong P' Pp R' R :=
+    seg_add h1 h2 h3 h4 h5 (bs mA.1) (bs mM.1) (ct (cc (cs mA.2)) (ct e (cs (cc (cs mM.2))))) e
+  exact crc (ifsc h1 h2 h3 h4 h5 h6 h7 (bs mA.1) (bs mM.1) s e (crc (cc k)) (h1 Pp R))
+
+/-- Midpoint construction, case AP ≤ BQ: right angles at B (to Q) and at A (to P, on the other
+side), cut BQ down to BR ≡ AP; the segment PR crosses AB at the midpoint.  Footprint: A1–A8. -/
+theorem midpoint_aux (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {A B Pp Q T : P} (hAB : A ≠ B) (hQ : G.Per A B Q) (hQB : Q ≠ B)
+    (hP : G.Per B A Pp) (hPA : Pp ≠ A) (hT : G.Col A B T) (hb : G.Bet Q T Pp)
+    (hle : G.Le A Pp B Q) : ∃ X, G.Midpoint X A B := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  obtain ⟨R, hR, eR⟩ := hle
+  obtain ⟨X, hX1, hX2⟩ := h7 B Pp Q R T hR (bs hb)
+  have cX : G.Col A B X := by
+    by_cases hTB : T = B
+    · rw [hTB] at hX2
+      rw [← h6 B X hX2]
+      exact Or.inl (bet_trivial h3 h4 A B)
+    · exact col3 h1 h2 h3 h4 h5 h6 h7 h8 hTB (col_rot (col_rot (col_swap h3 h4 h6 h7 hT)))
+        (Or.inl (bet_trivial h3 h4 T B)) (Or.inr (Or.inl (bs hX2)))
+  have hPerR : G.Per A B R :=
+    per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 hQ) hQB (Or.inr (Or.inl (bs hR))))
+  have hPR : Pp ≠ R := by
+    intro h
+    rw [← h] at hPerR
+    exact hAB (per_per_eq h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 hP) (per_symm h1 h2 h3 h4 h5 h6 h7 hPerR))
+  have k : G.Cong A R Pp B := per_cong h1 h2 h3 h4 h5 h6 h7 h8 hAB (Ne.symm hPA) hP hPerR eR cX (bs hX1)
+  have hnc : ¬ G.Col A Pp B := by
+    intro h
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 hP (col_rot (col_rot h)) with h' | h'
+    · exact hAB h'.symm
+    · exact hPA h'
+  exact ⟨X, l7_21 h1 h2 h3 h4 h5 h6 h7 h8 hnc hPR eR (cong_right_comm h1 h2 (cong_symm h1 h2 k))
+    (col_rot (col_swap h3 h4 h6 h7 cX)) (Or.inl (bs hX1))⟩
+
+/-- **Satz 8.22: every segment has a midpoint.** Raise perpendiculars at B and at A on opposite
+sides of AB (8.21), compare them (5.10), and apply `midpoint_aux`.  Footprint: A1–A8 — no
+continuity, no parallel axiom. -/
+theorem midpoint_exists (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (A B : P) : ∃ X, G.Midpoint X A B := by
+  by_cases hAB : A = B
+  · rw [hAB]; exact ⟨B, bet_trivial h3 h4 B B, cong_refl h1 h2 B B⟩
+  obtain ⟨C, hC⟩ := not_col_exists h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hAB)
+  obtain ⟨Q, T0, hQ, hQB, -, -⟩ := perp_raise h1 h2 h3 h4 h5 h6 h7 h8 hC
+  have hnc : ¬ G.Col A B Q := by
+    intro h
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 hQ h with h' | h'
+    · exact hAB h'
+    · exact hQB h'
+  obtain ⟨Pp, T, hP, hPA, hT, hb⟩ := perp_raise h1 h2 h3 h4 h5 h6 h7 h8 hnc
+  rcases le_cases h1 h2 h3 h4 h5 h6 h7 h8 A Pp B Q with h | h
+  · exact midpoint_aux h1 h2 h3 h4 h5 h6 h7 h8 hAB hQ hQB hP hPA hT hb h
+  · obtain ⟨X, hX⟩ := midpoint_aux h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hAB) hP hPA hQ hQB
+      (col_swap h3 h4 h6 h7 hT) (bet_symm h3 h4 h6 h7 hb) h
+    exact ⟨X, midpoint_symm h1 h2 h3 h4 h6 h7 hX⟩
 
 end Tarski
 
