@@ -1749,6 +1749,89 @@ theorem l9_5 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G
   exact l9_4_2 h1 h2 h3 h4 h5 h6 h7 h8 hUV nB nD hT2 hb2 hB' pB hC' (foot_ray h1 h2 h3 h4 h5 h6 h7 pC hCC' k1)
     (out_refl h3 h4 hBB') (out_symm k1)
 
+/-- If X and M are distinct points of the line UV and M is between X and B, then B is on the
+line too.  Footprint: A1–A8. -/
+theorem col_out_line (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V X M B : P} (hUV : U ≠ V) (hX : G.Col U V X) (hM : G.Col U V M)
+    (hXM : X ≠ M) (hb : G.Bet X M B) : G.Col U V B :=
+  col3 h1 h2 h3 h4 h5 h6 h7 h8 hXM (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hX hM (Or.inr (Or.inl (bet_trivial h3 h4 V U))))
+    (col3 h1 h2 h3 h4 h5 h6 h7 h8 hUV hX hM (Or.inl (bet_trivial h3 h4 U V))) (Or.inl hb)
+
+/-- No point is on the opposite side of a line from itself.  Footprint: A6. -/
+theorem ts_irrefl (h6 : G.A6) {U V B : P} (h : G.TS U V B B) : False := by
+  obtain ⟨nB, -, T, hT, hb⟩ := h
+  rw [← h6 B T hb] at hT
+  exact nB hT
+
+/-- Definition 9.7: A and B are on the same side of the line UV if some C is on the opposite
+side from both. -/
+abbrev OS (G : Tarski P) (U V A B : P) : Prop := ∃ C, G.TS U V A C ∧ G.TS U V B C
+
+/-- **Satz 9.8.1**: two points opposite to the same point are on the same side.
+Footprint: none — it is the definition. -/
+theorem l9_8_1 {U V A B C : P} (hA : G.TS U V A C) (hB : G.TS U V B C) : G.OS U V A B :=
+  ⟨C, hA, hB⟩
+
+/-- **Satz 9.8.2**: if A and C are on opposite sides and B is on A's side, then B and C are on
+opposite sides. Proof: A and B are opposite to some D; inner Pasch in the triangle ABD gives M
+on both segments from A and B to the crossing points Y, X; then two rays (9.5) carry A to M
+and M to B.  Footprint: A1–A8. -/
+theorem l9_8_2 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A B C : P} (hts : G.TS U V A C) (hos : G.OS U V A B) :
+    G.TS U V B C := by
+  obtain ⟨D, hAD, hBD⟩ := hos
+  obtain ⟨nA, nD, X, hX, hAXD⟩ := hAD
+  obtain ⟨nB, -, Y, hY, hBYD⟩ := hBD
+  have hUV := ne_of_not_col h3 h4 h6 h7 nA
+  obtain ⟨M, hXMB, hYMA⟩ := h7 A B D X Y hAXD hBYD
+  have hAY : A ≠ Y := by intro e; rw [e] at nA; exact nA hY
+  have hBY : B ≠ Y := by intro e; rw [e] at nB; exact nB hY
+  have hBX : B ≠ X := by intro e; rw [e] at nB; exact nB hX
+  have hDY : D ≠ Y := by intro e; rw [e] at nD; exact nD hY
+  by_cases hMY : M = Y
+  · rw [hMY] at hXMB
+    have hXY : X = Y := by
+      by_contra hXY
+      exact nB (col_out_line h1 h2 h3 h4 h5 h6 h7 h8 hUV hX hY hXY hXMB)
+    rw [hXY] at hAXD
+    exact l9_5 h1 h2 h3 h4 h5 h6 h7 h8 hts hY (out_of_bet_bet h1 h2 h3 h4 h5 h6 h7 hAY hBY hDY hAXD hBYD)
+  · by_cases hMX : M = X
+    · rw [hMX] at hYMA
+      have hYX : Y ≠ X := fun e => hMY (hMX.trans e.symm)
+      exact absurd (col_out_line h1 h2 h3 h4 h5 h6 h7 h8 hUV hY hX hYX hYMA) nA
+    · have t1 : G.TS U V M C := l9_5 h1 h2 h3 h4 h5 h6 h7 h8 hts hY ⟨hAY, hMY, Or.inr hYMA⟩
+      exact l9_5 h1 h2 h3 h4 h5 h6 h7 h8 t1 hX ⟨hMX, hBX, Or.inl hXMB⟩
+
+/-- **Satz 9.9**: points on opposite sides are not on the same side.  Footprint: A1–A8. -/
+theorem l9_9 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A B : P} (hts : G.TS U V A B) : ¬ G.OS U V A B := fun hos =>
+  ts_irrefl h6 (l9_8_2 h1 h2 h3 h4 h5 h6 h7 h8 hts hos)
+
+/-- "Same side" is symmetric.  Footprint: none. -/
+theorem os_symm {U V A B : P} (h : G.OS U V A B) : G.OS U V B A := by
+  obtain ⟨C, hA, hB⟩ := h
+  exact ⟨C, hB, hA⟩
+
+/-- Every point off the line is on its own side: its mirror image in a point of the line is
+opposite to it.  Footprint: A1–A8. -/
+theorem os_refl (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A : P} (nA : ¬ G.Col U V A) : G.OS U V A A := by
+  have hUV := ne_of_not_col h3 h4 h6 h7 nA
+  obtain ⟨C, hC⟩ := reflect_exists h1 h2 h4 U A
+  have hU : G.Col U V U := Or.inr (Or.inl (bet_trivial h3 h4 V U))
+  have hAU : A ≠ U := by intro e; rw [e] at nA; exact nA hU
+  have hCU : C ≠ U := by intro e; rw [e] at hC; exact hAU (h3 A U U hC.2)
+  have nC : ¬ G.Col U V C := fun h =>
+    nA (col_out_line h1 h2 h3 h4 h5 h6 h7 h8 hUV h hU hCU (bet_symm h3 h4 h6 h7 hC.1))
+  exact ⟨C, ⟨nA, nC, U, hU, hC.1⟩, ⟨nA, nC, U, hU, hC.1⟩⟩
+
+/-- "Same side" is transitive.  Footprint: A1–A8. -/
+theorem os_trans (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A B C : P} (hAB : G.OS U V A B) (hBC : G.OS U V B C) :
+    G.OS U V A C := by
+  obtain ⟨D, hAD, hBD⟩ := hAB
+  exact ⟨D, hAD, l9_8_2 h1 h2 h3 h4 h5 h6 h7 h8 hBD hBC⟩
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
