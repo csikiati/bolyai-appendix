@@ -2344,7 +2344,7 @@
     {
      "g": "II",
      "how": "stated",
-     "ev": "bd secat am … adeoque et cd secat am — MACHINE-CHECKED for c on bn (bolyai_2a, A1–A8: the 'adeoque' is inner Pasch plus outer Pasch twice); the case c behind b, which uses the parallel bq, is not yet formalized"
+     "ev": "bd secat am … adeoque et cd secat am — MACHINE-CHECKED for c on bn (bolyai_2a, A1–A8: the 'adeoque' is inner Pasch plus outer Pasch twice); the case c behind b is MACHINE-CHECKED too (bolyai_2b, A1–A9 and A11), by Bolyai's own bq ∥ cd"
     }
    ],
    "3": [

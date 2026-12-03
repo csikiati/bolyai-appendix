@@ -118,7 +118,7 @@ collinearity, and Gupta's theorem 5.1 — the linear order of points on a line, 
 here derived from A1–A7; rays and lines, two lines meeting in at most one point; midpoints, point reflection as an
 isometry, segment comparison, the Krippenlemma, right angles, dropping and raising perpendiculars, the existence of the midpoint of every
 segment, the two sides of a line, reflection in a line as an isometry, and — with the upper-dimension axiom A9 — plane separation; equal angles, and the equality of all right angles — Euclid's fourth postulate, proved; and copying an angle onto a given ray on a given side), and now Bolyai's §1: his definition of the parallel ray, stated in Tarski's language,
-with its first property proved, the existence (from Dedekind continuity) and uniqueness of the parallel, the first case of §2, and §3. A proof that compiles without
+with its first property proved, the existence (from Dedekind continuity) and uniqueness of the parallel, §2 (both cases), and §3. A proof that compiles without
 warnings has an exact footprint: Lean flags any axiom hypothesis a proof does not use. Each theorem's hypotheses are its exact axiom footprint; the goal is Bolyai §1.
 
 ## Rebuilding the graph

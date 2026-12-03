@@ -35,7 +35,7 @@ OWN = {
      ("II","stated","bc ex am … exit"),
      ("V.2","stated","bc circa b mota, donec … primo non secat am (Errata) — first non-cutting position — MACHINE-CHECKED: Bolyai/Absolute.lean proves the existence of the parallel (bolyai_par_exists) from Tarski's Dedekind axiom A11, as the cut on a crossbar between the meeting and the non-meeting rays"),
      ("V.1","implicit","puncto c in am abeunte in infinitum … nbc → 0")],
- 2: [("II","stated","bd secat am … adeoque et cd secat am — MACHINE-CHECKED for c on bn (bolyai_2a, A1–A8: the 'adeoque' is inner Pasch plus outer Pasch twice); the case c behind b, which uses the parallel bq, is not yet formalized")],
+ 2: [("II","stated","bd secat am … adeoque et cd secat am — MACHINE-CHECKED for c on bn (bolyai_2a, A1–A8: the 'adeoque' is inner Pasch plus outer Pasch twice); the case c behind b is MACHINE-CHECKED too (bolyai_2b, A1–A9 and A11), by Bolyai's own bq ∥ cd")],
  3: [("II","stated","punctum d commune haberent … (contra hyp.) — MACHINE-CHECKED: bolyai_3 (A1–A9), via §2 and the uniqueness of the parallel")],
  4: [("III","stated","bcm = nam"),
      ("V.2","stated","nam juxta am feratur … aliquando an per b transiisse")],

@@ -2983,6 +2983,207 @@ theorem bolyai_par_exists (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : 
     · exact Or.inl e
     · exact Or.inr (out_trans h1 h2 h3 h4 h5 h6 h7 h8 o oE)
 
+/-- **The whole line of a parallel ray misses the line am**: if bn ∥ am, no point of the line bn
+lies on the line am. The ray bn is on m's side of ab, so it could only meet the ray am, which it
+doesn't. For the backward ray, compare bn with the non-meeting ray bQ of `alt_ray`: bQ inside
+abn would meet am; bn inside abQ puts the backward ray on the far side of bQ, while the line am
+lies wholly on a's side of bQ.  Footprint: A1–A9. -/
+theorem bolyai_par_line (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) {A B M N Z : P} (h : G.BolyaiPar B N A M)
+    (hZ : G.Col B N Z) : ¬ G.Col A M Z := by
+  intro hZ'
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have colray : ∀ {O Pp Z : P}, G.OnRay O Pp Z → G.Col O Pp Z := fun {O Pp Z} r => by
+    rcases r with e | o
+    · rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 Pp O))
+    · exact col_rot (col_swap h3 h4 h6 h7 (col_of_out h3 h4 h6 h7 o))
+  obtain ⟨nN, osNM⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 h
+  obtain ⟨nB, hNB, nomeet, meets⟩ := h
+  have hAM : A ≠ M := ne_of_not_col h3 h4 h6 h7 nB
+  have hAB : A ≠ B := by
+    intro e; rw [e] at nB; exact nB (Or.inr (Or.inl (bet_trivial h3 h4 M B)))
+  have nM : ¬ G.Col A B M := fun k => nB (col_swap h3 h4 h6 h7 (col_rot (col_rot k)))
+  have cAB_A : G.Col A B A := Or.inr (Or.inl (bet_trivial h3 h4 B A))
+  have cAB_B : G.Col A B B := Or.inl (bet_trivial h3 h4 A B)
+  have cAM_A : G.Col A M A := Or.inr (Or.inl (bet_trivial h3 h4 M A))
+  obtain ⟨Q, -, osMQ, disj⟩ := alt_ray h1 h2 h3 h4 h5 h6 h7 h8 nB
+  have nQ : ¬ G.Col A B Q := by obtain ⟨D, -, t2⟩ := osMQ; exact t2.1
+  have swapBA : ∀ {X : P}, ¬ G.Col A B X → ¬ G.Col B A X := fun h k =>
+    h (col_swap h3 h4 h6 h7 k)
+  have os : G.OS B A N Q :=
+    os_sub h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hAB) (Or.inl (bet_trivial h3 h4 B A))
+      (Or.inr (Or.inl (bet_trivial h3 h4 A B))) hAB (os_trans h1 h2 h3 h4 h5 h6 h7 h8 osNM osMQ)
+  -- if the lines bn and bQ coincided, Z would be on bQ
+  have lineBQ : G.Col B Q N → False := fun k =>
+    disj Z hZ' (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hNB) (Or.inr (Or.inl (bet_trivial h3 h4 N B)))
+      (col_rot (col_swap h3 h4 h6 h7 k)) hZ)
+  rcases os_inangle h1 h2 h3 h4 h5 h6 h7 h8 h9 (swapBA nN) (swapBA nQ) os with o | ⟨-, -, -, T, hAT, hT⟩ | i
+  · exact lineBQ (col_rot (col_swap h3 h4 h6 h7 (col_of_out h3 h4 h6 h7 o)))
+  · -- N inside the angle abQ
+    rcases hT with eT | oT
+    · rw [eT] at hAT; exact nQ (Or.inl hAT)
+    have hZB : Z ≠ B := by intro e; rw [e] at hZ'; exact nB hZ'
+    rcases bet_or_out h3 h4 h6 h7 hZB hNB (col_rot (col_rot hZ)) with hb | oZ
+    · -- Z behind b: on the far side of bQ from a, but the line am is on a's side
+      have nA_BQ : ¬ G.Col B Q A := disj A cAM_A
+      have hTQ : T ≠ Q := by
+        intro e; rw [e] at oT
+        exact lineBQ (col_of_out h3 h4 h6 h7 oT)
+      have hAQ : A ≠ Q := by intro e; rw [← e] at nA_BQ; exact nA_BQ (Or.inl (bet_trivial h3 h4 B A))
+      have osAT : G.OS B Q A T :=
+        os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nA_BQ) (Or.inl (bet_trivial h3 h4 B Q)) ⟨hAQ, hTQ, Or.inr (bs hAT)⟩
+      have nT_BQ : ¬ G.Col B Q T := by obtain ⟨D, -, t2⟩ := osAT; exact t2.1
+      have osAN : G.OS B Q A N :=
+        os_trans h1 h2 h3 h4 h5 h6 h7 h8 osAT (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nT_BQ)
+          (Or.inr (Or.inl (bet_trivial h3 h4 Q B))) oT)
+      have ts1 : G.TS B Q Z N :=
+        ⟨disj Z hZ', fun k => lineBQ k, B, Or.inr (Or.inl (bet_trivial h3 h4 Q B)), hb⟩
+      obtain ⟨-, -, R, hR, hZRA⟩ :=
+        ts_symm h3 h4 h6 h7 (l9_8_2 h1 h2 h3 h4 h5 h6 h7 h8 (ts_symm h3 h4 h6 h7 ts1) (os_symm osAN))
+      exact disj R (col_of_bet_line h1 h2 h3 h4 h5 h6 h7 h8 hAM hZ' cAM_A hZRA) hR
+    · -- Z on the ray bn: then it is on the ray am, which bn does not meet
+      have osNZ : G.OS A B N Z := os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nN) cAB_B (out_symm oZ)
+      have nZ : ¬ G.Col A B Z := by obtain ⟨D, -, t2⟩ := osNZ; exact t2.1
+      have hZA : Z ≠ A := by intro e; rw [e] at nZ; exact nZ cAB_A
+      rcases bet_or_out h3 h4 h6 h7 hZA (Ne.symm hAM) (col_rot (col_rot hZ')) with hb | ho
+      · exact l9_9 h1 h2 h3 h4 h5 h6 h7 h8 ⟨nZ, nM, A, cAB_A, hb⟩ (os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_symm osNZ) osNM)
+      · exact nomeet ⟨Z, Or.inr oZ, Or.inr ho⟩
+  · -- Q inside the angle abn: then bQ would meet am
+    have hno : ¬ G.Out B Q N := fun o => lineBQ (col_of_out h3 h4 h6 h7 o)
+    obtain ⟨X, rB, rA⟩ := meets Q i hno
+    exact disj X (colray rA) (colray rB)
+
+/-- **Bolyai §2, second case**: if bn ∥ am and c lies on the line bn behind b, then cn ∥ am.
+Bolyai: "si vero c in bp~ fuerit; sit bq|||cd: cadit bq~ in abn (§1), secatque am~, adeoque et
+cd~ secat am~". For a ray cPp inside acn: draw bq ∥ cPp (`bolyai_par_exists`). If bq were not
+inside abn, it would meet cPp (the ray cPp crosses ab at G). So bq meets am at some Y. The line
+cG separates a from b; the crossing of cG with aY (or bY) is on m's side of ab, hence on the ray
+cPp; it cannot be on bY ⊂ bq, so cPp meets aY.  Footprint: A1–A9 and A11. -/
+theorem bolyai_2b (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) (h11 : G.A11) {A B C M N : P}
+    (h : G.BolyaiPar B N A M) (hb : G.Bet C B N) (hCB : C ≠ B) : G.BolyaiPar C N A M := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have colray : ∀ {O Pp Z : P}, G.OnRay O Pp Z → G.Col O Pp Z := fun {O Pp Z} r => by
+    rcases r with e | o
+    · rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 Pp O))
+    · exact col_rot (col_swap h3 h4 h6 h7 (col_of_out h3 h4 h6 h7 o))
+  obtain ⟨nN, osNM⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 h
+  have nAM : ¬ G.Col A M B := h.1
+  have hNB : N ≠ B := h.2.1
+  have hAB : A ≠ B := by
+    intro e; rw [e] at nAM; exact nAM (Or.inr (Or.inl (bet_trivial h3 h4 M B)))
+  have nM : ¬ G.Col A B M := fun k => nAM (col_swap h3 h4 h6 h7 (col_rot (col_rot k)))
+  have cAB_A : G.Col A B A := Or.inr (Or.inl (bet_trivial h3 h4 B A))
+  have cAB_B : G.Col A B B := Or.inl (bet_trivial h3 h4 A B)
+  have cAM_A : G.Col A M A := Or.inr (Or.inl (bet_trivial h3 h4 M A))
+  have cBN_C : G.Col B N C := Or.inr (Or.inr hb)
+  have cBN_B : G.Col B N B := Or.inr (Or.inl (bet_trivial h3 h4 N B))
+  have hNC : N ≠ C := by intro e; rw [e] at hb; exact hCB (h6 C B hb)
+  have lineBN : ∀ X, G.Col C N X → G.Col B N X := fun X k =>
+    col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hNC) (Or.inr (Or.inl (bs hb))) (Or.inl (bet_trivial h3 h4 C N)) k
+  have nA_BN : ¬ G.Col B N A := fun k => bolyai_par_line h1 h2 h3 h4 h5 h6 h7 h8 h9 h k cAM_A
+  have nABC : ¬ G.Col A B C := fun k =>
+    nA_BN (col_swap h3 h4 h6 h7 (col_rot (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hCB) (col_rot k)
+      (Or.inr (Or.inr (bs hb))) (Or.inr (Or.inl (bet_trivial h3 h4 C B))))))
+  have oCBN : G.Out C B N := ⟨Ne.symm hCB, hNC, Or.inl hb⟩
+  refine ⟨bolyai_par_line h1 h2 h3 h4 h5 h6 h7 h8 h9 h cBN_C, hNC, ?_, ?_⟩
+  · rintro ⟨X, rC, rA⟩
+    exact bolyai_par_line h1 h2 h3 h4 h5 h6 h7 h8 h9 h (lineBN X (colray rC)) (colray rA)
+  intro Pp hin hno
+  have hPC : Pp ≠ C := hin.2.2.1
+  have nCAN : ¬ G.Col C A N := fun k => nA_BN (lineBN A (col_rot (col_swap h3 h4 h6 h7 k)))
+  obtain ⟨-, -, -, Gp, hAGB, hG⟩ := inangle_out_right h1 h2 h3 h4 h5 h6 h7 h8 nCAN hin (out_symm oCBN)
+  rcases hG with eG | oG
+  · rw [eG] at hAGB; exact (nABC (Or.inr (Or.inl (bs hAGB)))).elim
+  by_cases hGA : Gp = A
+  · rw [hGA] at oG; exact ⟨A, Or.inr oG, Or.inl rfl⟩
+  have hGB : Gp ≠ B := by
+    intro e; rw [e] at oG; exact hno (out_trans h1 h2 h3 h4 h5 h6 h7 h8 (out_symm oG) oCBN)
+  have hGC : Gp ≠ C := oG.1
+  have nB_CP : ¬ G.Col C Pp B := fun k =>
+    nABC (col3 h1 h2 h3 h4 h5 h6 h7 h8 hGB (Or.inr (Or.inr hAGB)) (Or.inl (bet_trivial h3 h4 Gp B))
+      (col_rot (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hPC) (Or.inr (Or.inl (bet_trivial h3 h4 Pp C)))
+        (col_rot (col_swap h3 h4 h6 h7 (col_of_out h3 h4 h6 h7 oG))) k)))
+  -- Bolyai's bq ∥ cPp
+  obtain ⟨Q, hQ⟩ := bolyai_par_exists h1 h2 h3 h4 h5 h6 h7 h8 h9 h11 nB_CP
+  have hQB : Q ≠ B := hQ.2.1
+  have hcontra : ∀ X, G.OnRay B Q X → G.OnRay C Pp X → False := fun X r1 r2 =>
+    hQ.2.2.1 ⟨X, r1, r2⟩
+  have onCP : ∀ {H : P}, G.Bet C H Gp → G.OnRay C Pp H := fun {H} hCHG => by
+    by_cases hHC : H = C
+    · exact Or.inl hHC
+    · exact Or.inr (out_trans h1 h2 h3 h4 h5 h6 h7 h8 ⟨hHC, hGC, Or.inl hCHG⟩ oG)
+  have oBAG : G.Out B A Gp := ⟨hAB, hGB, Or.inr (bs hAGB)⟩
+  have osQP : G.OS B N Q Pp :=
+    os_sub h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hNB) cBN_C cBN_B hCB (bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 hQ).2
+  have os : G.OS B N A Q :=
+    os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nA_BN) cBN_B oBAG) cBN_C oG) (os_symm osQP)
+  have nQ_BN : ¬ G.Col B N Q := by obtain ⟨D, -, t2⟩ := os; exact t2.1
+  -- bq lies inside abn: the other two positions make bq meet cPp
+  have bqA : G.Out B A Q → False := fun o =>
+    hcontra Gp (Or.inr (out_trans h1 h2 h3 h4 h5 h6 h7 h8 (out_symm oBAG) o)) (Or.inr oG)
+  rcases os_inangle h1 h2 h3 h4 h5 h6 h7 h8 h9 nA_BN nQ_BN os with o | ⟨-, -, -, T, hNTQ, hT⟩ | iQ
+  · exact (bqA o).elim
+  · exfalso
+    rcases hT with eT | oT
+    · rw [eT] at hNTQ; exact nQ_BN (Or.inr (Or.inr (bs hNTQ)))
+    obtain ⟨Z, hBZQ, hTZC⟩ := h7 C Q N B T hb (bs hNTQ)
+    have nCBT : ¬ G.Col B C T := fun k =>
+      nABC (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm oT.1) (col_of_out h3 h4 h6 h7 oT)
+        (Or.inr (Or.inl (bet_trivial h3 h4 T B))) (col_rot (col_swap h3 h4 h6 h7 k)))
+    have hZB : Z ≠ B := by
+      intro e; rw [e] at hTZC; exact nCBT (Or.inr (Or.inr hTZC))
+    obtain ⟨-, -, -, H, hCHG, hH⟩ := inangle_out_right h1 h2 h3 h4 h5 h6 h7 h8 nCBT
+      ⟨hCB, oT.1, hQB, Z, bs hTZC, Or.inr ⟨hZB, hQB, Or.inl hBZQ⟩⟩
+      (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oT oBAG)
+    rcases hH with eH | oH
+    · rw [eH] at hCHG
+      exact nB_CP (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hGC) (Or.inr (Or.inl (bet_trivial h3 h4 Gp C)))
+        (col_of_out h3 h4 h6 h7 oG) (Or.inr (Or.inl (bs hCHG))))
+    · exact hcontra H (Or.inr oH) (onCP hCHG)
+  · -- bq inside abn: it meets am at Y
+    have hnoQ : ¬ G.Out B Q N := fun o => nQ_BN (col_of_out h3 h4 h6 h7 (out_symm o))
+    obtain ⟨Y, rBY, rAY⟩ := h.2.2.2 Q (inangle_symm h3 h4 h6 h7 iQ) hnoQ
+    rcases rBY with eY | oY
+    · rw [eY] at rAY; exact (nAM (colray rAY)).elim
+    rcases rAY with eYA | oAY
+    · rw [eYA] at oY; exact (bqA oY).elim
+    -- the line cG separates a from b; m's side of ab meets it only on the ray cPp
+    have tsCM : G.TS A B C M :=
+      ts_symm h3 h4 h6 h7 (l9_8_2 h1 h2 h3 h4 h5 h6 h7 h8 (ts_symm h3 h4 h6 h7 ⟨nABC, nN, B, cAB_B, hb⟩) osNM)
+    have cG : G.Col A B Gp := Or.inr (Or.inl (bs hAGB))
+    have side : ∀ X, G.Col C Gp X → G.OS A B X M → G.Out C X Pp := fun X hX osX => by
+      have nX : ¬ G.Col A B X := by obtain ⟨D, t1, -⟩ := osX; exact t1.1
+      have hXC : X ≠ C := by
+        intro e; rw [e] at osX; exact l9_9 h1 h2 h3 h4 h5 h6 h7 h8 tsCM osX
+      have hXG : X ≠ Gp := by intro e; rw [e] at nX; exact nX cG
+      rcases bet_or_out h3 h4 h6 h7 hXC hGC (col_rot (col_rot hX)) with hb' | ho
+      · exact (l9_9 h1 h2 h3 h4 h5 h6 h7 h8 tsCM (os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nABC) cG
+          ⟨Ne.symm hGC, hXG, Or.inl (bs hb')⟩) osX)).elim
+      · exact out_trans h1 h2 h3 h4 h5 h6 h7 h8 ho oG
+    have osMY : G.OS A B M Y := os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nM) cAB_A (out_symm oAY)
+    have nA_CG : ¬ G.Col C Gp A := fun k =>
+      nABC (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hGA) (Or.inr (Or.inl (bet_trivial h3 h4 Gp A))) (Or.inl hAGB)
+        (col_swap h3 h4 h6 h7 (col_rot k)))
+    have nB_CG : ¬ G.Col C Gp B := fun k =>
+      nABC (col3 h1 h2 h3 h4 h5 h6 h7 h8 hGB (Or.inr (Or.inr hAGB)) (Or.inl (bet_trivial h3 h4 Gp B)) (col_rot k))
+    have tsAB : G.TS C Gp A B := ⟨nA_CG, nB_CG, Gp, Or.inl (bet_trivial h3 h4 C Gp), hAGB⟩
+    by_cases cY : G.Col C Gp Y
+    · exact ⟨Y, Or.inr (side Y cY (os_symm osMY)), Or.inr oAY⟩
+    rcases ts_or_os h1 h2 h3 h4 h5 h6 h7 h8 h9 nA_CG cY with tsAY | osAY
+    · obtain ⟨-, -, X, hX, hAXY⟩ := tsAY
+      have hXA : X ≠ A := by intro e; rw [e] at hX; exact nA_CG hX
+      have oAX : G.Out A X M := out_trans h1 h2 h3 h4 h5 h6 h7 h8 ⟨hXA, oAY.1, Or.inl hAXY⟩ oAY
+      exact ⟨X, Or.inr (side X hX (os_symm (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nM) cAB_A (out_symm oAX)))),
+        Or.inr oAX⟩
+    · exfalso
+      obtain ⟨-, -, X, hX, hBXY⟩ :=
+        ts_symm h3 h4 h6 h7 (l9_8_2 h1 h2 h3 h4 h5 h6 h7 h8 tsAB osAY)
+      have hXB : X ≠ B := by intro e; rw [e] at hX; exact nB_CG hX
+      have oBXY : G.Out B X Y := ⟨hXB, oY.1, Or.inl hBXY⟩
+      exact hcontra X (Or.inr (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oBXY oY))
+        (Or.inr (side X hX (os_symm (os_out h1 h2 h3 h4 h5 h6 h7 h8 osMY cAB_B (out_symm oBXY)))))
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
