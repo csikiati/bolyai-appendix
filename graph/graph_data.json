@@ -2394,7 +2394,7 @@
     {
      "g": "II",
      "how": "stated",
-     "ev": "intra duas reliquas"
+     "ev": "intra duas reliquas — MACHINE-CHECKED for the plane: Bolyai/Absolute.lean proves that one of three parallels lies between the other two (inside bolyai_7, from the symmetry bolyai_par_symm), and §7 in the plane (bolyai_7: bn ∥ am, cp ∥ am ⇒ bn ∥ cp; bolyai_7_mid when am is in the middle) — A1–A9, A11 and AngleCont; the case in space is outside the planar axioms"
     },
     {
      "g": "V.2",
