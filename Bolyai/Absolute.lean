@@ -1832,6 +1832,119 @@ theorem os_trans (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6
   obtain ⟨D, hAD, hBD⟩ := hAB
   exact ⟨D, hAD, l9_8_2 h1 h2 h3 h4 h5 h6 h7 h8 hBD hBC⟩
 
+/-! ### Chapter 10: reflection in a line -/
+
+/-- Definition 10.1 (in a form that needs no `Perp`): A' is the mirror image of A in the line
+UV if the midpoint X of AA' is on the line and every point of the line is equidistant from A
+and A' — that is, the angle W X A is right for every W on the line. -/
+abbrev ReflectL (G : Tarski P) (U V A A' : P) : Prop :=
+  ∃ X, G.Col U V X ∧ G.Midpoint X A A' ∧ ∀ W, G.Col U V W → G.Cong W A W A'
+
+/-- **Satz 10.2 (existence)**: every point has a mirror image in a line — itself if it is on
+the line, otherwise its reflection in the foot of the perpendicular.  Footprint: A1–A8. -/
+theorem reflectL_exists (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (U V A : P) : ∃ A', G.ReflectL U V A A' := by
+  by_cases hc : G.Col U V A
+  · exact ⟨A, A, hc, ⟨bet_trivial h3 h4 A A, cong_refl h1 h2 A A⟩,
+      fun W _ => cong_refl h1 h2 W A⟩
+  · obtain ⟨X, hX, pX⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 hc
+    obtain ⟨A', hA'⟩ := reflect_exists h1 h2 h4 X A
+    refine ⟨A', X, hX, hA', fun W hW => ?_⟩
+    obtain ⟨C', hC', e⟩ := pX W hW
+    rw [reflect_unique h1 h2 h3 h5 hC' hA'] at e
+    exact e
+
+/-- **Satz 10.2 (uniqueness)**: the mirror image in a line is unique — two feet X1, X2 would
+give a triangle A X1 X2 with two right angles (8.7).  Footprint: A1–A7. -/
+theorem reflectL_unique (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {U V A A1 A2 : P} (k1 : G.ReflectL U V A A1)
+    (k2 : G.ReflectL U V A A2) : A1 = A2 := by
+  obtain ⟨X1, hX1, m1, e1⟩ := k1
+  obtain ⟨X2, hX2, m2, e2⟩ := k2
+  have p1 : G.Per A X1 X2 := per_symm h1 h2 h3 h4 h5 h6 h7 ⟨A1, m1, e1 X2 hX2⟩
+  have p2 : G.Per A X2 X1 := per_symm h1 h2 h3 h4 h5 h6 h7 ⟨A2, m2, e2 X1 hX1⟩
+  rw [per_per_eq h1 h2 h3 h4 h5 h6 h7 p1 p2] at m1
+  exact reflect_unique h1 h2 h3 h5 m1 m2
+
+/-- **Satz 10.4**: reflection in a line is an involution — A is the mirror image of its mirror
+image.  Footprint: A1–A4, A6, A7. -/
+theorem reflectL_symm (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7)
+    {U V A A' : P} (h : G.ReflectL U V A A') : G.ReflectL U V A' A := by
+  obtain ⟨X, hX, m, e⟩ := h
+  exact ⟨X, hX, midpoint_symm h1 h2 h3 h4 h6 h7 m, fun W hW => cong_symm h1 h2 (e W hW)⟩
+
+/-- Points of the line are fixed by the reflection.  Footprint: A1, A2, A3. -/
+theorem reflectL_of_col (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) {U V A A' : P}
+    (hA : G.Col U V A) (h : G.ReflectL U V A A') : A' = A := by
+  obtain ⟨X, -, -, e⟩ := h
+  exact (eq_of_cong_null h1 h2 h3 (e A hA)).symm
+
+/-- **Satz 10.8**: only points of the line are fixed by the reflection.  Footprint: A6. -/
+theorem col_of_reflectL (h6 : G.A6) {U V A : P} (h : G.ReflectL U V A A) : G.Col U V A := by
+  obtain ⟨X, hX, m, -⟩ := h
+  rw [← midpoint_self h6 m]
+  exact hX
+
+/-- **Satz 10.10**: reflection in a line is an isometry. Proof (SST): let X, Y be the feet of A
+and B and Z the midpoint of XY. If X = Y the reflection acts on A and B as the point reflection
+in X (7.13). Otherwise reflect A, A' in Z to R, R'; then Y is the midpoint of RR', so R, R' and
+B, B' are mirror pairs in Y (7.13 again), and the five-segment axiom on the lines R Z A and
+R' Z A' carries RB ≡ R'B' and ZB ≡ ZB' over to AB ≡ A'B'.  Footprint: A1–A8. -/
+theorem l10_10 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A A' B B' : P} (hUV : U ≠ V) (hA : G.ReflectL U V A A')
+    (hB : G.ReflectL U V B B') : G.Cong A B A' B' := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cs : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Z W X Y := fun h => cong_symm h1 h2 h
+  have cc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Y X W Z := fun h => cong_comm h1 h2 h
+  have clc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong Y X Z W := fun h => cong_left_comm h1 h2 h
+  have crc : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Cong X Y W Z := fun h => cong_right_comm h1 h2 h
+  have ct : ∀ {X Y Z W U V : P}, G.Cong X Y Z W → G.Cong Z W U V → G.Cong X Y U V :=
+    fun h h' => cong_trans h1 h2 h h'
+  obtain ⟨X, hX, mX, eX⟩ := hA
+  obtain ⟨Y, hY, mY, eY⟩ := hB
+  by_cases hXY : X = Y
+  · rw [hXY] at mX
+    exact l7_13 h1 h2 h3 h4 h5 h6 h7 mX mY
+  · obtain ⟨Z, mZ⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 X Y
+    have cZ : G.Col U V Z := col_of_bet_line h1 h2 h3 h4 h5 h6 h7 h8 hUV hX hY mZ.1
+    obtain ⟨R, mR⟩ := reflect_exists h1 h2 h4 Z A
+    obtain ⟨R', mR'⟩ := reflect_exists h1 h2 h4 Z A'
+    have c1 : G.Cong A X R Y := l7_13 h1 h2 h3 h4 h5 h6 h7 mR mZ
+    have c2 : G.Cong A A' R R' := l7_13 h1 h2 h3 h4 h5 h6 h7 mR mR'
+    have c3 : G.Cong X A' Y R' := l7_13 h1 h2 h3 h4 h5 h6 h7 mZ mR'
+    have mYR : G.Midpoint Y R R' :=
+      ⟨bet_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 mX.1 ⟨c1, c2, c3⟩, ct (ct (cs c1) mX.2) c3⟩
+    have e1 : G.Cong Z B Z B' := eY Z cZ
+    have e2 : G.Cong Z A Z A' := eX Z cZ
+    have e3 : G.Cong Z R Z R' := ct (crc (cs mR.2)) (ct e2 (clc mR'.2))
+    have e4 : G.Cong R B R' B' := l7_13 h1 h2 h3 h4 h5 h6 h7 mYR mY
+    have hRZ : R ≠ Z := by
+      intro e
+      rw [e] at mR
+      have hAZ : A = Z := h3 A Z Z mR.2
+      have cA : G.Col U V A := by rw [hAZ]; exact cZ
+      have hAA' : A = A' := eq_of_cong_null h1 h2 h3 (eX A cA)
+      rw [← hAA'] at mX
+      have hXZ : X = Z := (midpoint_self h6 mX).trans hAZ
+      apply hXY
+      rw [hXZ] at mZ ⊢
+      exact eq_of_cong_null h1 h2 h3 mZ.2
+    exact h5 R Z A B R' Z A' B' hRZ (bs mR.1) (bs mR'.1) (cc e3) e2 e4 e1
+
+/-- Reflection in a line preserves betweenness.  Footprint: A1–A8. -/
+theorem reflectL_bet (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A A' B B' C C' : P} (hUV : U ≠ V) (hA : G.ReflectL U V A A')
+    (hB : G.ReflectL U V B B') (hC : G.ReflectL U V C C') (hb : G.Bet A B C) :
+    G.Bet A' B' C' :=
+  bet_of_cong3 h1 h2 h3 h4 h5 h6 h7 h8 hb ⟨l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV hA hB, l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV hA hC, l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV hB hC⟩
+
+/-- Reflection in a line preserves right angles.  Footprint: A1–A8. -/
+theorem reflectL_per (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A A' B B' C C' : P} (hUV : U ≠ V) (hA : G.ReflectL U V A A')
+    (hB : G.ReflectL U V B B') (hC : G.ReflectL U V C C') (hp : G.Per A B C) :
+    G.Per A' B' C' :=
+  per_cong3 h1 h2 h3 h4 h5 hp ⟨l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV hA hB, l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV hA hC, l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV hB hC⟩
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
