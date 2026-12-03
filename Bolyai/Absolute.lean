@@ -5907,6 +5907,499 @@ theorem bolyai_9 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6
     tsp_out h1 h2 h3 h4 h5 h6 h7 h8 (tsp_out h1 h2 h3 h4 h5 h6 h7 h8 tsEZ hC oF) hB oX
   exact ⟨X, pX, ⟨Z, tsX, tsEZ⟩, os_symm osEX⟩
 
+
+/-! ### Bolyai §7 in space
+
+Bolyai proves §7 for three lines not in one plane by turning the plane of bn and c about bc.
+Here two facts of space take the place of the turning: two planes with a common point have a
+second one (`planes_meet`, from `Normal3`), and a plane has two sides (`tsp_parity`). -/
+
+/-- Through any point b of a plane go two points of it making a triangle with b.
+Footprint: A1–A8. -/
+theorem triple_at (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {P0 Q0 U V W B : P} (hU : G.Cong U P0 U Q0)
+    (hV : G.Cong V P0 V Q0) (hW : G.Cong W P0 W Q0) (nUVW : ¬ G.Col U V W) :
+    ∃ X Y, G.Cong X P0 X Q0 ∧ G.Cong Y P0 Y Q0 ∧ ¬ G.Col B X Y := by
+  by_cases c1 : G.Col B U V
+  · by_cases c2 : G.Col B U W
+    · by_cases hBU : B = U
+      · rw [hBU]; exact ⟨V, W, hV, hW, nUVW⟩
+      · exact (nUVW (col3 h1 h2 h3 h4 h5 h6 h7 h8 hBU (Or.inl (bet_trivial h3 h4 B U)) c1 c2)).elim
+    · exact ⟨U, W, hU, hW, c2⟩
+  · exact ⟨U, V, hU, hV, c1⟩
+
+/-- **Two planes with a common point b have a second common point.**  By `Normal3` each plane
+is the mirror plane of a point k ⊥ to it at b and the reflection of k in b (`plane_eq`); a
+common perpendicular bx to bk₁ and bk₂ (`Normal3` again) lies in both.
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem planes_meet (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3)
+    {P0 Q0 P1 Q1 U V W U' V' W' B : P} (_hPQ : P0 ≠ Q0) (_hPQ' : P1 ≠ Q1)
+    (hU : G.Cong U P0 U Q0) (hV : G.Cong V P0 V Q0) (hW : G.Cong W P0 W Q0)
+    (nUVW : ¬ G.Col U V W) (hU' : G.Cong U' P1 U' Q1) (hV' : G.Cong V' P1 V' Q1)
+    (hW' : G.Cong W' P1 W' Q1) (nUVW' : ¬ G.Col U' V' W') (hB : G.Cong B P0 B Q0)
+    (hB' : G.Cong B P1 B Q1) : ∃ X, X ≠ B ∧ G.Cong X P0 X Q0 ∧ G.Cong X P1 X Q1 := by
+  have normal : ∀ {P2 Q2 : P}, ∀ {U V W : P}, G.Cong U P2 U Q2 → G.Cong V P2 V Q2 →
+      G.Cong W P2 W Q2 → ¬ G.Col U V W → G.Cong B P2 B Q2 →
+      ∃ K, K ≠ B ∧ ∀ X, G.Per X B K → G.Cong X P2 X Q2 := by
+    intro P2 Q2 U V W hU hV hW n hB2
+    obtain ⟨X1, Y1, hX1, hY1, n1⟩ := triple_at h1 h2 h3 h4 h5 h6 h7 h8 (B := B) hU hV hW n
+    obtain ⟨K, hKB, pX, pY⟩ := hn B X1 Y1
+    obtain ⟨K', m⟩ := reflect_exists h1 h2 h4 B K
+    have hKK' : K ≠ K' := by intro e; rw [← e] at m; exact hKB (h6 K B m.1)
+    have onK : ∀ {X : P}, G.Per X B K → G.Cong X K X K' := fun {X} p => by
+      obtain ⟨K2, m2, e2⟩ := p
+      rw [reflect_unique h1 h2 h3 h5 m2 m] at e2; exact e2
+    exact ⟨K, hKB, fun X pX' => plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hKK' (cong_left_comm h1 h2 m.2)
+      (onK pX) (onK pY) hB2 hX1 hY1 n1 (onK pX')⟩
+  obtain ⟨K1, -, f1⟩ := normal hU hV hW nUVW hB
+  obtain ⟨K2, -, f2⟩ := normal hU' hV' hW' nUVW' hB'
+  obtain ⟨X, hXB, p1, p2⟩ := hn B K1 K2
+  exact ⟨X, hXB, f1 X (per_symm h1 h2 h3 h4 h5 h6 h7 p1), f2 X (per_symm h1 h2 h3 h4 h5 h6 h7 p2)⟩
+
+/-- Two different planes share at most a line: a point x of both is on the line uv of two
+common points, if some point z of the second plane is off the first.
+Footprint: A1–A8 and `Upper3`. -/
+theorem plane_meet_col (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) {P0 Q0 P1 Q1 U V X Z : P}
+    (hPQ' : P1 ≠ Q1) (hU : G.Cong U P0 U Q0) (hV : G.Cong V P0 V Q0) (hX : G.Cong X P0 X Q0)
+    (hU' : G.Cong U P1 U Q1) (hV' : G.Cong V P1 V Q1) (hX' : G.Cong X P1 X Q1)
+    (hZ' : G.Cong Z P1 Z Q1) (nZ : ¬ G.Cong Z P0 Z Q0) : G.Col U V X := by
+  by_contra n
+  exact nZ (plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ' hU' hV' hX' hU hV hX n hZ')
+
+/-- "Opposite sides of a plane" is symmetric.  Footprint: A3, A4, A6, A7. -/
+theorem tsp_symm (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {P0 Q0 X Y : P}
+    (h : G.TSP P0 Q0 X Y) : G.TSP P0 Q0 Y X := by
+  obtain ⟨nX, nY, T, hT, hb⟩ := h
+  exact ⟨nY, nX, T, hT, bet_symm h3 h4 h6 h7 hb⟩
+
+/-- The sides of a line uv of a plane, for points off the plane, are sides of the plane.
+Footprint: A1–A7. -/
+theorem ts_tsp (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {P0 Q0 U V X Y : P} (hUV : U ≠ V) (hU : G.Cong U P0 U Q0)
+    (hV : G.Cong V P0 V Q0) (nX : ¬ G.Cong X P0 X Q0) (nY : ¬ G.Cong Y P0 Y Q0)
+    (ts : G.TS U V X Y) : G.TSP P0 Q0 X Y := by
+  obtain ⟨-, -, T, cT, hb⟩ := ts
+  exact ⟨nX, nY, T, plane_col h1 h2 h3 h4 h5 h6 h7 cT hUV hU hV, hb⟩
+
+/-- Same side of a line uv of a plane, for points off the plane, is same side of the plane.
+Footprint: A1–A7. -/
+theorem os_osp (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) {P0 Q0 U V X Y : P} (hUV : U ≠ V) (hU : G.Cong U P0 U Q0)
+    (hV : G.Cong V P0 V Q0) (nX : ¬ G.Cong X P0 X Q0) (nY : ¬ G.Cong Y P0 Y Q0)
+    (os : G.OS U V X Y) : G.OSP P0 Q0 X Y := by
+  obtain ⟨C, ⟨-, nC, T, cT, hXTC⟩, ⟨-, -, T', cT', hYT'C⟩⟩ := os
+  have hT : G.Cong T P0 T Q0 := plane_col h1 h2 h3 h4 h5 h6 h7 cT hUV hU hV
+  have hT' : G.Cong T' P0 T' Q0 := plane_col h1 h2 h3 h4 h5 h6 h7 cT' hUV hU hV
+  have hCT : C ≠ T := by intro e; rw [e] at nC; exact nC cT
+  have nCp : ¬ G.Cong C P0 C Q0 := fun hC =>
+    nX (plane_col h1 h2 h3 h4 h5 h6 h7 (Or.inl (bet_symm h3 h4 h6 h7 hXTC)) hCT hC hT)
+  exact ⟨C, ⟨nX, nCp, T, hT, hXTC⟩, ⟨nY, nCp, T', hT', hYT'C⟩⟩
+
+/-- Same side of uv is same side of vu.  Footprint: A3, A4, A6, A7. -/
+theorem os_swap (h3 : G.A3) (h4 : G.A4) (h6 : G.A6) (h7 : G.A7) {U V A B : P}
+    (h : G.OS U V A B) : G.OS V U A B := by
+  obtain ⟨C, ⟨nA, nC, T, cT, hb⟩, ⟨nB, -, T', cT', hb'⟩⟩ := h
+  have sw : ∀ {X : P}, G.Col V U X → G.Col U V X := fun k => col_swap h3 h4 h6 h7 k
+  exact ⟨C, ⟨fun k => nA (sw k), fun k => nC (sw k), T, col_swap h3 h4 h6 h7 cT, hb⟩,
+    ⟨fun k => nB (sw k), fun k => nC (sw k), T', col_swap h3 h4 h6 h7 cT', hb'⟩⟩
+
+/-- **A plane has two sides** (SST 9.8 for planes): of three points off a plane, with x and y on
+opposite sides, z is opposite to exactly one of them.  The plane σ through x, y, z meets the
+plane in a line (`planes_meet`, `plane_eq`), and in σ this is SST chapter 9.
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem tsp_parity (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {P0 Q0 U V W X Y Z : P}
+    (hPQ : P0 ≠ Q0) (hU : G.Cong U P0 U Q0) (hV : G.Cong V P0 V Q0) (hW : G.Cong W P0 W Q0)
+    (nUVW : ¬ G.Col U V W) (nZ : ¬ G.Cong Z P0 Z Q0) (hXY : G.TSP P0 Q0 X Y) :
+    (G.TSP P0 Q0 Y Z → ¬ G.TSP P0 Q0 X Z) ∧ (¬ G.TSP P0 Q0 Y Z → G.TSP P0 Q0 X Z) := by
+  obtain ⟨nX, nY, T, hT, hXTY⟩ := hXY
+  have hXT : X ≠ T := by intro e; rw [e] at nX; exact nX hT
+  have hXY' : X ≠ Y := by intro e; rw [← e] at hXTY; exact hXT (h6 X T hXTY)
+  -- the plane σ through x, y, z
+  obtain ⟨P2, Q2, hPQ2, hX2, hY2, hZ2, K, hK2, nK⟩ : ∃ P2 Q2, P2 ≠ Q2 ∧ G.Cong X P2 X Q2 ∧
+      G.Cong Y P2 Y Q2 ∧ G.Cong Z P2 Z Q2 ∧ ∃ K, G.Cong K P2 K Q2 ∧ ¬ G.Col X Y K := by
+    by_cases c : G.Col X Y Z
+    · obtain ⟨K, nK⟩ := not_col_exists h1 h2 h3 h4 h5 h6 h7 h8 hXY'
+      obtain ⟨P2, Q2, hPQ2, hX2, hY2, hK2⟩ := plane_through h1 h2 h3 h4 h5 h6 hn X Y K
+      exact ⟨P2, Q2, hPQ2, hX2, hY2, plane_col h1 h2 h3 h4 h5 h6 h7 c hXY' hX2 hY2, K, hK2, nK⟩
+    · obtain ⟨P2, Q2, hPQ2, hX2, hY2, hZ2⟩ := plane_through h1 h2 h3 h4 h5 h6 hn X Y Z
+      exact ⟨P2, Q2, hPQ2, hX2, hY2, hZ2, Z, hZ2, c⟩
+  have hTs : G.Cong T P2 T Q2 := plane_bet h1 h2 h3 h4 h5 h6 h7 hXTY hX2 hY2
+  -- σ meets the plane in the line t t₂
+  obtain ⟨T2, hT2T, hT2s, hT2p⟩ :=
+    planes_meet h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ2 hPQ hX2 hY2 hK2 nK hU hV hW nUVW hTs hT
+  have off : ∀ {R : P}, ¬ G.Cong R P0 R Q0 → ¬ G.Col T T2 R := fun nR k =>
+    nR (plane_col h1 h2 h3 h4 h5 h6 h7 k (Ne.symm hT2T) hT hT2p)
+  have onl : ∀ {R : P}, G.Cong R P2 R Q2 → G.Cong R P0 R Q0 → G.Col T T2 R := fun hRs hRp =>
+    plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ2 hT hT2p hRp hTs hT2s hRs hX2 nX
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ :=
+    plane_axioms h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ2 hX2 hY2 hK2 nK
+  have toT : ∀ {R S : P} (hR : G.Cong R P2 R Q2) (hS : G.Cong S P2 S Q2), G.TSP P0 Q0 R S →
+      (G.planeG P2 Q2).TS ⟨T, hTs⟩ ⟨T2, hT2s⟩ ⟨R, hR⟩ ⟨S, hS⟩ := by
+    rintro R S hR hS ⟨nR, nS, Sx, hSx, hb⟩
+    have hSxs : G.Cong Sx P2 Sx Q2 := plane_bet h1 h2 h3 h4 h5 h6 h7 hb hR hS
+    exact ⟨off nR, off nS, ⟨Sx, hSxs⟩, onl hSxs hSx, hb⟩
+  have ofT : ∀ {R S : P} (hR : G.Cong R P2 R Q2) (hS : G.Cong S P2 S Q2),
+      (G.planeG P2 Q2).TS ⟨T, hTs⟩ ⟨T2, hT2s⟩ ⟨R, hR⟩ ⟨S, hS⟩ → ¬ G.Cong R P0 R Q0 →
+      ¬ G.Cong S P0 S Q0 → G.TSP P0 Q0 R S := by
+    rintro R S hR hS ⟨-, -, Sx, cS, hb⟩ nR nS
+    exact ⟨nR, nS, Sx.1, plane_col h1 h2 h3 h4 h5 h6 h7 cS (Ne.symm hT2T) hT hT2p, hb⟩
+  have tXY := toT hX2 hY2 ⟨nX, nY, T, hT, hXTY⟩
+  constructor
+  · intro hYZ hXZ
+    exact l9_9 a1 a2 a3 a4 a5 a6 a7 a8 (toT hX2 hZ2 hXZ)
+      (l9_8_1 tXY (ts_symm a3 a4 a6 a7 (toT hY2 hZ2 hYZ)))
+  · intro nYZ
+    rcases ts_or_os a1 a2 a3 a4 a5 a6 a7 a8 a9 (U := ⟨T, hTs⟩) (V := ⟨T2, hT2s⟩) (A := ⟨Y, hY2⟩)
+        (B := ⟨Z, hZ2⟩) (off nY) (off nZ) with t | o
+    · exact (nYZ (ofT hY2 hZ2 t nY nZ)).elim
+    · exact ofT hX2 hZ2 (ts_symm a3 a4 a6 a7
+        (l9_8_2 a1 a2 a3 a4 a5 a6 a7 a8 (ts_symm a3 a4 a6 a7 tXY) o)) nX nZ
+
+/-- SST 9.8.2 for planes: opposite to x and on y's side means opposite.
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem tsp_osp (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {P0 Q0 U V W X Y Z : P}
+    (hPQ : P0 ≠ Q0) (hU : G.Cong U P0 U Q0) (hV : G.Cong V P0 V Q0) (hW : G.Cong W P0 W Q0)
+    (nUVW : ¬ G.Col U V W) (hXY : G.TSP P0 Q0 X Y) (hYZ : G.OSP P0 Q0 Y Z) :
+    G.TSP P0 Q0 X Z := by
+  obtain ⟨R, hYR, hZR⟩ := hYZ
+  have n1 : ¬ G.TSP P0 Q0 X R :=
+    (tsp_parity h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ hU hV hW nUVW hYR.2.1 hXY).1 hYR
+  exact tsp_symm h3 h4 h6 h7 ((tsp_parity h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ hU hV hW nUVW hXY.1 hZR).2
+    (fun t => n1 (tsp_symm h3 h4 h6 h7 t)))
+
+/-- SST 9.9 for planes: the two sides of a plane are disjoint.
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem osp_not_tsp (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {P0 Q0 U V W X Y : P}
+    (hPQ : P0 ≠ Q0) (hU : G.Cong U P0 U Q0) (hV : G.Cong V P0 V Q0) (hW : G.Cong W P0 W Q0)
+    (nUVW : ¬ G.Col U V W) (h : G.OSP P0 Q0 X Y) : ¬ G.TSP P0 Q0 X Y := by
+  obtain ⟨R, hXR, hYR⟩ := h
+  exact (tsp_parity h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ hU hV hW nUVW hYR.1 hXR).1 (tsp_symm h3 h4 h6 h7 hYR)
+
+/-- "Same side of a plane" is transitive.  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem osp_trans (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {P0 Q0 U V W X Y Z : P}
+    (hPQ : P0 ≠ Q0) (hU : G.Cong U P0 U Q0) (hV : G.Cong V P0 V Q0) (hW : G.Cong W P0 W Q0)
+    (nUVW : ¬ G.Col U V W) (h : G.OSP P0 Q0 X Y) (h' : G.OSP P0 Q0 Y Z) : G.OSP P0 Q0 X Z := by
+  obtain ⟨R, hXR, hYR⟩ := h
+  exact ⟨R, hXR, tsp_symm h3 h4 h6 h7
+    (tsp_osp h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ hU hV hW nUVW (tsp_symm h3 h4 h6 h7 hYR) h')⟩
+
+/-- `ts_or_os` for points of a plane of space.  Footprint: A1–A8 and `Upper3`. -/
+theorem ts_or_os3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) {P0 Q0 U V X Y : P} (hPQ : P0 ≠ Q0)
+    (hU : G.Cong U P0 U Q0) (hV : G.Cong V P0 V Q0) (hX : G.Cong X P0 X Q0)
+    (hY : G.Cong Y P0 Y Q0) (nX : ¬ G.Col U V X) (nY : ¬ G.Col U V Y) :
+    G.TS U V X Y ∨ G.OS U V X Y := by
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := plane_axioms h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ hU hV hX nX
+  rcases ts_or_os a1 a2 a3 a4 a5 a6 a7 a8 a9 (U := ⟨U, hU⟩) (V := ⟨V, hV⟩) (A := ⟨X, hX⟩)
+      (B := ⟨Y, hY⟩) nX nY with ⟨-, -, T, cT, hb⟩ | ⟨C, ⟨-, nC, T, cT, hb⟩, ⟨-, -, T', cT', hb'⟩⟩
+  · exact Or.inl ⟨nX, nY, T.1, cT, hb⟩
+  · exact Or.inr ⟨C.1, ⟨nX, nC, T.1, cT, hb⟩, ⟨nY, nC, T'.1, cT', hb'⟩⟩
+
+/-- `os_inangle` for points of a plane of space.  Footprint: A1–A8 and `Upper3`. -/
+theorem os_inangle3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) {P0 Q0 A B N N' : P} (hPQ : P0 ≠ Q0)
+    (hA : G.Cong A P0 A Q0) (hB : G.Cong B P0 B Q0) (hN : G.Cong N P0 N Q0)
+    (hN' : G.Cong N' P0 N' Q0) (nN : ¬ G.Col B A N) (nN' : ¬ G.Col B A N')
+    (os : G.OS B A N N') : G.Out B N N' ∨ G.InAngle N A B N' ∨ G.InAngle N' A B N := by
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := plane_axioms h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ hB hA hN nN
+  have hBA : B ≠ A := ne_of_not_col h3 h4 h6 h7 nN
+  rcases os_inangle a1 a2 a3 a4 a5 a6 a7 a8 a9 (A := ⟨A, hA⟩) (B := ⟨B, hB⟩) (N := ⟨N, hN⟩)
+      (N' := ⟨N', hN'⟩) nN nN' (os_to_T h1 h2 h3 h4 h5 h6 h7 (u := ⟨B, hB⟩) (v := ⟨A, hA⟩) (x := ⟨N, hN⟩)
+        (y := ⟨N', hN'⟩) hBA os) with o | i | i
+  · exact Or.inl (out_T.1 o)
+  · exact Or.inr (Or.inl ((inangle_T h1 h2 h3 h4 h5 h6 h7).1 i))
+  · exact Or.inr (Or.inr ((inangle_T h1 h2 h3 h4 h5 h6 h7).1 i))
+
+/-- The parallel bn to am lies in every plane through a, m and b.  Footprint: A1–A8. -/
+theorem par_in_plane (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {P0 Q0 A M B N : P} (hA : G.Cong A P0 A Q0)
+    (hM : G.Cong M P0 M Q0) (hB : G.Cong B P0 B Q0) (h : G.BolyaiPar B N A M) :
+    G.Cong N P0 N Q0 := by
+  obtain ⟨nN, os⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 h
+  exact os_in_plane h1 h2 h3 h4 h5 h6 h7 (ne_of_not_col h3 h4 h6 h7 nN) hA hB hM os
+
+/-- Parallel lines do not meet (`bolyai_par_line`) in space.  Footprint: A1–A8 and `Upper3`. -/
+theorem par_line3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) {P0 Q0 A M B N Z : P} (hPQ : P0 ≠ Q0)
+    (hA : G.Cong A P0 A Q0) (hM : G.Cong M P0 M Q0) (hB : G.Cong B P0 B Q0)
+    (h : G.BolyaiPar B N A M) (hZ : G.Col B N Z) (hZ' : G.Col A M Z) : False := by
+  have hN := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA hM hB h
+  have hZp : G.Cong Z P0 Z Q0 := plane_col h1 h2 h3 h4 h5 h6 h7 hZ' (ne_of_not_col h3 h4 h6 h7 h.1) hA hM
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := plane_axioms h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ hA hM hB h.1
+  exact bolyai_par_line a1 a2 a3 a4 a5 a6 a7 a8 a9 (A := ⟨A, hA⟩) (B := ⟨B, hB⟩) (M := ⟨M, hM⟩)
+    (N := ⟨N, hN⟩) (Z := ⟨Z, hZp⟩)
+    (par_to_T h1 h2 h3 h4 h5 h6 h7 (b := ⟨B, hB⟩) (n := ⟨N, hN⟩) (a := ⟨A, hA⟩) (m := ⟨M, hM⟩) h) hZ hZ'
+
+/-- Parallelism is symmetric (`bolyai_par_symm`) in space.
+Footprint: A1–A8, A11, `Upper3` and `AngleCont`. -/
+theorem par_symm3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hc : G.AngleCont)
+    {P0 Q0 A M C Q : P} (hPQ : P0 ≠ Q0) (hA : G.Cong A P0 A Q0) (hM : G.Cong M P0 M Q0)
+    (hC : G.Cong C P0 C Q0) (h : G.BolyaiPar C Q A M) : G.BolyaiPar A M C Q := by
+  have hQ := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA hM hC h
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a11⟩ :=
+    plane_absolute h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hPQ hA hM hC h.1
+  exact par_of_T h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ (b := ⟨A, hA⟩) (n := ⟨M, hM⟩) (a := ⟨C, hC⟩) (m := ⟨Q, hQ⟩)
+    (bolyai_par_symm a1 a2 a3 a4 a5 a6 a7 a8 a9 a11 (anglecont_T h1 h2 h3 h4 h5 h6 h7 hc)
+      (par_to_T h1 h2 h3 h4 h5 h6 h7 (b := ⟨C, hC⟩) (n := ⟨Q, hQ⟩) (a := ⟨A, hA⟩) (m := ⟨M, hM⟩) h))
+
+/-- **Bolyai, Appendix §7, in space** ("Si bn ∥ am, et cp ∥ am: erit etiam bn ∥ cp"), also
+when the three lines are not in one plane.  If c is in the plane α of am and bn, this is the
+planar §7 (`bolyai_7_coplanar`).  Otherwise let β be the plane of am and c, γ that of bn and c,
+δ that of a, b, c.
+(1) cq lies in γ.  If not, the plane γ' of b, c, q meets α in a line through b
+(`planes_meet`).  Its ray bt on n's side of ab does not run inside abn (it would meet am at a
+point of γ' ∩ β off the line cq), so bn runs inside abt, and γ separates a from t.  t and q are
+on one side of γ, since they are on one side of bc in γ' (both on n's side of δ).  So the segment
+aq crosses γ at z; the ray cz runs inside acq, so it meets am, at a point of γ ∩ α — the line
+bn, which does not meet am.
+(2) A ray from b inside cbn crosses cn at x.  The plane η of a, b, x separates c from n, hence
+from m, so cm crosses η at y.  The ray ay runs inside cam, so it meets cq (am ∥ cq, §5–§6) at z,
+a point of η ∩ γ — the line bx — on n's side of bc: the ray bx meets cq.
+Bolyai turns the plane of bn and c about bc until it leaves am; here `planes_meet` and the two
+sides of a plane (`tsp_parity`) take the place of the turning.
+Footprint: A1–A8, A11, `Upper3`, `Normal3` and `AngleCont`. -/
+theorem bolyai_7_space (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3)
+    (hc : G.AngleCont) {A M B N C Q : P} (h : G.BolyaiPar B N A M) (h' : G.BolyaiPar C Q A M)
+    (nC : ¬ G.Col B N C) : G.BolyaiPar B N C Q := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have colray : ∀ {O R Z : P}, G.OnRay O R Z → G.Col O R Z := fun {O R Z} r => by
+    rcases r with e | o
+    · rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 R O))
+    · exact col_rot (col_swap h3 h4 h6 h7 (col_of_out h3 h4 h6 h7 o))
+  have swap23 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k =>
+    col_swap h3 h4 h6 h7 (col_rot (col_rot k))
+  -- α: the plane of am and bn
+  obtain ⟨P0, Q0, hPQ0, hA0, hM0, hB0⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M B
+  have hN0 := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA0 hM0 hB0 h
+  by_cases hC0 : G.Cong C P0 C Q0
+  · exact bolyai_7_coplanar h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ0 hA0 hM0 hB0 hN0 hC0
+      (par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA0 hM0 hC0 h') h h' nC
+  obtain ⟨nABN, osNM⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 h
+  obtain ⟨nACQ, osQM⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 h'
+  have nAMB := h.1
+  have nAMC := h'.1
+  have hAB : A ≠ B := ne_of_not_col h3 h4 h6 h7 nABN
+  have hAC : A ≠ C := ne_of_not_col h3 h4 h6 h7 nACQ
+  have hAM : A ≠ M := ne_of_not_col h3 h4 h6 h7 nAMB
+  have hCQ : C ≠ Q := Ne.symm h'.2.1
+  have hBC : B ≠ C := by
+    intro e; rw [e] at nC; exact nC (Or.inr (Or.inl (bet_trivial h3 h4 N C)))
+  have nABC : ¬ G.Col A B C := fun k => hC0 (plane_col h1 h2 h3 h4 h5 h6 h7 k hAB hA0 hB0)
+  have nBCN : ¬ G.Col B C N := fun k => nC (swap23 k)
+  -- β: am and c; γ: bn and c; δ: a, b, c
+  obtain ⟨P1, Q1, hPQ1, hA1, hM1, hC1⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M C
+  have hQ1 := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA1 hM1 hC1 h'
+  obtain ⟨P2, Q2, hPQ2, hB2, hN2, hC2⟩ := plane_through h1 h2 h3 h4 h5 h6 hn B N C
+  obtain ⟨P3, Q3, hPQ3, hA3, hB3, hC3⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A B C
+  have nB1 : ¬ G.Cong B P1 B Q1 := fun hB1 =>
+    hC0 (plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA1 hM1 hB1 hA0 hM0 hB0 nAMB hC1)
+  have nA2 : ¬ G.Cong A P2 A Q2 := fun hA2 =>
+    hC0 (plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ2 hA2 hB2 hN2 hA0 hB0 hN0 nABN hC2)
+  -- the planes meet in the lines
+  have cAG : ∀ {X : P}, G.Cong X P0 X Q0 → G.Cong X P2 X Q2 → G.Col B N X := fun hX0 hX2 =>
+    plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ0 hB2 hN2 hX2 hB0 hN0 hX0 hA0 nA2
+  have cAB : ∀ {X : P}, G.Cong X P0 X Q0 → G.Cong X P1 X Q1 → G.Col A M X := fun hX0 hX1 =>
+    plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA0 hM0 hX0 hA1 hM1 hX1 hC1 hC0
+  have cAD : ∀ {X : P}, G.Cong X P0 X Q0 → G.Cong X P3 X Q3 → G.Col A B X := fun hX0 hX3 =>
+    plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ3 hA0 hB0 hX0 hA3 hB3 hX3 hC3 hC0
+  have cBD : ∀ {X : P}, G.Cong X P1 X Q1 → G.Cong X P3 X Q3 → G.Col A C X := fun hX1 hX3 =>
+    plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ3 hA1 hC1 hX1 hA3 hC3 hX3 hB3 nB1
+  have LD1 : ∀ {Y : P}, G.Col B N Y → G.Col A M Y → False := fun k k' =>
+    par_line3 h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ0 hA0 hM0 hB0 h k k'
+  have LD2 : ∀ {Y : P}, G.Col C Q Y → G.Col A M Y → False := fun k k' =>
+    par_line3 h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA1 hM1 hC1 h' k k'
+  have nBCQ : ¬ G.Col B C Q := fun k => nB1 (plane_col h1 h2 h3 h4 h5 h6 h7 (col_rot k) hCQ hC1 hQ1)
+  -- n, m, q on one side of δ
+  have nN3 : ¬ G.Cong N P3 N Q3 := fun hN3 => nABN (cAD hN0 hN3)
+  have nM3 : ¬ G.Cong M P3 M Q3 := fun hM3 => nAMB (swap23 (cAD hM0 hM3))
+  have nQ3 : ¬ G.Cong Q P3 Q Q3 := fun hQ3 => nACQ (cBD hQ1 hQ3)
+  have ospNQ : G.OSP P3 Q3 N Q :=
+    osp_trans h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ3 hA3 hB3 hC3 nABC (os_osp h1 h2 h3 h4 h5 h6 h7 hAB hA3 hB3 nN3 nM3 osNM)
+      (os_osp h1 h2 h3 h4 h5 h6 h7 hAC hA3 hC3 nM3 nQ3 (os_symm osQM))
+  -- (1) cq lies in γ
+  have hQ2 : G.Cong Q P2 Q Q2 := by
+    by_contra nQ2
+    obtain ⟨P4, Q4, hPQ4, hB4, hC4, hQ4⟩ := plane_through h1 h2 h3 h4 h5 h6 hn B C Q
+    have nN4 : ¬ G.Cong N P4 N Q4 := fun hN4 =>
+      nQ2 (plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ4 hB4 hC4 hN4 hB2 hC2 hN2 nBCN hQ4)
+    obtain ⟨T0, hT0B, hT04, hT00⟩ :=
+      planes_meet h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ4 hPQ0 hB4 hC4 hQ4 nBCQ hA0 hM0 hB0 nAMB hB4 hB0
+    have line4 : ∀ {X : P}, G.Col B T0 X → G.Cong X P4 X Q4 := fun k =>
+      plane_col h1 h2 h3 h4 h5 h6 h7 k (Ne.symm hT0B) hB4 hT04
+    have line0 : ∀ {X : P}, G.Col B T0 X → G.Cong X P0 X Q0 := fun k =>
+      plane_col h1 h2 h3 h4 h5 h6 h7 k (Ne.symm hT0B) hB0 hT00
+    have nABT0 : ¬ G.Col A B T0 := fun k =>
+      nB1 (plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ4 (line4 (col_rot k)) hC4 hQ4 hA1 hC1 hQ1 nACQ hB4)
+    -- the ray bt of γ' ∩ α on n's side of ab
+    obtain ⟨T, hT4, hT0', hTB, osTN⟩ : ∃ T, G.Cong T P4 T Q4 ∧ G.Cong T P0 T Q0 ∧ T ≠ B ∧
+        G.OS A B T N := by
+      rcases ts_or_os3 h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ0 hA0 hB0 hT00 hN0 nABT0 nABN with ts | os
+      · obtain ⟨T, mT⟩ := reflect_exists h1 h2 h4 B T0
+        have hTB : T ≠ B := by intro e; rw [e] at mT; exact hT0B (h3 T0 B B mT.2)
+        have cT : G.Col B T0 T := Or.inr (Or.inr (bs mT.1))
+        have nABT : ¬ G.Col A B T := fun k =>
+          nABT0 (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hTB) (col_rot k) (Or.inr (Or.inl (bet_trivial h3 h4 T B)))
+            (Or.inr (Or.inr mT.1)))
+        exact ⟨T, line4 cT, line0 cT, hTB, l9_8_1
+          ⟨nABT, nABT0, B, Or.inl (bet_trivial h3 h4 A B), bs mT.1⟩ (ts_symm h3 h4 h6 h7 ts)⟩
+      · exact ⟨T0, hT04, hT00, hT0B, os⟩
+    have nABT : ¬ G.Col A B T := by obtain ⟨_, t, -⟩ := osTN; exact t.1
+    have nBNT : ¬ G.Col B N T := fun k =>
+      nN4 (plane_col h1 h2 h3 h4 h5 h6 h7 (swap23 k) (Ne.symm hTB) hB4 hT4)
+    rcases os_inangle3 h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ0 hA0 hB0 hT0' hN0 (fun k => nABT (col_swap h3 h4 h6 h7 k))
+        (fun k => nABN (col_swap h3 h4 h6 h7 k)) (os_swap h3 h4 h6 h7 osTN) with o | i | i
+    · exact nBNT (swap23 (col_of_out h3 h4 h6 h7 o))
+    · -- bt inside abn would meet am, at a point of γ' ∩ β
+      have noOut : ¬ G.Out B T N := fun o => nBNT (swap23 (col_of_out h3 h4 h6 h7 o))
+      obtain ⟨Y, rB, rA⟩ := h.2.2.2 T i noOut
+      have hY4 : G.Cong Y P4 Y Q4 := by
+        rcases rB with e | o
+        · rw [e]; exact hB4
+        · exact in_of_out h1 h2 h3 h4 h5 h6 h7 o hB4 hT4
+      have hY1 : G.Cong Y P1 Y Q1 := by
+        rcases rA with e | o
+        · rw [e]; exact hA1
+        · exact in_of_out h1 h2 h3 h4 h5 h6 h7 o hA1 hM1
+      exact LD2 (plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ4 hC1 hQ1 hY1 hC4 hQ4 hY4 hB4 nB1) (colray rA)
+    · -- bn runs inside abt: γ separates a from t
+      obtain ⟨-, -, -, N', hAN'T, hN'⟩ := i
+      have hN'B : N' ≠ B := by intro e; rw [e] at hAN'T; exact nABT (Or.inl hAN'T)
+      have oN' : G.Out B N' N := by
+        rcases hN' with e | o
+        · exact (hN'B e).elim
+        · exact o
+      have hN'2 : G.Cong N' P2 N' Q2 := in_of_out h1 h2 h3 h4 h5 h6 h7 oN' hB2 hN2
+      have nT2 : ¬ G.Cong T P2 T Q2 := fun hT2 => nBNT (cAG hT0' hT2)
+      have tsAT : G.TSP P2 Q2 A T := ⟨nA2, nT2, N', hN'2, hAN'T⟩
+      -- t and q are on one side of γ
+      have nT3 : ¬ G.Cong T P3 T Q3 := fun hT3 => nABT (cAD hT0' hT3)
+      have ospTQ : G.OSP P3 Q3 T Q :=
+        osp_trans h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ3 hA3 hB3 hC3 nABC (os_osp h1 h2 h3 h4 h5 h6 h7 hAB hA3 hB3 nT3 nN3 osTN) ospNQ
+      have nBCT : ¬ G.Col B C T := fun k =>
+        hC0 (plane_col h1 h2 h3 h4 h5 h6 h7 (swap23 k) (Ne.symm hTB) hB0 hT0')
+      have osBC : G.OS B C T Q := by
+        rcases ts_or_os3 h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ4 hB4 hC4 hT4 hQ4 nBCT nBCQ with t | o
+        · exact (osp_not_tsp h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ3 hA3 hB3 hC3 nABC ospTQ
+            (ts_tsp h1 h2 h3 h4 h5 h6 h7 hBC hB3 hC3 nT3 nQ3 t)).elim
+        · exact o
+      -- so aq crosses γ at z
+      obtain ⟨-, -, Z, hZ2, hAZQ⟩ := tsp_osp h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ2 hB2 hN2 hC2 nC tsAT
+        (os_osp h1 h2 h3 h4 h5 h6 h7 hBC hB2 hC2 nT2 nQ2 osBC)
+      have hZ1 : G.Cong Z P1 Z Q1 := plane_bet h1 h2 h3 h4 h5 h6 h7 hAZQ hA1 hQ1
+      have hZQ : Z ≠ Q := by intro e; rw [e] at hZ2; exact nQ2 hZ2
+      have hZC : Z ≠ C := by intro e; rw [e] at hAZQ; exact nACQ (Or.inl hAZQ)
+      have nOut : ¬ G.Out C Z Q := fun o =>
+        nACQ (col3 h1 h2 h3 h4 h5 h6 h7 h8 hZQ (Or.inr (Or.inr hAZQ)) (col_rot (col_of_out h3 h4 h6 h7 o))
+          (Or.inl (bet_trivial h3 h4 Z Q)))
+      have inZ : G.InAngle Z A C Q :=
+        ⟨hAC, Ne.symm hCQ, hZC, Z, hAZQ, Or.inr (out_refl h3 h4 hZC)⟩
+      -- the ray cz meets am, on the line bn
+      obtain ⟨Y, rC, rA⟩ := h'.2.2.2 Z inZ nOut
+      have hY2 : G.Cong Y P2 Y Q2 := by
+        rcases rC with e | o
+        · rw [e]; exact hC2
+        · exact in_of_out h1 h2 h3 h4 h5 h6 h7 o hC2 hZ2
+      have hY0 : G.Cong Y P0 Y Q0 := by
+        rcases rA with e | o
+        · rw [e]; exact hA0
+        · exact in_of_out h1 h2 h3 h4 h5 h6 h7 o hA0 hM0
+      exact LD1 (cAG hY0 hY2) (colray rA)
+  -- q is on n's side of bc
+  have osNQ : G.OS B C N Q := by
+    rcases ts_or_os3 h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ2 hB2 hC2 hN2 hQ2 nBCN nBCQ with t | o
+    · exact (osp_not_tsp h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ3 hA3 hB3 hC3 nABC ospNQ
+        (ts_tsp h1 h2 h3 h4 h5 h6 h7 hBC hB3 hC3 nN3 nQ3 t)).elim
+    · exact o
+  refine ⟨fun k => nB1 (plane_col h1 h2 h3 h4 h5 h6 h7 k hCQ hC1 hQ1), h.2.1, ?_, ?_⟩
+  · -- the rays do not meet: a common point would be on am
+    rintro ⟨X, rB, rC⟩
+    have hX0 : G.Cong X P0 X Q0 := by
+      rcases rB with e | o
+      · rw [e]; exact hB0
+      · exact in_of_out h1 h2 h3 h4 h5 h6 h7 o hB0 hN0
+    have hX1 : G.Cong X P1 X Q1 := by
+      rcases rC with e | o
+      · rw [e]; exact hC1
+      · exact in_of_out h1 h2 h3 h4 h5 h6 h7 o hC1 hQ1
+    exact LD1 (colray rB) (cAB hX0 hX1)
+  -- (2) a ray bx inside cbn meets cq
+  rintro Pp ⟨-, -, -, X', hCX'N, hx⟩ hno
+  have hX'B : X' ≠ B := by intro e; rw [e] at hCX'N; exact nC (Or.inr (Or.inr hCX'N))
+  have oX' : G.Out B X' Pp := by
+    rcases hx with e | o
+    · exact (hX'B e).elim
+    · exact o
+  by_cases hX'C : X' = C
+  · rw [hX'C] at oX'; exact ⟨C, Or.inr oX', Or.inl rfl⟩
+  have hX'N : X' ≠ N := by intro e; rw [e] at oX'; exact hno (out_symm oX')
+  have hNC : N ≠ C := by intro e; rw [e] at nC; exact nC (Or.inl (bet_trivial h3 h4 B C))
+  have hX'2 : G.Cong X' P2 X' Q2 := plane_bet h1 h2 h3 h4 h5 h6 h7 hCX'N hC2 hN2
+  have nX'0 : ¬ G.Cong X' P0 X' Q0 := fun hX'0 =>
+    nC (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hX'N) (col_rot (cAG hX'0 hX'2))
+      (Or.inr (Or.inl (bet_trivial h3 h4 X' N))) (Or.inl (bs hCX'N)))
+  have nABX' : ¬ G.Col A B X' := fun k => nX'0 (plane_col h1 h2 h3 h4 h5 h6 h7 k hAB hA0 hB0)
+  have nBCX' : ¬ G.Col B C X' := fun k =>
+    nC (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hX'C) (col_rot k) (Or.inl hCX'N)
+      (Or.inr (Or.inl (bet_trivial h3 h4 X' C))))
+  -- η: the plane of a, b, x separates c from n, hence from m
+  obtain ⟨P5, Q5, hPQ5, hA5, hB5, hX'5⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A B X'
+  have nC5 : ¬ G.Cong C P5 C Q5 := fun hC5 =>
+    nA2 (plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ5 hB5 hC5 hX'5 hB2 hC2 hX'2 nBCX' hA5)
+  have nN5 : ¬ G.Cong N P5 N Q5 := fun hN5 =>
+    nX'0 (plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ5 hA5 hB5 hN5 hA0 hB0 hN0 nABN hX'5)
+  have nM5 : ¬ G.Cong M P5 M Q5 := fun hM5 =>
+    nX'0 (plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ5 hA5 hM5 hB5 hA0 hM0 hB0 nAMB hX'5)
+  obtain ⟨-, -, Y1, hY15, hCY1M⟩ := tsp_osp h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ5 hA5 hB5 hX'5 nABX'
+    (⟨nC5, nN5, X', hX'5, hCX'N⟩ : G.TSP P5 Q5 C N) (os_osp h1 h2 h3 h4 h5 h6 h7 hAB hA5 hB5 nN5 nM5 osNM)
+  have hY1A : Y1 ≠ A := by intro e; rw [e] at hCY1M; exact nAMC (Or.inr (Or.inr hCY1M))
+  have hY1M : Y1 ≠ M := by intro e; rw [e] at hY15; exact nM5 hY15
+  have nOutY : ¬ G.Out A Y1 M := fun o =>
+    nAMC (col3 h1 h2 h3 h4 h5 h6 h7 h8 hY1M (col_rot (col_of_out h3 h4 h6 h7 o)) (Or.inl (bet_trivial h3 h4 Y1 M))
+      (Or.inr (Or.inr hCY1M)))
+  have inY : G.InAngle Y1 C A M :=
+    ⟨Ne.symm hAC, Ne.symm hAM, hY1A, Y1, hCY1M, Or.inr (out_refl h3 h4 hY1A)⟩
+  -- the ray ay meets cq (am ∥ cq) at z, a point of η ∩ γ
+  obtain ⟨Z, rA, rC⟩ := (par_symm3 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ1 hA1 hM1 hC1 h').2.2.2 Y1 inY nOutY
+  have hZ5 : G.Cong Z P5 Z Q5 := by
+    rcases rA with e | o
+    · rw [e]; exact hA5
+    · exact in_of_out h1 h2 h3 h4 h5 h6 h7 o hA5 hY15
+  have hZ2 : G.Cong Z P2 Z Q2 := by
+    rcases rC with e | o
+    · rw [e]; exact hC2
+    · exact in_of_out h1 h2 h3 h4 h5 h6 h7 o hC2 hQ2
+  have hZ1 : G.Cong Z P1 Z Q1 := by
+    rcases rC with e | o
+    · rw [e]; exact hC1
+    · exact in_of_out h1 h2 h3 h4 h5 h6 h7 o hC1 hQ1
+  have hZC : Z ≠ C := by intro e; rw [e] at hZ5; exact nC5 hZ5
+  have hZB : Z ≠ B := by intro e; rw [e] at hZ1; exact nB1 hZ1
+  have oZ : G.Out C Z Q := by
+    rcases rC with e | o
+    · exact (hZC e).elim
+    · exact o
+  have cZ : G.Col B X' Z := plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ5 hB2 hX'2 hZ2 hB5 hX'5 hZ5 hA5 nA2
+  -- on n's side of bc, so on the ray bx
+  have nBCZ : ¬ G.Col B C Z := fun k => nB1 (plane_col h1 h2 h3 h4 h5 h6 h7 (col_rot k) (Ne.symm hZC) hC1 hZ1)
+  have cBCC : G.Col B C C := Or.inl (bet_trivial h3 h4 B C)
+  have osX'Z : G.OS B C X' Z :=
+    os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_symm (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nBCN) cBCC
+      ⟨hNC, hX'C, Or.inr hCX'N⟩)) osNQ) (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nBCQ) cBCC (out_symm oZ))
+  have oZX' : G.Out B Z X' := by
+    rcases bet_or_out h3 h4 h6 h7 hZB hX'B (col_rot (col_rot cZ)) with hb | o
+    · exact (l9_9 h1 h2 h3 h4 h5 h6 h7 h8 ⟨nBCZ, nBCX', B, Or.inr (Or.inl (bet_trivial h3 h4 C B)), hb⟩
+        (os_symm osX'Z)).elim
+    · exact o
+  exact ⟨Z, Or.inr (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oZX' oX'), rC⟩
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/

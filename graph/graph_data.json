@@ -2394,12 +2394,12 @@
     {
      "g": "II",
      "how": "stated",
-     "ev": "intra duas reliquas — MACHINE-CHECKED for the plane: Bolyai/Absolute.lean proves that one of three parallels lies between the other two (inside bolyai_7, from the symmetry bolyai_par_symm), and §7 in the plane (bolyai_7: bn ∥ am, cp ∥ am ⇒ bn ∥ cp; bolyai_7_mid when am is in the middle) — A1–A9, A11 and AngleCont; the case in space is outside the planar axioms"
+     "ev": "intra duas reliquas — MACHINE-CHECKED for the plane: Bolyai/Absolute.lean proves that one of three parallels lies between the other two (inside bolyai_7, from the symmetry bolyai_par_symm), and §7 in the plane (bolyai_7: bn ∥ am, cp ∥ am ⇒ bn ∥ cp; bolyai_7_mid when am is in the middle) — A1–A9, A11 and AngleCont; and in space (bolyai_7_space, three lines not in one plane) — A1–A8, A11, Upper3, Normal3 and AngleCont"
     },
     {
      "g": "V.2",
      "how": "stated",
-     "ev": "Moto itaque bcd circa bc, donec ipsam am prima vice deserat"
+     "ev": "Moto itaque bcd circa bc, donec ipsam am prima vice deserat — MACHINE-CHECKED without motion: Bolyai/Absolute.lean replaces the turning by two facts of space, two planes with a common point have a second one (planes_meet, from Normal3) and a plane has two sides (tsp_parity)"
     }
    ],
    "8": [
