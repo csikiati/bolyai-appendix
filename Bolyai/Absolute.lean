@@ -8826,6 +8826,554 @@ theorem bolyai_20 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
   · exact plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA1 hM1 hB1 hA hM hB h.1.1 hX
 
 
+/-! ### Sides and angles; the triangle inequality -/
+
+/-- **The longer side faces the larger angle** (Euclid I.18): in a triangle abc, if bc < ba then
+bac < bca.  Cut bd ≡ bc on ba: bdc ≡ bcd < bca (isosceles), and bdc, exterior to adc, exceeds
+dac = bac (Euclid I.16).  Footprint: A1–A8. -/
+theorem lta_of_lt (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {A B C : P} (nABC : ¬ G.Col A B C) (l : G.Lt B C B A) :
+    G.LtA B A C B C A := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  obtain ⟨⟨D, bD, eD⟩, nc⟩ := l
+  have hAB : A ≠ B := ne_of_not_col h3 h4 h6 h7 nABC
+  have hCB : C ≠ B := fun e => nABC (by rw [e]; exact Or.inl (bet_trivial h3 h4 A B))
+  have hAC : A ≠ C := fun e => nABC (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 B C)))
+  have cA : G.Col A B A := Or.inr (Or.inl (bet_trivial h3 h4 B A))
+  have cB : G.Col A B B := Or.inl (bet_trivial h3 h4 A B)
+  have cD : G.Col A B D := Or.inr (Or.inl bD)
+  have nl : ∀ {Y Z : P}, Y ≠ Z → G.Col A B Y → G.Col A B Z → ¬ G.Col C Y Z :=
+    fun {Y Z} hYZ cy cz k => nABC (col3 h1 h2 h3 h4 h5 h6 h7 h8 hYZ (col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB cy cz cA) (col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB cy cz cB)
+      (col_rot k))
+  have hDB : D ≠ B := fun e => by rw [e] at eD; exact hCB (h3 B C B eD).symm
+  have hDA : D ≠ A := fun e => nc (by rw [← e]; exact eD)
+  have hCD : C ≠ D := fun e => nABC (by rw [e]; exact cD)
+  have iso : G.CongA B C D B D C := conga_isosceles h1 h2 h3 h4 h5 h6 h7 h8 eD hCB hDB hCD
+  have inang : G.InAngle D B C A :=
+    ⟨Ne.symm hCB, hAC, Ne.symm hCD, D, bD, Or.inr (out_refl h3 h4 (Ne.symm hCD))⟩
+  have nOut : ¬ G.Out C D A := fun o => nl hDA cD cA (col_of_out h3 h4 h6 h7 o)
+  have l1 : G.LtA B C D B C A := lta_of_inangle h1 h2 h3 h4 h5 h6 h7 h8 inang nOut
+  have lext : G.LtA C A D C D B :=
+    exterior_angle h1 h2 h3 h4 h5 h6 h7 h8 (nl (Ne.symm hDA) cA cD) (bs bD) (Ne.symm hDB)
+  have c1 : G.CongA B A C C A D :=
+    conga_out h1 h2 h3 h4 h5 h6 h7 h8 (conga_pseudo_refl h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hAB) (Ne.symm hAC)) (out_refl h3 h4 (Ne.symm hAB))
+      (out_refl h3 h4 (Ne.symm hAC)) (out_refl h3 h4 (Ne.symm hAC)) ⟨hDA, Ne.symm hAB, Or.inl (bs bD)⟩
+  have c2 : G.CongA C D B B C D :=
+    conga_trans h1 h2 h3 h4 h5 h6 h7 h8 (conga_pseudo_refl h1 h2 h3 h4 h5 h6 h7 h8 hCD (Ne.symm hDB)) (conga_symm h1 h2 iso)
+  have nDCB : ¬ G.Col D C B := fun k => nl hDB cD cB (col_swap h3 h4 h6 h7 k)
+  have l2 : G.LtA B A C B C D := lta_conga_right h1 h2 h3 h4 h5 h6 h7 h8 nDCB (lta_conga_left h1 h2 h3 h4 h5 h6 h7 h8 c1 lext) c2
+  have nCBD : ¬ G.Col C B D := nl (Ne.symm hDB) cB cD
+  have nCBA : ¬ G.Col C B A := fun k => nABC (col_swap h3 h4 h6 h7 (col_rot k))
+  exact lta_trans h1 h2 h3 h4 h5 h6 h7 h8 nCBD nCBA l2 l1
+
+/-- **The larger angle faces the longer side** (Euclid I.19): in a triangle abc, if bac < bca
+then bc < ba.  Footprint: A1–A9. -/
+theorem lt_of_lta (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) {A B C : P} (nABC : ¬ G.Col A B C)
+    (l : G.LtA B A C B C A) : G.Lt B C B A := by
+  have nCBA : ¬ G.Col C B A := fun k => nABC (col_swap h3 h4 h6 h7 (col_rot k))
+  have hAB : A ≠ B := ne_of_not_col h3 h4 h6 h7 nABC
+  have hCB : C ≠ B := fun e => nABC (by rw [e]; exact Or.inl (bet_trivial h3 h4 A B))
+  have hAC : A ≠ C := fun e => nABC (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 B C)))
+  have iso : G.Cong B A B C → False := fun e =>
+    lta_not_conga h1 h2 h3 h4 h5 h6 h7 h8 h9 nCBA l (conga_isosceles h1 h2 h3 h4 h5 h6 h7 h8 e hAB hCB hAC)
+  rcases le_cases h1 h2 h3 h4 h5 h6 h7 h8 B C B A with le | le
+  · exact ⟨le, fun e => iso (cong_symm h1 h2 e)⟩
+  · exfalso
+    by_cases e : G.Cong B A B C
+    · exact iso e
+    · exact lta_asym h1 h2 h3 h4 h5 h6 h7 h8 h9 nABC nCBA l (lta_of_lt h1 h2 h3 h4 h5 h6 h7 h8 nCBA ⟨le, e⟩)
+
+/-- **The triangle inequality** (Euclid I.20): with d on the ray ab beyond b and bd ≡ bc,
+ac ≤ ad (= ab + bc).  In the triangle acd the angle at d is bdc ≡ bcd < acd (isosceles), so
+ac < ad (I.19); on a line, directly.  Footprint: A1–A9. -/
+theorem tri_ineq (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) {A B C D : P} (bD : G.Bet A B D) (eD : G.Cong B D B C) :
+    G.Le A C A D := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cc : ∀ {X Y : P}, G.Cong X Y Y X := fun {X Y} => cong_right_comm h1 h2 (cong_refl h1 h2 X Y)
+  have leBD : G.Le B C B D := le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_refl h1 h2 h3 h4 B D) eD (cong_refl h1 h2 B D)
+  by_cases hCB : C = B
+  · rw [hCB] at eD ⊢
+    have e : B = D := h3 B D B eD
+    rw [← e]; exact le_refl h1 h2 h3 h4 A B
+  have hBD : B ≠ D := fun e => by rw [← e] at eD; exact hCB (h3 B C B (cong_symm h1 h2 eD)).symm
+  by_cases hAB : A = B
+  · rw [hAB]; exact leBD
+  have leBDAD : G.Le B D A D := le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_of_bet h1 h2 (bs bD)) cc cc
+  by_cases cABC : G.Col A B C
+  · rcases cABC with b | b | b
+    · have e : C = D := construction_unique h1 h2 h3 h5 hAB b (cong_refl h1 h2 B C) bD eD
+      rw [e]; exact le_refl h1 h2 h3 h4 A D
+    · exact le_trans h1 h2 h3 h4 h5 h6 h7 h8 (le_of_bet h1 h2 (bs b)) (le_of_bet h1 h2 bD)
+    · exact le_trans h1 h2 h3 h4 h5 h6 h7 h8 (le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_of_bet h1 h2 b) cc cc) (le_trans h1 h2 h3 h4 h5 h6 h7 h8 leBD leBDAD)
+  have cA : G.Col A B A := Or.inr (Or.inl (bet_trivial h3 h4 B A))
+  have cB : G.Col A B B := Or.inl (bet_trivial h3 h4 A B)
+  have cD : G.Col A B D := Or.inl bD
+  have nl : ∀ {Y Z : P}, Y ≠ Z → G.Col A B Y → G.Col A B Z → ¬ G.Col C Y Z :=
+    fun {Y Z} hYZ cy cz k => cABC (col3 h1 h2 h3 h4 h5 h6 h7 h8 hYZ (col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB cy cz cA) (col3 h1 h2 h3 h4 h5 h6 h7 h8 hAB cy cz cB)
+      (col_rot k))
+  have hDA : D ≠ A := fun e => hAB (by rw [e] at bD; exact h6 A B bD)
+  have hCD : C ≠ D := fun e => cABC (by rw [e]; exact cD)
+  have hAC : A ≠ C := fun e => cABC (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 B C)))
+  have iso : G.CongA B C D B D C := conga_isosceles h1 h2 h3 h4 h5 h6 h7 h8 (cong_symm h1 h2 eD) hCB (Ne.symm hBD) hCD
+  have c0 : G.CongA A D C B D C :=
+    conga_out h1 h2 h3 h4 h5 h6 h7 h8 (conga_refl h1 h2 h3 h4 h5 h6 h7 h8 hBD hCD) ⟨Ne.symm hDA, hBD, Or.inr (bs bD)⟩
+      (out_refl h3 h4 hCD) (out_refl h3 h4 hBD) (out_refl h3 h4 hCD)
+  have l0 : G.LtA D C B D C A :=
+    lta_of_inangle h1 h2 h3 h4 h5 h6 h7 h8 ⟨Ne.symm hCD, hAC, Ne.symm hCB, B, bs bD, Or.inr (out_refl h3 h4 (Ne.symm hCB))⟩
+      (fun o => nl (Ne.symm hAB) cB cA (col_of_out h3 h4 h6 h7 o))
+  have l1 : G.LtA B C D A C D :=
+    lta_conga_right h1 h2 h3 h4 h5 h6 h7 h8 (fun k => nl hDA cD cA k)
+      (lta_conga_left h1 h2 h3 h4 h5 h6 h7 h8 (conga_pseudo_refl h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hCB) (Ne.symm hCD)) l0)
+      (conga_pseudo_refl h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hCD) hAC)
+  have l : G.LtA A D C A C D := lta_conga_left h1 h2 h3 h4 h5 h6 h7 h8 (conga_trans h1 h2 h3 h4 h5 h6 h7 h8 c0 (conga_symm h1 h2 iso)) l1
+  have nDAC : ¬ G.Col D A C := fun k => nl hDA cD cA (col_rot (col_rot k))
+  exact (lt_of_lta h1 h2 h3 h4 h5 h6 h7 h8 h9 nDAC l).1
+
+/-! ### Saccheri quadrilaterals -/
+
+/-- **A Saccheri quadrilateral** abcd: right angles at a and b, legs ad ≡ bc, c and d on one
+side of the base ab; dc is the summit. -/
+abbrev Saccheri (G : Tarski P) (A B C D : P) : Prop :=
+  G.Per D A B ∧ G.Per A B C ∧ G.Cong A D B C ∧ G.OS A B C D
+
+/-- The points of a Saccheri quadrilateral are distinct where they should be.
+Footprint: A1–A7. -/
+theorem sacc_ne (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) {A B C D : P} (s : G.Saccheri A B C D) :
+    A ≠ B ∧ D ≠ A ∧ C ≠ B ∧ C ≠ D ∧ ¬ G.Col A B C ∧ ¬ G.Col A B D := by
+  obtain ⟨pD, pC, -, os⟩ := s
+  have nC : ¬ G.Col A B C := by obtain ⟨_, t, -⟩ := os; exact t.1
+  have nD : ¬ G.Col A B D := by obtain ⟨_, -, t⟩ := os; exact t.1
+  refine ⟨ne_of_not_col h3 h4 h6 h7 nC, fun e => nD (by rw [e]; exact Or.inr (Or.inl
+    (bet_trivial h3 h4 B A))), fun e => nC (by rw [e]; exact Or.inl (bet_trivial h3 h4 A B)),
+    fun e => ?_, nC, nD⟩
+  rw [e] at pC
+  exact ne_of_not_col h3 h4 h6 h7 nC (per_per_eq h1 h2 h3 h4 h5 h6 h7 pD (per_symm h1 h2 h3 h4 h5 h6 h7 pC))
+
+/-- **The diagonals of a Saccheri quadrilateral are equal**: ac ≡ bd (the right triangles dab and
+cba).  Footprint: A1–A8. -/
+theorem sacc_diag (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {A B C D : P} (s : G.Saccheri A B C D) : G.Cong A C B D := by
+  obtain ⟨pD, pC, e, -⟩ := s
+  have e' : G.Cong D B C A := l10_12 h1 h2 h3 h4 h5 h6 h7 h8 pD (per_symm h1 h2 h3 h4 h5 h6 h7 pC) (cong_comm h1 h2 e)
+    (cong_right_comm h1 h2 (cong_refl h1 h2 A B))
+  exact cong_comm h1 h2 (cong_symm h1 h2 e')
+
+/-- **The summit angles of a Saccheri quadrilateral are equal** (Saccheri): adc ≡ bcd, by SSS
+(ad ≡ bc, dc ≡ cd, ac ≡ bd).  Footprint: A1–A8. -/
+theorem sacc_summit (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {A B C D : P} (s : G.Saccheri A B C D) : G.CongA A D C B C D := by
+  obtain ⟨hAB, hDA, hCB, hCD, -, -⟩ := sacc_ne h1 h2 h3 h4 h5 h6 h7 s
+  exact l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 (Ne.symm hDA)) (out_refl h3 h4 hCD)
+    (out_refl h3 h4 (Ne.symm hCB)) (out_refl h3 h4 (Ne.symm hCD)) (cong_comm h1 h2 s.2.2.1)
+    (cong_right_comm h1 h2 (cong_refl h1 h2 D C)) (sacc_diag h1 h2 h3 h4 h5 h6 h7 h8 s)
+
+/-- **The line joining the midpoints of base and summit is perpendicular to both**: with m the
+midpoint of ab and n that of dc, amn and mnd are right angles.  md ≡ mc (the triangles mad and
+mbc), and na ≡ nb (SAS from the equal summit angles).  Footprint: A1–A8. -/
+theorem sacc_mid (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {A B C D M N : P} (s : G.Saccheri A B C D) (mM : G.Midpoint M A B)
+    (mN : G.Midpoint N D C) : G.Per A M N ∧ G.Per M N D := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  obtain ⟨hAB, hDA, hCB, hCD, -, -⟩ := sacc_ne h1 h2 h3 h4 h5 h6 h7 s
+  obtain ⟨pD, pC, e, os⟩ := s
+  have pMAD : G.Per M A D :=
+    per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 pD) (Ne.symm hAB) (Or.inr (Or.inl (bs mM.1)))
+  have pMBC : G.Per M B C := per_col h1 h2 h3 h4 h5 h6 h7 pC hAB (Or.inr (Or.inl mM.1))
+  have eMD : G.Cong M D M C := l10_12 h1 h2 h3 h4 h5 h6 h7 h8 pMAD pMBC (cong_left_comm h1 h2 mM.2) e
+  have hND : N ≠ D := by
+    intro e'; rw [e'] at mN; exact hCD (h3 D C D (cong_symm h1 h2 mN.2)).symm
+  have hNC : N ≠ C := by
+    intro e'; rw [e'] at mN; exact hCD (h3 D C C mN.2).symm
+  have c : G.CongA A D N B C N :=
+    conga_out h1 h2 h3 h4 h5 h6 h7 h8 (sacc_summit h1 h2 h3 h4 h5 h6 h7 h8 ⟨pD, pC, e, os⟩) (out_refl h3 h4 (Ne.symm hDA))
+      ⟨hND, hCD, Or.inl mN.1⟩ (out_refl h3 h4 (Ne.symm hCB))
+      ⟨hNC, Ne.symm hCD, Or.inl (bs mN.1)⟩
+  obtain ⟨-, -, -, -, k⟩ := c
+  have eAN : G.Cong A N B N := k A N B N (out_refl h3 h4 (Ne.symm hDA)) (out_refl h3 h4 hND)
+    (out_refl h3 h4 (Ne.symm hCB)) (out_refl h3 h4 hNC) (cong_comm h1 h2 e)
+    (cong_right_comm h1 h2 mN.2)
+  exact ⟨per_symm h1 h2 h3 h4 h5 h6 h7 ⟨B, mM, cong_comm h1 h2 eAN⟩, ⟨C, mN, eMD⟩⟩
+
+/-- **An obtuse angle**: larger than a right angle. -/
+abbrev Obtuse (G : Tarski P) (A B C : P) : Prop :=
+  ∃ X Y Z, G.Per X Y Z ∧ X ≠ Y ∧ Z ≠ Y ∧ G.LtA X Y Z A B C
+
+/-- **Lambert's lemma** (the half of a Saccheri quadrilateral): in a quadrilateral amnd with right
+angles at a, m and n (d and n on one side of am), if the angle at d is obtuse then nd < ma.
+If nd ≡ ma, amnd is a Saccheri quadrilateral on mn and its summit angles nda ≡ mad are right.  If
+nd > ma, cut nd' ≡ ma on nd: the summit angle mad' ≡ nd'a exceeds the obtuse angle adn (exterior
+angle of ad'd), so the ray ad would lie inside mad' and cut the segment md' — but the lines ad and
+mn never meet (two perpendiculars to am), so m and d' lie on one side of ad.
+Footprint: A1–A9. -/
+theorem lambert_lt (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) {A M N D : P} (pA : G.Per D A M) (pM : G.Per A M N)
+    (pN : G.Per M N D) (hAM : A ≠ M) (sDN : G.OS A M D N) (ob : G.Obtuse A D N) :
+    G.Lt N D M A := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have swap23 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k =>
+    col_swap h3 h4 h6 h7 (col_rot (col_rot k))
+  have nAMD : ¬ G.Col A M D := by obtain ⟨_, t, -⟩ := sDN; exact t.1
+  have nAMN : ¬ G.Col A M N := by obtain ⟨_, -, t⟩ := sDN; exact t.1
+  have hDA : D ≠ A := fun e => nAMD (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M A)))
+  have hNM : N ≠ M := fun e => nAMN (by rw [e]; exact Or.inl (bet_trivial h3 h4 A M))
+  have hDN : D ≠ N := fun e => by
+    rw [← e] at pM; exact hAM (per_per_eq h1 h2 h3 h4 h5 h6 h7 pA (per_symm h1 h2 h3 h4 h5 h6 h7 pM))
+  -- the perpendiculars ad and mn never meet
+  have noMeet : ∀ T, G.Col A D T → G.Col M N T → False := fun T k1 k2 =>
+    hAM (per_per_eq h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 pA hDA k1) (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 pM) hNM k2))
+  have cADA : G.Col A D A := Or.inr (Or.inl (bet_trivial h3 h4 D A))
+  have cADD : G.Col A D D := Or.inl (bet_trivial h3 h4 A D)
+  have cMNM : G.Col M N M := Or.inr (Or.inl (bet_trivial h3 h4 N M))
+  have cMNN : G.Col M N N := Or.inl (bet_trivial h3 h4 M N)
+  have nADM : ¬ G.Col A D M := fun k => noMeet M k cMNM
+  have nADN : ¬ G.Col A D N := fun k => noMeet N k cMNN
+  have nMNA : ¬ G.Col M N A := fun k => noMeet A cADA k
+  have nMND : ¬ G.Col M N D := fun k => noMeet D cADD k
+  have osAD : G.OS A D M N := by
+    rcases ts_or_os h1 h2 h3 h4 h5 h6 h7 h8 h9 nADM nADN with ⟨-, -, T, cT, bT⟩ | os
+    · exact (noMeet T cT (Or.inr (Or.inl (bs bT)))).elim
+    · exact os
+  have osMN : G.OS M N A D := by
+    rcases ts_or_os h1 h2 h3 h4 h5 h6 h7 h8 h9 nMNA nMND with ⟨-, -, T, cT, bT⟩ | os
+    · exact (noMeet T (Or.inr (Or.inl (bs bT))) cT).elim
+    · exact os
+  obtain ⟨X, Y, Z, pXYZ, hXY, hZY, lt⟩ := ob
+  have nDAN : ¬ G.Col D A N := fun k => nADN (col_swap h3 h4 h6 h7 k)
+  -- nd ≡ ma is impossible
+  have eqCase : G.Cong M A N D → False := fun e => by
+    have sum : G.CongA M A D N D A := sacc_summit h1 h2 h3 h4 h5 h6 h7 h8 ⟨pM, pN, e, os_symm osMN⟩
+    have pNDA : G.Per N D A := per_of_conga h1 h2 h3 h4 h5 h6 h7 h8 sum (per_symm h1 h2 h3 h4 h5 h6 h7 pA)
+    exact lta_not_conga h1 h2 h3 h4 h5 h6 h7 h8 h9 nDAN lt
+      (l11_16 h1 h2 h3 h4 h5 h6 h7 h8 hXY hZY (Ne.symm hDA) (Ne.symm hDN) pXYZ (per_symm h1 h2 h3 h4 h5 h6 h7 pNDA))
+  rcases le_cases h1 h2 h3 h4 h5 h6 h7 h8 N D M A with le | le
+  · exact ⟨le, fun e => eqCase (cong_symm h1 h2 e)⟩
+  exfalso
+  by_cases e : G.Cong M A N D
+  · exact eqCase e
+  -- nd > ma: cut nd' ≡ ma
+  obtain ⟨D', bD', eD'⟩ := le
+  have hD'D : D' ≠ D := fun e' => e (by rw [← e']; exact eD')
+  have hD'N : D' ≠ N := fun e' => by rw [e'] at eD'; exact hAM (h3 M A N eD').symm
+  have oND : G.Out N D D' := ⟨hDN, hD'N, Or.inr bD'⟩
+  have osMN' : G.OS M N D' A := os_symm (os_out h1 h2 h3 h4 h5 h6 h7 h8 osMN cMNN oND)
+  have pN' : G.Per M N D' :=
+    per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 pN) hDN (col_of_out h3 h4 h6 h7 oND))
+  have sum' : G.CongA M A D' N D' A := sacc_summit h1 h2 h3 h4 h5 h6 h7 h8 ⟨pM, pN', eD', osMN'⟩
+  have cDD'N : G.Col D D' N := Or.inl (bs bD')
+  have nADD' : ¬ G.Col A D D' := fun k =>
+    nADN (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hD'D) (col_rot k) (Or.inr (Or.inl (bet_trivial h3 h4 D' D))) cDD'N)
+  have ext : G.LtA A D D' A D' N := exterior_angle h1 h2 h3 h4 h5 h6 h7 h8 nADD' (bs bD') (Ne.symm hD'N)
+  have c1 : G.CongA A D N A D D' :=
+    conga_out h1 h2 h3 h4 h5 h6 h7 h8 (conga_refl h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hDA) (Ne.symm hDN)) (out_refl h3 h4 (Ne.symm hDA))
+      (out_refl h3 h4 (Ne.symm hDN)) (out_refl h3 h4 (Ne.symm hDA)) ⟨hD'D, Ne.symm hDN, Or.inl (bs bD')⟩
+  have l1 : G.LtA X Y Z A D D' := lta_conga_right h1 h2 h3 h4 h5 h6 h7 h8 nDAN lt c1
+  have nDAD' : ¬ G.Col D A D' := fun k => nADD' (col_swap h3 h4 h6 h7 k)
+  have nD'AN : ¬ G.Col D' A N := fun k =>
+    nADN (col3 h1 h2 h3 h4 h5 h6 h7 h8 hD'N (swap23 k) (Or.inr (Or.inr (bs bD'))) (Or.inl (bet_trivial h3 h4 D' N)))
+  have l2 : G.LtA X Y Z A D' N := lta_trans h1 h2 h3 h4 h5 h6 h7 h8 nDAD' nD'AN l1 ext
+  have hAD' : A ≠ D' := by
+    intro e'; rw [e'] at nADD'; exact nADD' (Or.inr (Or.inl (bet_trivial h3 h4 D D')))
+  have c2 : G.CongA A D' N M A D' :=
+    conga_trans h1 h2 h3 h4 h5 h6 h7 h8 (conga_pseudo_refl h1 h2 h3 h4 h5 h6 h7 h8 hAD' (Ne.symm hD'N))
+      (conga_symm h1 h2 sum')
+  have l3 : G.LtA X Y Z M A D' := lta_conga_right h1 h2 h3 h4 h5 h6 h7 h8 nD'AN l2 c2
+  have l4 : G.LtA M A D M A D' :=
+    lta_conga_left h1 h2 h3 h4 h5 h6 h7 h8 (l11_16 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hAM) hDA hXY hZY (per_symm h1 h2 h3 h4 h5 h6 h7 pA) pXYZ) l3
+  -- so ad lies inside mad'
+  obtain ⟨Pp, inP, -, cP⟩ := l4
+  have hPA : Pp ≠ A := inP.2.2.1
+  have pP : G.Per M A Pp := per_of_conga h1 h2 h3 h4 h5 h6 h7 h8 cP (per_symm h1 h2 h3 h4 h5 h6 h7 pA)
+  have nAMPp : ¬ G.Col A M Pp := fun k => by
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 pP (col_swap h3 h4 h6 h7 k) with e' | e'
+    · exact hAM e'.symm
+    · exact hPA e'
+  have nAMD' : ¬ G.Col A M D' := fun k =>
+    l9_9 h1 h2 h3 h4 h5 h6 h7 h8 ⟨nAMN, nAMD, D', k, bD'⟩ (os_symm sDN)
+  have osDD' : G.OS A M D D' := by
+    rcases ts_or_os h1 h2 h3 h4 h5 h6 h7 h8 h9 nAMD nAMD' with ⟨-, -, T, cT, bT⟩ | os
+    · exact (l9_9 h1 h2 h3 h4 h5 h6 h7 h8 ⟨nAMD, nAMN, T, cT, bet_exch3 h1 h2 h3 h4 h5 h6 h7 bT (bs bD')⟩ sDN).elim
+    · exact os
+  have osP : G.OS A M D Pp := os_trans h1 h2 h3 h4 h5 h6 h7 h8 osDD' (os_symm (inangle_os h1 h2 h3 h4 h5 h6 h7 h8 nAMD' inP nAMPp))
+  have oDP : G.Out A D Pp := conga_os_out h1 h2 h3 h4 h5 h6 h7 h8 h9 cP osP
+  obtain ⟨-, -, -, X0, bX0, hX0⟩ := inP
+  rcases hX0 with e0 | oX
+  · rw [e0] at bX0; exact nAMD' (Or.inr (Or.inr (bs bX0)))
+  · have oXD : G.Out A X0 D := out_trans h1 h2 h3 h4 h5 h6 h7 h8 oX (out_symm oDP)
+    have osAD' : G.OS A D M D' := os_out h1 h2 h3 h4 h5 h6 h7 h8 osAD cADD ⟨Ne.symm hDN, hD'D, Or.inr (bs bD')⟩
+    exact l9_9 h1 h2 h3 h4 h5 h6 h7 h8 ⟨nADM, nADD', X0, swap23 (col_of_out h3 h4 h6 h7 oXD), bX0⟩ osAD'
+
+/-- **Doubling keeps order**: if n, m are the midpoints of dc and ab (d ≠ c) and nd < ma, then
+dc < ab.  Cut me ≡ nd on ma and reflect e in m to e': ee' ≡ dc lies inside ab.
+Footprint: A1–A8. -/
+theorem lt_double (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {A B C D M N : P} (mM : G.Midpoint M A B) (mN : G.Midpoint N D C)
+    (hDC : D ≠ C) (l : G.Lt N D M A) : G.Lt D C A B := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cc : ∀ {X Y : P}, G.Cong X Y Y X := fun {X Y} => cong_right_comm h1 h2 (cong_refl h1 h2 X Y)
+  obtain ⟨⟨E, bE, eE⟩, nc⟩ := l
+  obtain ⟨E', mE⟩ := reflect_exists h1 h2 h4 M E
+  have hND : N ≠ D := by
+    intro e; rw [e] at mN; exact hDC (h3 D C D (cong_symm h1 h2 mN.2))
+  have hEM : E ≠ M := by intro e; rw [e] at eE; exact hND (h3 N D M eE)
+  have hE'M : E' ≠ M := by
+    intro e; rw [e] at mE; exact hEM (h3 E M M mE.2)
+  have bE'B : G.Bet M E' B :=
+    l7_15 h1 h2 h3 h4 h5 h6 h7 h8 ⟨bet_trivial h3 h4 M M, cong_refl h1 h2 M M⟩ mE mM bE
+  have e1 : G.Cong E M D N := cong_comm h1 h2 (cong_symm h1 h2 eE)
+  have eEE' : G.Cong E E' D C := seg_add h1 h2 h3 h4 h5 mE.1 mN.1 e1
+    (cong_trans h1 h2 (cong_trans h1 h2 (cong_symm h1 h2 mE.2) e1) mN.2)
+  have bEE'B : G.Bet E E' B := bet_outer_trans h1 h2 h3 h4 h5 h6 h7 mE.1 bE'B (Ne.symm hE'M)
+  have bAEB : G.Bet A E B := bet_exch3 h1 h2 h3 h4 h5 h6 h7 (bs bE) mM.1
+  have l1 : G.Le E E' E B := le_of_bet h1 h2 bEE'B
+  have l2 : G.Le E B A B := le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_of_bet h1 h2 (bs bAEB)) cc cc
+  refine ⟨le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_trans h1 h2 h3 h4 h5 h6 h7 h8 l1 l2) eEE' (cong_refl h1 h2 A B), fun e => ?_⟩
+  have eEB : G.Cong E B A B :=
+    le_antisymm h1 h2 h3 h4 h5 h6 h7 h8 l2 (le_cong h1 h2 h3 h4 h5 h6 h7 h8 l1 (cong_trans h1 h2 eEE' e) (cong_refl h1 h2 E B))
+  have eA : E = A := between_cong h1 h2 h3 h4 h5 h6 h7 (bs bAEB) (cong_comm h1 h2 eEB)
+  rw [eA] at eE
+  exact nc eE
+
+/-- **Obtuse summit angles make the summit shorter than the base** (Saccheri): if adc is obtuse in
+the Saccheri quadrilateral abcd, then dc < ab — Lambert's lemma on the half amnd (m, n the
+midpoints of base and summit), doubled.  Footprint: A1–A9. -/
+theorem sacc_obtuse_lt (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) {A B C D : P} (s : G.Saccheri A B C D)
+    (ob : G.Obtuse A D C) : G.Lt D C A B := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  obtain ⟨hAB, hDA, hCB, hCD, nC, nD⟩ := sacc_ne h1 h2 h3 h4 h5 h6 h7 s
+  obtain ⟨M, mM⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 A B
+  obtain ⟨N, mN⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 D C
+  obtain ⟨pAMN, pMND⟩ := sacc_mid h1 h2 h3 h4 h5 h6 h7 h8 s mM mN
+  have pA : G.Per D A M :=
+    per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 s.1) (Ne.symm hAB) (Or.inr (Or.inl (bs mM.1))))
+  have hAM : A ≠ M := by
+    intro e; rw [← e] at mM; exact hAB (h3 A B A (cong_symm h1 h2 mM.2))
+  have hND : N ≠ D := by
+    intro e; rw [e] at mN; exact hCD (h3 D C D (cong_symm h1 h2 mN.2)).symm
+  have nN : ¬ G.Col A B N := fun k => l9_9 h1 h2 h3 h4 h5 h6 h7 h8 ⟨nD, nC, N, k, mN.1⟩ (os_symm s.2.2.2)
+  have osDN : G.OS A B D N := by
+    rcases ts_or_os h1 h2 h3 h4 h5 h6 h7 h8 h9 nD nN with ⟨-, -, T, cT, bT⟩ | os
+    · exact (l9_9 h1 h2 h3 h4 h5 h6 h7 h8 ⟨nD, nC, T, cT, bet_exch3 h1 h2 h3 h4 h5 h6 h7 bT mN.1⟩ (os_symm s.2.2.2)).elim
+    · exact os
+  have sDN : G.OS A M D N := os_sub h1 h2 h3 h4 h5 h6 h7 h8 hAM (Or.inr (Or.inl (bet_trivial h3 h4 M A)))
+    (Or.inl mM.1) hAB osDN
+  have nDAC : ¬ G.Col D A C := fun k =>
+    hAB (per_per_eq h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 s.1 hDA (col_swap h3 h4 h6 h7 k)) (per_symm h1 h2 h3 h4 h5 h6 h7 s.2.1))
+  obtain ⟨X, Y, Z, p, hx, hz, l⟩ := ob
+  have c : G.CongA A D C A D N :=
+    conga_out h1 h2 h3 h4 h5 h6 h7 h8 (conga_refl h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hDA) hCD) (out_refl h3 h4 (Ne.symm hDA))
+      (out_refl h3 h4 hCD) (out_refl h3 h4 (Ne.symm hDA)) ⟨hND, hCD, Or.inl mN.1⟩
+  have ob' : G.Obtuse A D N := ⟨X, Y, Z, p, hx, hz, lta_conga_right h1 h2 h3 h4 h5 h6 h7 h8 nDAC l c⟩
+  exact lt_double h1 h2 h3 h4 h5 h6 h7 h8 mM mN (Ne.symm hCD) (lambert_lt h1 h2 h3 h4 h5 h6 h7 h8 h9 pA pAMN pMND hAM sDN ob')
+
+/-! ### Lengths along a line -/
+
+/-- **Shifting keeps order**: on a ray from a, if y ≤ b', and w, z lie yw ≡ b'z beyond y and b',
+then aw ≤ az.  Footprint: A1–A8. -/
+theorem le_shift (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {A Y B' W Z : P} (bY : G.Bet A Y B') (bW : G.Bet A Y W)
+    (bZ : G.Bet A B' Z) (e : G.Cong Y W B' Z) : G.Le A W A Z := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cc : ∀ {X Y : P}, G.Cong X Y Y X := fun {X Y} => cong_right_comm h1 h2 (cong_refl h1 h2 X Y)
+  by_cases hYB : Y = B'
+  · rw [← hYB] at bZ e
+    by_cases hAY : A = Y
+    · rw [← hAY] at e; exact le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_refl h1 h2 h3 h4 A W) (cong_refl h1 h2 A W) e
+    · rw [construction_unique h1 h2 h3 h5 hAY bW e bZ (cong_refl h1 h2 Y Z)]
+      exact le_refl h1 h2 h3 h4 A Z
+  have bYBZ : G.Bet Y B' Z := bet_trans_right h3 h4 h6 h7 bY bZ
+  have bAYZ : G.Bet A Y Z := bet_exch3 h1 h2 h3 h4 h5 h6 h7 bY bZ
+  have lYW : G.Le Y W Y Z :=
+    le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_of_bet h1 h2 (bs bYBZ)) cc cc) (cong_symm h1 h2 e)
+      (cong_refl h1 h2 Y Z)
+  by_cases hWY : W = Y
+  · rw [hWY]; exact le_of_bet h1 h2 bAYZ
+  have hZY : Z ≠ Y := by
+    intro e'; rw [e'] at bYBZ; exact hYB (h6 Y B' bYBZ)
+  by_cases hAY : A = Y
+  · rw [hAY]; exact lYW
+  have o : G.Out Y W Z := ⟨hWY, hZY, l5_2 h1 h2 h3 h4 h5 h6 h7 hAY bW bAYZ⟩
+  have bYWZ : G.Bet Y W Z := bet_of_out_le h1 h2 h3 h4 h5 h6 h7 o lYW
+  exact le_of_bet h1 h2 (bet_outer_trans h1 h2 h3 h4 h5 h6 h7 bW bYWZ (Ne.symm hWY))
+
+/-- **Adding lengths keeps order**: if ab ≤ a'b' and bc ≤ b'c' (b between a and c, b' between a'
+and c'), then ac ≤ a'c'.  Footprint: A1–A8. -/
+theorem le_add (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {A B C A' B' C' : P} (hb : G.Bet A B C) (hb' : G.Bet A' B' C')
+    (l1 : G.Le A B A' B') (l2 : G.Le B C B' C') : G.Le A C A' C' := by
+  obtain ⟨Y, bY, eY⟩ := l1
+  obtain ⟨Z, bZ, eZ⟩ := l2
+  obtain ⟨W, bW, eW⟩ := h4 A' Y B C
+  have eAC : G.Cong A C A' W := seg_add h1 h2 h3 h4 h5 hb bW eY (cong_symm h1 h2 eW)
+  have l : G.Le A' W A' Z :=
+    le_shift h1 h2 h3 h4 h5 h6 h7 h8 bY bW (bet_inner_trans h3 h4 h6 h7 hb' bZ) (cong_trans h1 h2 eW eZ)
+  exact le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_trans h1 h2 h3 h4 h5 h6 h7 h8 l (le_of_bet h1 h2 (bet_exch2 h1 h2 h3 h4 h5 h6 h7 hb' bZ)))
+    (cong_symm h1 h2 eAC) (cong_refl h1 h2 A' C')
+
+/-- **Complements reverse order**: for x, x' on the segment ay, if ax ≤ ax' then x'y ≤ xy.
+Footprint: A1–A8. -/
+theorem le_compl (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {A X X' Y : P} (bX : G.Bet A X Y) (bX' : G.Bet A X' Y)
+    (l : G.Le A X A X') : G.Le X' Y X Y := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cc : ∀ {X Y : P}, G.Cong X Y Y X := fun {X Y} => cong_right_comm h1 h2 (cong_refl h1 h2 X Y)
+  have bXX' : G.Bet A X X' := by
+    rcases l5_3 h1 h2 h3 h4 h5 h6 h7 h8 bX bX' with b | b
+    · exact b
+    · have e : X' = X := between_cong h1 h2 h3 h4 h5 h6 h7 b
+        (le_antisymm h1 h2 h3 h4 h5 h6 h7 h8 (le_of_bet h1 h2 b) l)
+      rw [e]; exact bet_trivial h3 h4 A X
+  exact le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_of_bet h1 h2 (bs (bet_trans_right h3 h4 h6 h7 bXX' bX'))) cc cc
+
+/-- **Saccheri's chain of quadrilaterals**: let abcd be a Saccheri quadrilateral whose summit is
+shorter than its base, with e on ab and ae ≡ dc (so eb is the shortfall).  Reflecting the
+quadrilateral again and again in its last leg lays copies side by side along the line ab: the base
+points x₀, x on the ray ab, the summit points t₀, t, with legs ⊥ the base, each new base piece ≡
+ab and each new summit piece ≡ dc.  The length of the broken summit line from d to t is at most
+as (s a marker on the ray), and for every multiple eg of eb, the base outruns the summit by at
+least that much: eg ≤ sx.  Footprint: A1–A9. -/
+theorem sacc_chain (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) {A B C D E : P} (s : G.Saccheri A B C D)
+    (bE : G.Bet A E B) (eE : G.Cong D C A E) (hEA : E ≠ A) :
+    ∀ Gp, G.Grad E B Gp → ∃ X0 X T0 T S, G.Bet A X0 X ∧ X0 ≠ X ∧ G.Cong X0 X A B ∧
+      G.Per T X X0 ∧ G.Per T0 X0 X ∧ G.Cong X T A D ∧ G.Cong X0 T0 A D ∧ G.Cong T0 T D C ∧
+      G.Le D T A S ∧ G.Bet A S X ∧ S ≠ A ∧ G.Le E Gp S X := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have cc : ∀ {X Y : P}, G.Cong X Y Y X := fun {X Y} => cong_right_comm h1 h2 (cong_refl h1 h2 X Y)
+  have leC : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Le X Y Z W := fun {X Y Z W} e =>
+    le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_refl h1 h2 h3 h4 X Y) (cong_refl h1 h2 X Y) e
+  obtain ⟨hAB, hDA, hCB, hCD, -, -⟩ := sacc_ne h1 h2 h3 h4 h5 h6 h7 s
+  intro Gp g
+  induction g with
+  | base =>
+    exact ⟨A, B, D, C, E, bet_trivial_left h3 h4 h6 h7 A B, hAB,
+      cong_refl h1 h2 A B, per_symm h1 h2 h3 h4 h5 h6 h7 s.2.1, s.1, cong_symm h1 h2 s.2.2.1, cong_refl h1 h2 A D,
+      cong_refl h1 h2 D C, leC eE, bE, hEA, le_refl h1 h2 h3 h4 E B⟩
+  | @step G0 G1 g bG eG ih =>
+    obtain ⟨X0, X, T0, T, S, bX, hX0X, eX, pT, pT0, eT, eT0, eTT, lDT, bS, hSA, lG⟩ := ih
+    have hTX : T ≠ X := by
+      intro e'; rw [e'] at eT; exact hDA (h3 A D X (cong_symm h1 h2 eT)).symm
+    have hT0X0 : T0 ≠ X0 := by
+      intro e'; rw [e'] at eT0; exact hDA (h3 A D X0 (cong_symm h1 h2 eT0)).symm
+    -- the next base point x₁ and summit point t₁: reflect in the line xt
+    obtain ⟨X1, mX⟩ := reflect_exists h1 h2 h4 X X0
+    obtain ⟨T1, rT0⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 X T T0
+    have cXTX : G.Col X T X := Or.inr (Or.inl (bet_trivial h3 h4 T X))
+    have cXTT : G.Col X T T := Or.inl (bet_trivial h3 h4 X T)
+    have rX0 : G.ReflectL X T X0 X1 := ⟨X, cXTX, mX, fun W k => by
+      obtain ⟨X0', m', e'⟩ := per_col h1 h2 h3 h4 h5 h6 h7 pT hTX k
+      rw [reflect_unique h1 h2 h3 h5 m' mX] at e'; exact e'⟩
+    have rX : G.ReflectL X T X X :=
+      ⟨X, cXTX, ⟨bet_trivial h3 h4 X X, cong_refl h1 h2 X X⟩, fun W _ => cong_refl h1 h2 W X⟩
+    have rT : G.ReflectL X T T T :=
+      ⟨T, cXTT, ⟨bet_trivial h3 h4 T T, cong_refl h1 h2 T T⟩, fun W _ => cong_refl h1 h2 W T⟩
+    have hXT : X ≠ T := Ne.symm hTX
+    have e1 : G.Cong X0 T0 X1 T1 := l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hXT rX0 rT0
+    have e2 : G.Cong T T0 T T1 := l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hXT rT rT0
+    have e3 : G.Cong X T0 X T1 := l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hXT rX rT0
+    have hXX1 : X ≠ X1 := by
+      intro e'; rw [← e'] at mX; exact hX0X (h3 X0 X X mX.2)
+    have bXX1 : G.Bet A X X1 := bet_outer_trans h1 h2 h3 h4 h5 h6 h7 bX mX.1 hX0X
+    have eXX1 : G.Cong X X1 A B := cong_trans h1 h2 (cong_symm h1 h2 mX.2) eX
+    have hT1X1 : T1 ≠ X1 := by
+      intro e'; rw [e'] at e1; exact hT0X0 (h3 X0 T0 X1 e1).symm
+    have pT1 : G.Per T1 X1 X := per_of_conga h1 h2 h3 h4 h5 h6 h7 h8
+      (l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 hT0X0) (out_refl h3 h4 (Ne.symm hX0X))
+        (out_refl h3 h4 hT1X1) (out_refl h3 h4 hXX1) e1 (cong_right_comm h1 h2 mX.2)
+        (cong_comm h1 h2 e3)) pT0
+    have pTX1 : G.Per T X X1 := per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 pT) hX0X
+      (Or.inr (Or.inr (bs mX.1))))
+    have eT1 : G.Cong X1 T1 A D := cong_trans h1 h2 (cong_symm h1 h2 e1) eT0
+    have eTT1 : G.Cong T T1 D C := cong_trans h1 h2 (cong_symm h1 h2 e2) (cong_trans h1 h2 cc eTT)
+    -- the summit marker grows by at most dc
+    obtain ⟨S1, bS1, eS1⟩ := h4 A S D C
+    obtain ⟨Z, bZ, eZ⟩ := h4 D T T T1
+    have lDT1 : G.Le D T1 A S1 := le_trans h1 h2 h3 h4 h5 h6 h7 h8 (tri_ineq h1 h2 h3 h4 h5 h6 h7 h8 h9 bZ eZ)
+      (le_add h1 h2 h3 h4 h5 h6 h7 h8 bZ bS1 lDT (leC (cong_trans h1 h2 (cong_trans h1 h2 eZ eTT1) (cong_symm h1 h2 eS1))))
+    -- the base grows by ab = ae + eb: w on xx₁ with xw ≡ ae
+    obtain ⟨W, oW, eW⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hXX1) (Ne.symm hEA)
+    have bXWX1 : G.Bet X W X1 := bet_of_out_le h1 h2 h3 h4 h5 h6 h7 oW
+      (le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_of_bet h1 h2 bE) (cong_symm h1 h2 eW) (cong_symm h1 h2 eXX1))
+    have eWX1 : G.Cong W X1 E B := cong_comm h1 h2
+      (cong_inner h1 h2 h3 h4 h5 h6 h7 (bs bXWX1) (bs bE) (cong_comm h1 h2 eXX1) (cong_comm h1 h2 eW))
+    have bAXW : G.Bet A X W := bet_inner_trans h3 h4 h6 h7 bXX1 bXWX1
+    have bSXW : G.Bet S X W := bet_trans_right h3 h4 h6 h7 bS bAXW
+    have eSS1XW : G.Cong S S1 X W := cong_trans h1 h2 eS1 (cong_trans h1 h2 eE (cong_symm h1 h2 eW))
+    have bASW : G.Bet A S W := bet_exch3 h1 h2 h3 h4 h5 h6 h7 bS bAXW
+    have hS1A : S1 ≠ A := by intro e'; rw [e'] at bS1; exact hSA (h6 A S bS1).symm
+    have hWA : W ≠ A := by intro e'; rw [e'] at bASW; exact hSA (h6 A S bASW).symm
+    have oS1W : G.Out A S1 W :=
+      out_trans h1 h2 h3 h4 h5 h6 h7 h8 (out_symm ⟨hSA, hS1A, Or.inl bS1⟩) ⟨hSA, hWA, Or.inl bASW⟩
+    have bAS1W : G.Bet A S1 W := bet_of_out_le h1 h2 h3 h4 h5 h6 h7 oS1W (le_shift h1 h2 h3 h4 h5 h6 h7 h8 bS bS1 bAXW eSS1XW)
+    have eSX : G.Cong S X S1 W := cong_right_comm h1 h2
+      (cong_inner h1 h2 h3 h4 h5 h6 h7 bSXW (bs (bet_trans_right h3 h4 h6 h7 bS1 bAS1W)) cc
+        (cong_trans h1 h2 (cong_symm h1 h2 eSS1XW) cc))
+    have bAWX1 : G.Bet A W X1 := bet_exch2 h1 h2 h3 h4 h5 h6 h7 bXX1 bXWX1
+    have bS1WX1 : G.Bet S1 W X1 := bet_trans_right h3 h4 h6 h7 bAS1W bAWX1
+    have lG1 : G.Le E G1 S1 X1 :=
+      le_add h1 h2 h3 h4 h5 h6 h7 h8 bG bS1WX1 (le_cong h1 h2 h3 h4 h5 h6 h7 h8 lG (cong_refl h1 h2 E G0) eSX)
+        (leC (cong_trans h1 h2 (cong_symm h1 h2 eG) (cong_symm h1 h2 eWX1)))
+    exact ⟨X, X1, T, T1, S1, bXX1, hXX1, eXX1, pT1, pTX1, eT1, eT, eTT1, lDT1,
+      bet_exch3 h1 h2 h3 h4 h5 h6 h7 bAS1W bAWX1, hS1A, lG1⟩
+
+/-- **Saccheri–Legendre: no obtuse angle** (Saccheri 1733, *Euclides ab omni naevo vindicatus*,
+Prop. XIV, in Dedekind's form): the summit angles of a Saccheri quadrilateral are never obtuse.
+If they were, the summit would be shorter than the base (`sacc_obtuse_lt`), and in the chain of
+copies (`sacc_chain`) the base would outrun the broken summit line by every multiple of the
+shortfall — yet by the triangle inequality along a → d → t → x it never outruns it by more than
+two legs; Archimedes (from Dedekind's axiom, `archimedes_le`) gives a multiple past that.
+Footprint: A1–A9 and A11. -/
+theorem sacc_not_obtuse (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) (h11 : G.A11) {A B C D : P}
+    (s : G.Saccheri A B C D) : ¬ G.Obtuse A D C := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have leC : ∀ {X Y Z W : P}, G.Cong X Y Z W → G.Le X Y Z W := fun {X Y Z W} e =>
+    le_cong h1 h2 h3 h4 h5 h6 h7 h8 (le_refl h1 h2 h3 h4 X Y) (cong_refl h1 h2 X Y) e
+  intro ob
+  obtain ⟨hAB, hDA, hCB, hCD, -, -⟩ := sacc_ne h1 h2 h3 h4 h5 h6 h7 s
+  obtain ⟨⟨E, bE, eE⟩, nc⟩ := sacc_obtuse_lt h1 h2 h3 h4 h5 h6 h7 h8 h9 s ob
+  have hEA : E ≠ A := by intro e; rw [e] at eE; exact hCD (h3 D C A eE).symm
+  have hEB : E ≠ B := by intro e; rw [e] at eE; exact nc eE
+  -- the length 2·ad + eb, on the ray ad
+  obtain ⟨P2, bP2, eP2⟩ := h4 A D A D
+  obtain ⟨P3, bP3, eP3⟩ := h4 A P2 E B
+  obtain ⟨Gp, g, lG⟩ := archimedes_le h1 h2 h3 h4 h5 h6 h7 h8 h11 (C := A) (D := P3) hEB
+  obtain ⟨X0, X, T0, T, S, -, -, -, -, -, eT, -, -, lDT, bS, hSA, lGS⟩ :=
+    sacc_chain h1 h2 h3 h4 h5 h6 h7 h8 h9 s bE eE hEA Gp g
+  -- ax ≤ as + 2·ad
+  obtain ⟨R1, bR1, eR1⟩ := h4 A S A D
+  obtain ⟨R2, bR2, eR2⟩ := h4 A R1 A D
+  obtain ⟨Z1, bZ1, eZ1⟩ := h4 A D D T
+  obtain ⟨Y1, bY1, eY1⟩ := h4 A D A S
+  have lAZ1 : G.Le A Z1 A Y1 := le_add h1 h2 h3 h4 h5 h6 h7 h8 bZ1 bY1 (le_refl h1 h2 h3 h4 A D)
+    (le_cong h1 h2 h3 h4 h5 h6 h7 h8 lDT (cong_symm h1 h2 eZ1) (cong_symm h1 h2 eY1))
+  have eY1R1 : G.Cong A Y1 R1 A := seg_add h1 h2 h3 h4 h5 bY1 (bs bR1)
+    (cong_right_comm h1 h2 (cong_symm h1 h2 eR1)) (cong_right_comm h1 h2 eY1)
+  have lAT : G.Le A T A R1 := le_trans h1 h2 h3 h4 h5 h6 h7 h8 (tri_ineq h1 h2 h3 h4 h5 h6 h7 h8 h9 bZ1 eZ1)
+    (le_trans h1 h2 h3 h4 h5 h6 h7 h8 lAZ1 (leC (cong_right_comm h1 h2 eY1R1)))
+  obtain ⟨Z2, bZ2, eZ2⟩ := h4 A T T X
+  have lAX : G.Le A X A R2 := le_trans h1 h2 h3 h4 h5 h6 h7 h8 (tri_ineq h1 h2 h3 h4 h5 h6 h7 h8 h9 bZ2 eZ2)
+    (le_add h1 h2 h3 h4 h5 h6 h7 h8 bZ2 bR2 lAT (leC (cong_trans h1 h2 eZ2 (cong_trans h1 h2
+      (cong_left_comm h1 h2 eT) (cong_symm h1 h2 eR2)))))
+  -- so sx ≤ 2·ad
+  have bASR2 : G.Bet A S R2 := bet_exch3 h1 h2 h3 h4 h5 h6 h7 bR1 bR2
+  have hXA : X ≠ A := by intro e; rw [e] at bS; exact hSA (h6 A S bS).symm
+  have hR2A : R2 ≠ A := by intro e; rw [e] at bASR2; exact hSA (h6 A S bASR2).symm
+  have oXR2 : G.Out A X R2 := out_trans h1 h2 h3 h4 h5 h6 h7 h8 (out_symm ⟨hSA, hXA, Or.inl bS⟩) ⟨hSA, hR2A, Or.inl bASR2⟩
+  have lSX : G.Le S X S R2 :=
+    le_of_bet h1 h2 (bet_trans_right h3 h4 h6 h7 bS (bet_of_out_le h1 h2 h3 h4 h5 h6 h7 oXR2 lAX))
+  have eSR2 : G.Cong S R2 A P2 := seg_add h1 h2 h3 h4 h5 (bet_trans_right h3 h4 h6 h7 bR1 bR2) bP2
+    eR1 (cong_trans h1 h2 eR2 (cong_symm h1 h2 eP2))
+  -- but 2·ad + eb ≤ eg ≤ sx
+  have l : G.Le A P3 A P2 := le_trans h1 h2 h3 h4 h5 h6 h7 h8 lG (le_trans h1 h2 h3 h4 h5 h6 h7 h8 lGS (le_cong h1 h2 h3 h4 h5 h6 h7 h8 lSX
+    (cong_refl h1 h2 S X) eSR2))
+  have e23 : P2 = P3 := between_cong h1 h2 h3 h4 h5 h6 h7 bP3 (le_antisymm h1 h2 h3 h4 h5 h6 h7 h8 (le_of_bet h1 h2 bP3) l)
+  rw [← e23] at eP3
+  exact hEB (h3 E B P2 (cong_symm h1 h2 eP3))
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
@@ -10370,3 +10918,11 @@ example (A B : HPt) : hyper.Bet A B B := Tarski.bet_trivial hyper_a3 hyper_a4 A 
 example (A B : E2) : euclid.Bet A B B := Tarski.bet_trivial euclid_a3 euclid_a4 A B
 
 end Bolyai.Absolute
+
+/-! ## Axiom audit: each line prints the Lean axioms a theorem rests on (expected: `propext`,
+`Classical.choice`, `Quot.sound` — never `sorryAx`). -/
+#print axioms Bolyai.Absolute.Tarski.bolyai_10
+#print axioms Bolyai.Absolute.Tarski.bolyai_18
+#print axioms Bolyai.Absolute.Tarski.archimedes
+#print axioms Bolyai.Absolute.Tarski.tri_ineq
+#print axioms Bolyai.Absolute.Tarski.sacc_not_obtuse
