@@ -2466,7 +2466,7 @@
     {
      "g": "III",
      "how": "stated",
-     "ev": "Δebg ≡ Δeaf — MACHINE-CHECKED: Bolyai/Absolute.lean proves §13 (bolyai_13) and §14 (bolyai_14) in the plane; Δebg ≡ Δeaf is strip_reflect, the copying of mfrs ≡ pcdq is par_cong — A1–A9, A11 and AngleCont"
+     "ev": "Δebg ≡ Δeaf — MACHINE-CHECKED: Bolyai/Absolute.lean proves §13 (bolyai_13) and §14 (bolyai_14) in the plane; Δebg ≡ Δeaf is strip_reflect, the copying of mfrs ≡ pcdq is par_cong — A1–A9, A11 and AngleCont; in space, for pairs in any planes (bolyai_13_space, bolyai_14_space: the pair is copied into the other plane by par_copy3, par_cong3) — A1–A8, A11, Upper3, Normal3 and AngleCont"
     },
     {
      "g": "V.1",
@@ -2496,7 +2496,7 @@
     {
      "g": "¬IV",
      "how": "stated",
-     "ev": "In S vero nulla 3 puncta … in recta sunt — MACHINE-CHECKED for L in the plane (bolyai_16_S, via §14 and §7); for F, and for three points none of them a, it would need §13 across planes and §12"
+     "ev": "In S vero nulla 3 puncta … in recta sunt — MACHINE-CHECKED for L in the plane (bolyai_16_S, via §14 and §7); for F in space too (bolyai_16_S3, via §13–§14 in space)"
     },
     {
      "g": "II",
@@ -2508,19 +2508,19 @@
     {
      "g": "I.s",
      "how": "stated",
-     "ev": "quodvis planum ad axem am … secat ipsum F in peripheria circuli"
+     "ev": "quodvis planum ad axem am … secat ipsum F in peripheria circuli — MACHINE-CHECKED in S: Bolyai/Absolute.lean proves bolyai_17 (points of F with one foot o on am are equally far from o), with foot_unique3 (one perpendicular ray holds at most one point of F, by §16-S in space)"
     },
     {
      "g": "MOT",
      "how": "stated",
-     "ev": "Revolvatur F circa bn … ita sibi congruere poterit, ut a in b cadat"
+     "ev": "Revolvatur F circa bn … ita sibi congruere poterit, ut a in b cadat — the turning about the axis is MACHINE-CHECKED without motion as a congruent copy (corr_copy3: y ≏ a turned onto another perpendicular ray stays in F); 'F uniformis' as a self-motion of space is not formalized (§12 gives what is used)"
     }
    ],
    "18": [
     {
      "g": "¬IV",
      "how": "stated",
-     "ev": "sectio cum F in S peripheria circuli est (relies on §16, S part)"
+     "ev": "sectio cum F in S peripheria circuli est (relies on §16, S part) — MACHINE-CHECKED: Bolyai/Absolute.lean proves bolyai_18 (every point of F in the plane is equally far from h, the foot of a on the common axis fs of the bisecting planes); that the whole circle lies in F is not yet formalized"
     },
     {
      "g": "I.s",
@@ -2530,7 +2530,7 @@
     {
      "g": "MOT",
      "how": "stated",
-     "ev": "revolvatur fah circa fs"
+     "ev": "revolvatur fah circa fs — replaced by §17 about the axis fs (§12)"
     }
    ],
    "19": [
@@ -2542,14 +2542,14 @@
     {
      "g": "II",
      "how": "stated",
-     "ev": "L in bt praeter b nullo puncto gaudet"
+     "ev": "L in bt praeter b nullo puncto gaudet — MACHINE-CHECKED in S: Bolyai/Absolute.lean proves bolyai_19, bolyai_19_F (via §14 in space and per_not_lta3); that every other ray bq inside tbn meets L (Bolyai via §18) needs continuity and is not yet formalized"
     }
    ],
    "20": [
     {
      "g": "I.s",
      "how": "stated",
-     "ev": "Per quaevis 2 puncta in F linea L determinatur"
+     "ev": "Per quaevis 2 puncta in F linea L determinatur — MACHINE-CHECKED: Bolyai/Absolute.lean proves bolyai_20 (the plane through am and b holds bn, and every plane through a, m, b has the same points); the equality of L-angles and dihedral angles is not yet formalized"
     }
    ],
    "21": [

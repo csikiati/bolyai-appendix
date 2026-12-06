@@ -2553,7 +2553,7 @@ const D = {
     {
      "g": "III",
      "how": "stated",
-     "ev": "Δebg ≡ Δeaf — MACHINE-CHECKED: Bolyai/Absolute.lean proves §13 (bolyai_13) and §14 (bolyai_14) in the plane; Δebg ≡ Δeaf is strip_reflect, the copying of mfrs ≡ pcdq is par_cong — A1–A9, A11 and AngleCont"
+     "ev": "Δebg ≡ Δeaf — MACHINE-CHECKED: Bolyai/Absolute.lean proves §13 (bolyai_13) and §14 (bolyai_14) in the plane; Δebg ≡ Δeaf is strip_reflect, the copying of mfrs ≡ pcdq is par_cong — A1–A9, A11 and AngleCont; in space, for pairs in any planes (bolyai_13_space, bolyai_14_space: the pair is copied into the other plane by par_copy3, par_cong3) — A1–A8, A11, Upper3, Normal3 and AngleCont"
     },
     {
      "g": "V.1",
@@ -2583,7 +2583,7 @@ const D = {
     {
      "g": "¬IV",
      "how": "stated",
-     "ev": "In S vero nulla 3 puncta … in recta sunt — MACHINE-CHECKED for L in the plane (bolyai_16_S, via §14 and §7); for F, and for three points none of them a, it would need §13 across planes and §12"
+     "ev": "In S vero nulla 3 puncta … in recta sunt — MACHINE-CHECKED for L in the plane (bolyai_16_S, via §14 and §7); for F in space too (bolyai_16_S3, via §13–§14 in space)"
     },
     {
      "g": "II",
@@ -2595,19 +2595,19 @@ const D = {
     {
      "g": "I.s",
      "how": "stated",
-     "ev": "quodvis planum ad axem am … secat ipsum F in peripheria circuli"
+     "ev": "quodvis planum ad axem am … secat ipsum F in peripheria circuli — MACHINE-CHECKED in S: Bolyai/Absolute.lean proves bolyai_17 (points of F with one foot o on am are equally far from o), with foot_unique3 (one perpendicular ray holds at most one point of F, by §16-S in space)"
     },
     {
      "g": "MOT",
      "how": "stated",
-     "ev": "Revolvatur F circa bn … ita sibi congruere poterit, ut a in b cadat"
+     "ev": "Revolvatur F circa bn … ita sibi congruere poterit, ut a in b cadat — the turning about the axis is MACHINE-CHECKED without motion as a congruent copy (corr_copy3: y ≏ a turned onto another perpendicular ray stays in F); 'F uniformis' as a self-motion of space is not formalized (§12 gives what is used)"
     }
    ],
    "18": [
     {
      "g": "¬IV",
      "how": "stated",
-     "ev": "sectio cum F in S peripheria circuli est (relies on §16, S part)"
+     "ev": "sectio cum F in S peripheria circuli est (relies on §16, S part) — MACHINE-CHECKED: Bolyai/Absolute.lean proves bolyai_18 (every point of F in the plane is equally far from h, the foot of a on the common axis fs of the bisecting planes); that the whole circle lies in F is not yet formalized"
     },
     {
      "g": "I.s",
@@ -2617,7 +2617,7 @@ const D = {
     {
      "g": "MOT",
      "how": "stated",
-     "ev": "revolvatur fah circa fs"
+     "ev": "revolvatur fah circa fs — replaced by §17 about the axis fs (§12)"
     }
    ],
    "19": [
@@ -2629,14 +2629,14 @@ const D = {
     {
      "g": "II",
      "how": "stated",
-     "ev": "L in bt praeter b nullo puncto gaudet"
+     "ev": "L in bt praeter b nullo puncto gaudet — MACHINE-CHECKED in S: Bolyai/Absolute.lean proves bolyai_19, bolyai_19_F (via §14 in space and per_not_lta3); that every other ray bq inside tbn meets L (Bolyai via §18) needs continuity and is not yet formalized"
     }
    ],
    "20": [
     {
      "g": "I.s",
      "how": "stated",
-     "ev": "Per quaevis 2 puncta in F linea L determinatur"
+     "ev": "Per quaevis 2 puncta in F linea L determinatur — MACHINE-CHECKED: Bolyai/Absolute.lean proves bolyai_20 (the plane through am and b holds bn, and every plane through a, m, b has the same points); the equality of L-angles and dihedral angles is not yet formalized"
     }
    ],
    "21": [
@@ -6354,7 +6354,7 @@ function findings(){
   <p><b>Unstated Σ cases.</b> ${mismatch.size} sections stated absolutely rest on an S-only step: ${[...mismatch].map(link).join(' ')}. All trace back to ${link(25)}, which uses ${link(18)} (an S result). In Σ, F is a plane and the step is the ordinary sine law, so this is a trivial case left unsaid, not a logical gap; the 1977 commentary flags no hidden assumption. ${link(20)} cites both cases (${link(16)} for Σ, ${link(19)} for S).</p>
   <p><b>The model step.</b> ${link(21)} proves Axiom XI on F and takes the remaining Euclidean axioms on F for granted — the commentary confirms it does not check them in detail. That unchecked verification is the biggest implicit step in the Appendix.</p>
   <p><b>The closing sentence, machine-checked.</b> At the end of ${link(43)} Bolyai leaves "for a more suitable occasion" the proof that it cannot be decided whether Σ or some S holds. <code>Absolute.lean</code> proves it: ℝ² and the hyperboloid both satisfy every absolute axiom (Tarski's A1–A9 and continuity A11), Axiom XI holds in the first and fails in the second, so it is independent of the absolute axioms. Σ and S are defined in ${link(15)}.</p>
-  <p><b>§1–§16, machine-checked</b> (§7, §9–§12 also in space). <code>Absolute.lean</code> re-derives plane absolute geometry from Tarski's axioms (Schwabhäuser–Szmielew–Tarski, chapters 2–11) and states ${link(1)}'s parallel in Bolyai's own terms: bn does not meet am, but every ray turning into the angle abn does (<code>BolyaiPar</code>). It proves that such a ray makes a proper angle with ba and runs on am's side (<code>bolyai_par_os</code>) from A1–A8 alone. Its uniqueness (A1–A9) and existence follow; the existence is Bolyai's continuity step, proved from Tarski's Dedekind axiom A11 as the cut between the rays from b that meet am and those that do not. ${link(2)} (both cases — the second through Bolyai's own parallel bq ∥ cd) and ${link(3)} are checked too. ${link(4)} is checked from one further, explicitly named principle: that the angle bxm passes through every value as x slides along am (Bolyai's "feratur … usquequo"). It is true in absolute geometry with continuity, but deriving it is the open step. ${link(5)} rests on the same principle: Bolyai's u grows and v shrinks along am, the Dedekind cut of ec gives f, and the sliding-angle continuity rules out a jump there, so bfm ≡ fbn. ${link(6)} — the figure mfbn is the same seen from f, so fm ∥ bn too — needs no continuity at all. Together §5 and §6 make parallelism symmetric, and with it ${link(7)} follows in the plane: two parallels to am are parallel to each other — including Bolyai's tacit "one of the three lies between the other two", which is proved. His case in space is proved too, in the space geometry below: instead of turning the plane of bn and c about bc, two facts of space do the work — two planes with a common point share a second one, and a plane has two sides. ${link(8)} — the perpendicular bisector between corresponding points is parallel too — again needs no continuity. For ${link(9)} the file adds space: two dimension-3 axioms replace the plane's upper-dimension axiom, every plane of space is shown to be an absolute plane (so everything above holds in each plane), and Bolyai's turning of a plane about a line is replaced by a congruent copy of a triangle. The two space axioms are checked in Euclidean space ℝ³, so they are consistent. ${link(10)} — points corresponding to the same point correspond to each other — follows Bolyai: the planes bisecting ab and ac each hold a parallel to am (by §8), the parallel from their common point lies in the plane bisecting bc, and the figure is the same seen from b and from c. The one step he only asserts, that the two bisecting planes meet (referred to §9 without its angle condition), is derived from §9, used twice; only the cases where a dihedral angle is exactly right — where §9's acute angle is missing — remain an explicitly named principle. ${link(11)} defines the surface F (the horosphere) and its section L; that every parallel to am carries exactly one point of F is checked. ${link(12)} — F is the same from any of its axes — follows from §10. ${link(13)} — one pair of parallels with angle sum 2R makes every pair so — is checked with Bolyai's construction; his repeated doubling of the strip ("ita porro, usquequo") is replaced by Dedekind continuity. ${link(14)} follows. ${link(16)}: in Σ the line L is straight and perpendicular to its axis; in S no three of its points lie on a line (both in the plane).</p>
+  <p><b>§1–§20, machine-checked</b> (§7, §9–§14, §16–§20 also in space; parts of §17, §19, §20 open). <code>Absolute.lean</code> re-derives plane absolute geometry from Tarski's axioms (Schwabhäuser–Szmielew–Tarski, chapters 2–11) and states ${link(1)}'s parallel in Bolyai's own terms: bn does not meet am, but every ray turning into the angle abn does (<code>BolyaiPar</code>). It proves that such a ray makes a proper angle with ba and runs on am's side (<code>bolyai_par_os</code>) from A1–A8 alone. Its uniqueness (A1–A9) and existence follow; the existence is Bolyai's continuity step, proved from Tarski's Dedekind axiom A11 as the cut between the rays from b that meet am and those that do not. ${link(2)} (both cases — the second through Bolyai's own parallel bq ∥ cd) and ${link(3)} are checked too. ${link(4)} is checked from one further, explicitly named principle: that the angle bxm passes through every value as x slides along am (Bolyai's "feratur … usquequo"). It is true in absolute geometry with continuity, but deriving it is the open step. ${link(5)} rests on the same principle: Bolyai's u grows and v shrinks along am, the Dedekind cut of ec gives f, and the sliding-angle continuity rules out a jump there, so bfm ≡ fbn. ${link(6)} — the figure mfbn is the same seen from f, so fm ∥ bn too — needs no continuity at all. Together §5 and §6 make parallelism symmetric, and with it ${link(7)} follows in the plane: two parallels to am are parallel to each other — including Bolyai's tacit "one of the three lies between the other two", which is proved. His case in space is proved too, in the space geometry below: instead of turning the plane of bn and c about bc, two facts of space do the work — two planes with a common point share a second one, and a plane has two sides. ${link(8)} — the perpendicular bisector between corresponding points is parallel too — again needs no continuity. For ${link(9)} the file adds space: two dimension-3 axioms replace the plane's upper-dimension axiom, every plane of space is shown to be an absolute plane (so everything above holds in each plane), and Bolyai's turning of a plane about a line is replaced by a congruent copy of a triangle. The two space axioms are checked in Euclidean space ℝ³, so they are consistent. ${link(10)} — points corresponding to the same point correspond to each other — follows Bolyai: the planes bisecting ab and ac each hold a parallel to am (by §8), the parallel from their common point lies in the plane bisecting bc, and the figure is the same seen from b and from c. The one step he only asserts, that the two bisecting planes meet (referred to §9 without its angle condition), is derived from §9, used twice; only the cases where a dihedral angle is exactly right — where §9's acute angle is missing — remain an explicitly named principle. ${link(11)} defines the surface F (the horosphere) and its section L; that every parallel to am carries exactly one point of F is checked. ${link(12)} — F is the same from any of its axes — follows from §10. ${link(13)} — one pair of parallels with angle sum 2R makes every pair so — is checked with Bolyai's construction; his repeated doubling of the strip ("ita porro, usquequo") is replaced by Dedekind continuity. ${link(14)} follows. Both also hold in space, for pairs of parallels in any two planes: the pair is copied into the other plane. ${link(16)}: in Σ the line L is straight and perpendicular to its axis; in S no three of its points lie on a line (in the plane, and for F in space). ${link(17)}: in S a plane perpendicular to the axis cuts F in a circle — Bolyai's turning of F about its axis is a congruent copy. ${link(18)}: in S an oblique plane through three points of F meets F only on a circle. ${link(19)}: in S the perpendicular to an axis meets F at no other point (that it touches L there, every other ray cutting L, is not yet checked). ${link(20)}: two points of F determine one L-line.</p>
   <p><b>The full text adds no hidden section links.</b> Every "per praec.", "pari ratione", "eodem modo" in the Latin points back inside the same section. The only reference outside the numbered sections is in ${link(39)}: "uti apud Euclidem" — Euclid's area theorems (Elements I.35–38), whose original proofs need the parallel postulate; Bolyai means the same method on his equidistant quadrilaterals.</p>
   <p><b>Continuity is everywhere.</b> ${link(1)} constructs the boundary parallel by a continuity argument ("donec … primo non secat"), and almost everything cites ${link(1)}. Only ${L2.findings.continuity_free.map(link).join(' ')} have chains free of continuity and analysis.</p>
   <p><b>Plane theorems, spatial proofs.</b> ${L2.findings.plane_via_space.length} sections state something about the plane but their proof chains pass through space (from ${link(7)} and ${link(9)} on): ${L2.findings.plane_via_space.map(link).join(' ')}. This is Bolyai's method — the detour through F.</p>

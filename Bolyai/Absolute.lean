@@ -7981,6 +7981,553 @@ theorem bolyai_16_S (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) 
   · exact lta_asym h1 h2 h3 h4 h5 h6 h7 h8 h9 (fun k => h.1.1 (swap23 k)) (fun k => h'.1.1 (swap23 k))
       (side h (bs hb) (Ne.symm hAC)) (side h' hb (Ne.symm hAB))
 
+/-! ### §13 and §14 in space -/
+
+/-- An angle equal to cba, with c' on c's side of ba, has the same arm (`conga_os_out`, carried
+into the plane of a, b, c).  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem conga_os_out3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {A B C C' : P}
+    (h : G.CongA A B C A B C') (os : G.OS B A C C') : G.Out B C C' := by
+  have nBAC : ¬ G.Col B A C := by obtain ⟨_, t, -⟩ := os; exact t.1
+  have hBA : B ≠ A := ne_of_not_col h3 h4 h6 h7 nBAC
+  obtain ⟨P1, Q1, hPQ1, hB1, hA1, hC1⟩ := plane_through h1 h2 h3 h4 h5 h6 hn B A C
+  have hC'1 : G.Cong C' P1 C' Q1 := os_in_plane h1 h2 h3 h4 h5 h6 h7 hBA hB1 hA1 hC1 (os_symm os)
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := plane_axioms h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hB1 hA1 hC1 nBAC
+  exact out_T.1 (conga_os_out a1 a2 a3 a4 a5 a6 a7 a8 a9 (A := ⟨A, hA1⟩) (B := ⟨B, hB1⟩)
+    (C := ⟨C, hC1⟩) (C' := ⟨C', hC'1⟩) ((conga_T h1 h2 h3 h4 h5 h6 h7).2 h)
+    (os_to_T h1 h2 h3 h4 h5 h6 h7 (u := ⟨B, hB1⟩) (v := ⟨A, hA1⟩) (x := ⟨C, hC1⟩) (y := ⟨C', hC'1⟩) hBA os))
+
+/-- **Congruent figures keep parallels, in space**: `par_cong` for two figures that may lie in
+different planes (the same proof; the one planar step is `conga_os_out3`).
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem par_cong3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {Pp U Q V Pp' U' Q' V' : P} (h : G.BolyaiPar Q V Pp U)
+    (e : G.Cong Pp Q Pp' Q') (cP : G.CongA Q Pp U Q' Pp' U')
+    (cQ : G.CongA Pp Q V Pp' Q' V') (os' : G.OS Pp' Q' U' V') : G.BolyaiPar Q' V' Pp' U' := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have swap23 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k =>
+    col_swap h3 h4 h6 h7 (col_rot (col_rot k))
+  obtain ⟨-, osVU⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 h
+  have nPUQ := h.1
+  have nP'Q'U' : ¬ G.Col Pp' Q' U' := by obtain ⟨_, t, -⟩ := os'; exact t.1
+  have nP'Q'V' : ¬ G.Col Pp' Q' V' := by obtain ⟨_, -, t⟩ := os'; exact t.1
+  have nQ'P'U' : ¬ G.Col Q' Pp' U' := fun k => nP'Q'U' (col_swap h3 h4 h6 h7 k)
+  have nQ'P'V' : ¬ G.Col Q' Pp' V' := fun k => nP'Q'V' (col_swap h3 h4 h6 h7 k)
+  have hQP : Q ≠ Pp := fun e => nPUQ (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 U Pp)))
+  have hUP : U ≠ Pp := cP.2.1
+  have hQ'P' : Q' ≠ Pp' := cP.2.2.1
+  have hU'P' : U' ≠ Pp' := cP.2.2.2.1
+  have hV'Q' : V' ≠ Q' := cQ.2.2.2.1
+  have hVQ : V ≠ Q := cQ.2.1
+  have notQ : ∀ {Y : P}, G.Out Pp Y U → Y ≠ Q := fun {Y} o e' => by
+    rw [e'] at o; exact nPUQ (swap23 (col_of_out h3 h4 h6 h7 o))
+  have notQ' : ∀ {Y' : P}, G.Out Pp' Y' U' → Y' ≠ Q' := fun {Y'} o e' => by
+    rw [e'] at o; exact nP'Q'U' (col_of_out h3 h4 h6 h7 o)
+  -- SAS along the rays pu and p'u'
+  have sas : ∀ {Y Y' : P}, G.Out Pp Y U → G.Out Pp' Y' U' → G.Cong Pp Y Pp' Y' →
+      G.CongA Pp Q Y Pp' Q' Y' := fun {Y Y'} oY oY' eY => by
+    have c := conga_out h1 h2 h3 h4 h5 h6 h7 h8 cP (out_refl h3 h4 hQP) oY (out_refl h3 h4 hQ'P') oY'
+    obtain ⟨-, -, -, -, k⟩ := c
+    have eQY : G.Cong Q Y Q' Y' := k Q Y Q' Y' (out_refl h3 h4 hQP) (out_refl h3 h4 oY.1)
+      (out_refl h3 h4 hQ'P') (out_refl h3 h4 oY'.1) e eY
+    exact l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 (Ne.symm hQP)) (out_refl h3 h4 (notQ oY))
+      (out_refl h3 h4 (Ne.symm hQ'P')) (out_refl h3 h4 (notQ' oY')) (cong_comm h1 h2 e) eQY eY
+  refine ⟨fun k => nP'Q'U' (swap23 k), hV'Q', ?_, ?_⟩
+  · rintro ⟨Y', rQ', rP'⟩
+    have hY'Q' : Y' ≠ Q' := by
+      intro e'; rw [e'] at rP'
+      rcases rP' with e'' | o
+      · exact hQ'P' e''
+      · exact nP'Q'U' (col_of_out h3 h4 h6 h7 o)
+    have hY'P' : Y' ≠ Pp' := by
+      intro e'; rw [e'] at rQ'
+      rcases rQ' with e'' | o
+      · exact hQ'P' e''.symm
+      · exact nQ'P'V' (col_of_out h3 h4 h6 h7 o)
+    have oQ' : G.Out Q' Y' V' := by
+      rcases rQ' with e' | o
+      · exact (hY'Q' e').elim
+      · exact o
+    have oP' : G.Out Pp' Y' U' := by
+      rcases rP' with e' | o
+      · exact (hY'P' e').elim
+      · exact o
+    obtain ⟨Y, oY, eY⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hUP (Ne.symm hY'P')
+    have cY : G.CongA Pp Q Y Pp Q V := conga_trans h1 h2 h3 h4 h5 h6 h7 h8 (sas oY oP' eY)
+      (conga_trans h1 h2 h3 h4 h5 h6 h7 h8 (conga_out h1 h2 h3 h4 h5 h6 h7 h8 (conga_refl h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hQ'P') hV'Q')
+        (out_refl h3 h4 (Ne.symm hQ'P')) oQ' (out_refl h3 h4 (Ne.symm hQ'P'))
+        (out_refl h3 h4 hV'Q')) (conga_symm h1 h2 cQ))
+    have osYV : G.OS Q Pp Y V := os_swap h3 h4 h6 h7 (os_symm (os_out h1 h2 h3 h4 h5 h6 h7 h8 osVU
+      (Or.inr (Or.inl (bet_trivial h3 h4 Q Pp))) (out_symm oY)))
+    exact h.2.2.1 ⟨Y, Or.inr (conga_os_out3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn cY osYV), Or.inr oY⟩
+  · intro X' hin hno
+    by_cases oG : G.Out Q' Pp' X'
+    · exact ⟨Pp', Or.inr oG, Or.inl rfl⟩
+    have osX' : G.OS Q' Pp' V' X' := by
+      obtain ⟨-, -, -, X0, hPX0V, hX0⟩ := hin
+      rcases hX0 with e' | o
+      · rw [e'] at hPX0V; exact (nQ'P'V' (Or.inr (Or.inr (bs hPX0V)))).elim
+      have hX0P : X0 ≠ Pp' := by intro e'; rw [e'] at o; exact oG o
+      exact os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nQ'P'V') (Or.inl (bet_trivial h3 h4 Q' Pp'))
+        ⟨fun e'' => nP'Q'V' (by rw [e'']; exact Or.inr (Or.inl (bet_trivial h3 h4 Q' Pp'))),
+          hX0P, Or.inr hPX0V⟩) (Or.inr (Or.inl (bet_trivial h3 h4 Pp' Q'))) o
+    obtain ⟨X, inX, noX, cX⟩ := lta_conga_right h1 h2 h3 h4 h5 h6 h7 h8 nQ'P'V' (lta_of_inangle h1 h2 h3 h4 h5 h6 h7 h8 hin hno)
+      (conga_symm h1 h2 cQ)
+    obtain ⟨Y, rQ, rP⟩ := h.2.2.2 X inX noX
+    by_cases hYP : Y = Pp
+    · rw [hYP] at rQ
+      rcases rQ with e' | o
+      · exact (hQP e'.symm).elim
+      · exact (oG (conga_out_zero h1 h2 h3 h4 h5 h6 h7 h8 cX o)).elim
+    have oY : G.Out Pp Y U := by
+      rcases rP with e' | o
+      · exact (hYP e').elim
+      · exact o
+    have oQY : G.Out Q Y X := by
+      rcases rQ with e' | o
+      · exact ((notQ oY) e').elim
+      · exact o
+    obtain ⟨Y', oY', eY'⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hU'P' (Ne.symm hYP)
+    have cY' : G.CongA Pp' Q' Y' Pp' Q' X' := conga_trans h1 h2 h3 h4 h5 h6 h7 h8
+      (conga_symm h1 h2 (sas oY oY' (cong_symm h1 h2 eY')))
+      (conga_trans h1 h2 h3 h4 h5 h6 h7 h8 (conga_out h1 h2 h3 h4 h5 h6 h7 h8 (conga_refl h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hQP) inX.2.2.1)
+        (out_refl h3 h4 (Ne.symm hQP)) oQY (out_refl h3 h4 (Ne.symm hQP))
+        (out_refl h3 h4 inX.2.2.1)) (conga_symm h1 h2 cX))
+    have osY'X' : G.OS Q' Pp' Y' X' :=
+      os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_symm (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_refl h1 h2 h3 h4 h5 h6 h7 h8 nQ'P'U')
+        (Or.inl (bet_trivial h3 h4 Q' Pp')) (out_symm oY'))) (os_swap h3 h4 h6 h7 os'))
+        osX'
+    exact ⟨Y', Or.inr (conga_os_out3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn cY' osY'X'), Or.inr oY'⟩
+
+
+/-- **A pair of parallels copied into another plane**: given bn ∥ am and three non-collinear
+points d, q, c of a plane, there are c', v' in that plane with c'v' ∥ dq, the figure d, q, c', v'
+congruent to a, m, b, n (dc' ≡ ab, mab ≡ c'dq, abn ≡ dc'v'), and x' with c'dx' a line.
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem par_copy3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {P2 Q2 A B M N C D Q : P}
+    (hD2 : G.Cong D P2 D Q2) (hQ2 : G.Cong Q P2 Q Q2) (hC2 : G.Cong C P2 C Q2)
+    (h : G.BolyaiPar B N A M) (nDQC : ¬ G.Col D Q C) :
+    ∃ C' V' X', G.Cong C' P2 C' Q2 ∧ G.Cong V' P2 V' Q2 ∧ G.Cong X' P2 X' Q2 ∧
+      G.BolyaiPar C' V' D Q ∧ G.Bet C' D X' ∧ X' ≠ D ∧ G.CongA B A M C' D Q ∧
+      G.CongA A B N D C' V' := by
+  have swap23 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k =>
+    col_swap h3 h4 h6 h7 (col_rot (col_rot k))
+  have nAMB := h.1
+  have nABM : ¬ G.Col A B M := fun k => nAMB (swap23 k)
+  have hBA : B ≠ A := Ne.symm (ne_of_not_col h3 h4 h6 h7 nABM)
+  have hMA : M ≠ A := Ne.symm (ne_of_not_col h3 h4 h6 h7 nAMB)
+  have hDQ : D ≠ Q := ne_of_not_col h3 h4 h6 h7 nDQC
+  obtain ⟨nABN, -⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 h
+  have nBAN : ¬ G.Col B A N := fun k => nABN (col_swap h3 h4 h6 h7 k)
+  -- c' on the copy of the angle bam at d, with dc' ≡ ab
+  obtain ⟨F0, cF0, osF0⟩ := l11_15 h1 h2 h3 h4 h5 h6 h7 h8 (A := B) (B := A) (C := M) (D := Q) (E := D) (Pp := C)
+    nABM (Ne.symm hDQ) nDQC
+  have hF0D : F0 ≠ D := cF0.2.2.2.1
+  obtain ⟨C', oC', eC'⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hF0D (Ne.symm hBA)
+  have hC'D : C' ≠ D := oC'.1
+  have cP0 : G.CongA B A M Q D C' := conga_out h1 h2 h3 h4 h5 h6 h7 h8 cF0 (out_refl h3 h4 hBA) (out_refl h3 h4 hMA)
+    (out_refl h3 h4 (Ne.symm hDQ)) oC'
+  have cP : G.CongA B A M C' D Q :=
+    conga_trans h1 h2 h3 h4 h5 h6 h7 h8 cP0 (conga_pseudo_refl h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hDQ) hC'D)
+  have nF0 : ¬ G.Col D Q F0 := by obtain ⟨_, t, -⟩ := osF0; exact t.1
+  have cDC'F0 : G.Col D C' F0 := col_of_out h3 h4 h6 h7 oC'
+  have nC'DQ : ¬ G.Col C' D Q := fun k =>
+    nF0 (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hC'D) (Or.inr (Or.inl (bet_trivial h3 h4 C' D)))
+      (col_swap h3 h4 h6 h7 k) cDC'F0)
+  -- v' on the copy of the angle abn at c'
+  obtain ⟨V', cQ, osV'⟩ := l11_15 h1 h2 h3 h4 h5 h6 h7 h8 (A := A) (B := B) (C := N) (D := D) (E := C') (Pp := Q)
+    nBAN (Ne.symm hC'D) nC'DQ
+  have os' : G.OS D C' Q V' := os_swap h3 h4 h6 h7 (os_symm osV')
+  have par : G.BolyaiPar C' V' D Q :=
+    par_cong3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn h (cong_symm h1 h2 eC') cP cQ os'
+  obtain ⟨X', mX'⟩ := reflect_exists h1 h2 h4 D C'
+  have hX'D : X' ≠ D := by intro e; rw [e] at mX'; exact hC'D (h3 C' D D mX'.2)
+  -- all in the plane
+  have hDQ' : D ≠ Q := hDQ
+  have hF02 : G.Cong F0 P2 F0 Q2 := os_in_plane h1 h2 h3 h4 h5 h6 h7 hDQ' hD2 hQ2 hC2 osF0
+  have hC'2 : G.Cong C' P2 C' Q2 := plane_col h1 h2 h3 h4 h5 h6 h7 (swap23 cDC'F0) (Ne.symm hF0D) hD2 hF02
+  have hV'2 : G.Cong V' P2 V' Q2 := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hD2 hQ2 hC'2 par
+  have hX'2 : G.Cong X' P2 X' Q2 := plane_col h1 h2 h3 h4 h5 h6 h7 (Or.inl mX'.1) hC'D hC'2 hD2
+  exact ⟨C', V', X', hC'2, hV'2, hX'2, par, mX'.1, hX'D, cP, cQ⟩
+
+/-- **Bolyai §13 in space**: one pair of parallels with bam + abn = 2R makes every pair of
+parallels of space so, in whatever plane it lies.  The pair is copied into the plane of the
+other (`par_copy3`) and planar §13 is applied there.
+Footprint: A1–A8, A11, `Upper3`, `Normal3` and `AngleCont`. -/
+theorem bolyai_13_space (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3)
+    (hc : G.AngleCont) {A B M N C D Pp Q : P} (h : G.BolyaiPar B N A M)
+    (hsum : G.Sum2R B A M A B N) (h' : G.BolyaiPar C Pp D Q) : G.Sum2R D C Pp C D Q := by
+  have nDQC := h'.1
+  obtain ⟨P2, Q2, hPQ2, hD2, hQ2, hC2⟩ := plane_through h1 h2 h3 h4 h5 h6 hn D Q C
+  have hPp2 := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hD2 hQ2 hC2 h'
+  obtain ⟨C', V', X', hC'2, hV'2, hX'2, par, bX', hX'D, cP, cQ⟩ :=
+    par_copy3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn hD2 hQ2 hC2 h nDQC
+  obtain ⟨X, bX, hXA, cX⟩ := hsum
+  have sup : G.CongA X A M X' D Q := conga_supp h1 h2 h3 h4 h5 h6 h7 h8 cP bX hXA bX' hX'D
+  have sT : (G.planeG P2 Q2).Sum2R ⟨C', hC'2⟩ ⟨D, hD2⟩ ⟨Q, hQ2⟩ ⟨D, hD2⟩ ⟨C', hC'2⟩ ⟨V', hV'2⟩ :=
+    ⟨⟨X', hX'2⟩, bX', fun e => hX'D (congrArg Subtype.val e), (conga_T h1 h2 h3 h4 h5 h6 h7).2
+      (conga_trans h1 h2 h3 h4 h5 h6 h7 h8 (conga_symm h1 h2 sup) (conga_trans h1 h2 h3 h4 h5 h6 h7 h8 cX cQ))⟩
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a11⟩ :=
+    plane_absolute h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hPQ2 hD2 hQ2 hC2 nDQC
+  obtain ⟨Y, bY, hYC, cY⟩ := bolyai_13 a1 a2 a3 a4 a5 a6 a7 a8 a9 a11 (anglecont_T h1 h2 h3 h4 h5 h6 h7 hc)
+    (A := ⟨D, hD2⟩) (B := ⟨C', hC'2⟩) (M := ⟨Q, hQ2⟩) (N := ⟨V', hV'2⟩) (C := ⟨C, hC2⟩)
+    (D := ⟨D, hD2⟩) (Pp := ⟨Pp, hPp2⟩) (Q := ⟨Q, hQ2⟩)
+    (par_to_T h1 h2 h3 h4 h5 h6 h7 (b := ⟨C', hC'2⟩) (n := ⟨V', hV'2⟩) (a := ⟨D, hD2⟩) (m := ⟨Q, hQ2⟩) par) sT
+    (par_to_T h1 h2 h3 h4 h5 h6 h7 (b := ⟨C, hC2⟩) (n := ⟨Pp, hPp2⟩) (a := ⟨D, hD2⟩) (m := ⟨Q, hQ2⟩) h')
+  exact ⟨Y.1, bY, fun e => hYC (Subtype.ext e), (conga_T h1 h2 h3 h4 h5 h6 h7).1 cY⟩
+
+/-- **Bolyai §14 in space**: one pair of parallels with bam + abn < 2R makes every pair of
+parallels of space so — copied as for §13, then planar §14.
+Footprint: A1–A8, A11, `Upper3`, `Normal3` and `AngleCont`. -/
+theorem bolyai_14_space (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3)
+    (hc : G.AngleCont) {A B M N C D Pp Q : P} (h : G.BolyaiPar B N A M)
+    (hlt : G.SumLt2R B A M A B N) (h' : G.BolyaiPar C Pp D Q) : G.SumLt2R D C Pp C D Q := by
+  have nDQC := h'.1
+  obtain ⟨P2, Q2, hPQ2, hD2, hQ2, hC2⟩ := plane_through h1 h2 h3 h4 h5 h6 hn D Q C
+  have hPp2 := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hD2 hQ2 hC2 h'
+  obtain ⟨C', V', X', hC'2, hV'2, hX'2, par, bX', hX'D, cP, cQ⟩ :=
+    par_copy3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn hD2 hQ2 hC2 h nDQC
+  obtain ⟨X0, bX0, hX0A, lt0⟩ := hlt
+  have sup : G.CongA X0 A M X' D Q := conga_supp h1 h2 h3 h4 h5 h6 h7 h8 cP bX0 hX0A bX' hX'D
+  have nAX0M : ¬ G.Col A X0 M := fun k =>
+    h.1 (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hX0A) (Or.inr (Or.inl (bet_trivial h3 h4 X0 A))) k
+      (Or.inr (Or.inr bX0)))
+  have lt' : G.LtA D C' V' X' D Q :=
+    lta_conga_right h1 h2 h3 h4 h5 h6 h7 h8 nAX0M (lta_conga_left h1 h2 h3 h4 h5 h6 h7 h8 (conga_symm h1 h2 cQ) lt0) sup
+  have nDX'Q : ¬ G.Col D X' Q := fun k =>
+    par.1 (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hX'D) (Or.inr (Or.inl (bet_trivial h3 h4 X' D))) k
+      (Or.inr (Or.inr bX')))
+  have lT : (G.planeG P2 Q2).SumLt2R ⟨C', hC'2⟩ ⟨D, hD2⟩ ⟨Q, hQ2⟩ ⟨D, hD2⟩ ⟨C', hC'2⟩
+      ⟨V', hV'2⟩ :=
+    ⟨⟨X', hX'2⟩, bX', fun e => hX'D (congrArg Subtype.val e),
+      lta_to_T h1 h2 h3 h4 h5 h6 h7 (a := ⟨D, hD2⟩) (b := ⟨C', hC'2⟩) (c := ⟨V', hV'2⟩) (d := ⟨X', hX'2⟩)
+        (e := ⟨D, hD2⟩) (f := ⟨Q, hQ2⟩) nDX'Q lt'⟩
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a11⟩ :=
+    plane_absolute h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hPQ2 hD2 hQ2 hC2 nDQC
+  obtain ⟨Y, bY, hYC, lY⟩ := bolyai_14 a1 a2 a3 a4 a5 a6 a7 a8 a9 a11 (anglecont_T h1 h2 h3 h4 h5 h6 h7 hc)
+    (A := ⟨D, hD2⟩) (B := ⟨C', hC'2⟩) (M := ⟨Q, hQ2⟩) (N := ⟨V', hV'2⟩) (C := ⟨C, hC2⟩)
+    (D := ⟨D, hD2⟩) (Pp := ⟨Pp, hPp2⟩) (Q := ⟨Q, hQ2⟩)
+    (par_to_T h1 h2 h3 h4 h5 h6 h7 (b := ⟨C', hC'2⟩) (n := ⟨V', hV'2⟩) (a := ⟨D, hD2⟩) (m := ⟨Q, hQ2⟩) par) lT
+    (par_to_T h1 h2 h3 h4 h5 h6 h7 (b := ⟨C, hC2⟩) (n := ⟨Pp, hPp2⟩) (a := ⟨D, hD2⟩) (m := ⟨Q, hQ2⟩) h')
+  exact ⟨Y.1, bY, fun e => hYC (Subtype.ext e), lta_of_T h1 h2 h3 h4 h5 h6 h7 lY⟩
+
+/-! ### Bolyai §17–§20 -/
+
+/-- A right angle is not smaller than a right angle, wherever the two lie in space.
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem per_not_lta3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {A B C D E F : P}
+    (p : G.Per A B C) (p' : G.Per D E F) (hAB : A ≠ B) (hCB : C ≠ B) (hDE : D ≠ E)
+    (hFE : F ≠ E) : ¬ G.LtA A B C D E F := by
+  intro l
+  have nDEF : ¬ G.Col D E F := fun k => by
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 p' k with e | e
+    · exact hDE e
+    · exact hFE e
+  have nEDF : ¬ G.Col E D F := fun k => nDEF (col_swap h3 h4 h6 h7 k)
+  have l' : G.LtA D E F D E F := lta_conga_left h1 h2 h3 h4 h5 h6 h7 h8 (l11_16 h1 h2 h3 h4 h5 h6 h7 h8 hDE hFE hAB hCB p' p) l
+  obtain ⟨P1, Q1, hPQ1, hD1, hE1, hF1⟩ := plane_through h1 h2 h3 h4 h5 h6 hn D E F
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := plane_axioms h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hD1 hE1 hF1 nDEF
+  exact lta_irrefl a1 a2 a3 a4 a5 a6 a7 a8 a9 (A := ⟨D, hD1⟩) (B := ⟨E, hE1⟩) (C := ⟨F, hF1⟩) nEDF
+    (lta_to_T h1 h2 h3 h4 h5 h6 h7 (a := ⟨D, hD1⟩) (b := ⟨E, hE1⟩) (c := ⟨F, hF1⟩) (d := ⟨D, hD1⟩)
+      (e := ⟨E, hE1⟩) (f := ⟨F, hF1⟩) nEDF l')
+
+/-- **Turning F about its axis** (Bolyai's "revolvatur F circa am", §17): if y ≏ a has its foot
+o on am, and oz ⊥ am, the point y' of the ray oz with oy' ≡ oy is in F too (y' ≏ a).  The
+triangles aoy and aoy' are congruent (right angles at o), so ya m ≡ y'am, and the figure a, m,
+y, n is copied at y' (`par_cong3`).  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem corr_copy3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {A M Y N O Z : P}
+    (h : G.Corr Y N A M) (cO : G.Col A M O) (fY : ∀ U, G.Col A M U → G.Per U O Y)
+    (fZ : ∀ U, G.Col A M U → G.Per U O Z) (hZO : Z ≠ O) :
+    ∃ Y' N', G.Out O Y' Z ∧ G.Cong O Y' O Y ∧ G.Corr Y' N' A M := by
+  have swap23 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k =>
+    col_swap h3 h4 h6 h7 (col_rot (col_rot k))
+  have nAMY := h.1.1
+  have hAM : A ≠ M := ne_of_not_col h3 h4 h6 h7 nAMY
+  have hYO : Y ≠ O := fun e => nAMY (by rw [e]; exact cO)
+  have hYA : Y ≠ A := fun e => nAMY (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M A)))
+  have hMA : M ≠ A := Ne.symm hAM
+  have cA : G.Col A M A := Or.inr (Or.inl (bet_trivial h3 h4 M A))
+  have cM : G.Col A M M := Or.inl (bet_trivial h3 h4 A M)
+  obtain ⟨Y', oY', eY'⟩ := out_construct h1 h2 h3 h4 h5 h6 h7 h8 hZO (Ne.symm hYO)
+  have hY'O : Y' ≠ O := oY'.1
+  have fY' : ∀ U, G.Col A M U → G.Per U O Y' := fun U k =>
+    per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (fZ U k)) hZO (swap23 (col_of_out h3 h4 h6 h7 oY')))
+  have nAMY' : ¬ G.Col A M Y' := fun k => by
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 (fY' Y' k) (Or.inr (Or.inl (bet_trivial h3 h4 O Y'))) with e | e
+    · exact hY'O e
+    · exact hY'O e
+  have hY'A : Y' ≠ A := fun e => nAMY' (by rw [e]; exact cA)
+  have eAY : G.Cong A Y A Y' :=
+    l10_12 h1 h2 h3 h4 h5 h6 h7 h8 (fY A cA) (fY' A cA) (cong_refl h1 h2 A O) (cong_symm h1 h2 eY')
+  -- the angles yam and y'am
+  have cYAM : G.CongA Y A M Y' A M := by
+    by_cases hOA : O = A
+    · rw [hOA] at fY fY'
+      exact l11_16 h1 h2 h3 h4 h5 h6 h7 h8 hYA hMA hY'A hMA (per_symm h1 h2 h3 h4 h5 h6 h7 (fY M cM)) (per_symm h1 h2 h3 h4 h5 h6 h7 (fY' M cM))
+    have c0 : G.CongA Y A O Y' A O :=
+      l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 hYA) (out_refl h3 h4 hOA) (out_refl h3 h4 hY'A)
+        (out_refl h3 h4 hOA) eAY (cong_refl h1 h2 A O) (cong_comm h1 h2 (cong_symm h1 h2 eY'))
+    rcases bet_or_out h3 h4 h6 h7 hOA hMA (col_rot (col_rot cO)) with b | o
+    · exact conga_comm h1 h2 (conga_supp h1 h2 h3 h4 h5 h6 h7 h8 (conga_comm h1 h2 c0) b hMA b hMA)
+    · exact conga_out h1 h2 h3 h4 h5 h6 h7 h8 c0 (out_refl h3 h4 hYA) (out_symm o) (out_refl h3 h4 hY'A) (out_symm o)
+  -- the parallel at y'
+  obtain ⟨nAYN, -⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 h.1
+  obtain ⟨N', cQ, osN'⟩ := l11_15 h1 h2 h3 h4 h5 h6 h7 h8 (A := A) (B := Y) (C := N) (D := A) (E := Y') (Pp := M)
+    (fun k => nAYN (col_swap h3 h4 h6 h7 k)) (Ne.symm hY'A) (fun k => nAMY' (col_rot k))
+  have par : G.BolyaiPar Y' N' A M :=
+    par_cong3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn h.1 eAY cYAM cQ (os_symm (os_swap h3 h4 h6 h7 osN'))
+  exact ⟨Y', N', oY', eY', par, conga_trans h1 h2 h3 h4 h5 h6 h7 h8 (conga_symm h1 h2 cQ)
+    (conga_trans h1 h2 h3 h4 h5 h6 h7 h8 h.2 cYAM)⟩
+
+/-- **Bolyai, Appendix §19** ("⊥ris bt ad axem bn ipsius L … est in S tangens ipsius L. Nam L in
+bt~ praeter b nullo puncto gaudet (§14.)"), first part: in S, the perpendicular bt to the axis bn
+meets no point c ≠ b corresponding to b.  For c ≏ b the angle bcq would equal cbn = R, and the
+pair bn ∥ cq would have angle sum 2R, against §14 (in space: `bolyai_14_space`).
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and S. -/
+theorem bolyai_19 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3) (hc : G.AngleCont)
+    (hS : G.SPar) {B N T C Q : P} (pT : G.Per T B N) (hTB : T ≠ B) (cC : G.Col B T C)
+    (hCB : C ≠ B) (h : G.Corr C Q B N) : False := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have pCBN : G.Per C B N := per_col h1 h2 h3 h4 h5 h6 h7 pT hTB cC
+  have pBCQ : G.Per B C Q := per_of_conga h1 h2 h3 h4 h5 h6 h7 h8 (conga_symm h1 h2 h.2) pCBN
+  obtain ⟨A0, B0, M0, N0, p0, l0⟩ := hS
+  obtain ⟨X0, bX0, hX0C, lt0⟩ := bolyai_14_space h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc p0 l0 h.1
+  have pX0 : G.Per X0 C Q := per_col h1 h2 h3 h4 h5 h6 h7 pBCQ (Ne.symm hCB) (Or.inr (Or.inr (bs bX0)))
+  have hNB : N ≠ B := Ne.symm (ne_of_not_col h3 h4 h6 h7 h.1.1)
+  exact per_not_lta3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn pCBN pX0 hCB hNB hX0C h.1.2.1 lt0
+
+/-- §19 for F: in S, the only point of F (of the axis bn) on the perpendicular bt is b.
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and S. -/
+theorem bolyai_19_F (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3) (hc : G.AngleCont)
+    (hS : G.SPar) {B N T : P} (pT : G.Per T B N) (hTB : T ≠ B) :
+    ∀ X, G.Col B T X → G.FSurf B N X → X = B := by
+  rintro X cX (e | ⟨Q, hX⟩)
+  · exact e
+  · by_contra hXB
+    exact bolyai_19 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hS pT hTB cX hXB hX
+
+/-- **§16, S, in space**: in S no three points a, b, c of F (b ≏ a, c ≏ a, b ≠ c) are on one
+line — the planar theorem in the plane of am and b, which then holds c and its axis.
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and S. -/
+theorem bolyai_16_S3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3) (hc : G.AngleCont)
+    (hS : G.SPar) {A M B N C Q : P} (h : G.Corr B N A M) (h' : G.Corr C Q A M) (hBC : B ≠ C) :
+    ¬ G.Col A B C := by
+  intro k
+  have nAMB := h.1.1
+  have hAB : A ≠ B := fun e => nAMB (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M B)))
+  obtain ⟨P0, Q0, hPQ, hA, hM, hB⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M B
+  have hC : G.Cong C P0 C Q0 := plane_col h1 h2 h3 h4 h5 h6 h7 k hAB hA hB
+  have hN := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA hM hB h.1
+  have hQ := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA hM hC h'.1
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a11⟩ :=
+    plane_absolute h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hPQ hA hM hB nAMB
+  have sA : G.BolyaiPar A M B N := par_symm3 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ hA hM hB h.1
+  obtain ⟨A0, B0, M0, N0, p0, l0⟩ := hS
+  obtain ⟨X, bX, hXA, lX⟩ := bolyai_14_space h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc p0 l0 sA
+  have hX : G.Cong X P0 X Q0 := plane_col h1 h2 h3 h4 h5 h6 h7 (Or.inl bX) (Ne.symm hAB) hB hA
+  have nAXM : ¬ G.Col A X M := fun k' =>
+    nAMB (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hXA) (Or.inr (Or.inl (bet_trivial h3 h4 X A))) k' (Or.inr (Or.inr bX)))
+  have hST : (G.planeG P0 Q0).SPar :=
+    ⟨⟨A, hA⟩, ⟨B, hB⟩, ⟨M, hM⟩, ⟨N, hN⟩,
+      par_to_T h1 h2 h3 h4 h5 h6 h7 (b := ⟨B, hB⟩) (n := ⟨N, hN⟩) (a := ⟨A, hA⟩) (m := ⟨M, hM⟩) h.1,
+      ⟨⟨X, hX⟩, bX, fun e => hXA (congrArg Subtype.val e),
+        lta_to_T h1 h2 h3 h4 h5 h6 h7 (a := ⟨A, hA⟩) (b := ⟨B, hB⟩) (c := ⟨N, hN⟩) (d := ⟨X, hX⟩) (e := ⟨A, hA⟩)
+          (f := ⟨M, hM⟩) nAXM lX⟩⟩
+  have cB : (G.planeG P0 Q0).Corr ⟨B, hB⟩ ⟨N, hN⟩ ⟨A, hA⟩ ⟨M, hM⟩ :=
+    ⟨par_to_T h1 h2 h3 h4 h5 h6 h7 (b := ⟨B, hB⟩) (n := ⟨N, hN⟩) (a := ⟨A, hA⟩) (m := ⟨M, hM⟩) h.1,
+      (conga_T h1 h2 h3 h4 h5 h6 h7).2 h.2⟩
+  have cC : (G.planeG P0 Q0).Corr ⟨C, hC⟩ ⟨Q, hQ⟩ ⟨A, hA⟩ ⟨M, hM⟩ :=
+    ⟨par_to_T h1 h2 h3 h4 h5 h6 h7 (b := ⟨C, hC⟩) (n := ⟨Q, hQ⟩) (a := ⟨A, hA⟩) (m := ⟨M, hM⟩) h'.1,
+      (conga_T h1 h2 h3 h4 h5 h6 h7).2 h'.2⟩
+  exact bolyai_16_S a1 a2 a3 a4 a5 a6 a7 a8 a9 a11 (anglecont_T h1 h2 h3 h4 h5 h6 h7 hc) hST cB cC
+    (fun e => hBC (congrArg Subtype.val e)) k
+
+/-- In S, one ray from a point o of am, perpendicular to am, holds at most one point of F.
+Otherwise turn one of them, z, onto the opposite ray (`corr_copy3`): w, y, z would be three points
+of F on one line (§12 makes w a base point, `bolyai_16_S3`).
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont`, `BisectMeetRight` and S. -/
+theorem foot_unique3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3) (hc : G.AngleCont)
+    (hbm : G.BisectMeetRight) (hS : G.SPar) {A M O Y N Z Q : P} (hY : G.Corr Y N A M)
+    (hZ : G.Corr Z Q A M) (cO : G.Col A M O) (fZ : ∀ U, G.Col A M U → G.Per U O Z)
+    (o : G.Out O Y Z) : Y = Z := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have swap23 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k =>
+    col_swap h3 h4 h6 h7 (col_rot (col_rot k))
+  by_contra hne
+  have hZO : Z ≠ O := o.2.1
+  obtain ⟨Zr, mZ⟩ := reflect_exists h1 h2 h4 O Z
+  have hZrO : Zr ≠ O := by intro e; rw [e] at mZ; exact hZO (h3 Z O O mZ.2)
+  have fZr : ∀ U, G.Col A M U → G.Per U O Zr := fun U k =>
+    per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (fZ U k)) hZO (Or.inr (Or.inr (bs mZ.1))))
+  obtain ⟨W, NW, oW, -, hW⟩ := corr_copy3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn hZ cO fZ fZr hZrO
+  have bW : G.Bet W O Z := bet_of_out_bet h1 h2 h3 h4 h5 h6 h7 (out_symm oW) (bs mZ.1)
+  have hWO : W ≠ O := oW.1
+  have hZW : Z ≠ W := by intro e; rw [e] at bW; exact hWO (h6 W O bW)
+  have hYW : Y ≠ W := by
+    intro e; rw [← e] at bW; exact hZO (h6 Z O (bet_of_out_bet h1 h2 h3 h4 h5 h6 h7 o bW))
+  have e12 := bolyai_12 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hbm hW
+  obtain ⟨NY, cY⟩ : ∃ NY, G.Corr Y NY W NW := by
+    rcases (e12 Y).1 (Or.inr ⟨N, hY⟩) with e | r
+    · exact (hYW e).elim
+    · exact r
+  obtain ⟨NZ, cZ⟩ : ∃ NZ, G.Corr Z NZ W NW := by
+    rcases (e12 Z).1 (Or.inr ⟨Q, hZ⟩) with e | r
+    · exact (hZW e).elim
+    · exact r
+  have cWYZ : G.Col W Y Z := col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hZO) (Or.inr (Or.inr bW))
+    (swap23 (col_of_out h3 h4 h6 h7 o)) (Or.inl (bet_trivial h3 h4 O Z))
+  exact bolyai_16_S3 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hS cY cZ hne cWYZ
+
+/-- **Bolyai, Appendix §17** ("L est etiam in S linea, et F superficies. Nam quodvis planum ad
+axem am … ⊥re, secat ipsum F in peripheria circuli"): in S, the points of F whose foot on am is
+one point o are all equally far from o — the plane through o perpendicular to am cuts F in a
+circle about o.  Turn y about am onto the ray oz (`corr_copy3`); by `foot_unique3` it lands on z.
+(If o = a, only a itself is in F there: §19.)
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont`, `BisectMeetRight` and S. -/
+theorem bolyai_17 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3) (hc : G.AngleCont)
+    (hbm : G.BisectMeetRight) (hS : G.SPar) {A M O Y Z : P} (cO : G.Col A M O)
+    (fY : ∀ U, G.Col A M U → G.Per U O Y) (fZ : ∀ U, G.Col A M U → G.Per U O Z)
+    (hY : G.FSurf A M Y) (hZ : G.FSurf A M Z) : G.Cong O Y O Z := by
+  have swap23 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k =>
+    col_swap h3 h4 h6 h7 (col_rot (col_rot k))
+  have cA : G.Col A M A := Or.inr (Or.inl (bet_trivial h3 h4 M A))
+  have cM : G.Col A M M := Or.inl (bet_trivial h3 h4 A M)
+  -- a point of F with foot at a is a itself (§19)
+  have atA : ∀ {X Q : P}, G.Corr X Q A M → (∀ U, G.Col A M U → G.Per U O X) → O = A → False :=
+    fun {X Q} cX fX hOA => by
+      have hXA : X ≠ A := fun e => cX.1.1 (by rw [e]; exact cA)
+      have p := fX M cM
+      rw [hOA] at p
+      exact bolyai_19 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hS (per_symm h1 h2 h3 h4 h5 h6 h7 p) hXA (Or.inl (bet_trivial h3 h4 A X))
+        hXA cX
+  have footA : ∀ {X : P}, X = A → (∀ U, G.Col A M U → G.Per U O X) → O = A := fun {X} eX fX => by
+    rw [eX] at fX
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 (fX A cA) (Or.inr (Or.inl (bet_trivial h3 h4 O A))) with e | e
+    · exact e.symm
+    · exact e.symm
+  rcases hY with eY | ⟨N, cYc⟩
+  · rcases hZ with eZ | ⟨Q, cZc⟩
+    · rw [eY, eZ]; exact cong_refl h1 h2 O A
+    · exact (atA cZc fZ (footA eY fY)).elim
+  · rcases hZ with eZ | ⟨Q, cZc⟩
+    · exact (atA cYc fY (footA eZ fZ)).elim
+    · have hZO : Z ≠ O := fun e => cZc.1.1 (by rw [e]; exact cO)
+      obtain ⟨Y', N', oY', eY', cY'⟩ := corr_copy3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn cYc cO fY fZ hZO
+      have e := foot_unique3 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hbm hS cY' cZc cO fZ oY'
+      rw [e] at eY'
+      exact cong_symm h1 h2 eY'
+
+/-- **Bolyai, Appendix §18** ("Cujusvis plani, per punctum a ipsius F ad axem am oblique positi,
+sectio cum F in S peripheria circuli est"): in S, let a plane hold a, b, c of F (b ≏ a, c ≏ a,
+b ≠ c) but not m.  Then some point h of the plane is equally far from every point of F in the
+plane: the section is a circle.  Bolyai's proof: the planes bisecting ab and ac meet (§10) in an
+axis fs of F, with fb = fa = fc; h is the foot of a on fs.  Every point of fs is equally far from
+a, b and c, so ahf, bhf, chf are right angles and the plane is perpendicular to fs at h; by §17
+(about the axis fs, §12) F meets it in the circle about h through a.
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont`, `BisectMeetRight` and S. -/
+theorem bolyai_18 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3) (hc : G.AngleCont)
+    (hbm : G.BisectMeetRight) (hS : G.SPar) {A M B N C Q P0 Q0 : P} (hPQ : P0 ≠ Q0)
+    (hA : G.Cong A P0 A Q0) (hB : G.Cong B P0 B Q0) (hC : G.Cong C P0 C Q0)
+    (nM : ¬ G.Cong M P0 M Q0) (h : G.Corr B N A M) (h' : G.Corr C Q A M) (hBC : B ≠ C) :
+    ∃ H, G.Cong H P0 H Q0 ∧ ∀ X, G.Cong X P0 X Q0 → G.FSurf A M X → G.Cong H X H A := by
+  have hAM : A ≠ M := ne_of_not_col h3 h4 h6 h7 h.1.1
+  have hAB : A ≠ B := fun e => h.1.1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M B)))
+  have hAC : A ≠ C := fun e => h'.1.1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M C)))
+  have nABC : ¬ G.Col A B C := bolyai_16_S3 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hS h h' hBC
+  -- f, the common point of the bisecting planes, and its axis fs₁ in both
+  obtain ⟨P1, Q1, hPQ1, hA1, hM1, hB1⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M B
+  have nC1 : ¬ G.Cong C P1 C Q1 := fun hC1 =>
+    nABC (plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA hB hC hA1 hB1 hC1 hM1 nM)
+  obtain ⟨F, eFB, eFC⟩ := bisectMeet_of_right h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hbm A M B N C Q P1 Q1 hPQ1 hA1
+    hM1 hB1 nC1 h h'
+  obtain ⟨P2, Q2, hPQ2, hA2, hM2, hC2⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M C
+  obtain ⟨D, X, hD0, hX0, hDab, hXab, pDX, -⟩ := corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ1 hA1 hM1 hB1 h
+  obtain ⟨E, Y, -, -, hEac, hYac, pEY, -⟩ := corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ2 hA2 hM2 hC2 h'
+  have nAAB : ¬ G.Cong A A A B := fun e => hAB (h3 A B A (cong_symm h1 h2 e))
+  have nAAC : ¬ G.Cong A A A C := fun e => hAC (h3 A C A (cong_symm h1 h2 e))
+  have nF : ¬ G.Col A M F := fun k =>
+    par_line3 h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA1 hM1 hD0 pDX
+      (plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hDab hXab eFB hD0 hX0 (plane_col h1 h2 h3 h4 h5 h6 h7 k hAM hA1 hM1) hA1 nAAB) k
+  obtain ⟨S1, hS1ab, p1⟩ := omega_in_plane h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hAB hDab hXab eFB pDX nF
+  obtain ⟨S2, hS2ac, p2⟩ := omega_in_plane h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hAC hEac hYac eFC pEY nF
+  have hS1ac : G.Cong S1 A S1 C :=
+    in_of_out h1 h2 h3 h4 h5 h6 h7 (omega_unique h1 h2 h3 h4 h5 h6 h7 h8 hup hn p1 p2) eFC hS2ac
+  have hFS : F ≠ S1 := Ne.symm p1.2.1
+  -- h, the foot of a on fs₁, and a point u ≠ h of that line
+  have nFSA : ¬ G.Col F S1 A := fun k => nAAB (plane_col h1 h2 h3 h4 h5 h6 h7 k hFS eFB hS1ab)
+  obtain ⟨H, cH, fH⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 nFSA
+  have hHab : G.Cong H A H B := plane_col h1 h2 h3 h4 h5 h6 h7 cH hFS eFB hS1ab
+  have hHac : G.Cong H A H C := plane_col h1 h2 h3 h4 h5 h6 h7 cH hFS eFC hS1ac
+  obtain ⟨U, cU, hUH, eUab, eUac⟩ :
+      ∃ U, G.Col F S1 U ∧ U ≠ H ∧ G.Cong U A U B ∧ G.Cong U A U C := by
+    by_cases e : F = H
+    · exact ⟨S1, Or.inl (bet_trivial h3 h4 F S1), by rw [← e]; exact Ne.symm hFS, hS1ab, hS1ac⟩
+    · exact ⟨F, Or.inr (Or.inl (bet_trivial h3 h4 S1 F)), e, eFB, eFC⟩
+  have hAH : A ≠ H := fun e => nFSA (by rw [e]; exact cH)
+  have hBH : B ≠ H := fun e => by rw [← e] at hHab; exact hAB (h3 B A B hHab).symm
+  have hCH : C ≠ H := fun e => by rw [← e] at hHac; exact hAC (h3 C A C hHac).symm
+  -- ahu, bhu, chu are right angles
+  have pA : G.Per A H U := per_symm h1 h2 h3 h4 h5 h6 h7 (fH U cU)
+  have pB : G.Per B H U := per_of_conga h1 h2 h3 h4 h5 h6 h7 h8
+    (l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 hAH) (out_refl h3 h4 hUH) (out_refl h3 h4 hBH)
+      (out_refl h3 h4 hUH) hHab (cong_refl h1 h2 H U) (cong_comm h1 h2 eUab)) pA
+  have pC : G.Per C H U := per_of_conga h1 h2 h3 h4 h5 h6 h7 h8
+    (l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 hAH) (out_refl h3 h4 hUH) (out_refl h3 h4 hCH)
+      (out_refl h3 h4 hUH) hHac (cong_refl h1 h2 H U) (cong_comm h1 h2 eUac)) pA
+  -- so the plane is the plane perpendicular to hu at h
+  obtain ⟨U', mU⟩ := reflect_exists h1 h2 h4 H U
+  have toU : ∀ {Z : P}, G.Per Z H U → G.Cong Z U Z U' := fun {Z} pZ => by
+    obtain ⟨U'', m'', e''⟩ := pZ
+    rw [reflect_unique h1 h2 h3 h5 m'' mU] at e''; exact e''
+  have hUU' : U ≠ U' := by intro e; rw [← e] at mU; exact hUH (h6 U H mU.1)
+  have perX : ∀ {Z : P}, G.Cong Z P0 Z Q0 → G.Per Z H U := fun {Z} hZ =>
+    ⟨U', mU, plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ hA hB hC (toU pA) (toU pB) (toU pC) nABC hZ⟩
+  have hHp : G.Cong H P0 H Q0 :=
+    plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hUU' (toU pA) (toU pB) (toU pC) hA hB hC nABC (cong_left_comm h1 h2 mU.2)
+  -- the point g of F on fs₁, whose axis runs along fs₁ (§11, §12)
+  obtain ⟨⟨G0, cG0, fG0⟩, -⟩ := bolyai_11 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc p1
+  obtain ⟨NG, cG⟩ : ∃ NG, G.Corr G0 NG A M := by
+    rcases fG0 with e | r
+    · exact (nFSA (by rw [← e]; exact cG0)).elim
+    · exact r
+  have cNG : G.Col F S1 NG := omega_on_line h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn p1 cG0 cG.1
+  have hGN : G0 ≠ NG := Ne.symm cG.1.2.1
+  have cGF : G.Col G0 NG F := col3 h1 h2 h3 h4 h5 h6 h7 h8 hFS cG0 cNG (Or.inr (Or.inl (bet_trivial h3 h4 S1 F)))
+  have cGS : G.Col G0 NG S1 := col3 h1 h2 h3 h4 h5 h6 h7 h8 hFS cG0 cNG (Or.inl (bet_trivial h3 h4 F S1))
+  have onL : ∀ {V : P}, G.Col G0 NG V → G.Col F S1 V := fun {V} k => col3 h1 h2 h3 h4 h5 h6 h7 h8 hGN cGF cGS k
+  have cO : G.Col G0 NG H := col3 h1 h2 h3 h4 h5 h6 h7 h8 hFS cG0 cNG cH
+  have fP : ∀ {Z : P}, G.Cong Z P0 Z Q0 → ∀ V, G.Col G0 NG V → G.Per V H Z := fun {Z} hZ V k =>
+    per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (perX hZ)) hUH (col3 h1 h2 h3 h4 h5 h6 h7 h8 hFS cH cU (onL k))
+  have e12 := bolyai_12 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hbm cG
+  exact ⟨H, hHp, fun Z hZ hZF => bolyai_17 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hbm hS cO (fP hZ) (fP hA)
+    ((e12 Z).1 hZF) ((e12 A).1 (Or.inl rfl))⟩
+
+/-- **Bolyai, Appendix §20** ("Per quaevis 2 puncta in F linea L determinatur"): for b ≏ a there
+is a plane through am and b — it holds the axis bn too, so its L-line passes through a and b with
+both axes in its plane — and every plane through a, m and b has the same points.  So two points of
+F determine one L-line.  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem bolyai_20 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {A M B N : P} (h : G.Corr B N A M) :
+    ∃ P0 Q0, P0 ≠ Q0 ∧ G.LCurve A M P0 Q0 A ∧ G.LCurve A M P0 Q0 B ∧ G.Cong M P0 M Q0 ∧
+      G.Cong N P0 N Q0 ∧ ∀ P1 Q1, P1 ≠ Q1 → G.Cong A P1 A Q1 → G.Cong M P1 M Q1 →
+        G.Cong B P1 B Q1 → ∀ X, (G.Cong X P0 X Q0 ↔ G.Cong X P1 X Q1) := by
+  obtain ⟨P0, Q0, hPQ, hA, hM, hB⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M B
+  refine ⟨P0, Q0, hPQ, ⟨Or.inl rfl, hA⟩, ⟨Or.inr ⟨N, h⟩, hB⟩, hM,
+    par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA hM hB h.1, fun P1 Q1 hPQ1 hA1 hM1 hB1 X => ⟨fun hX => ?_, fun hX => ?_⟩⟩
+  · exact plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ hA hM hB hA1 hM1 hB1 h.1.1 hX
+  · exact plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA1 hM1 hB1 hA hM hB h.1.1 hX
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
