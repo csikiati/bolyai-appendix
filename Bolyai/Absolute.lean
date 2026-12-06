@@ -43,7 +43,7 @@ Proved: every absolute axiom (A1–A9, A11) in BOTH plane models; A10 in `euclid
 `axiomXI_not_provable` / `axiomXI_not_refutable`: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-06) — all theorems proved, no sorry.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-07) — all theorems proved, no sorry.
 -/
 
 namespace Bolyai.Absolute
@@ -7238,7 +7238,10 @@ abbrev PlanePerp (G : Tarski P) (P0 Q0 P1 Q1 : P) : Prop :=
 from §9 below does not cover.  With α the plane of a, m, b and β a plane of a, m, c: if α holds
 a perpendicular to β (the dihedral angle of α and β at am is right — on F, a right angle at a),
 then the planes bisecting ab and ac meet.  (The other case in which §9 fails, β perpendicular to
-the plane bisecting ab, cannot occur: `no_perp_bisect`.) -/
+the plane bisecting ab, cannot occur: `no_perp_bisect`.)  On F this is Euclid's axiom: the plane
+bisecting ab is F-parallel to β, the plane bisecting ac F-perpendicular to β.  It cannot be taken
+from §21, where Bolyai proves Euclid's axiom on F: §21 speaks of L-lines through any point of F
+and of their angles, so it rests on §12 and §20 — hence on §10 itself. -/
 def BisectMeetRight (G : Tarski P) : Prop :=
   ∀ A M B N C Q P0 Q0 P1 Q1 : P, P0 ≠ Q0 → P1 ≠ Q1 → G.Cong A P0 A Q0 → G.Cong M P0 M Q0 →
     G.Cong B P0 B Q0 → ¬ G.Cong C P0 C Q0 → G.Cong A P1 A Q1 → G.Cong M P1 M Q1 →
@@ -10562,6 +10565,412 @@ theorem bolyai_18 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
   obtain ⟨QZ, cZ⟩ := bolyai_17_conv h1 h2 h3 h4 h5 h6 h7 h8 hup hn cA cO (fP hA) (fP hZ) hZH eZ
   exact (e12 Z).2 (Or.inr ⟨QZ, cZ⟩)
 
+/-! ### §19, second half: the limiting perpendicular -/
+
+/-- **Feet move out along a ray**: for x₁ before x₂ on the ray bn (b, q, n not collinear) with
+feet k₁, k₂ on the ray bq, k₁ is strictly before k₂.  Otherwise the perpendiculars at k₁ and k₂
+would cross (inner Pasch in the triangle b k₁ x₂) — two perpendiculars to one line.
+Footprint: A1–A9. -/
+theorem feet_mono (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) {B Q N X1 X2 K1 K2 : P} (nN : ¬ G.Col B Q N)
+    (o1 : G.Out B X1 N) (b12 : G.Bet B X1 X2) (h12 : X1 ≠ X2)
+    (oK1 : G.Out B K1 Q) (pK1 : ∀ U, G.Col B Q U → G.Per U K1 X1)
+    (oK2 : G.Out B K2 Q) (pK2 : ∀ U, G.Col B Q U → G.Per U K2 X2) :
+    G.Bet B K1 K2 ∧ K1 ≠ K2 := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have swap23 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k =>
+    col_swap h3 h4 h6 h7 (col_rot (col_rot k))
+  have cK1 : G.Col B Q K1 := swap23 (col_of_out h3 h4 h6 h7 oK1)
+  have cK2 : G.Col B Q K2 := swap23 (col_of_out h3 h4 h6 h7 oK2)
+  have cB : G.Col B Q B := Or.inr (Or.inl (bet_trivial h3 h4 Q B))
+  have hX1B : X1 ≠ B := o1.1
+  have hX2B : X2 ≠ B := by intro e; rw [e] at b12; exact hX1B (h6 B X1 b12).symm
+  have nX1 : ¬ G.Col B Q X1 := fun k =>
+    nN (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hX1B) (Or.inr (Or.inl (bet_trivial h3 h4 X1 B)))
+      (swap23 k) (col_of_out h3 h4 h6 h7 o1))
+  have nX2 : ¬ G.Col B Q X2 := fun k =>
+    nX1 (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm hX2B) (Or.inr (Or.inl (bet_trivial h3 h4 X2 B)))
+      (swap23 k) (swap23 (Or.inl b12)))
+  have hX1K1 : X1 ≠ K1 := by intro e; rw [e] at nX1; exact nX1 cK1
+  have hX2K2 : X2 ≠ K2 := by intro e; rw [e] at nX2; exact nX2 cK2
+  have hK1K2 : K1 ≠ K2 := by
+    intro e; rw [← e] at pK2
+    have k : G.Col X1 X2 K1 :=
+      per_per_col h1 h2 h3 h5 h6 h9 (per_symm h1 h2 h3 h4 h5 h6 h7 (pK1 B cB))
+        (per_symm h1 h2 h3 h4 h5 h6 h7 (pK2 B cB)) oK1.1
+    have cBX1K1 : G.Col B X1 K1 :=
+      col3 h1 h2 h3 h4 h5 h6 h7 h8 h12 (Or.inr (Or.inr b12))
+        (Or.inr (Or.inl (bet_trivial h3 h4 X2 X1))) k
+    exact nX1 (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm oK1.1) (Or.inr (Or.inl (bet_trivial h3 h4 K1 B)))
+      (col_of_out h3 h4 h6 h7 oK1) (swap23 cBX1K1))
+  refine ⟨?_, hK1K2⟩
+  rcases (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oK1 (out_symm oK2)).2.2 with b | b
+  · exact b
+  · exfalso
+    obtain ⟨Z, z1, z2⟩ := h7 K1 X2 B K2 X1 (bs b) (bs b12)
+    have pa : G.Per Z K1 K2 :=
+      per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (pK1 K2 cK2)) hX1K1 (Or.inr (Or.inl z2))
+    have pb : G.Per Z K2 K1 :=
+      per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (pK2 K1 cK1)) hX2K2 (Or.inr (Or.inl (bs z1)))
+    exact hK1K2 (per_per_eq h1 h2 h3 h4 h5 h6 h7 pa pb)
+
+/-- **The limiting perpendicular** (Dedekind): if bnq is acute and the perpendicular to bq at
+some point y of the ray bq misses the ray bn, there is a point k of the ray bq whose
+perpendicular kp (on n's side) is parallel to bn.  The feet on bq of the points of bn move out
+with them (`feet_mono`) and stay before y; Dedekind's axiom cuts the ray bq at k after all of
+them.  The perpendicular at k misses bn (a point of it would have its foot at k, and points
+beyond it feet beyond k); and a ray from k turning towards b crosses the perpendicular at a foot
+k' just before k, then the ray bn (Pasch, on whichever side of the foot's point x' it crosses).
+Footprint: A1–A9 and A11. -/
+theorem limit_perp (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) (h11 : G.A11) {B Q N Y : P} (nN : ¬ G.Col B Q N)
+    (ac : G.Acute N B Q) (oY : G.Out B Y Q) (miss : ∀ X, G.Out B X N → ¬ G.Per B Y X) :
+    ∃ K Pp, G.Out B K Q ∧ G.Per B K Pp ∧ G.OS B Q Pp N ∧ G.BolyaiPar K Pp B N := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have swap23 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k =>
+    col_swap h3 h4 h6 h7 (col_rot (col_rot k))
+  have hBQ : B ≠ Q := ne_of_not_col h3 h4 h6 h7 nN
+  have cB : G.Col B Q B := Or.inr (Or.inl (bet_trivial h3 h4 Q B))
+  have cQ : G.Col B Q Q := Or.inl (bet_trivial h3 h4 B Q)
+  have onL : ∀ {P1 P2 Z : P}, P1 ≠ P2 → G.Col B Q P1 → G.Col B Q P2 → G.Col P1 P2 Z → G.Col B Q Z :=
+    fun {P1 P2 Z} h c1 c2 k => col3 h1 h2 h3 h4 h5 h6 h7 h8 h
+      (col3 h1 h2 h3 h4 h5 h6 h7 h8 hBQ c1 c2 cB) (col3 h1 h2 h3 h4 h5 h6 h7 h8 hBQ c1 c2 cQ) k
+  have colOut : ∀ {Z : P}, G.Out B Z Q → G.Col B Q Z := fun o => swap23 (col_of_out h3 h4 h6 h7 o)
+  have hNB : N ≠ B := by intro e; rw [e] at nN; exact nN cB
+  -- points of the ray bn are off bq
+  have offN : ∀ {X : P}, G.Out B X N → ¬ G.Col B Q X := fun {X} o k =>
+    nN (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm o.1) (Or.inr (Or.inl (bet_trivial h3 h4 X B)))
+      (swap23 k) (col_of_out h3 h4 h6 h7 o))
+  let IsFt : P → P → Prop := fun K X => G.Out B K Q ∧ ∀ U, G.Col B Q U → G.Per U K X
+  have footEx : ∀ X, G.Out B X N → ∃ K, IsFt K X := fun X o => by
+    obtain ⟨K, oK, -, pK, -⟩ := ray_foot h1 h2 h3 h4 h5 h6 h7 h8 h9 nN ac o
+    exact ⟨K, oK, pK⟩
+  -- the perpendicular at y meets bq only at y
+  have hYB : Y ≠ B := oY.1
+  have cY : G.Col B Q Y := colOut oY
+  obtain ⟨T, pT, osT⟩ := l10_15 h1 h2 h3 h4 h5 h6 h7 h8 (fun k : G.Col Y B N =>
+    nN (onL (Ne.symm hYB) cB cY (col_swap h3 h4 h6 h7 k)))
+  have hTY : T ≠ Y := by
+    intro e; rw [e] at osT; obtain ⟨_, -, t⟩ := osT
+    exact t.1 (Or.inr (Or.inl (bet_trivial h3 h4 B Y)))
+  have perpY : ∀ Z, G.Col Y T Z → G.Per B Y Z := fun Z k =>
+    per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 pT) hTY k)
+  have meetY : ∀ Z, G.Col Y T Z → G.Col B Q Z → Z = Y := fun Z k1 k2 => by
+    rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 (perpY Z k1)
+      (col3 h1 h2 h3 h4 h5 h6 h7 h8 hBQ cB cY k2) with e | e
+    · exact (hYB e.symm).elim
+    · exact e
+  -- every foot lies strictly before y
+  have feetBefore : ∀ X K, G.Out B X N → IsFt K X → G.Bet B K Y ∧ K ≠ Y := fun X K oX iK => by
+    have hKY : K ≠ Y := by
+      intro e; rw [e] at iK; exact miss X oX (iK.2 B cB)
+    refine ⟨?_, hKY⟩
+    rcases (out_trans h1 h2 h3 h4 h5 h6 h7 h8 iK.1 (out_symm oY)).2.2 with b | b
+    · exact b
+    · exfalso
+      have cK : G.Col B Q K := colOut iK.1
+      have nYTB : ¬ G.Col Y T B := fun k => hYB.symm (meetY B k cB)
+      have nYTK : ¬ G.Col Y T K := fun k => hKY (meetY K k cK)
+      have nYTX : ¬ G.Col Y T X := fun k => miss X oX (perpY X k)
+      have hXK : X ≠ K := by intro e; rw [e] at oX; exact offN oX cK
+      have osXK : G.OS Y T X K := by
+        rcases ts_or_os h1 h2 h3 h4 h5 h6 h7 h8 h9 nYTX nYTK with ⟨-, -, S, cS, bS⟩ | os
+        · exfalso
+          have pa : G.Per S Y K :=
+            per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (perpY S cS) (Ne.symm hYB)
+              (col3 h1 h2 h3 h4 h5 h6 h7 h8 hBQ cY cB cK))
+          have pb : G.Per S K Y :=
+            per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (iK.2 Y cY)) hXK
+              (Or.inr (Or.inl bS))
+          exact hKY (per_per_eq h1 h2 h3 h4 h5 h6 h7 pa pb).symm
+        · exact os
+      have ts : G.TS Y T K B := ⟨nYTK, nYTB, Y, Or.inr (Or.inl (bet_trivial h3 h4 T Y)), bs b⟩
+      obtain ⟨-, -, V, cV, bV⟩ := l9_8_2 h1 h2 h3 h4 h5 h6 h7 h8 ts (os_symm osXK)
+      have hVB : V ≠ B := by intro e; rw [e] at cV; exact nYTB cV
+      exact miss V (out_trans h1 h2 h3 h4 h5 h6 h7 h8 ⟨hVB, oX.1, Or.inl (bs bV)⟩ oX) (perpY V cV)
+  -- the Dedekind cut on the segment b y
+  let Before : P → Prop := fun K => ∃ X K1, G.Out B X N ∧ IsFt K1 X ∧ G.Bet B K K1
+  let Xs : Set P := {K | G.Bet B K Y ∧ Before K}
+  let Ys : Set P := {K | G.Bet B K Y ∧ ¬ Before K}
+  have order : ∀ x ∈ Xs, ∀ y ∈ Ys, G.Bet B x y := by
+    intro x hx y hy
+    rcases l5_3 h1 h2 h3 h4 h5 h6 h7 h8 hx.1 hy.1 with b | b
+    · exact b
+    · obtain ⟨X, K1, oX, iK, bK⟩ := hx.2
+      exact (hy.2 ⟨X, K1, oX, iK, bet_exch3 h1 h2 h3 h4 h5 h6 h7 b bK⟩).elim
+  obtain ⟨K0, hK0⟩ := h11 Xs Ys ⟨B, order⟩
+  obtain ⟨K1, iK1⟩ := footEx N (out_refl h3 h4 hNB)
+  have BX : B ∈ Xs := ⟨bet_trivial_left h3 h4 h6 h7 B Y, N, K1, out_refl h3 h4 hNB, iK1,
+    bet_trivial_left h3 h4 h6 h7 B K1⟩
+  have YY : Y ∈ Ys := ⟨bet_trivial h3 h4 B Y, fun ⟨X, Kx, oX, iX, b⟩ => by
+    obtain ⟨b', hne⟩ := feetBefore X Kx oX iX
+    exact hne (bet_antisymm h6 h7 (bs b) (bs b'))⟩
+  have bBK0Y : G.Bet B K0 Y := hK0 B BX Y YY
+  have feetLe : ∀ X Kx, G.Out B X N → IsFt Kx X → G.Bet B Kx K0 := fun X Kx oX iX => by
+    have b' := (feetBefore X Kx oX iX).1
+    exact bet_inner_trans h3 h4 h6 h7 b' (hK0 Kx ⟨b', X, Kx, oX, iX, bet_trivial h3 h4 B Kx⟩ Y YY)
+  have beforeIn : ∀ Pp, G.Bet B Pp K0 → Pp ≠ K0 → Before Pp := fun Pp b hne => by
+    by_contra hn
+    have hY' : Pp ∈ Ys := ⟨bet_exch3 h1 h2 h3 h4 h5 h6 h7 b bBK0Y, hn⟩
+    exact hne (bet_antisymm h6 h7 (bs (hK0 B BX Pp hY')) (bs b))
+  have notFoot : ∀ X, G.Out B X N → ¬ IsFt K0 X := fun X oX iX => by
+    obtain ⟨X2, b2, e2⟩ := h4 B X B X
+    have hX2X : X2 ≠ X := by
+      intro e; rw [e] at e2; exact oX.1 (eq_of_cong_null h1 h2 h3 e2).symm
+    have oX2 : G.Out B X2 N :=
+      out_trans h1 h2 h3 h4 h5 h6 h7 h8 ⟨fun e => by rw [e] at b2; exact oX.1 (h6 B X b2).symm,
+        oX.1, Or.inr b2⟩ oX
+    obtain ⟨K2, iK2⟩ := footEx X2 oX2
+    obtain ⟨b, hne⟩ := feet_mono h1 h2 h3 h4 h5 h6 h7 h8 h9 nN oX b2 (Ne.symm hX2X) iX.1 iX.2 iK2.1 iK2.2
+    exact hne (bet_antisymm h6 h7 (bs (feetLe X2 K2 oX2 iK2)) (bs b))
+  have hK0B : K0 ≠ B := by
+    intro e
+    have b := feetLe N K1 (out_refl h3 h4 hNB) iK1
+    rw [e] at b; exact iK1.1.1 (h6 B K1 b).symm
+  have oK0 : G.Out B K0 Q := out_trans h1 h2 h3 h4 h5 h6 h7 h8 ⟨hK0B, hYB, Or.inl bBK0Y⟩ oY
+  have cK0 : G.Col B Q K0 := colOut oK0
+  -- the perpendicular at k
+  obtain ⟨Pp, pP, osP⟩ := l10_15 h1 h2 h3 h4 h5 h6 h7 h8 (fun k : G.Col K0 B N =>
+    nN (onL hK0B cK0 cB k))
+  have nP : ¬ G.Col K0 B Pp := by obtain ⟨_, -, t⟩ := osP; exact t.1
+  have hPK : Pp ≠ K0 := by intro e; rw [e] at nP; exact nP (Or.inr (Or.inl (bet_trivial h3 h4 B K0)))
+  have osPN : G.OS B Q Pp N :=
+    os_symm (os_sub h1 h2 h3 h4 h5 h6 h7 h8 hBQ cK0 cB hK0B osP)
+  have perpK : ∀ Z, G.Col K0 Pp Z → ∀ U, G.Col B Q U → G.Per U K0 Z := fun Z k U hU =>
+    per_col h1 h2 h3 h4 h5 h6 h7
+      (per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 pP) hPK k))
+      (Ne.symm hK0B) (col3 h1 h2 h3 h4 h5 h6 h7 h8 hBQ cK0 cB hU)
+  have nBNK : ¬ G.Col B N K0 := fun k => nN (onL (Ne.symm hK0B) cB cK0 (swap23 k))
+  refine ⟨K0, Pp, oK0, pP, osPN, nBNK, hPK, ?_, ?_⟩
+  · -- the perpendicular at k misses bn
+    rintro ⟨V, rK, rB⟩
+    rcases rK with e | oV
+    · rcases rB with e' | o'
+      · exact hK0B (e.symm.trans e')
+      · rw [e] at o'; exact offN o' cK0
+    · have cV : G.Col K0 Pp V := swap23 (col_of_out h3 h4 h6 h7 oV)
+      rcases rB with e' | o'
+      · rw [e'] at cV
+        rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 pP (col_rot (col_rot cV)) with e | e
+        · exact hK0B e.symm
+        · exact hPK e
+      · exact notFoot V o' ⟨oK0, perpK V cV⟩
+  · -- every ray from k turning towards b meets bn
+    intro Z inZ noZ
+    obtain ⟨-, -, -, W, bW, hW⟩ := id inZ
+    rcases hW with e | oW
+    · rw [e] at bW; exact (nP (Or.inr (Or.inr (bs bW)))).elim
+    by_cases hWB : W = B
+    · rw [hWB] at oW; exact ⟨B, Or.inr oW, Or.inl rfl⟩
+    have hPB : Pp ≠ B := by intro e; rw [e] at nP; exact nP (Or.inl (bet_trivial h3 h4 K0 B))
+    have oBW : G.Out B W Pp := ⟨hWB, hPB, Or.inl bW⟩
+    have osW : G.OS B Q W N := os_symm (os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_symm osPN) cB (out_symm oBW))
+    have nW : ¬ G.Col B Q W := by obtain ⟨_, t, -⟩ := osW; exact t.1
+    have hWK : W ≠ K0 := by intro e; rw [e] at nW; exact nW cK0
+    -- the angle b k w is acute
+    have noW : ¬ G.Out K0 W Pp := fun o => noZ (out_trans h1 h2 h3 h4 h5 h6 h7 h8 (out_symm oW) o)
+    have ltW : G.LtA B K0 W B K0 Pp :=
+      lta_of_inangle h1 h2 h3 h4 h5 h6 h7 h8
+        ⟨Ne.symm hK0B, hPK, hWK, W, bW, Or.inr (out_refl h3 h4 hWK)⟩ noW
+    have acW : G.Acute W K0 B :=
+      ⟨B, K0, Pp, pP, Ne.symm hK0B, hPK, lta_conga_left h1 h2 h3 h4 h5 h6 h7 h8
+        (conga_pseudo_refl h1 h2 h3 h4 h5 h6 h7 h8 hWK (Ne.symm hK0B)) ltW⟩
+    have nKBW : ¬ G.Col K0 B W := fun k => nW (onL hK0B cK0 cB k)
+    obtain ⟨Kw, oKw, cKw, pKw, -⟩ :=
+      ray_foot h1 h2 h3 h4 h5 h6 h7 h8 h9 nKBW acW (out_refl h3 h4 hWK)
+    have cKwQ : G.Col B Q Kw := onL hK0B cK0 cB cKw
+    have hKwK : Kw ≠ K0 := oKw.1
+    have hWKw : W ≠ Kw := by intro e; rw [e] at nW; exact nW cKwQ
+    -- a foot k' strictly between kw and k
+    obtain ⟨m, mm⟩ := midpoint_exists h1 h2 h3 h4 h5 h6 h7 h8 Kw K0
+    have hmK : m ≠ K0 := by intro e; rw [e] at mm; exact hKwK (h3 Kw K0 K0 mm.2)
+    have oKm : G.Out K0 m B := out_trans h1 h2 h3 h4 h5 h6 h7 h8 ⟨hmK, hKwK, Or.inl (bs mm.1)⟩ oKw
+    obtain ⟨X', K', oX', iK', bK', hK'Kw, hK'K0⟩ : ∃ X' K', G.Out B X' N ∧ IsFt K' X' ∧
+        G.Bet Kw K' K0 ∧ K' ≠ Kw ∧ K' ≠ K0 := by
+      rcases oKm.2.2 with b | b
+      · obtain ⟨X', K', oX', iK', bmK'⟩ := beforeIn m (bs b) hmK
+        have bK'K0 := feetLe X' K' oX' iK'
+        have hK'K0 : K' ≠ K0 := fun e => notFoot X' oX' (by rw [← e]; exact iK')
+        have bmK'K0 : G.Bet m K' K0 := bs (bet_inner_trans h3 h4 h6 h7 (bs bK'K0) (bs bmK'))
+        refine ⟨X', K', oX', iK', bet_exch2 h1 h2 h3 h4 h5 h6 h7 mm.1 bmK'K0, fun e => ?_, hK'K0⟩
+        rw [e] at bmK'K0
+        have e2 : m = Kw := bet_antisymm h6 h7 bmK'K0 mm.1
+        rw [e2] at mm; exact hKwK (eq_of_cong_null h1 h2 h3 mm.2)
+      · have bK1K0 := feetLe N K1 (out_refl h3 h4 hNB) iK1
+        have hK1K0 : K1 ≠ K0 := fun e => notFoot N (out_refl h3 h4 hNB) (by rw [← e]; exact iK1)
+        have hK1B : K1 ≠ B := iK1.1.1
+        have bK0K1Kw : G.Bet K0 K1 Kw :=
+          bet_exch3 h1 h2 h3 h4 h5 h6 h7 (bet_exch3 h1 h2 h3 h4 h5 h6 h7 (bs bK1K0) b) (bs mm.1)
+        refine ⟨N, K1, out_refl h3 h4 hNB, iK1, bs bK0K1Kw, fun e => ?_, hK1K0⟩
+        have bK0BKw : G.Bet K0 B Kw := bet_exch3 h1 h2 h3 h4 h5 h6 h7 b (bs mm.1)
+        rw [e] at bK1K0
+        exact hK1B (e.trans (bet_antisymm h6 h7 bK1K0 (bs bK0BKw)).symm)
+    have cK' : G.Col B Q K' := colOut iK'.1
+    have bBK'K0 : G.Bet B K' K0 := feetLe X' K' oX' iK'
+    have hX'K' : X' ≠ K' := by intro e; rw [e] at oX'; exact offN oX' cK'
+    have nX' : ¬ G.Col B Q X' := offN oX'
+    -- the perpendicular k'x' meets bq only at k', and never the perpendicular kw w
+    have meetK' : ∀ Zz, G.Col K' X' Zz → G.Col B Q Zz → Zz = K' := fun Zz k1 k2 => by
+      rcases per_col_eq h1 h2 h3 h4 h5 h6 h7 (iK'.2 Zz k2) (col_rot (col_rot k1)) with e | e
+      · exact e
+      · exact (hX'K' e).elim
+    have noMeetW : ∀ Tt, G.Col K' X' Tt → G.Col Kw W Tt → False := fun Tt k1 k2 => by
+      have pa : G.Per Tt K' Kw :=
+        per_col h1 h2 h3 h4 h5 h6 h7 (per_symm h1 h2 h3 h4 h5 h6 h7 (iK'.2 Kw cKwQ)) hX'K' k1
+      have pb : G.Per Tt Kw K' :=
+        per_col h1 h2 h3 h4 h5 h6 h7
+          (per_symm h1 h2 h3 h4 h5 h6 h7 (pKw K' (col3 h1 h2 h3 h4 h5 h6 h7 h8 hBQ cK0 cB cK'))) hWKw k2
+      exact hK'Kw (per_per_eq h1 h2 h3 h4 h5 h6 h7 pa pb)
+    have nK0 : ¬ G.Col K' X' K0 := fun k => hK'K0 (meetK' K0 k cK0).symm
+    have nKw : ¬ G.Col K' X' Kw := fun k => hK'Kw (meetK' Kw k cKwQ).symm
+    have nWl : ¬ G.Col K' X' W := fun k => noMeetW W k (Or.inl (bet_trivial h3 h4 Kw W))
+    have tsK : G.TS K' X' Kw K0 := ⟨nKw, nK0, K', Or.inr (Or.inl (bet_trivial h3 h4 X' K')), bK'⟩
+    have osKwW : G.OS K' X' Kw W := by
+      rcases ts_or_os h1 h2 h3 h4 h5 h6 h7 h8 h9 nKw nWl with ⟨-, -, Tt, cT, bT⟩ | os
+      · exact (noMeetW Tt cT (Or.inr (Or.inl (bs bT)))).elim
+      · exact os
+    obtain ⟨-, -, W', cW', bW'⟩ := l9_8_2 h1 h2 h3 h4 h5 h6 h7 h8 tsK osKwW
+    have hW'K' : W' ≠ K' := by
+      intro e; rw [e] at bW'
+      exact nW (onL hK'K0 cK' cK0 (Or.inr (Or.inr bW')))
+    have hW'K0 : W' ≠ K0 := by intro e; rw [e] at cW'; exact nK0 cW'
+    have oW'W : G.Out K0 W' W := ⟨hW'K0, hWK, Or.inl (bs bW')⟩
+    have offW' : ¬ G.Col B Q W' := fun k => hW'K' (meetK' W' cW' k)
+    -- w' and x' lie on one ray from k'
+    have os1 : G.OS B Q N W := os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_symm osPN) cB (out_symm oBW)
+    have os2 : G.OS B Q W X' := os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_symm os1) cB (out_symm oX')
+    have os3 : G.OS B Q X' W' := os_out h1 h2 h3 h4 h5 h6 h7 h8 (os_symm os2) cK0 (out_symm oW'W)
+    have oKWX : G.Out K' W' X' := by
+      rcases bet_or_out h3 h4 h6 h7 hW'K' hX'K' (col_rot (col_rot cW')) with b | o
+      · exact (l9_9 h1 h2 h3 h4 h5 h6 h7 h8 ⟨offW', nX', K', cK', b⟩ (os_symm os3)).elim
+      · exact o
+    rcases oKWX.2.2 with b | b
+    · -- w' before x': the line k w' crosses bx'
+      have nBX'K' : ¬ G.Col B X' K' := fun k =>
+        nX' (onL (Ne.symm iK'.1.1) cB cK' (swap23 k))
+      obtain ⟨V, bV1, bV2⟩ := outer_pasch h1 h2 h3 h4 h5 h6 h7 h8 (A := B) (B := X') (C := K')
+        (Pp := K0) (Q := W') nBX'K' bBK'K0 (bs b)
+      have hVB : V ≠ B := by
+        intro e; rw [e] at bV2
+        exact offW' (onL hK0B cK0 cB (Or.inr (Or.inl (bs bV2))))
+      have hVK0 : V ≠ K0 := by
+        intro e; rw [e] at bV1
+        exact nX' (onL (Ne.symm hK0B) cB cK0 (Or.inl bV1))
+      have oV : G.Out B V N := out_trans h1 h2 h3 h4 h5 h6 h7 h8 ⟨hVB, oX'.1, Or.inl bV1⟩ oX'
+      have oVZ : G.Out K0 V Z :=
+        out_trans h1 h2 h3 h4 h5 h6 h7 h8
+          (out_trans h1 h2 h3 h4 h5 h6 h7 h8 (out_symm ⟨hW'K0, hVK0, Or.inl bV2⟩) oW'W) oW
+      exact ⟨V, Or.inr oVZ, Or.inr oV⟩
+    · -- x' before w': the ray bx' crosses k w'
+      have nK0W'K' : ¬ G.Col K0 W' K' := fun k =>
+        offW' (onL (Ne.symm hK'K0) cK0 cK' (swap23 k))
+      obtain ⟨V, bV1, bV2⟩ := outer_pasch h1 h2 h3 h4 h5 h6 h7 h8 (A := K0) (B := W') (C := K')
+        (Pp := B) (Q := X') nK0W'K' (bs bBK'K0) (bs b)
+      have hVB : V ≠ B := by
+        intro e; rw [e] at bV1
+        exact offW' (onL hK0B cK0 cB (Or.inl bV1))
+      have hVK0 : V ≠ K0 := by
+        intro e; rw [e] at bV2
+        exact nX' (onL (Ne.symm hK0B) cB cK0 (Or.inr (Or.inl (bs bV2))))
+      have oV : G.Out B V N :=
+        out_trans h1 h2 h3 h4 h5 h6 h7 h8 (out_symm ⟨oX'.1, hVB, Or.inl bV2⟩) oX'
+      have oVZ : G.Out K0 V Z :=
+        out_trans h1 h2 h3 h4 h5 h6 h7 h8
+          (out_trans h1 h2 h3 h4 h5 h6 h7 h8 ⟨hVK0, hW'K0, Or.inl bV1⟩ oW'W) oW
+      exact ⟨V, Or.inr oVZ, Or.inr oV⟩
+
+/-- A line reflection keeps parallelism: the mirror images of bn ∥ am are parallel.
+Footprint: A1–A8. -/
+theorem reflectL_bolyai_par (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {U V B N A M B' N' A' M' : P} (hUV : U ≠ V)
+    (rB : G.ReflectL U V B B') (rN : G.ReflectL U V N N') (rA : G.ReflectL U V A A')
+    (rM : G.ReflectL U V M M') (h : G.BolyaiPar B N A M) : G.BolyaiPar B' N' A' M' := by
+  have sy : ∀ {X X' : P}, G.ReflectL U V X X' → G.ReflectL U V X' X := fun r =>
+    reflectL_symm h1 h2 h3 h4 h6 h7 r
+  have ne : ∀ {X X' Y Y' : P}, G.ReflectL U V X X' → G.ReflectL U V Y Y' → X ≠ Y → X' ≠ Y' :=
+    fun {X X' Y Y'} rX rY hXY e => by
+      have c := l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV rX rY
+      rw [e] at c
+      exact hXY (h3 X Y Y' c)
+  have onray : ∀ {O O' R R' Z Z' : P}, G.ReflectL U V O O' → G.ReflectL U V R R' →
+      G.ReflectL U V Z Z' → G.OnRay O R Z → G.OnRay O' R' Z' :=
+    fun {O O' R R' Z Z'} rO rR rZ k => by
+      rcases k with e | o
+      · rw [e] at rZ; exact Or.inl (reflectL_unique h1 h2 h3 h4 h5 h6 h7 rZ rO)
+      · exact Or.inr (reflectL_out h1 h2 h3 h4 h5 h6 h7 h8 hUV rO rZ rR o)
+  have inang : ∀ {Pp Pp' A0 A0' O O' C0 C0' : P}, G.ReflectL U V Pp Pp' →
+      G.ReflectL U V A0 A0' → G.ReflectL U V O O' → G.ReflectL U V C0 C0' →
+      G.InAngle Pp A0 O C0 → G.InAngle Pp' A0' O' C0' :=
+    fun {Pp Pp' A0 A0' O O' C0 C0'} rP rA0 rO rC0 k => by
+      obtain ⟨hA0, hC0, hP, X, bX, hX⟩ := k
+      obtain ⟨X', rX⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 U V X
+      refine ⟨ne rA0 rO hA0, ne rC0 rO hC0, ne rP rO hP, X',
+        reflectL_bet h1 h2 h3 h4 h5 h6 h7 h8 hUV rA0 rX rC0 bX, ?_⟩
+      rcases hX with e | o
+      · rw [e] at rX; exact Or.inl (reflectL_unique h1 h2 h3 h4 h5 h6 h7 rX rO)
+      · exact Or.inr (reflectL_out h1 h2 h3 h4 h5 h6 h7 h8 hUV rO rX rP o)
+  obtain ⟨nB, hNB, nomeet, rays⟩ := h
+  refine ⟨fun k => nB (reflectL_col h1 h2 h3 h4 h5 h6 h7 h8 hUV (sy rA) (sy rM) (sy rB) k),
+    ne rN rB hNB, ?_, ?_⟩
+  · rintro ⟨X, x1, x2⟩
+    obtain ⟨Y, rX⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 U V X
+    exact nomeet ⟨Y, onray (sy rB) (sy rN) rX x1, onray (sy rA) (sy rM) rX x2⟩
+  · intro Pp hin hno
+    obtain ⟨Q, rP⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 U V Pp
+    obtain ⟨X, x1, x2⟩ := rays Q (inang rP (sy rA) (sy rB) (sy rN) hin)
+      (fun o => hno (reflectL_out h1 h2 h3 h4 h5 h6 h7 h8 hUV rB (sy rP) rN o))
+    obtain ⟨X', rX⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 U V X
+    exact ⟨X', onray rB (sy rP) rX x1, onray rA rM rX x2⟩
+
+/-- **Bolyai, Appendix §19, second half, planar step** (bq inside tbn meets L): if the angle
+nbq is acute and one perpendicular to bq misses the ray bn, then the ray bq carries a point
+c ≠ b corresponding to b.  The limiting perpendicular kp at k (`limit_perp`) is parallel to bn.
+The reflection in kp sends b to the point c of bq with k the midpoint of bc and bn to a ray cr;
+it carries kp ∥ bn to kp ∥ cr and the angle cbn to bcr; §7 (`bolyai_7`) then gives cr ∥ bn.
+In the plane of bn and bq, c is the point of L on bq.  No S needed here: S enters only to
+supply a perpendicular that misses (Hilbert's common parallel, not yet done).  Footprint: A1–A9 and A11. -/
+theorem perp_miss_corr (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) (h9 : G.A9) (h11 : G.A11) {B Q N Y : P} (nN : ¬ G.Col B Q N)
+    (ac : G.Acute N B Q) (oY : G.Out B Y Q) (miss : ∀ X, G.Out B X N → ¬ G.Per B Y X) :
+    ∃ C R, G.Out B C Q ∧ G.Corr C R B N := by
+  obtain ⟨K, Pp, oK, pK, -, par⟩ := limit_perp h1 h2 h3 h4 h5 h6 h7 h8 h9 h11 nN ac oY miss
+  have hKB : K ≠ B := oK.1
+  have hPK : Pp ≠ K := par.2.1
+  have hKP : K ≠ Pp := Ne.symm hPK
+  have hNB : N ≠ B := by
+    intro e; rw [e] at nN; exact nN (Or.inr (Or.inl (bet_trivial h3 h4 Q B)))
+  obtain ⟨C, mC⟩ := reflect_exists h1 h2 h4 K B
+  have bBKC : G.Bet B K C := mC.1
+  have hCB : C ≠ B := by
+    intro e; rw [e] at bBKC; exact hKB (h6 B K bBKC).symm
+  have pPKB : G.Per Pp K B := per_symm h1 h2 h3 h4 h5 h6 h7 pK
+  have rB : G.ReflectL K Pp B C :=
+    ⟨K, Or.inr (Or.inl (bet_trivial h3 h4 Pp K)), mC, fun W hW => by
+      obtain ⟨C', m', e'⟩ := per_col h1 h2 h3 h4 h5 h6 h7 pPKB hPK hW
+      rw [reflect_unique h1 h2 h3 h5 m' mC] at e'
+      exact e'⟩
+  have rC : G.ReflectL K Pp C B := reflectL_symm h1 h2 h3 h4 h6 h7 rB
+  have rK : G.ReflectL K Pp K K :=
+    reflectL_self h1 h2 h3 h4 h5 h6 h7 h8 (Or.inr (Or.inl (bet_trivial h3 h4 Pp K)))
+  have rP : G.ReflectL K Pp Pp Pp :=
+    reflectL_self h1 h2 h3 h4 h5 h6 h7 h8 (Or.inl (bet_trivial h3 h4 K Pp))
+  obtain ⟨R, rN⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 K Pp N
+  have par' : G.BolyaiPar K Pp C R :=
+    reflectL_bolyai_par h1 h2 h3 h4 h5 h6 h7 h8 hKP rK rP rB rN par
+  have nCRB : ¬ G.Col C R B := fun k =>
+    par'.1 (col3 h1 h2 h3 h4 h5 h6 h7 h8 hCB (Or.inr (Or.inl (bet_trivial h3 h4 B C)))
+      (col_swap h3 h4 h6 h7 (col_rot (col_rot k))) (Or.inr (Or.inl bBKC)))
+  have par2 : G.BolyaiPar C R B N :=
+    bolyai_7 h1 h2 h3 h4 h5 h6 h7 h8 h9 h11 (bolyai_par_symm h1 h2 h3 h4 h5 h6 h7 h8 h9 h11 par')
+      (bolyai_par_symm h1 h2 h3 h4 h5 h6 h7 h8 h9 h11 par) nCRB
+  have ang : G.CongA B C R C B N :=
+    l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 (Ne.symm hCB)) (out_refl h3 h4 par2.2.1)
+      (out_refl h3 h4 hCB) (out_refl h3 h4 hNB)
+      (cong_right_comm h1 h2 (cong_refl h1 h2 C B))
+      (cong_symm h1 h2 (l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hKP rB rN))
+      (cong_symm h1 h2 (l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hKP rC rN))
+  exact ⟨C, R, out_trans h1 h2 h3 h4 h5 h6 h7 h8 ⟨hCB, hKB, Or.inr bBKC⟩ oK, par2, ang⟩
+
 /-- **Bolyai, Appendix §20** ("Per quaevis 2 puncta in F linea L determinatur"): for b ≏ a there
 is a plane through am and b — it holds the axis bn too, so its L-line passes through a and b with
 both axes in its plane — and every plane through a, m and b has the same points.  So two points of
@@ -12130,3 +12539,4 @@ end Bolyai.Absolute
 #print axioms Bolyai.Absolute.Tarski.tri_ineq
 #print axioms Bolyai.Absolute.Tarski.sacc_not_obtuse
 #print axioms Bolyai.Absolute.Tarski.angle_cont
+#print axioms Bolyai.Absolute.Tarski.perp_miss_corr
