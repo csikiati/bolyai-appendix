@@ -43,7 +43,7 @@ Proved: every absolute axiom (A1–A9, A11) in BOTH plane models; A10 in `euclid
 `axiomXI_not_provable` / `axiomXI_not_refutable`: Bolyai's last sentence ("impossibilitatem …
 decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae reservatur").
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-03) — all theorems proved, no sorry.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-06) — all theorems proved, no sorry.
 -/
 
 namespace Bolyai.Absolute
@@ -6411,9 +6411,9 @@ abbrev Corr (G : Tarski P) (B N A M : P) : Prop :=
 /-- **The two bisecting planes meet** — the step of Bolyai's §10 that he refers to §9 without
 stating the angle condition §9 needs: if b and c correspond to a (bn ≏ am, cq ≏ am), with c off
 the plane of am and b, some point f is equidistant from a, b and c (the planes bisecting ab and
-ac at right angles meet).  It holds in Euclidean and in hyperbolic space; its derivation from the
-axioms (through §9) is not yet formalized, so it is stated here as an explicit hypothesis, and
-§10's footprint names it. -/
+ac at right angles meet).  It holds in Euclidean and in hyperbolic space.  `bisectMeet_of_right`
+derives it through §9 except when one of two dihedral angles is right; only those cases remain a
+hypothesis (`BisectMeetRight`), and §10's footprint names that. -/
 def BisectMeet (G : Tarski P) : Prop :=
   ∀ A M B N C Q P0 Q0 : P, P0 ≠ Q0 → G.Cong A P0 A Q0 → G.Cong M P0 M Q0 → G.Cong B P0 B Q0 →
     ¬ G.Cong C P0 C Q0 → G.Corr B N A M → G.Corr C Q A M → ∃ F, G.Cong F A F B ∧ G.Cong F A F C
@@ -6589,7 +6589,7 @@ theorem corr_bisector (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5
     {P0 Q0 A M B N : P} (hPQ : P0 ≠ Q0) (hA : G.Cong A P0 A Q0) (hM : G.Cong M P0 M Q0)
     (hB : G.Cong B P0 B Q0) (h : G.Corr B N A M) :
     ∃ D X, G.Cong D P0 D Q0 ∧ G.Cong X P0 X Q0 ∧ G.Cong D A D B ∧ G.Cong X A X B ∧
-      G.BolyaiPar D X A M := by
+      G.BolyaiPar D X A M ∧ G.Midpoint D A B := by
   have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
   have hN := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA hM hB h.1
   have sA : G.BolyaiPar A M B N := par_symm3 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ hA hM hB h.1
@@ -6621,32 +6621,307 @@ theorem corr_bisector (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5
   have eX : G.Cong X A X B := by
     obtain ⟨A', mA', e⟩ := per2
     rw [reflect_unique h1 h2 h3 h5 mA' mD] at e; exact e
-  exact ⟨D, X, hD, hX, cong_left_comm h1 h2 mD.2, eX, par_symm3 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ hD hX hA r⟩
+  exact ⟨D, X, hD, hX, cong_left_comm h1 h2 mD.2, eX, par_symm3 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ hD hX hA r, mD⟩
+
+/-! ### Deriving `BisectMeet` from §9 (all but the right-angle cases) -/
+
+/-- **One of two supplementary angles is acute**: if dce is not right (d off the line ce), then
+dce or dce' (e' the reflection of e in c) is acute — compare dce, in its plane, with a right
+angle dcq: if dce > dcq, the supplements reverse the order, and dce' (vertical to the supplement
+d'ce) is acute.  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem acute_or_supp3 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) (hn : G.Normal3) {D C E E' : P}
+    (nCDE : ¬ G.Col C D E) (mE : G.Midpoint C E E') (np : ¬ G.Per D C E) :
+    G.Acute D C E ∨ G.Acute D C E' := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have hCD : C ≠ D := ne_of_not_col h3 h4 h6 h7 nCDE
+  have hDC : D ≠ C := Ne.symm hCD
+  have hEC : E ≠ C := by
+    intro e; rw [e] at nCDE; exact nCDE (Or.inr (Or.inl (bet_trivial h3 h4 D C)))
+  have hE'C : E' ≠ C := by
+    intro e; rw [e] at mE; exact hEC (h3 E C C mE.2)
+  obtain ⟨Q, pQ, os⟩ := l10_15 h1 h2 h3 h4 h5 h6 h7 h8 nCDE
+  have nCDQ : ¬ G.Col C D Q := by obtain ⟨_, -, nQ, -⟩ := os; exact nQ
+  have hQC : Q ≠ C := by
+    intro e; rw [e] at nCDQ; exact nCDQ (Or.inr (Or.inl (bet_trivial h3 h4 D C)))
+  obtain ⟨P1, Q1, hPQ1, hD1, hC1, hE1⟩ := plane_through h1 h2 h3 h4 h5 h6 hn D C E
+  have nDCE : ¬ G.Col D C E := fun k => nCDE (col_swap h3 h4 h6 h7 k)
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ :=
+    plane_axioms h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hD1 hC1 hE1 nDCE
+  have hQ1 : G.Cong Q P1 Q Q1 := os_in_plane h1 h2 h3 h4 h5 h6 h7 hCD hC1 hD1 hE1 (os_symm os)
+  rcases lta_trichotomy a1 a2 a3 a4 a5 a6 a7 a8 a9 (A := ⟨D, hD1⟩) (B := ⟨C, hC1⟩)
+      (C := ⟨E, hE1⟩) (D := ⟨D, hD1⟩) (E := ⟨C, hC1⟩) (F := ⟨Q, hQ1⟩) nCDE nCDQ with l | c | l
+  · exact Or.inl ⟨D, C, Q, pQ, hDC, hQC, lta_of_T h1 h2 h3 h4 h5 h6 h7 l⟩
+  · exact absurd (per_of_conga h1 h2 h3 h4 h5 h6 h7 h8 (conga_symm h1 h2 ((conga_T h1 h2 h3 h4 h5 h6 h7).1 c)) pQ) np
+  · right
+    have l' : G.LtA D C Q D C E := lta_of_T h1 h2 h3 h4 h5 h6 h7 l
+    obtain ⟨D', mD'⟩ := reflect_exists h1 h2 h4 C D
+    have hD'C : D' ≠ C := by intro e; rw [e] at mD'; exact hDC (h3 D C C mD'.2)
+    have l2 : G.LtA D' C E D' C Q := lta_supp h1 h2 h3 h4 h5 h6 h7 h8 nCDQ l' mD'.1 hD'C mD'.1 hD'C
+    have pD' : G.Per D' C Q := per_col h1 h2 h3 h4 h5 h6 h7 pQ hDC (Or.inr (Or.inr (bs mD'.1)))
+    have v : G.CongA D C E' D' C E := l11_14 h1 h2 h3 h4 h5 h6 h7 h8 mD'.1 (bs mE.1) hDC hE'C hD'C hEC
+    exact ⟨D', C, Q, pD', hD'C, hQC, lta_conga_left h1 h2 h3 h4 h5 h6 h7 h8 v l2⟩
+
+/-- If a, m, b span one plane and c is off it, a point d ≠ a of the line ab is off every plane
+through a, m and c.  Footprint: A1–A8 and `Upper3`. -/
+theorem mid_off_plane (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (hup : G.Upper3) {P0 Q0 P1 Q1 A M B C D : P} (hPQ1 : P1 ≠ Q1)
+    (hA : G.Cong A P0 A Q0) (hM : G.Cong M P0 M Q0) (hB : G.Cong B P0 B Q0)
+    (nAMB : ¬ G.Col A M B) (nC : ¬ G.Cong C P0 C Q0) (hA1 : G.Cong A P1 A Q1)
+    (hM1 : G.Cong M P1 M Q1) (hC1 : G.Cong C P1 C Q1) (cD : G.Col A D B) (hDA : D ≠ A) :
+    ¬ G.Cong D P1 D Q1 := by
+  intro hD1
+  have hB1 : G.Cong B P1 B Q1 := plane_col h1 h2 h3 h4 h5 h6 h7 cD (Ne.symm hDA) hA1 hD1
+  exact nC (plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA1 hM1 hB1 hA hM hB nAMB hC1)
+
+/-- **The plane p₀q₀ holds a line zy perpendicular to the plane p₁q₁**: y lies in both planes,
+z in the first, and zy is perpendicular to two lines yu, yv of the second (Euclid XI.4: then to
+all of it).  Used only to name the right-angle cases below. -/
+abbrev PlanePerp (G : Tarski P) (P0 Q0 P1 Q1 : P) : Prop :=
+  ∃ Z Y U V, G.Cong Z P0 Z Q0 ∧ G.Cong Y P0 Y Q0 ∧ G.Cong Y P1 Y Q1 ∧ G.Cong U P1 U Q1 ∧
+    G.Cong V P1 V Q1 ∧ Z ≠ Y ∧ ¬ G.Col U Y V ∧ G.Per Z Y U ∧ G.Per Z Y V
+
+/-- **`BisectMeet` in the right-angle cases only** — the part of §10's gap that the derivation
+from §9 below does not cover.  With α the plane of a, m, b and β a plane of a, m, c: if α holds
+a perpendicular to β (the dihedral angle of α and β at am is right), or β holds a perpendicular
+to the plane bisecting ab, then the planes bisecting ab and ac meet. -/
+def BisectMeetRight (G : Tarski P) : Prop :=
+  ∀ A M B N C Q P0 Q0 P1 Q1 : P, P0 ≠ Q0 → P1 ≠ Q1 → G.Cong A P0 A Q0 → G.Cong M P0 M Q0 →
+    G.Cong B P0 B Q0 → ¬ G.Cong C P0 C Q0 → G.Cong A P1 A Q1 → G.Cong M P1 M Q1 →
+    G.Cong C P1 C Q1 → G.Corr B N A M → G.Corr C Q A M →
+    (G.PlanePerp P0 Q0 P1 Q1 ∨ G.PlanePerp P1 Q1 A B) → ∃ F, G.Cong F A F B ∧ G.Cong F A F C
+
+/-- **Step 1: the plane bisecting ab meets β off α.**  Let d be the midpoint of ab and dx the
+parallel to am in the plane bisecting ab (§8, `corr_bisector`); c₀ the foot of d on am, and e
+the perpendicular to am at c₀ in β.  Unless dc₀e is right, dc₀e or its supplement is acute, and
+§9 (base plane α, parallels am ∥ dx, the right angle adx) gives a point x₁ with adx₁ right —
+so in the plane bisecting ab — on the half-plane of β through am and e.
+Footprint: A1–A8, A11, `Upper3`, `Normal3` and `AngleCont`. -/
+theorem bisect_step1 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3)
+    (hc : G.AngleCont) {A M B N C P0 Q0 P1 Q1 : P} (hPQ : P0 ≠ Q0) (hPQ1 : P1 ≠ Q1)
+    (hA : G.Cong A P0 A Q0) (hM : G.Cong M P0 M Q0) (hB : G.Cong B P0 B Q0)
+    (nC : ¬ G.Cong C P0 C Q0) (hA1 : G.Cong A P1 A Q1) (hM1 : G.Cong M P1 M Q1)
+    (hC1 : G.Cong C P1 C Q1) (h : G.Corr B N A M) :
+    (∃ X1, G.Cong X1 A X1 B ∧ G.Cong X1 P1 X1 Q1 ∧ ¬ G.Cong X1 P0 X1 Q0) ∨
+      G.PlanePerp P0 Q0 P1 Q1 := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have nAMB := h.1.1
+  have hAM : A ≠ M := ne_of_not_col h3 h4 h6 h7 nAMB
+  have hAB : A ≠ B := fun e => nAMB (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M B)))
+  obtain ⟨D, X, hD, hX, -, eX, p, mD⟩ := corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ hA hM hB h
+  have hDA : D ≠ A := by intro e; rw [e] at mD; exact hAB (h3 A B A (cong_symm h1 h2 mD.2))
+  have nD1 : ¬ G.Cong D P1 D Q1 :=
+    mid_off_plane h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA hM hB nAMB nC hA1 hM1 hC1 (Or.inl mD.1) hDA
+  have nAMD : ¬ G.Col A M D := fun k => nD1 (plane_col h1 h2 h3 h4 h5 h6 h7 k hAM hA1 hM1)
+  have r : G.BolyaiPar A M D X := par_symm3 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ hA hM hD p
+  have rA : G.Per A D X := per_symm h1 h2 h3 h4 h5 h6 h7 ⟨B, mD, eX⟩
+  obtain ⟨C0, cC0, fC0⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 nAMD
+  have fC : ∀ Y, G.Col A M Y → G.Per D C0 Y := fun Y k => per_symm h1 h2 h3 h4 h5 h6 h7 (fC0 Y k)
+  have hC0 : G.Cong C0 P0 C0 Q0 := plane_col h1 h2 h3 h4 h5 h6 h7 cC0 hAM hA hM
+  have hC01 : G.Cong C0 P1 C0 Q1 := plane_col h1 h2 h3 h4 h5 h6 h7 cC0 hAM hA1 hM1
+  obtain ⟨U, hU, hU1, cU, hUC0⟩ :
+      ∃ U, G.Cong U P0 U Q0 ∧ G.Cong U P1 U Q1 ∧ G.Col A M U ∧ U ≠ C0 := by
+    by_cases e : C0 = A
+    · exact ⟨M, hM, hM1, Or.inl (bet_trivial h3 h4 A M), by rw [e]; exact Ne.symm hAM⟩
+    · exact ⟨A, hA, hA1, Or.inr (Or.inl (bet_trivial h3 h4 M A)), Ne.symm e⟩
+  have nC0UC : ¬ G.Col C0 U C := fun k => nC (plane_col h1 h2 h3 h4 h5 h6 h7 k (Ne.symm hUC0) hC0 hU)
+  obtain ⟨E, -, osE⟩ := l10_15 h1 h2 h3 h4 h5 h6 h7 h8 nC0UC
+  have hE1 : G.Cong E P1 E Q1 := os_in_plane h1 h2 h3 h4 h5 h6 h7 (Ne.symm hUC0) hC01 hU1 hC1 (os_symm osE)
+  have nE : ¬ G.Cong E P0 E Q0 := fun hE0 =>
+    nC (os_in_plane h1 h2 h3 h4 h5 h6 h7 (Ne.symm hUC0) hC0 hU hE0 osE)
+  have hEC0 : E ≠ C0 := fun e => nE (by rw [e]; exact hC0)
+  obtain ⟨E', mE⟩ := reflect_exists h1 h2 h4 C0 E
+  have hE'1 : G.Cong E' P1 E' Q1 :=
+    plane_col h1 h2 h3 h4 h5 h6 h7 (Or.inr (Or.inr (bs mE.1))) (Ne.symm hEC0) hC01 hE1
+  have hE'C0 : E' ≠ C0 := by intro e; rw [e] at mE; exact hEC0 (h3 E C0 C0 mE.2)
+  have nE' : ¬ G.Cong E' P0 E' Q0 := fun hE'0 =>
+    nE (plane_col h1 h2 h3 h4 h5 h6 h7 (Or.inr (Or.inr mE.1)) (Ne.symm hE'C0) hC0 hE'0)
+  have hDC0 : D ≠ C0 := fun e => nD1 (by rw [e]; exact hC01)
+  have nC0DE : ¬ G.Col C0 D E := fun k =>
+    nD1 (plane_col h1 h2 h3 h4 h5 h6 h7 (col_swap h3 h4 h6 h7 (col_rot (col_rot k))) (Ne.symm hEC0) hC01 hE1)
+  have fin : ∀ E2, G.Cong E2 P1 E2 Q1 → ¬ G.Cong E2 P0 E2 Q0 → G.Acute D C0 E2 →
+      ∃ X1, G.Cong X1 A X1 B ∧ G.Cong X1 P1 X1 Q1 ∧ ¬ G.Cong X1 P0 X1 Q0 := by
+    intro E2 hE2 nE2 ac
+    obtain ⟨X1, pX1, osp, os⟩ := bolyai_9 h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ hD hX hA hM r rA cC0 fC nE2 ac
+    refine ⟨X1, ?_, os_in_plane h1 h2 h3 h4 h5 h6 h7 hAM hA1 hM1 hE2 os, ?_⟩
+    · obtain ⟨A', mA', e⟩ := per_symm h1 h2 h3 h4 h5 h6 h7 pX1
+      rw [reflect_unique h1 h2 h3 h5 mA' mD] at e; exact e
+    · obtain ⟨_, ⟨nX1, -⟩, -⟩ := osp; exact nX1
+  by_cases pr : G.Per D C0 E
+  · right
+    exact ⟨D, C0, U, E, hD, hC0, hC01, hU1, hE1, hDC0,
+      fun k => nE (plane_col h1 h2 h3 h4 h5 h6 h7 k hUC0 hU hC0), fC U cU, pr⟩
+  · rcases acute_or_supp3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn nC0DE mE pr with ac | ac
+    · exact Or.inl (fin E hE1 nE ac)
+    · exact Or.inl (fin E' hE'1 nE' ac)
+
+/-- **Step 2: the planes bisecting ab and ac meet.**  Given x₁ in β and in the plane bisecting
+ab, off α: the parallel x₁s to am lies in both (`omega_in_plane`, `par_in_plane`), and β holds
+the parallel d'x' to am in the plane bisecting ac (§8).  Let a₂ be the foot of x₁ on d'x' and
+a₂m₂ the parallel there; c₂ the foot of a₂ on x₁s, and e the perpendicular to x₁s at c₂ in the
+plane bisecting ab.  Unless a₂c₂e is right, §9 (base plane β, parallels x₁s ∥ a₂m₂) gives a
+point f with x₁a₂f right, on the half-plane of x₁s and e.  The points y with x₁a₂y right form
+the plane bisecting ac: both hold the line d'x' and the normal to β at a₂ (`Normal3`, made a
+normal to all of β by `plane_eq`).  So f is in both bisecting planes.
+Footprint: A1–A8, A11, `Upper3`, `Normal3` and `AngleCont`. -/
+theorem bisect_step2 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3)
+    (hc : G.AngleCont) {A M B N C Q P0 Q0 P1 Q1 X1 : P} (hPQ : P0 ≠ Q0) (hPQ1 : P1 ≠ Q1)
+    (hA : G.Cong A P0 A Q0) (hM : G.Cong M P0 M Q0) (hB : G.Cong B P0 B Q0)
+    (nC : ¬ G.Cong C P0 C Q0) (hA1 : G.Cong A P1 A Q1) (hM1 : G.Cong M P1 M Q1)
+    (hC1 : G.Cong C P1 C Q1) (h : G.Corr B N A M) (h' : G.Corr C Q A M)
+    (e1 : G.Cong X1 A X1 B) (hX1 : G.Cong X1 P1 X1 Q1) (nX1 : ¬ G.Cong X1 P0 X1 Q0) :
+    (∃ F, G.Cong F A F B ∧ G.Cong F A F C) ∨ G.PlanePerp P1 Q1 A B := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
+  have nAMB := h.1.1
+  have hAM : A ≠ M := ne_of_not_col h3 h4 h6 h7 nAMB
+  have hAB : A ≠ B := fun e => nAMB (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M B)))
+  have hAC : A ≠ C := fun e => h'.1.1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M C)))
+  by_cases eX1 : G.Cong X1 A X1 C
+  · exact Or.inl ⟨X1, e1, eX1⟩
+  obtain ⟨D, X, -, -, eD, eX, p, mD⟩ := corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ hA hM hB h
+  obtain ⟨D', X', hD'1, hX'1, eD', eX', p', -⟩ :=
+    corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ1 hA1 hM1 hC1 h'
+  have hDA : D ≠ A := by intro e; rw [e] at mD; exact hAB (h3 A B A (cong_symm h1 h2 mD.2))
+  have nD1 : ¬ G.Cong D P1 D Q1 :=
+    mid_off_plane h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA hM hB nAMB nC hA1 hM1 hC1 (Or.inl mD.1) hDA
+  -- the parallel x₁s, in both β and the plane bisecting ab
+  have nAMX1 : ¬ G.Col A M X1 := fun k => nX1 (plane_col h1 h2 h3 h4 h5 h6 h7 k hAM hA hM)
+  obtain ⟨S, hS, pS⟩ := omega_in_plane h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hAB eD eX e1 p nAMX1
+  have hS1 : G.Cong S P1 S Q1 := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA1 hM1 hX1 pS
+  have hX1S : X1 ≠ S := Ne.symm pS.2.1
+  -- a₂, the foot of x₁ on d'x', and the parallel a₂m₂ along d'x'
+  have hD'X' : D' ≠ X' := Ne.symm p'.2.1
+  have nD'X'X1 : ¬ G.Col D' X' X1 := fun k => eX1 (plane_col h1 h2 h3 h4 h5 h6 h7 k hD'X' eD' eX')
+  obtain ⟨A2, cA2, fA2⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 nD'X'X1
+  have hA2ac : G.Cong A2 A A2 C := plane_col h1 h2 h3 h4 h5 h6 h7 cA2 hD'X' eD' eX'
+  have hA21 : G.Cong A2 P1 A2 Q1 := plane_col h1 h2 h3 h4 h5 h6 h7 cA2 hD'X' hD'1 hX'1
+  by_cases eA2 : G.Cong A2 A A2 B
+  · exact Or.inl ⟨A2, eA2, hA2ac⟩
+  have nX1SA2 : ¬ G.Col X1 S A2 := fun k => eA2 (plane_col h1 h2 h3 h4 h5 h6 h7 k hX1S e1 hS)
+  have nAMA2 : ¬ G.Col A M A2 := fun k => par_line3 h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA1 hM1 hD'1 p' cA2 k
+  obtain ⟨M2, hM2ac, pM2⟩ := omega_in_plane h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hAC eD' eX' hA2ac p' nAMA2
+  have hM21 : G.Cong M2 P1 M2 Q1 := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA1 hM1 hA21 pM2
+  have nAAC : ¬ G.Cong A A A C := fun e => hAC (h3 A C A (cong_symm h1 h2 e))
+  have cM2 : G.Col D' X' M2 :=
+    plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 eD' eX' hM2ac hD'1 hX'1 hM21 hA1 nAAC
+  have rA : G.Per X1 A2 M2 := per_symm h1 h2 h3 h4 h5 h6 h7 (fA2 M2 cM2)
+  have q : G.BolyaiPar X1 S A2 M2 := bolyai_7_space h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc pS pM2 nX1SA2
+  -- c₂, the foot of a₂ on x₁s
+  obtain ⟨C2, cC2, fC2⟩ := perp_foot h1 h2 h3 h4 h5 h6 h7 h8 nX1SA2
+  have fC : ∀ Y, G.Col X1 S Y → G.Per A2 C2 Y := fun Y k => per_symm h1 h2 h3 h4 h5 h6 h7 (fC2 Y k)
+  have hC2ab : G.Cong C2 A C2 B := plane_col h1 h2 h3 h4 h5 h6 h7 cC2 hX1S e1 hS
+  have hC21 : G.Cong C2 P1 C2 Q1 := plane_col h1 h2 h3 h4 h5 h6 h7 cC2 hX1S hX1 hS1
+  have hA2C2 : A2 ≠ C2 := fun e => nX1SA2 (by rw [e]; exact cC2)
+  -- the points y with x₁a₂y right are the plane bisecting ac
+  have hA2X1 : A2 ≠ X1 := fun e => nD'X'X1 (by rw [← e]; exact cA2)
+  obtain ⟨X1', mX1'⟩ := reflect_exists h1 h2 h4 A2 X1
+  have toR : ∀ {Y}, G.Per Y A2 X1 → G.Cong Y X1 Y X1' := fun {Y} pY => by
+    obtain ⟨X1'', m'', e''⟩ := pY
+    rw [reflect_unique h1 h2 h3 h5 m'' mX1'] at e''; exact e''
+  have hX1X1' : X1 ≠ X1' := by
+    intro e; rw [← e] at mX1'; exact hA2X1 (h6 X1 A2 mX1'.1).symm
+  obtain ⟨W, hWac, hW1, cW, hWA2⟩ :
+      ∃ W, G.Cong W A W C ∧ G.Cong W P1 W Q1 ∧ G.Col D' X' W ∧ W ≠ A2 := by
+    by_cases e : A2 = D'
+    · exact ⟨X', eX', hX'1, Or.inl (bet_trivial h3 h4 D' X'), by rw [e]; exact Ne.symm hD'X'⟩
+    · exact ⟨D', eD', hD'1, Or.inr (Or.inl (bet_trivial h3 h4 X' D')), Ne.symm e⟩
+  have nA2X1W : ¬ G.Col A2 X1 W := fun k =>
+    eX1 (plane_col h1 h2 h3 h4 h5 h6 h7 (col_swap h3 h4 h6 h7 (col_rot (col_rot k))) (Ne.symm hWA2) hA2ac hWac)
+  obtain ⟨Z, hZA2, pX1Z, pWZ⟩ := hn A2 X1 W
+  obtain ⟨Z', mZ⟩ := reflect_exists h1 h2 h4 A2 Z
+  have toZ : ∀ {Y}, G.Per Y A2 Z → G.Cong Y Z Y Z' := fun {Y} pY => by
+    obtain ⟨Z'', m'', e''⟩ := pY
+    rw [reflect_unique h1 h2 h3 h5 m'' mZ] at e''; exact e''
+  have inZ : ∀ {Y}, G.Cong Y P1 Y Q1 → G.Cong Y Z Y Z' := fun {Y} hY =>
+    plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ1 hA21 hX1 hW1 (cong_left_comm h1 h2 mZ.2) (toZ pX1Z) (toZ pWZ)
+      nA2X1W hY
+  have nZ1 : ¬ G.Cong Z P1 Z Q1 := fun hZ1 => by
+    have e := h3 Z Z' Z (cong_symm h1 h2 (inZ hZ1))
+    rw [← e] at mZ; exact hZA2 (h6 Z A2 mZ.1)
+  have eZ : G.Cong Z A Z C :=
+    l10_12 h1 h2 h3 h4 h5 h6 h7 h8 (per_symm h1 h2 h3 h4 h5 h6 h7 ⟨Z', mZ, inZ hA1⟩) (per_symm h1 h2 h3 h4 h5 h6 h7 ⟨Z', mZ, inZ hC1⟩)
+      (cong_refl h1 h2 Z A2) hA2ac
+  have nA2WZ : ¬ G.Col A2 W Z := fun k => nZ1 (plane_col h1 h2 h3 h4 h5 h6 h7 k (Ne.symm hWA2) hA21 hW1)
+  have toAC : ∀ {Y}, G.Per X1 A2 Y → G.Cong Y A Y C := fun {Y} pY =>
+    plane_eq h1 h2 h3 h4 h5 h6 h7 h8 hup hX1X1' (cong_left_comm h1 h2 mX1'.2) (toR (fA2 W cW))
+      (toR (per_symm h1 h2 h3 h4 h5 h6 h7 pX1Z)) hA2ac hWac eZ nA2WZ (toR (per_symm h1 h2 h3 h4 h5 h6 h7 pY))
+  -- e, the perpendicular to x₁s at c₂ in the plane bisecting ab
+  obtain ⟨U, hUab, hU1, cU, hUC2⟩ :
+      ∃ U, G.Cong U A U B ∧ G.Cong U P1 U Q1 ∧ G.Col X1 S U ∧ U ≠ C2 := by
+    by_cases e : C2 = X1
+    · exact ⟨S, hS, hS1, Or.inl (bet_trivial h3 h4 X1 S), by rw [e]; exact Ne.symm hX1S⟩
+    · exact ⟨X1, e1, hX1, Or.inr (Or.inl (bet_trivial h3 h4 S X1)), Ne.symm e⟩
+  have nC2UD : ¬ G.Col C2 U D := fun k => nD1 (plane_col h1 h2 h3 h4 h5 h6 h7 k (Ne.symm hUC2) hC21 hU1)
+  obtain ⟨E, -, osE⟩ := l10_15 h1 h2 h3 h4 h5 h6 h7 h8 nC2UD
+  have hEab : G.Cong E A E B := os_in_plane h1 h2 h3 h4 h5 h6 h7 (Ne.symm hUC2) hC2ab hUab eD (os_symm osE)
+  have nE : ¬ G.Cong E P1 E Q1 := fun hE1 =>
+    nD1 (os_in_plane h1 h2 h3 h4 h5 h6 h7 (Ne.symm hUC2) hC21 hU1 hE1 osE)
+  have hEC2 : E ≠ C2 := fun e => nE (by rw [e]; exact hC21)
+  obtain ⟨E', mE⟩ := reflect_exists h1 h2 h4 C2 E
+  have hE'ab : G.Cong E' A E' B :=
+    plane_col h1 h2 h3 h4 h5 h6 h7 (Or.inr (Or.inr (bs mE.1))) (Ne.symm hEC2) hC2ab hEab
+  have hE'C2 : E' ≠ C2 := by intro e; rw [e] at mE; exact hEC2 (h3 E C2 C2 mE.2)
+  have nE' : ¬ G.Cong E' P1 E' Q1 := fun hE'1 =>
+    nE (plane_col h1 h2 h3 h4 h5 h6 h7 (Or.inr (Or.inr mE.1)) (Ne.symm hE'C2) hC21 hE'1)
+  have nC2A2E : ¬ G.Col C2 A2 E := fun k => nE (plane_col h1 h2 h3 h4 h5 h6 h7 k (Ne.symm hA2C2) hC21 hA21)
+  have fin : ∀ E2, G.Cong E2 A E2 B → ¬ G.Cong E2 P1 E2 Q1 → G.Acute A2 C2 E2 →
+      ∃ F, G.Cong F A F B ∧ G.Cong F A F C := by
+    intro E2 hE2 nE2 ac
+    obtain ⟨F, pF, -, os⟩ := bolyai_9 h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ1 hA21 hM21 hX1 hS1 q rA cC2 fC nE2 ac
+    exact ⟨F, os_in_plane h1 h2 h3 h4 h5 h6 h7 hX1S e1 hS hE2 os, toAC pF⟩
+  by_cases pr : G.Per A2 C2 E
+  · right
+    exact ⟨A2, C2, U, E, hA21, hC21, hC2ab, hUab, hEab, hA2C2,
+      fun k => nE (plane_col h1 h2 h3 h4 h5 h6 h7 k hUC2 hU1 hC21), fC U cU, pr⟩
+  · rcases acute_or_supp3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn nC2A2E mE pr with ac | ac
+    · exact Or.inl (fin E hEab nE ac)
+    · exact Or.inl (fin E' hE'ab nE' ac)
+
+/-- **`BisectMeet` from §9 and its right-angle cases**: step 1 and step 2 give the common point
+of the planes bisecting ab and ac unless one of the two dihedral angles they meet is right;
+only those cases are left to `BisectMeetRight`.
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and `BisectMeetRight`. -/
+theorem bisectMeet_of_right (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3)
+    (hc : G.AngleCont) (hr : G.BisectMeetRight) : G.BisectMeet := by
+  intro A M B N C Q P0 Q0 hPQ hA hM hB nC h h'
+  obtain ⟨P1, Q1, hPQ1, hA1, hM1, hC1⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M C
+  rcases bisect_step1 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hPQ hPQ1 hA hM hB nC hA1 hM1 hC1 h with
+    ⟨X1, e1, hX1, nX1⟩ | pp
+  · rcases bisect_step2 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hPQ hPQ1 hA hM hB nC hA1 hM1 hC1 h h' e1 hX1 nX1 with
+      r | pp
+    · exact r
+    · exact hr A M B N C Q P0 Q0 P1 Q1 hPQ hPQ1 hA hM hB nC hA1 hM1 hC1 h h' (Or.inr pp)
+  · exact hr A M B N C Q P0 Q0 P1 Q1 hPQ hPQ1 hA hM hB nC hA1 hM1 hC1 h h' (Or.inl pp)
+
 
 /-- **§10 when c is off the plane of am and b.**  By §8 each of the planes bisecting ab and ac
-holds a parallel to am; they meet at f (`BisectMeet`), and the parallel from f lies in both
+holds a parallel to am; they meet at f (`BisectMeet`, derived from §9 by `bisectMeet_of_right`
+but for the right-angle cases), and the parallel from f lies in both
 (`omega_in_plane`, `omega_unique`), so in the plane bisecting bc.  Hence so does the parallel gt
 from the midpoint g of bc: gt ⊥ bc, and gt ∥ bn, gt ∥ cq (§7).  Seen from b and from c the
 figure is the same (`par_cong_angle`): cbn ≡ bcq.
-Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and `BisectMeet`. -/
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and `BisectMeetRight`. -/
 theorem bolyai_10_off (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
     (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3)
-    (hc : G.AngleCont) (hbm : G.BisectMeet) {P0 Q0 A M B N C Q : P} (h : G.Corr B N A M)
+    (hc : G.AngleCont) (hbm : G.BisectMeetRight) {P0 Q0 A M B N C Q : P} (h : G.Corr B N A M)
     (h' : G.Corr C Q A M) (hPQ : P0 ≠ Q0) (hA : G.Cong A P0 A Q0) (hM : G.Cong M P0 M Q0)
     (hB : G.Cong B P0 B Q0) (nC : ¬ G.Cong C P0 C Q0) : G.Corr B N C Q := by
   have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm h3 h4 h6 h7 h
   have hN := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA hM hB h.1
   have nC' : ¬ G.Col B N C := fun k => nC (plane_col h1 h2 h3 h4 h5 h6 h7 k (Ne.symm h.1.2.1) hB hN)
   have pBC := bolyai_7_space h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc h.1 h'.1 nC'
-  obtain ⟨F, eFB, eFC⟩ := hbm A M B N C Q P0 Q0 hPQ hA hM hB nC h h'
+  obtain ⟨F, eFB, eFC⟩ := bisectMeet_of_right h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hbm A M B N C Q P0 Q0 hPQ hA hM hB nC h h'
   have hAM : A ≠ M := ne_of_not_col h3 h4 h6 h7 h.1.1
   have hAB : A ≠ B := fun e => h.1.1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M B)))
   have hAC : A ≠ C := fun e => h'.1.1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M C)))
   have hBC : B ≠ C := fun e => nC' (by rw [e]; exact Or.inr (Or.inl (bet_trivial h3 h4 N C)))
   -- the planes bisecting ab and ac each hold a parallel to am (§8)
   obtain ⟨P1, Q1, hPQ1, hA1, hM1, hC1⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M C
-  obtain ⟨D, X, hD0, hX0, hDab, hXab, pDX⟩ := corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ hA hM hB h
-  obtain ⟨E, Y, -, -, hEac, hYac, pEY⟩ := corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ1 hA1 hM1 hC1 h'
+  obtain ⟨D, X, hD0, hX0, hDab, hXab, pDX, -⟩ := corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ hA hM hB h
+  obtain ⟨E, Y, -, -, hEac, hYac, pEY, -⟩ := corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hc hPQ1 hA1 hM1 hC1 h'
   -- f is off the line am
   have nAAB : ¬ G.Cong A A A B := fun e => hAB (h3 A B A (cong_symm h1 h2 e))
   have nF : ¬ G.Col A M F := fun k =>
@@ -6699,10 +6974,10 @@ correspond to a, they correspond to each other — bn ∥ cq and cbn ≡ bcq.  F
 am and b, `bolyai_10_off`.  If all three lie in one plane, Bolyai takes a parallel fw ≏ am off
 that plane (from any point off it, by §5–§6) and applies the first case three times: fw ≏ bn,
 fw ≏ cq, then bn ≏ cq.
-Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and `BisectMeet`. -/
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and `BisectMeetRight`. -/
 theorem bolyai_10 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
     (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3) (hc : G.AngleCont)
-    (hbm : G.BisectMeet) {A M B N C Q : P} (h : G.Corr B N A M) (h' : G.Corr C Q A M)
+    (hbm : G.BisectMeetRight) {A M B N C Q : P} (h : G.Corr B N A M) (h' : G.Corr C Q A M)
     (nC : ¬ G.Col B N C) : G.Corr B N C Q := by
   obtain ⟨P0, Q0, hPQ0, hA0, hM0, hB0⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M B
   by_cases hC0 : G.Cong C P0 C Q0
@@ -6926,10 +7201,10 @@ theorem bolyai_11 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h
 et L ipsius bn coincidunt … Idem de F eodem modo patet"): for b on F with axis bn, F of am and F
 of bn are the same — by §10 a point corresponding to a corresponds to b, and conversely (§11 for
 a point on the line of the other axis).  So F has every bn as an axis.
-Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and `BisectMeet`. -/
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and `BisectMeetRight`. -/
 theorem bolyai_12 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
     (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3) (hc : G.AngleCont)
-    (hbm : G.BisectMeet) {A M B N : P} (h : G.Corr B N A M) :
+    (hbm : G.BisectMeetRight) {A M B N : P} (h : G.Corr B N A M) :
     ∀ X, G.FSurf A M X ↔ G.FSurf B N X := by
   obtain ⟨P0, Q0, hPQ, hA, hM, hB⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M B
   have sym : G.Corr A M B N :=
@@ -6948,10 +7223,10 @@ theorem bolyai_12 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h
       · exact Or.inr ⟨R, bolyai_10 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hbm c sym k⟩
 
 /-- §12 for L: in any plane through am, L of am and L of bn are the same.
-Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and `BisectMeet`. -/
+Footprint: A1–A8, A11, `Upper3`, `Normal3`, `AngleCont` and `BisectMeetRight`. -/
 theorem bolyai_12_L (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
     (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3) (hc : G.AngleCont)
-    (hbm : G.BisectMeet) {A M B N P0 Q0 : P} (h : G.Corr B N A M) :
+    (hbm : G.BisectMeetRight) {A M B N P0 Q0 : P} (h : G.Corr B N A M) :
     ∀ X, G.LCurve A M P0 Q0 X ↔ G.LCurve B N P0 Q0 X := fun X =>
   ⟨fun ⟨f, p⟩ => ⟨(bolyai_12 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hbm h X).1 f, p⟩,
    fun ⟨f, p⟩ => ⟨(bolyai_12 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hc hbm h X).2 f, p⟩⟩
