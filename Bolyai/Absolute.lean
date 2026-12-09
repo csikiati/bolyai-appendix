@@ -10471,155 +10471,6 @@ theorem bolyai_17_turn (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A
   · obtain ⟨X', N', oX', eX', cX'⟩ := corr_copy3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn cX cO fX fZ hZO
     exact ⟨X', oX', eX', (e12 X').2 (Or.inr ⟨N', cX'⟩)⟩
 
-/-! ### §17: F slides onto itself
-
-A line reflection `ReflectL U V` needs no dimension axiom: in space it is the half-turn about
-the line uv, a motion (`reflectL_exists`, `reflectL_unique`, `l10_10`).  It carries rays, angles
-and parallels along; the half-turn about the perpendicular bisector of ab in the plane of am and
-b swaps a and b, takes am to bn, and so takes F onto itself. -/
-
-/-- A line reflection keeps points apart.  Footprint: A1–A8. -/
-theorem reflectL_ne (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
-    (h7 : G.A7) (h8 : G.A8) {U V X X' Y Y' : P} (hUV : U ≠ V) (rX : G.ReflectL U V X X')
-    (rY : G.ReflectL U V Y Y') (hXY : X ≠ Y) : X' ≠ Y' := by
-  intro e
-  have c := l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV rX rY
-  rw [e] at c
-  exact hXY (h3 X Y Y' c)
-
-/-- An angle and its mirror image are equal.  Footprint: A1–A8. -/
-theorem reflectL_conga_img (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
-    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {U V A A' B B' C C' : P} (hUV : U ≠ V)
-    (rA : G.ReflectL U V A A') (rB : G.ReflectL U V B B') (rC : G.ReflectL U V C C')
-    (hA : A ≠ B) (hC : C ≠ B) : G.CongA A B C A' B' C' :=
-  l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 hA) (out_refl h3 h4 hC)
-    (out_refl h3 h4 (reflectL_ne h1 h2 h3 h4 h5 h6 h7 h8 hUV rA rB hA))
-    (out_refl h3 h4 (reflectL_ne h1 h2 h3 h4 h5 h6 h7 h8 hUV rC rB hC))
-    (l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV rB rA) (l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV rB rC)
-    (l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV rA rC)
-
-/-- A line reflection keeps equal angles equal.  Footprint: A1–A8. -/
-theorem reflectL_conga (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
-    (h7 : G.A7) (h8 : G.A8) {U V A A' B B' C C' D D' E E' F F' : P} (hUV : U ≠ V)
-    (rA : G.ReflectL U V A A') (rB : G.ReflectL U V B B') (rC : G.ReflectL U V C C')
-    (rD : G.ReflectL U V D D') (rE : G.ReflectL U V E E') (rF : G.ReflectL U V F F')
-    (h : G.CongA A B C D E F) : G.CongA A' B' C' D' E' F' :=
-  conga_trans h1 h2 h3 h4 h5 h6 h7 h8
-    (conga_symm h1 h2 (reflectL_conga_img h1 h2 h3 h4 h5 h6 h7 h8 hUV rA rB rC h.1 h.2.1))
-    (conga_trans h1 h2 h3 h4 h5 h6 h7 h8 h
-      (reflectL_conga_img h1 h2 h3 h4 h5 h6 h7 h8 hUV rD rE rF h.2.2.1 h.2.2.2.1))
-
-/-- A line reflection keeps opposite sides of a line.  Footprint: A1–A8. -/
-theorem reflectL_ts (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
-    (h7 : G.A7) (h8 : G.A8) {U V K K' L L' X X' Y Y' : P} (hUV : U ≠ V)
-    (rK : G.ReflectL U V K K') (rL : G.ReflectL U V L L') (rX : G.ReflectL U V X X')
-    (rY : G.ReflectL U V Y Y') (h : G.TS K L X Y) : G.TS K' L' X' Y' := by
-  have sy : ∀ {Z Z' : P}, G.ReflectL U V Z Z' → G.ReflectL U V Z' Z := fun r =>
-    reflectL_symm h1 h2 h3 h4 h6 h7 r
-  obtain ⟨nX, nY, T, cT, bT⟩ := h
-  obtain ⟨T', rT⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 U V T
-  exact ⟨fun k => nX (reflectL_col h1 h2 h3 h4 h5 h6 h7 h8 hUV (sy rK) (sy rL) (sy rX) k),
-    fun k => nY (reflectL_col h1 h2 h3 h4 h5 h6 h7 h8 hUV (sy rK) (sy rL) (sy rY) k), T',
-    reflectL_col h1 h2 h3 h4 h5 h6 h7 h8 hUV rK rL rT cT,
-    reflectL_bet h1 h2 h3 h4 h5 h6 h7 h8 hUV rX rT rY bT⟩
-
-/-- A line reflection keeps the same side of a line.  Footprint: A1–A8. -/
-theorem reflectL_os (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
-    (h7 : G.A7) (h8 : G.A8) {U V K K' L L' X X' Y Y' : P} (hUV : U ≠ V)
-    (rK : G.ReflectL U V K K') (rL : G.ReflectL U V L L') (rX : G.ReflectL U V X X')
-    (rY : G.ReflectL U V Y Y') (h : G.OS K L X Y) : G.OS K' L' X' Y' := by
-  obtain ⟨C, t1, t2⟩ := h
-  obtain ⟨C', rC⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 U V C
-  exact ⟨C', reflectL_ts h1 h2 h3 h4 h5 h6 h7 h8 hUV rK rL rX rC t1,
-    reflectL_ts h1 h2 h3 h4 h5 h6 h7 h8 hUV rK rL rY rC t2⟩
-
-/-- A line reflection keeps corresponding parallels corresponding.  Footprint: A1–A8. -/
-theorem reflectL_corr (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
-    (h7 : G.A7) (h8 : G.A8) {U V B B' N N' A A' M M' : P} (hUV : U ≠ V)
-    (rB : G.ReflectL U V B B') (rN : G.ReflectL U V N N') (rA : G.ReflectL U V A A')
-    (rM : G.ReflectL U V M M') (h : G.Corr B N A M) : G.Corr B' N' A' M' :=
-  ⟨reflectL_bolyai_par h1 h2 h3 h4 h5 h6 h7 h8 hUV rB rN rA rM h.1,
-    reflectL_conga h1 h2 h3 h4 h5 h6 h7 h8 hUV rA rB rN rB rA rM h.2⟩
-
-/-- Parallel to a ray means parallel to every ray it contains or extends (any m' with am' = am
-as rays).  Footprint: A1–A8. -/
-theorem bolyai_par_tgt_out (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
-    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {B N A M M' : P} (h : G.BolyaiPar B N A M)
-    (o : G.Out A M M') : G.BolyaiPar B N A M' := by
-  obtain ⟨nB, hNB, nomeet, rays⟩ := h
-  have fw : ∀ Z, G.OnRay A M Z → G.OnRay A M' Z := fun Z k =>
-    k.elim Or.inl (fun oZ => Or.inr (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oZ o))
-  have bw : ∀ Z, G.OnRay A M' Z → G.OnRay A M Z := fun Z k =>
-    k.elim Or.inl (fun oZ => Or.inr (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oZ (out_symm o)))
-  refine ⟨fun k => nB (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm o.2.1)
-      (Or.inr (Or.inl (bet_trivial h3 h4 M' A))) (col_of_out h3 h4 h6 h7 (out_symm o)) k),
-    hNB, fun ⟨X, x1, x2⟩ => nomeet ⟨X, x1, bw X x2⟩, fun Pp hin hno => ?_⟩
-  obtain ⟨X, x1, x2⟩ := rays Pp hin hno
-  exact ⟨X, x1, fw X x2⟩
-
-/-- **Bolyai, Appendix §17, F slides onto itself** ("ita sibi congruere poterit, ut a in b
-cadat"): if b is a point of F (bn ≏ am), the half-turn about the perpendicular dx to ab at its
-midpoint, in the plane of am and b (`corr_bisector`), takes a to b and F onto F.  It is a motion
-of space (`ReflectL`: unique, `reflectL_unique`; distance-keeping, `l10_10`).  Proof: it keeps
-x on the side of ab where m lies, so the image m' of m lies there too; it takes the angle bam to
-abm' ≡ abn, so bm' is the ray bn (`conga_os_out3`).  A point x ≏ a of F goes to x' ≏ b on bn
-(`reflectL_corr`), which by §12 is in F (`bolyai_12`).
-Footprint: A1–A8, A11, `Upper3`, `Normal3` and `BisectMeetRight`. -/
-theorem bolyai_17_slide (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
-    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3)
-    (hbm : G.BisectMeetRight) {A M B N : P} (hB : G.Corr B N A M) :
-    ∃ U V, U ≠ V ∧ G.ReflectL U V A B ∧
-      ∀ X X', G.ReflectL U V X X' → (G.FSurf A M X ↔ G.FSurf A M X') := by
-  have sy : ∀ {U V Z Z' : P}, G.ReflectL U V Z Z' → G.ReflectL U V Z' Z := fun r =>
-    reflectL_symm h1 h2 h3 h4 h6 h7 r
-  have hAB : A ≠ B := by
-    intro e; apply hB.1.1; rw [← e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M A))
-  obtain ⟨P0, Q0, hPQ, hA0, hM0, hB0⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M B
-  obtain ⟨D, Xd, -, -, eD, eX, pDX, mD⟩ :=
-    corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hPQ hA0 hM0 hB0 hB
-  have hDX : D ≠ Xd := Ne.symm pDX.2.1
-  have rA : G.ReflectL D Xd A B :=
-    ⟨D, Or.inr (Or.inl (bet_trivial h3 h4 Xd D)), mD, fun W hW =>
-      l4_17 h1 h2 h3 h4 h5 h6 h7 hW hDX eD eX⟩
-  have rB : G.ReflectL D Xd B A := sy rA
-  have rX : G.ReflectL D Xd Xd Xd :=
-    reflectL_self h1 h2 h3 h4 h5 h6 h7 h8 (Or.inl (bet_trivial h3 h4 D Xd))
-  obtain ⟨M', rM⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 D Xd M
-  -- m' lies on m's side of ab
-  obtain ⟨nADX, osD⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 pDX
-  have osXM : G.OS A B Xd M :=
-    os_sub h1 h2 h3 h4 h5 h6 h7 h8 hAB (Or.inr (Or.inl (bet_trivial h3 h4 B A)))
-      (Or.inr (Or.inl (bet_symm h3 h4 h6 h7 mD.1))) (ne_of_not_col h3 h4 h6 h7 nADX) osD
-  have osXM' : G.OS A B Xd M' :=
-    os_swap h3 h4 h6 h7 (reflectL_os h1 h2 h3 h4 h5 h6 h7 h8 hDX rA rB rX rM osXM)
-  obtain ⟨-, osN⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 hB.1
-  have osNM' : G.OS A B N M' :=
-    os_trans h1 h2 h3 h4 h5 h6 h7 h8 osN (os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_symm osXM) osXM')
-  -- abm' ≡ bam ≡ abn
-  have hMA : M ≠ A := by
-    intro e; apply hB.1.1; rw [e]; exact Or.inr (Or.inr (bet_trivial h3 h4 B A))
-  have ang : G.CongA A B N A B M' :=
-    conga_trans h1 h2 h3 h4 h5 h6 h7 h8 hB.2
-      (reflectL_conga_img h1 h2 h3 h4 h5 h6 h7 h8 hDX rB rA rM (Ne.symm hAB) hMA)
-  have oNM' : G.Out B N M' :=
-    conga_os_out3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn ang (os_swap h3 h4 h6 h7 osNM')
-  have e12 := bolyai_12 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hbm hB
-  have fwd : ∀ X X', G.ReflectL D Xd X X' → G.FSurf A M X → G.FSurf A M X' := by
-    intro X X' r hX
-    rcases hX with e | ⟨R, c⟩
-    · rw [e] at r
-      rw [reflectL_unique h1 h2 h3 h4 h5 h6 h7 r rA]
-      exact Or.inr ⟨N, hB⟩
-    · obtain ⟨R', rR⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 D Xd R
-      have c' : G.Corr X' R' B M' := reflectL_corr h1 h2 h3 h4 h5 h6 h7 h8 hDX r rR rA rM c
-      have hBX : B ≠ X' := c'.2.1
-      have hRX : R' ≠ X' := c'.2.2.1
-      have hXB : X' ≠ B := c'.2.2.2.1
-      exact (e12 X').2 (Or.inr ⟨R', bolyai_par_tgt_out h1 h2 h3 h4 h5 h6 h7 h8 c'.1 (out_symm oNM'),
-        conga_out h1 h2 h3 h4 h5 h6 h7 h8 c'.2 (out_refl h3 h4 hBX) (out_refl h3 h4 hRX)
-          (out_refl h3 h4 hXB) oNM'⟩)
-  exact ⟨D, Xd, hDX, rA, fun X X' r => ⟨fwd X X' r, fwd X' X (sy r)⟩⟩
-
 /-- **§17, converse**: if y ≏ a has its foot o on am, every z with the same foot and oz ≡ oy is in
 F too — y turned about am onto the ray oz (`corr_copy3`) lands on z.  With `bolyai_17`: in S the
 plane through o perpendicular to am meets F exactly in the circle about o through y.  No continuity
@@ -11087,6 +10938,155 @@ theorem reflectL_bolyai_par (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 
       (fun o => hno (reflectL_out h1 h2 h3 h4 h5 h6 h7 h8 hUV rB (sy rP) rN o))
     obtain ⟨X', rX⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 U V X
     exact ⟨X', onray rB (sy rP) rX x1, onray rA rM rX x2⟩
+
+/-! ### §17: F slides onto itself
+
+A line reflection `ReflectL U V` needs no dimension axiom: in space it is the half-turn about
+the line uv, a motion (`reflectL_exists`, `reflectL_unique`, `l10_10`).  It carries rays, angles
+and parallels along; the half-turn about the perpendicular bisector of ab in the plane of am and
+b swaps a and b, takes am to bn, and so takes F onto itself. -/
+
+/-- A line reflection keeps points apart.  Footprint: A1–A8. -/
+theorem reflectL_ne (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V X X' Y Y' : P} (hUV : U ≠ V) (rX : G.ReflectL U V X X')
+    (rY : G.ReflectL U V Y Y') (hXY : X ≠ Y) : X' ≠ Y' := by
+  intro e
+  have c := l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV rX rY
+  rw [e] at c
+  exact hXY (h3 X Y Y' c)
+
+/-- An angle and its mirror image are equal.  Footprint: A1–A8. -/
+theorem reflectL_conga_img (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {U V A A' B B' C C' : P} (hUV : U ≠ V)
+    (rA : G.ReflectL U V A A') (rB : G.ReflectL U V B B') (rC : G.ReflectL U V C C')
+    (hA : A ≠ B) (hC : C ≠ B) : G.CongA A B C A' B' C' :=
+  l11_3_bis h1 h2 h3 h4 h5 h6 h7 h8 (out_refl h3 h4 hA) (out_refl h3 h4 hC)
+    (out_refl h3 h4 (reflectL_ne h1 h2 h3 h4 h5 h6 h7 h8 hUV rA rB hA))
+    (out_refl h3 h4 (reflectL_ne h1 h2 h3 h4 h5 h6 h7 h8 hUV rC rB hC))
+    (l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV rB rA) (l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV rB rC)
+    (l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hUV rA rC)
+
+/-- A line reflection keeps equal angles equal.  Footprint: A1–A8. -/
+theorem reflectL_conga (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V A A' B B' C C' D D' E E' F F' : P} (hUV : U ≠ V)
+    (rA : G.ReflectL U V A A') (rB : G.ReflectL U V B B') (rC : G.ReflectL U V C C')
+    (rD : G.ReflectL U V D D') (rE : G.ReflectL U V E E') (rF : G.ReflectL U V F F')
+    (h : G.CongA A B C D E F) : G.CongA A' B' C' D' E' F' :=
+  conga_trans h1 h2 h3 h4 h5 h6 h7 h8
+    (conga_symm h1 h2 (reflectL_conga_img h1 h2 h3 h4 h5 h6 h7 h8 hUV rA rB rC h.1 h.2.1))
+    (conga_trans h1 h2 h3 h4 h5 h6 h7 h8 h
+      (reflectL_conga_img h1 h2 h3 h4 h5 h6 h7 h8 hUV rD rE rF h.2.2.1 h.2.2.2.1))
+
+/-- A line reflection keeps opposite sides of a line.  Footprint: A1–A8. -/
+theorem reflectL_ts (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V K K' L L' X X' Y Y' : P} (hUV : U ≠ V)
+    (rK : G.ReflectL U V K K') (rL : G.ReflectL U V L L') (rX : G.ReflectL U V X X')
+    (rY : G.ReflectL U V Y Y') (h : G.TS K L X Y) : G.TS K' L' X' Y' := by
+  have sy : ∀ {Z Z' : P}, G.ReflectL U V Z Z' → G.ReflectL U V Z' Z := fun r =>
+    reflectL_symm h1 h2 h3 h4 h6 h7 r
+  obtain ⟨nX, nY, T, cT, bT⟩ := h
+  obtain ⟨T', rT⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 U V T
+  exact ⟨fun k => nX (reflectL_col h1 h2 h3 h4 h5 h6 h7 h8 hUV (sy rK) (sy rL) (sy rX) k),
+    fun k => nY (reflectL_col h1 h2 h3 h4 h5 h6 h7 h8 hUV (sy rK) (sy rL) (sy rY) k), T',
+    reflectL_col h1 h2 h3 h4 h5 h6 h7 h8 hUV rK rL rT cT,
+    reflectL_bet h1 h2 h3 h4 h5 h6 h7 h8 hUV rX rT rY bT⟩
+
+/-- A line reflection keeps the same side of a line.  Footprint: A1–A8. -/
+theorem reflectL_os (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V K K' L L' X X' Y Y' : P} (hUV : U ≠ V)
+    (rK : G.ReflectL U V K K') (rL : G.ReflectL U V L L') (rX : G.ReflectL U V X X')
+    (rY : G.ReflectL U V Y Y') (h : G.OS K L X Y) : G.OS K' L' X' Y' := by
+  obtain ⟨C, t1, t2⟩ := h
+  obtain ⟨C', rC⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 U V C
+  exact ⟨C', reflectL_ts h1 h2 h3 h4 h5 h6 h7 h8 hUV rK rL rX rC t1,
+    reflectL_ts h1 h2 h3 h4 h5 h6 h7 h8 hUV rK rL rY rC t2⟩
+
+/-- A line reflection keeps corresponding parallels corresponding.  Footprint: A1–A8. -/
+theorem reflectL_corr (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {U V B B' N N' A A' M M' : P} (hUV : U ≠ V)
+    (rB : G.ReflectL U V B B') (rN : G.ReflectL U V N N') (rA : G.ReflectL U V A A')
+    (rM : G.ReflectL U V M M') (h : G.Corr B N A M) : G.Corr B' N' A' M' :=
+  ⟨reflectL_bolyai_par h1 h2 h3 h4 h5 h6 h7 h8 hUV rB rN rA rM h.1,
+    reflectL_conga h1 h2 h3 h4 h5 h6 h7 h8 hUV rA rB rN rB rA rM h.2⟩
+
+/-- Parallel to a ray means parallel to every ray it contains or extends (any m' with am' = am
+as rays).  Footprint: A1–A8. -/
+theorem bolyai_par_tgt_out (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) {B N A M M' : P} (h : G.BolyaiPar B N A M)
+    (o : G.Out A M M') : G.BolyaiPar B N A M' := by
+  obtain ⟨nB, hNB, nomeet, rays⟩ := h
+  have fw : ∀ Z, G.OnRay A M Z → G.OnRay A M' Z := fun Z k =>
+    k.elim Or.inl (fun oZ => Or.inr (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oZ o))
+  have bw : ∀ Z, G.OnRay A M' Z → G.OnRay A M Z := fun Z k =>
+    k.elim Or.inl (fun oZ => Or.inr (out_trans h1 h2 h3 h4 h5 h6 h7 h8 oZ (out_symm o)))
+  refine ⟨fun k => nB (col3 h1 h2 h3 h4 h5 h6 h7 h8 (Ne.symm o.2.1)
+      (Or.inr (Or.inl (bet_trivial h3 h4 M' A))) (col_of_out h3 h4 h6 h7 (out_symm o)) k),
+    hNB, fun ⟨X, x1, x2⟩ => nomeet ⟨X, x1, bw X x2⟩, fun Pp hin hno => ?_⟩
+  obtain ⟨X, x1, x2⟩ := rays Pp hin hno
+  exact ⟨X, x1, fw X x2⟩
+
+/-- **Bolyai, Appendix §17, F slides onto itself** ("ita sibi congruere poterit, ut a in b
+cadat"): if b is a point of F (bn ≏ am), the half-turn about the perpendicular dx to ab at its
+midpoint, in the plane of am and b (`corr_bisector`), takes a to b and F onto F.  It is a motion
+of space (`ReflectL`: unique, `reflectL_unique`; distance-keeping, `l10_10`).  Proof: it keeps
+x on the side of ab where m lies, so the image m' of m lies there too; it takes the angle bam to
+abm' ≡ abn, so bm' is the ray bn (`conga_os_out3`).  A point x ≏ a of F goes to x' ≏ b on bn
+(`reflectL_corr`), which by §12 is in F (`bolyai_12`).
+Footprint: A1–A8, A11, `Upper3`, `Normal3` and `BisectMeetRight`. -/
+theorem bolyai_17_slide (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3)
+    (hbm : G.BisectMeetRight) {A M B N : P} (hB : G.Corr B N A M) :
+    ∃ U V, U ≠ V ∧ G.ReflectL U V A B ∧
+      ∀ X X', G.ReflectL U V X X' → (G.FSurf A M X ↔ G.FSurf A M X') := by
+  have sy : ∀ {U V Z Z' : P}, G.ReflectL U V Z Z' → G.ReflectL U V Z' Z := fun r =>
+    reflectL_symm h1 h2 h3 h4 h6 h7 r
+  have hAB : A ≠ B := by
+    intro e; apply hB.1.1; rw [← e]; exact Or.inr (Or.inl (bet_trivial h3 h4 M A))
+  obtain ⟨P0, Q0, hPQ, hA0, hM0, hB0⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M B
+  obtain ⟨D, Xd, -, -, eD, eX, pDX, mD⟩ :=
+    corr_bisector h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hPQ hA0 hM0 hB0 hB
+  have hDX : D ≠ Xd := Ne.symm pDX.2.1
+  have rA : G.ReflectL D Xd A B :=
+    ⟨D, Or.inr (Or.inl (bet_trivial h3 h4 Xd D)), mD, fun W hW =>
+      l4_17 h1 h2 h3 h4 h5 h6 h7 hW hDX eD eX⟩
+  have rB : G.ReflectL D Xd B A := sy rA
+  have rX : G.ReflectL D Xd Xd Xd :=
+    reflectL_self h1 h2 h3 h4 h5 h6 h7 h8 (Or.inl (bet_trivial h3 h4 D Xd))
+  obtain ⟨M', rM⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 D Xd M
+  -- m' lies on m's side of ab
+  obtain ⟨nADX, osD⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 pDX
+  have osXM : G.OS A B Xd M :=
+    os_sub h1 h2 h3 h4 h5 h6 h7 h8 hAB (Or.inr (Or.inl (bet_trivial h3 h4 B A)))
+      (Or.inr (Or.inl (bet_symm h3 h4 h6 h7 mD.1))) (ne_of_not_col h3 h4 h6 h7 nADX) osD
+  have osXM' : G.OS A B Xd M' :=
+    os_swap h3 h4 h6 h7 (reflectL_os h1 h2 h3 h4 h5 h6 h7 h8 hDX rA rB rX rM osXM)
+  obtain ⟨-, osN⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 hB.1
+  have osNM' : G.OS A B N M' :=
+    os_trans h1 h2 h3 h4 h5 h6 h7 h8 osN (os_trans h1 h2 h3 h4 h5 h6 h7 h8 (os_symm osXM) osXM')
+  -- abm' ≡ bam ≡ abn
+  have hMA : M ≠ A := by
+    intro e; apply hB.1.1; rw [e]; exact Or.inr (Or.inr (bet_trivial h3 h4 B A))
+  have ang : G.CongA A B N A B M' :=
+    conga_trans h1 h2 h3 h4 h5 h6 h7 h8 hB.2
+      (reflectL_conga_img h1 h2 h3 h4 h5 h6 h7 h8 hDX rB rA rM (Ne.symm hAB) hMA)
+  have oNM' : G.Out B N M' :=
+    conga_os_out3 h1 h2 h3 h4 h5 h6 h7 h8 hup hn ang (os_swap h3 h4 h6 h7 osNM')
+  have e12 := bolyai_12 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn hbm hB
+  have fwd : ∀ X X', G.ReflectL D Xd X X' → G.FSurf A M X → G.FSurf A M X' := by
+    intro X X' r hX
+    rcases hX with e | ⟨R, c⟩
+    · rw [e] at r
+      rw [reflectL_unique h1 h2 h3 h4 h5 h6 h7 r rA]
+      exact Or.inr ⟨N, hB⟩
+    · obtain ⟨R', rR⟩ := reflectL_exists h1 h2 h3 h4 h5 h6 h7 h8 D Xd R
+      have c' : G.Corr X' R' B M' := reflectL_corr h1 h2 h3 h4 h5 h6 h7 h8 hDX r rR rA rM c
+      have hBX : B ≠ X' := c'.2.1
+      have hRX : R' ≠ X' := c'.2.2.1
+      have hXB : X' ≠ B := c'.2.2.2.1
+      exact (e12 X').2 (Or.inr ⟨R', bolyai_par_tgt_out h1 h2 h3 h4 h5 h6 h7 h8 c'.1 (out_symm oNM'),
+        conga_out h1 h2 h3 h4 h5 h6 h7 h8 c'.2 (out_refl h3 h4 hBX) (out_refl h3 h4 hRX)
+          (out_refl h3 h4 hXB) oNM'⟩)
+  exact ⟨D, Xd, hDX, rA, fun X X' r => ⟨fwd X X' r, fwd X' X (sy r)⟩⟩
 
 /-- **Bolyai, Appendix §19, second half, planar step** (bq inside tbn meets L): if the angle
 nbq is acute and one perpendicular to bq misses the ray bn, then the ray bq carries a point
