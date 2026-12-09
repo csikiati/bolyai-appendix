@@ -2513,7 +2513,7 @@
     {
      "g": "MOT",
      "how": "stated",
-     "ev": "Revolvatur F circa bn … ita sibi congruere poterit, ut a in b cadat — the turning about the axis is MACHINE-CHECKED without motion as a congruent copy (corr_copy3: y ≏ a turned onto another perpendicular ray stays in F); 'F uniformis' as a self-motion of space is not formalized (§12 gives what is used)"
+     "ev": "Revolvatur F circa bn … ita sibi congruere poterit, ut a in b cadat — MACHINE-CHECKED: Bolyai/Absolute.lean proves bolyai_17_turn (F turns about any of its axes bn: a point of F turned about bn stays in F, via corr_copy3 and §12) and bolyai_17_slide ('a in b cadat': the half-turn about the perpendicular to ab at its midpoint in the plane of am and b — a motion of space, ReflectL — takes a to b and F onto F, via reflectL_corr and §12)"
     }
    ],
    "18": [
