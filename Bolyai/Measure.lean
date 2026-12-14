@@ -3,7 +3,7 @@ import Bolyai.Absolute
 /-!
 # Measure: real lengths from Tarski's axioms and Dedekind's axiom
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-14) — segment length complete, no sorry.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-14) — segment length and angle measure complete, no sorry.
 
 The synthetic theory (`Bolyai/Absolute.lean`) compares segments (`Le`) but never assigns them
 numbers.  Bolyai's later sections (§23–§43) speak of ratios, circumferences and sines, so they
@@ -22,6 +22,16 @@ len ac = len ab + len bc), `le_iff_len_le` (ab ≤ cd exactly when len ab ≤ le
 (the graduation point mult n k lies at k / 2ⁿ) and `len_surj` (every real x ≥ 0 is len ox for a
 point x of the ray).  Archimedes (`archimedes_le`, from A11) gives the bound and positivity;
 Dedekind's axiom itself gives surjectivity.  Footprint: A1–A8 and A11 (`Abs`).
+
+**Angles** (from `AFrame`, a right angle a₀oe₀ with a₀' opposite a₀): a protractor `W n k` halves
+the right angle n times by bisectors (`angle_bisect_exists`), its steps are equal (`step_conga`,
+by `half_conga`), in order (`proto`) and add up (`proto_sum`, with `tail` and `sum_bound` keeping
+sums below the straight angle).  `ameas a b c` is the supremum of the k/2ⁿ whose protractor angle
+fits abc, in right angles.  Proved: `ameas_right` (the right angle measures 1), `ameas_conga` and
+`conga_iff_ameas_eq`, `lec_iff_ameas_le`, `ameas_add` (x inside abc: ameas abc = ameas abx +
+ameas xbc), `ameas_pos` (Archimedes for angles, `apos_exists`, from `angle_dbl_bound`),
+`ameas_le_two`, and `ameas_surj` (every x in (0, 2) is a measure; `ameas_ivt` by Dedekind's cut
+on a crossbar).  Planar: footprint A1–A9 and A11.
 
 Compile with `lake env lean Measure.lean` after `lake build Bolyai.Absolute`.
 -/
@@ -628,6 +638,1041 @@ theorem len_surj {x : ℝ} (hx : 0 ≤ x) : ∃ X, G.Bet F.Q F.O X ∧ F.len ax 
 
 end Frame
 
+/-! ## Angle measure
+
+Angles are measured the same way as segments, with the right angle as unit: halve it again and
+again (angle bisectors), lay the halves side by side inside an angle, and take the supremum of
+the dyadic numbers that fit.  First the bisector and the sequence of half-angles. -/
+
+/-- **Every proper angle has a bisector** (stated for all a, b, c so that it can be chosen
+uniformly): mark c' on bc with bc' ≡ ba; the midpoint m of ac' is inside abc, and the triangles
+abm, c'bm have equal sides, so abm ≡ mbc.  Footprint: A1–A8. -/
+theorem angle_bisect_exists (ax : G.Abs) (A B C : P) :
+    ∃ M, ¬ G.Col B A C → G.InAngle M A B C ∧ G.CongA A B M M B C ∧ ¬ G.Col B A M := by
+  by_cases n : G.Col B A C
+  · exact ⟨A, fun h => absurd n h⟩
+  have hBA : B ≠ A := ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 n
+  have hCB : C ≠ B := fun e => n (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 A B)))
+  obtain ⟨C', oC', eC'⟩ := out_construct ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hCB hBA
+  have hC'B : C' ≠ B := oC'.1
+  have nC' : ¬ G.Col B A C' := fun k =>
+    n (col_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hC'B)
+      (col_rot (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)) (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oC'))
+  obtain ⟨M, mM⟩ := midpoint_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 A C'
+  have hMB : M ≠ B := by
+    intro e
+    rw [e] at mM
+    exact nC' (Or.inr (Or.inr (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 mM.1)))
+  have hAM : A ≠ M := by
+    intro e
+    rw [← e] at mM
+    have e' : A = C' := ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 mM.2)
+    rw [← e'] at nC'
+    exact nC' (Or.inl (bet_trivial ax.h3 ax.h4 B A))
+  have nM : ¬ G.Col B A M := fun k =>
+    nC' (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hAM (col_rot k)
+      (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 M A))) (Or.inl mM.1))
+  have inM : G.InAngle M A B C :=
+    inangle_out_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nC'
+      ⟨Ne.symm hBA, hC'B, hMB, M, mM.1, Or.inr (out_refl ax.h3 ax.h4 hMB)⟩ oC'
+  have c₁ : G.CongA A B M C' B M :=
+    l11_3_bis ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (out_refl ax.h3 ax.h4 (Ne.symm hBA))
+      (out_refl ax.h3 ax.h4 hMB) (out_refl ax.h3 ax.h4 hC'B) (out_refl ax.h3 ax.h4 hMB)
+      (cong_symm ax.h1 ax.h2 eC') (cong_refl ax.h1 ax.h2 B M) (cong_right_comm ax.h1 ax.h2 mM.2)
+  have c₂ : G.CongA A B M M B C' :=
+    conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 c₁
+      (conga_pseudo_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hC'B hMB)
+  exact ⟨M, fun _ => ⟨inM, conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 c₂
+    (out_refl ax.h3 ax.h4 (Ne.symm hBA)) (out_refl ax.h3 ax.h4 hMB) (out_refl ax.h3 ax.h4 hMB)
+    (out_symm oC'), nM⟩⟩
+
+/-- **Halves of equal angles are equal**: if m bisects abc and m' bisects a'b'c', and
+abc ≡ a'b'c', then abm ≡ a'b'm'.  (Were abm smaller, abm + abm ≤ a'b'm' + a'b'm' would force
+a'b'm' ≤ abm, `sumA_le_mixed`.)  Footprint: A1–A9. -/
+theorem half_conga (ax : G.Abs) (h9 : G.A9) {A B C M A' B' C' M' : P}
+    (nC : ¬ G.Col B A C) (nC' : ¬ G.Col B' A' C') (nM : ¬ G.Col B A M) (nM' : ¬ G.Col B' A' M')
+    (inM : G.InAngle M A B C) (cM : G.CongA A B M M B C)
+    (inM' : G.InAngle M' A' B' C') (cM' : G.CongA A' B' M' M' B' C')
+    (c : G.CongA A B C A' B' C') : G.CongA A B M A' B' M' := by
+  have s₂ : G.SumA A B M A B M A B C :=
+    sumA_conga_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+      (sumA_of_inangle ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 inM) (conga_symm ax.h1 ax.h2 cM)
+  have s₂' : G.SumA A' B' M' A' B' M' A' B' C' :=
+    sumA_conga_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+      (sumA_of_inangle ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 inM') (conga_symm ax.h1 ax.h2 cM')
+  have hBA : B ≠ A := ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 nC
+  have hCB : C ≠ B := fun e => nC (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 A B)))
+  have hBA' : B' ≠ A' := ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 nC'
+  have hCB' : C' ≠ B' := fun e => nC' (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 A' B')))
+  rcases lta_trichotomy ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nM nM' with l | c₀ | l
+  · exfalso
+    rcases sumA_le_mixed ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nM' nM' nC' nC nM nM nC
+        s₂' (Or.inr (conga_symm ax.h1 ax.h2 c)) s₂
+        (conga_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hBA) hCB) (Or.inl l) with l' | c'
+    · exact lta_asym ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nM nM' l l'
+    · exact lta_not_conga ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nM' l (conga_symm ax.h1 ax.h2 c')
+  · exact c₀
+  · exfalso
+    rcases sumA_le_mixed ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nM nM nC nC' nM' nM' nC'
+        s₂ (Or.inr c) s₂'
+        (conga_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hBA') hCB') (Or.inl l) with l' | c'
+    · exact lta_asym ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nM' nM l l'
+    · exact lta_not_conga ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nM l (conga_symm ax.h1 ax.h2 c')
+
+/-- The first arm is inside its own angle. -/
+theorem inangle_self (ax : G.Abs) {A B C : P} (hA : A ≠ B) (hC : C ≠ B) : G.InAngle A A B C :=
+  ⟨hA, hC, hA, A, bet_trivial_left ax.h3 ax.h4 ax.h6 ax.h7 A C, Or.inr (out_refl ax.h3 ax.h4 hA)⟩
+
+/-- Every ray is inside a straight angle. -/
+theorem inangle_straight {A B C Q : P} (hA : A ≠ B) (hC : C ≠ B) (hQ : Q ≠ B) (b : G.Bet A B C) :
+    G.InAngle Q A B C :=
+  ⟨hA, hC, hQ, B, b, Or.inl rfl⟩
+
+/-- A point of the segment uv other than u makes a proper angle ubz (b off the line uv). -/
+theorem ncol_seg (ax : G.Abs) {B U V Z : P} (nV : ¬ G.Col B U V) (b : G.Bet U Z V) (hZ : Z ≠ U) :
+    ¬ G.Col B U Z := fun k =>
+  nV (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hZ) (col_rot k)
+    (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 Z U))) (Or.inl b))
+
+/-- Two different points of the segment uv make a proper angle at b. -/
+theorem ncol_seg2 (ax : G.Abs) {B U V Z₁ Z₂ : P} (nV : ¬ G.Col B U V) (b₁ : G.Bet U Z₁ V)
+    (b₂ : G.Bet U Z₂ V) (hne : Z₁ ≠ Z₂) : ¬ G.Col B Z₁ Z₂ := by
+  have hUV : U ≠ V := fun e => nV (by rw [e]; exact Or.inl (bet_trivial ax.h3 ax.h4 B V))
+  have c₁ : G.Col U V Z₁ := Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 b₁))
+  have c₂ : G.Col U V Z₂ := Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 b₂))
+  have cU : G.Col U V U := Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 V U))
+  have cV : G.Col U V V := Or.inl (bet_trivial ax.h3 ax.h4 U V)
+  have d₁ := col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hUV c₁ c₂ cU
+  have d₂ := col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hUV c₁ c₂ cV
+  intro k
+  exact nV (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hne (col_rot k) d₁ d₂)
+
+/-- The third point of a proper angle is not its vertex. -/
+theorem ne_of_ncol3 (ax : G.Abs) {B U Z : P} (n : ¬ G.Col B U Z) : Z ≠ B := fun e =>
+  n (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 U B)))
+
+/-- A chosen bisector point of the angle abc. -/
+noncomputable def bisPt (ax : G.Abs) (A B C : P) : P := Classical.choose (angle_bisect_exists ax A B C)
+
+theorem bisPt_spec (ax : G.Abs) {A B C : P} (n : ¬ G.Col B A C) :
+    G.InAngle (bisPt ax A B C) A B C ∧ G.CongA A B (bisPt ax A B C) (bisPt ax A B C) B C ∧
+      ¬ G.Col B A (bisPt ax A B C) :=
+  Classical.choose_spec (angle_bisect_exists ax A B C) n
+
+/-- An **angle frame**: a right angle a₀oe₀, the unit of angle measure, and a point a₀' with o
+between a₀ and a₀' (so a₀oa₀' is the straight angle). -/
+structure AFrame (G : Tarski P) where
+  O : P
+  A0 : P
+  E0 : P
+  Ap : P
+  per : G.Per A0 O E0
+  nE : ¬ G.Col O A0 E0
+  bA : G.Bet A0 O Ap
+  hAp : Ap ≠ O
+
+namespace AFrame
+
+variable (ax : G.Abs) (F : G.AFrame)
+include ax
+
+/-- **The protractor**: at level n the points `W n k`, k = 0 … 2ⁿ⁺¹, mark the rays from o at
+k·(right angle / 2ⁿ) from oa₀, on e₀'s side.  Level 0 is a₀, e₀, a₀'; level n + 1 keeps the
+rays of level n (even k) and adds the bisectors between neighbours (odd k). -/
+noncomputable def W : ℕ → ℕ → P
+  | 0, k => if k = 0 then F.A0 else if k = 1 then F.E0 else F.Ap
+  | n + 1, k => if k % 2 = 0 then W n (k / 2)
+      else bisPt ax (W n (k / 2)) F.O (W n (k / 2 + 1))
+
+theorem W_zero_zero : F.W ax 0 0 = F.A0 := by simp [W]
+theorem W_zero_one : F.W ax 0 1 = F.E0 := by simp [W]
+theorem W_zero_two : F.W ax 0 2 = F.Ap := by simp [W]
+
+/-- The rays of level n stay at level n + 1. -/
+theorem W_even (n k : ℕ) : F.W ax (n + 1) (2 * k) = F.W ax n k := by
+  have h1 : 2 * k % 2 = 0 := by omega
+  have h2 : 2 * k / 2 = k := by omega
+  simp only [W, h1, h2, ↓reduceIte]
+
+/-- The new rays of level n + 1 are the bisectors. -/
+theorem W_odd (n k : ℕ) : F.W ax (n + 1) (2 * k + 1) =
+    bisPt ax (F.W ax n k) F.O (F.W ax n (k + 1)) := by
+  have h1 : (2 * k + 1) % 2 ≠ 0 := by omega
+  have h2 : (2 * k + 1) / 2 = k := by omega
+  simp only [W, h1, h2, ↓reduceIte]
+
+theorem W_odd_spec (n k : ℕ) (h : ¬ G.Col F.O (F.W ax n k) (F.W ax n (k + 1))) :
+    G.InAngle (F.W ax (n + 1) (2 * k + 1)) (F.W ax n k) F.O (F.W ax n (k + 1)) ∧
+      G.CongA (F.W ax n k) F.O (F.W ax (n + 1) (2 * k + 1)) (F.W ax (n + 1) (2 * k + 1)) F.O (F.W ax n (k + 1)) ∧
+      ¬ G.Col F.O (F.W ax n k) (F.W ax (n + 1) (2 * k + 1)) := by
+  rw [F.W_odd ax n k]
+  exact bisPt_spec ax h
+
+/-- The first ray is oa₀ at every level. -/
+theorem W_first (n : ℕ) : F.W ax n 0 = F.A0 := by
+  induction n with
+  | zero => exact F.W_zero_zero ax
+  | succ n ih =>
+    have e := F.W_even ax n 0
+    rw [Nat.mul_zero] at e
+    rw [e, ih]
+
+/-- The ray 2ⁿ of level n is oe₀ (the right angle). -/
+theorem W_mid (n : ℕ) : F.W ax n (2 ^ n) = F.E0 := by
+  induction n with
+  | zero => exact F.W_zero_one ax
+  | succ n ih => rw [pow_succ, Nat.mul_comm, F.W_even ax n, ih]
+
+/-- The last ray 2ⁿ⁺¹ of level n is oa₀' (the straight angle). -/
+theorem W_last (n : ℕ) : F.W ax n (2 ^ (n + 1)) = F.Ap := by
+  induction n with
+  | zero => exact F.W_zero_two ax
+  | succ n ih => rw [pow_succ, Nat.mul_comm, F.W_even ax n, ih]
+
+/-- e₀ is off the line a₀a₀'. -/
+theorem ncol_E0_Ap : ¬ G.Col F.O F.E0 F.Ap := by
+  intro k
+  have hOAp : F.O ≠ F.Ap := Ne.symm F.hAp
+  have c := col_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hOAp
+    (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))) (Or.inr (Or.inr F.bA))
+  exact F.nE (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot c)))
+
+/-- **Every step of the protractor is a proper angle**: o, W n k, W n (k + 1) are not collinear
+for k < 2ⁿ⁺¹. -/
+theorem step_ncol (n : ℕ) : ∀ k, k < 2 ^ (n + 1) → ¬ G.Col F.O (F.W ax n k) (F.W ax n (k + 1)) := by
+  induction n with
+  | zero =>
+    intro k hk
+    have hk' : k = 0 ∨ k = 1 := by norm_num at hk; omega
+    rcases hk' with rfl | rfl
+    · show ¬ G.Col F.O (F.W ax 0 0) (F.W ax 0 1)
+      rw [F.W_zero_zero ax, F.W_zero_one ax]; exact F.nE
+    · show ¬ G.Col F.O (F.W ax 0 1) (F.W ax 0 2)
+      rw [F.W_zero_one ax, F.W_zero_two ax]; exact F.ncol_E0_Ap ax
+  | succ n ih =>
+    intro k hk
+    obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' k
+    · have hj : j < 2 ^ (n + 1) := by
+        rw [pow_succ] at hk; generalize 2 ^ (n + 1) = t at hk ⊢; omega
+      rw [F.W_even ax n j]
+      exact (F.W_odd_spec ax n j (ih j hj)).2.2
+    · have hj : j < 2 ^ (n + 1) := by
+        rw [pow_succ] at hk; generalize 2 ^ (n + 1) = t at hk ⊢; omega
+      have s := F.W_odd_spec ax n j (ih j hj)
+      rw [show 2 * j + 1 + 1 = 2 * (j + 1) by ring, F.W_even ax n (j + 1)]
+      exact ncol_of_conga ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_symm ax.h1 ax.h2 s.2.1) s.2.2
+
+theorem hA0 : F.A0 ≠ F.O := Ne.symm (ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 F.nE)
+
+theorem hE0 : F.E0 ≠ F.O := fun e =>
+  F.nE (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 F.A0 F.O)))
+
+/-- e₀oa₀' is a right angle too. -/
+theorem per_E0_Ap : G.Per F.E0 F.O F.Ap :=
+  per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7
+    (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 F.per (F.hA0 ax)
+      (Or.inr (Or.inr (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 F.bA))))
+
+/-- **All steps of one level are equal**: the angle from ray k to ray k + 1 equals the first
+step, from oa₀ to ray 1.  (Level 0: two right angles; level n + 1: halves of equal steps,
+`half_conga`.)  Footprint: A1–A9. -/
+theorem step_conga (h9 : G.A9) (n : ℕ) : ∀ k, k < 2 ^ (n + 1) →
+    G.CongA (F.W ax n k) F.O (F.W ax n (k + 1)) (F.W ax n 0) F.O (F.W ax n 1) := by
+  induction n with
+  | zero =>
+    intro k hk
+    have hk' : k = 0 ∨ k = 1 := by norm_num at hk; omega
+    rcases hk' with rfl | rfl
+    · show G.CongA (F.W ax 0 0) F.O (F.W ax 0 1) (F.W ax 0 0) F.O (F.W ax 0 1)
+      rw [F.W_zero_zero ax, F.W_zero_one ax]
+      exact conga_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (F.hA0 ax) (F.hE0 ax)
+    · show G.CongA (F.W ax 0 1) F.O (F.W ax 0 2) (F.W ax 0 0) F.O (F.W ax 0 1)
+      rw [F.W_zero_zero ax, F.W_zero_one ax, F.W_zero_two ax]
+      exact l11_16 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (F.hE0 ax) F.hAp (F.hA0 ax) (F.hE0 ax)
+        (F.per_E0_Ap ax) F.per
+  | succ n ih =>
+    intro k hk
+    have h0 := F.step_ncol ax n 0 (by positivity)
+    have s0 := F.W_odd_spec ax n 0 h0
+    have e0 : F.W ax (n + 1) 0 = F.W ax n 0 := by
+      have := F.W_even ax n 0
+      rwa [Nat.mul_zero] at this
+    rw [e0]
+    obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' k
+    · have hj : j < 2 ^ (n + 1) := by
+        rw [pow_succ] at hk; generalize 2 ^ (n + 1) = t at hk ⊢; omega
+      have s := F.W_odd_spec ax n j (F.step_ncol ax n j hj)
+      rw [F.W_even ax n j]
+      exact half_conga ax h9 (F.step_ncol ax n j hj) h0 s.2.2 s0.2.2 s.1 s.2.1 s0.1 s0.2.1 (ih j hj)
+    · have hj : j < 2 ^ (n + 1) := by
+        rw [pow_succ] at hk; generalize 2 ^ (n + 1) = t at hk ⊢; omega
+      have s := F.W_odd_spec ax n j (F.step_ncol ax n j hj)
+      rw [show 2 * j + 1 + 1 = 2 * (j + 1) by ring, F.W_even ax n (j + 1)]
+      exact conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_symm ax.h1 ax.h2 s.2.1)
+        (half_conga ax h9 (F.step_ncol ax n j hj) h0 s.2.2 s0.2.2 s.1 s.2.1 s0.1 s0.2.1 (ih j hj))
+
+/-- **The protractor is in order**: at level n every inner ray (0 < k < 2ⁿ⁺¹) is off the line
+a₀a₀', and each ray k lies inside the angle from oa₀ to ray k + 1.  Level n + 1 from level n:
+the new bisector m between rays x, y of level n is inside a₀oy and off the line (were it on oa₀,
+x would lie inside moy and m inside xoy, so the rays ox, om would coincide); and x is inside
+a₀om.  The first and last steps (x = a₀, y = a₀') are read directly.  Footprint: A1–A8. -/
+theorem proto (n : ℕ) :
+    (∀ k, 0 < k → k < 2 ^ (n + 1) → ¬ G.Col F.O F.A0 (F.W ax n k)) ∧
+      (∀ j, j < 2 ^ (n + 1) → G.InAngle (F.W ax n j) F.A0 F.O (F.W ax n (j + 1))) := by
+  have perm : ∀ {X Y Z : P}, ¬ G.Col X Y Z → ¬ G.Col X Z Y := fun n k =>
+    n (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k)))
+  have cA : G.Col F.O F.A0 F.Ap := Or.inr (Or.inr (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 F.bA))
+  induction n with
+  | zero =>
+    constructor
+    · intro k hk0 hk
+      have e : k = 1 := by norm_num at hk; omega
+      subst e
+      rw [F.W_zero_one ax]
+      exact F.nE
+    · intro j hj
+      have e : j = 0 ∨ j = 1 := by norm_num at hj; omega
+      rcases e with rfl | rfl
+      · show G.InAngle (F.W ax 0 0) F.A0 F.O (F.W ax 0 1)
+        rw [F.W_zero_zero ax, F.W_zero_one ax]
+        exact inangle_self ax (F.hA0 ax) (F.hE0 ax)
+      · show G.InAngle (F.W ax 0 1) F.A0 F.O (F.W ax 0 2)
+        rw [F.W_zero_one ax, F.W_zero_two ax]
+        exact inangle_straight (F.hA0 ax) F.hAp (F.hE0 ax) F.bA
+  | succ n ih =>
+    obtain ⟨ihN, ihL⟩ := ih
+    have key : ∀ j, j < 2 ^ (n + 1) →
+        ¬ G.Col F.O F.A0 (F.W ax (n + 1) (2 * j + 1)) ∧
+          G.InAngle (F.W ax n j) F.A0 F.O (F.W ax (n + 1) (2 * j + 1)) ∧
+          G.InAngle (F.W ax (n + 1) (2 * j + 1)) F.A0 F.O (F.W ax n (j + 1)) := by
+      intro j hj
+      have st := F.step_ncol ax n j hj
+      have s := F.W_odd_spec ax n j st
+      have nMY : ¬ G.Col F.O (F.W ax (n + 1) (2 * j + 1)) (F.W ax n (j + 1)) :=
+        ncol_of_conga ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_symm ax.h1 ax.h2 s.2.1) s.2.2
+      have hMO : F.W ax (n + 1) (2 * j + 1) ≠ F.O := fun e =>
+        s.2.2 (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+      rcases Nat.eq_zero_or_pos j with rfl | hj0
+      · have e : F.W ax n 0 = F.A0 := F.W_first ax n
+        rw [e] at s
+        exact ⟨s.2.2, by rw [e]; exact inangle_self ax (F.hA0 ax) hMO, s.1⟩
+      · by_cases htop : j + 1 = 2 ^ (n + 1)
+        · have eY : F.W ax n (j + 1) = F.Ap := by rw [htop]; exact F.W_last ax n
+          rw [eY] at s nMY
+          refine ⟨fun k => nMY (col_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+            (Ne.symm (F.hA0 ax)) k cA), ?_, ?_⟩
+          · exact inangle_supp ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (perm nMY)
+              (inangle_symm ax.h3 ax.h4 ax.h6 ax.h7 s.1) (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 F.bA) (F.hA0 ax)
+          · rw [eY]
+            exact inangle_straight (F.hA0 ax) F.hAp hMO F.bA
+        · have hY : j + 1 < 2 ^ (n + 1) := by omega
+          have nX := ihN j hj0 hj
+          have nY := ihN (j + 1) (by omega) hY
+          have L := ihL j hj
+          have nYX := perm st
+          have nYA := perm nY
+          have hMY : G.InAngle (F.W ax (n + 1) (2 * j + 1)) F.A0 F.O (F.W ax n (j + 1)) :=
+            inangle_symm ax.h3 ax.h4 ax.h6 ax.h7 (inangle_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+              nYX (inangle_symm ax.h3 ax.h4 ax.h6 ax.h7 L) (inangle_symm ax.h3 ax.h4 ax.h6 ax.h7 s.1))
+          have no : ¬ G.Out F.O (F.W ax (n + 1) (2 * j + 1)) F.A0 := by
+            intro o
+            have i₁ := inangle_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nY L (out_symm o)
+            have o₂ := inangle_antisym ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nYX
+              (inangle_symm ax.h3 ax.h4 ax.h6 ax.h7 s.1) (inangle_symm ax.h3 ax.h4 ax.h6 ax.h7 i₁)
+            exact perm nX (col_of_out ax.h3 ax.h4 ax.h6 ax.h7
+              (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (out_symm o₂) o))
+          refine ⟨inangle_ncol ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nYA
+            (inangle_symm ax.h3 ax.h4 ax.h6 ax.h7 hMY) no, ?_, hMY⟩
+          exact inangle_order_left ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nYX nYA
+            (fun o => perm nX (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 o)) L s.1
+    constructor
+    · intro k hk0 hk
+      obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' k
+      · have hj : j < 2 ^ (n + 1) := by
+          rw [pow_succ] at hk; generalize 2 ^ (n + 1) = t at hk ⊢; omega
+        rw [F.W_even ax n j]
+        exact ihN j (by omega) hj
+      · have hj : j < 2 ^ (n + 1) := by
+          rw [pow_succ] at hk; generalize 2 ^ (n + 1) = t at hk ⊢; omega
+        exact (key j hj).1
+    · intro i hi
+      obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' i
+      · have hj : j < 2 ^ (n + 1) := by
+          rw [pow_succ] at hi; generalize 2 ^ (n + 1) = t at hi ⊢; omega
+        rw [F.W_even ax n j]
+        exact (key j hj).2.1
+      · have hj : j < 2 ^ (n + 1) := by
+          rw [pow_succ] at hi; generalize 2 ^ (n + 1) = t at hi ⊢; omega
+        rw [show 2 * j + 1 + 1 = 2 * (j + 1) by ring, F.W_even ax n (j + 1)]
+        exact (key j hj).2.2
+
+/-- Refining keeps the rays: W (n + i) (2ⁱ k) = W n k. -/
+theorem W_scale (n i k : ℕ) : F.W ax (n + i) (2 ^ i * k) = F.W ax n k := by
+  induction i with
+  | zero => rw [Nat.add_zero, pow_zero, Nat.one_mul]
+  | succ i ih =>
+    rw [show 2 ^ (i + 1) * k = 2 * (2 ^ i * k) by ring, show n + (i + 1) = n + i + 1 by omega,
+      F.W_even ax (n + i), ih]
+
+/-- **One more step**: a₀o(ray j) + a₀o(ray 1) = a₀o(ray j + 1).  Footprint: A1–A9. -/
+theorem step_sum (h9 : G.A9) (n j : ℕ) (hj : j < 2 ^ (n + 1)) :
+    G.SumA F.A0 F.O (F.W ax n j) F.A0 F.O (F.W ax n 1) F.A0 F.O (F.W ax n (j + 1)) := by
+  have s := sumA_of_inangle ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ((F.proto ax n).2 j hj)
+  have c := F.step_conga ax h9 n j hj
+  rw [F.W_first ax n] at c
+  exact sumA_conga_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 s c
+
+/-- **Steps add up**: a₀o(ray j) + a₀o(ray k) = a₀o(ray j + k) for k ≥ 1 with j + k below the
+straight angle (j = 0 allowed: the zero angle).  Footprint: A1–A9. -/
+theorem proto_sum (h9 : G.A9) (n j : ℕ) : ∀ k, 0 < k → j + k < 2 ^ (n + 1) →
+    G.SumA F.A0 F.O (F.W ax n j) F.A0 F.O (F.W ax n k) F.A0 F.O (F.W ax n (j + k)) := by
+  intro k
+  induction k with
+  | zero => intro h; exact absurd h (lt_irrefl 0)
+  | succ k ih =>
+    intro _ hk
+    have T : ∀ m, m ≤ j + k + 1 → m < 2 ^ (n + 1) := fun m hm => lt_of_le_of_lt hm hk
+    rcases Nat.eq_zero_or_pos k with rfl | hk0
+    · exact F.step_sum ax h9 n j (T j (by omega))
+    · have N := (F.proto ax n).1
+      exact sumA_assoc ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9
+        (N k hk0 (T k (by omega))) (N (j + k) (by omega) (T (j + k) (by omega)))
+        (N 1 (by omega) (T 1 (by omega))) (N (j + k + 1) (by omega) hk)
+        (ih hk0 (T (j + k) (by omega))) (F.step_sum ax h9 n (j + k) (T (j + k) (by omega)))
+        (F.step_sum ax h9 n k (T k (by omega)))
+
+/-- **The protractor angles increase**: a₀o(ray j) < a₀o(ray k) for j < k < 2ⁿ⁺¹.
+Footprint: A1–A9. -/
+theorem proto_lt (h9 : G.A9) {n j k : ℕ} (hjk : j < k) (hk : k < 2 ^ (n + 1)) :
+    G.LtA F.A0 F.O (F.W ax n j) F.A0 F.O (F.W ax n k) := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hjk
+  have N := (F.proto ax n).1
+  exact sumA_lta ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+    (N (d + 1) (by omega) (lt_of_le_of_lt (by omega) hk)) (N (j + d + 1) (by omega) hk)
+    (F.proto_sum ax h9 n j (d + 1) (by omega) hk)
+
+/-! ### The measure of an angle -/
+
+/-- The dyadic numbers k/2ⁿ whose protractor angle a₀o(ray k) is at most abc (k below the
+straight angle; k = 0 always counts). -/
+def aSet (A B C : P) : Set ℝ :=
+  {r | ∃ n k : ℕ, r = (k : ℝ) / 2 ^ n ∧ (k = 0 ∨ (k < 2 ^ (n + 1) ∧
+    (G.LtA F.A0 F.O (F.W ax n k) A B C ∨ G.CongA F.A0 F.O (F.W ax n k) A B C)))}
+
+/-- **The measure of the angle abc**, in right angles: the least upper bound of the dyadic
+numbers that fit. -/
+noncomputable def ameas (A B C : P) : ℝ := sSup (F.aSet ax A B C)
+
+theorem zero_mem_aSet (A B C : P) : (0 : ℝ) ∈ F.aSet ax A B C :=
+  ⟨0, 0, by simp, Or.inl rfl⟩
+
+theorem aSet_le_two (A B C : P) : ∀ r ∈ F.aSet ax A B C, r ≤ 2 := by
+  rintro r ⟨n, k, rfl, h⟩
+  rcases h with rfl | ⟨hk, -⟩
+  · rw [Nat.cast_zero, zero_div]
+    norm_num
+  · have hk' : (k : ℝ) < 2 ^ (n + 1) := by exact_mod_cast hk
+    rw [pow_succ] at hk'
+    rw [div_le_iff₀ (by positivity)]
+    linarith
+
+theorem bddAbove_aSet (A B C : P) : BddAbove (F.aSet ax A B C) := ⟨2, F.aSet_le_two ax A B C⟩
+
+theorem le_ameas {A B C : P} {r : ℝ} (h : r ∈ F.aSet ax A B C) : r ≤ F.ameas ax A B C :=
+  le_csSup (F.bddAbove_aSet ax A B C) h
+
+theorem ameas_nonneg (A B C : P) : 0 ≤ F.ameas ax A B C := F.le_ameas ax (F.zero_mem_aSet ax A B C)
+
+/-- **No angle measures more than a straight angle.** -/
+theorem ameas_le_two (A B C : P) : F.ameas ax A B C ≤ 2 :=
+  csSup_le ⟨0, F.zero_mem_aSet ax A B C⟩ (F.aSet_le_two ax A B C)
+
+theorem aSet_sub_conga {A B C D E F' : P} (nC : ¬ G.Col B A C) (c : G.CongA A B C D E F') :
+    F.aSet ax A B C ⊆ F.aSet ax D E F' := by
+  rintro r ⟨n, k, hr, h⟩
+  refine ⟨n, k, hr, ?_⟩
+  rcases h with h | ⟨hk, l | l⟩
+  · exact Or.inl h
+  · exact Or.inr ⟨hk, Or.inl (lta_conga_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nC l c)⟩
+  · exact Or.inr ⟨hk, Or.inr (conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 l c)⟩
+
+/-- **Equal angles have equal measure** (proper angles). -/
+theorem ameas_conga {A B C D E F' : P} (nC : ¬ G.Col B A C) (c : G.CongA A B C D E F') :
+    F.ameas ax A B C = F.ameas ax D E F' := by
+  have nF : ¬ G.Col E D F' :=
+    ncol_of_conga ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_symm ax.h1 ax.h2 c) nC
+  unfold ameas
+  rw [Set.Subset.antisymm (F.aSet_sub_conga ax nC c) (F.aSet_sub_conga ax nF (conga_symm ax.h1 ax.h2 c))]
+
+theorem W_ne_O {n k : ℕ} (hk0 : 0 < k) (hk : k < 2 ^ (n + 1)) : F.W ax n k ≠ F.O := fun e =>
+  (F.proto ax n).1 k hk0 hk (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 F.A0 F.O)))
+
+/-- **The protractor angles measure what they should**: a₀o(ray k) measures k/2ⁿ right angles
+(0 < k < 2ⁿ⁺¹).  Compare at the common level n + n' (`W_scale`, `proto_lt`).  Footprint: A1–A9. -/
+theorem ameas_proto (h9 : G.A9) {n k : ℕ} (hk0 : 0 < k) (hk : k < 2 ^ (n + 1)) :
+    F.ameas ax F.A0 F.O (F.W ax n k) = k / 2 ^ n := by
+  have N := fun m => (F.proto ax m).1
+  refine _root_.le_antisymm (csSup_le ⟨0, F.zero_mem_aSet ax _ _ _⟩ ?_) (F.le_ameas ax
+    ⟨n, k, rfl, Or.inr ⟨hk, Or.inr (conga_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+      (F.hA0 ax) (F.W_ne_O ax hk0 hk))⟩⟩)
+  rintro r ⟨n', k', rfl, h⟩
+  rcases h with rfl | ⟨hk', l⟩
+  · rw [Nat.cast_zero, zero_div]
+    positivity
+  have key : 2 ^ n * k' ≤ 2 ^ n' * k := by
+    rcases Nat.lt_or_ge (2 ^ n' * k) (2 ^ n * k') with hlt | hge
+    · exfalso
+      have hk'0 : 0 < k' := by
+        rcases Nat.eq_zero_or_pos k' with e | e
+        · rw [e, Nat.mul_zero] at hlt; exact absurd hlt (Nat.not_lt_zero _)
+        · exact e
+      have b : 2 ^ n * k' < 2 ^ (n' + n + 1) := by
+        have := mul_lt_mul_of_pos_left hk' (pow_pos (by norm_num : (0 : ℕ) < 2) n)
+        rwa [← pow_add, show n + (n' + 1) = n' + n + 1 by omega] at this
+      have lt₁ := F.proto_lt ax h9 hlt b
+      rw [F.W_scale ax n' n k', Nat.add_comm n' n, F.W_scale ax n n' k] at lt₁
+      have nk := N n k hk0 hk
+      have nk' := N n' k' hk'0 hk'
+      rcases l with l | c
+      · exact lta_asym ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nk nk' lt₁ l
+      · exact lta_not_conga ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nk' lt₁ (conga_symm ax.h1 ax.h2 c)
+    · exact hge
+  have key' : (2 : ℝ) ^ n * k' ≤ 2 ^ n' * k := by exact_mod_cast key
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  linarith [mul_comm ((2 : ℝ) ^ n) (k' : ℝ), mul_comm ((2 : ℝ) ^ n') (k : ℝ)]
+
+/-- **The right angle measures 1.** -/
+theorem ameas_right (h9 : G.A9) : F.ameas ax F.A0 F.O F.E0 = 1 := by
+  have h := F.ameas_proto ax h9 (n := 0) (k := 1) (by norm_num) (by norm_num)
+  rw [F.W_zero_one ax] at h
+  rw [h]
+  norm_num
+
+/-! ### The tail of the protractor and the bound on sums -/
+
+/-- Inner rays are off the line also when read from a₀'. -/
+theorem ncol_Ap {n j : ℕ} (hj0 : 0 < j) (hj : j < 2 ^ (n + 1)) :
+    ¬ G.Col F.O (F.W ax n j) F.Ap := by
+  intro k
+  have c := col_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm F.hAp)
+    (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))) (Or.inr (Or.inr F.bA))
+  exact (F.proto ax n).1 j hj0 hj (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot c)))
+
+/-- **The tail of the protractor**: from ray j to a₀' there are d = 2ⁿ⁺¹ − j steps, and the
+angle (ray j) o a₀' equals a₀o(ray d).  (Downward induction: the tail from j is one step plus
+the tail from j + 1; compare with 1 + (d − 1) = d steps from a₀, `sumA_unique`.)
+Footprint: A1–A9. -/
+theorem tail (h9 : G.A9) (n : ℕ) : ∀ d j, j + d = 2 ^ (n + 1) → 0 < j → 0 < d →
+    G.CongA (F.W ax n j) F.O F.Ap F.A0 F.O (F.W ax n d) := by
+  intro d
+  induction d with
+  | zero => intro _ _ _ h; exact absurd h (lt_irrefl 0)
+  | succ d ih =>
+    intro j h hj0 _
+    have hjt : j < 2 ^ (n + 1) := by omega
+    have c := F.step_conga ax h9 n j hjt
+    rw [F.W_first ax n] at c
+    rcases Nat.eq_zero_or_pos d with rfl | hd0
+    · rw [show j + 1 = 2 ^ (n + 1) by omega, F.W_last ax n] at c
+      exact c
+    · have N := (F.proto ax n).1
+      have hj1 : j + 1 < 2 ^ (n + 1) := by omega
+      have ih' := ih (j + 1) (by omega) (by omega) hd0
+      have inT : G.InAngle (F.W ax n (j + 1)) (F.W ax n j) F.O F.Ap :=
+        inangle_symm ax.h3 ax.h4 ax.h6 ax.h7 (inangle_supp ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+          (N j hj0 hjt) ((F.proto ax n).2 j hjt) F.bA F.hAp)
+      have s := sumA_conga_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+        (sumA_of_inangle ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 inT) ih'
+      have s₂ := sumA_conga_left ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9
+        (F.step_ncol ax n j hjt) (F.ncol_Ap ax hj0 hjt) s c
+      have p := F.proto_sum ax h9 n 1 d hd0 (by omega)
+      rw [Nat.add_comm 1 d] at p
+      exact sumA_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9
+        (N 1 (by omega) (by omega)) (N d hd0 (by omega)) s₂ p
+
+/-- **Protractor angles add to a proper angle only below the straight angle**: if a₀o(ray j) +
+a₀o(ray k) is a proper angle (0 < j, k), then j + k < 2ⁿ⁺¹.  Otherwise a₀o(ray j) plus the tail
+d = 2ⁿ⁺¹ − j ≤ k would be proper too; but laying the tail off at ray j on the far side from a₀
+gives the ray oa₀' itself (`conga_os_out`), a straight angle.  Footprint: A1–A9. -/
+theorem sum_bound (h9 : G.A9) {n j k : ℕ} (hj0 : 0 < j) (hk0 : 0 < k) (hj : j < 2 ^ (n + 1))
+    (hk : k < 2 ^ (n + 1)) {G0 H I : P}
+    (s : G.SumA F.A0 F.O (F.W ax n j) F.A0 F.O (F.W ax n k) G0 H I) (nI : ¬ G.Col H G0 I) :
+    j + k < 2 ^ (n + 1) := by
+  by_contra hge
+  have N := (F.proto ax n).1
+  obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hj
+  have hdk : d + 1 ≤ k := by omega
+  have le : G.LtA F.A0 F.O (F.W ax n (d + 1)) F.A0 F.O (F.W ax n k) ∨
+      G.CongA F.A0 F.O (F.W ax n (d + 1)) F.A0 F.O (F.W ax n k) := by
+    rcases Nat.lt_or_ge (d + 1) k with h | h
+    · exact Or.inl (F.proto_lt ax h9 h hk)
+    · rw [show d + 1 = k by omega]
+      exact Or.inr (conga_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (F.hA0 ax) (F.W_ne_O ax hk0 hk))
+  obtain ⟨K, sK, -, nK⟩ := sumA_le_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+    (N j hj0 hj) (N k hk0 hk) nI (N (d + 1) (by omega) (by omega)) s le
+  obtain ⟨J, inJ, cJ, gJ⟩ := sK
+  have tl := F.tail ax h9 n (d + 1) j (by omega) hj0 (by omega)
+  have nJ : ¬ G.Col F.O F.A0 J :=
+    ncol_of_conga ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 gJ nK
+  have nWJ : ¬ G.Col F.O (F.W ax n j) J :=
+    ncol_of_conga ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 cJ (N (d + 1) (by omega) (by omega))
+  have nWA : ¬ G.Col F.O (F.W ax n j) F.A0 := fun c =>
+    N j hj0 hj (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot c)))
+  have t₁ : G.TS F.O (F.W ax n j) F.A0 J := inangle_ts ax.h3 ax.h4 ax.h6 ax.h7 nWA nWJ inJ
+  have t₂ : G.TS F.O (F.W ax n j) F.A0 F.Ap :=
+    ⟨nWA, F.ncol_Ap ax hj0 hj, F.O, Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)), F.bA⟩
+  have os : G.OS F.O (F.W ax n j) J F.Ap :=
+    ⟨F.A0, ts_symm ax.h3 ax.h4 ax.h6 ax.h7 t₁, ts_symm ax.h3 ax.h4 ax.h6 ax.h7 t₂⟩
+  have o := conga_os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9
+    (conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 cJ (conga_symm ax.h1 ax.h2 tl)) os
+  have c₁ := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 o
+  have c₂ := col_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm F.hAp)
+    (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot c₁))) (Or.inr (Or.inr F.bA))
+  exact nJ (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot c₂)))
+
+/-! ### Additivity, first half -/
+
+/-- A smaller angle has fewer fitting dyadic numbers. -/
+theorem aSet_sub_le {A B C D E F' : P} (nF : ¬ G.Col E D F') (nC : ¬ G.Col B A C)
+    (l : G.LtA D E F' A B C ∨ G.CongA D E F' A B C) : F.aSet ax D E F' ⊆ F.aSet ax A B C := by
+  rintro r ⟨n, k, hr, h⟩
+  refine ⟨n, k, hr, ?_⟩
+  rcases h with h | ⟨hk, l'⟩
+  · exact Or.inl h
+  · exact Or.inr ⟨hk, lec_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nF nC l' l⟩
+
+/-- **Fitting parts add up**: if r₁ fits abx and r₂ fits xbc (x inside the proper angle abc),
+then r₁ + r₂ fits abc.  At a common level the two protractor angles add (`sumA_le_right`,
+`sumA_le_left`) to a proper angle at most abc; `sum_bound` keeps the sum below the straight
+angle, and `proto_sum` identifies it.  Footprint: A1–A9. -/
+theorem aSet_add (h9 : G.A9) {A B C X : P} (nC : ¬ G.Col B A C) (nX : ¬ G.Col B A X)
+    (nX' : ¬ G.Col B X C) (inX : G.InAngle X A B C) {r₁ r₂ : ℝ} (h₁ : r₁ ∈ F.aSet ax A B X)
+    (h₂ : r₂ ∈ F.aSet ax X B C) : r₁ + r₂ ∈ F.aSet ax A B C := by
+  have s := sumA_of_inangle ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 inX
+  have lt₁ : G.LtA A B X A B C := sumA_lta ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nX' nC s
+  have lt₂ : G.LtA X B C A B C := sumA_lta ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nX nC
+    (sumA_comm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nX' nC s)
+  obtain ⟨n₁, k₁, rfl, f₁⟩ := h₁
+  obtain ⟨n₂, k₂, rfl, f₂⟩ := h₂
+  rcases Nat.eq_zero_or_pos k₁ with rfl | hk₁0
+  · rw [Nat.cast_zero, zero_div, zero_add]
+    exact F.aSet_sub_le ax nX' nC (Or.inl lt₂) ⟨n₂, k₂, rfl, f₂⟩
+  rcases Nat.eq_zero_or_pos k₂ with rfl | hk₂0
+  · rw [Nat.cast_zero, zero_div, add_zero]
+    exact F.aSet_sub_le ax nX nC (Or.inl lt₁) ⟨n₁, k₁, rfl, f₁⟩
+  obtain ⟨hk₁, l₁⟩ := f₁.resolve_left (Nat.pos_iff_ne_zero.mp hk₁0)
+  obtain ⟨hk₂, l₂⟩ := f₂.resolve_left (Nat.pos_iff_ne_zero.mp hk₂0)
+  have e₁ : F.W ax (n₁ + n₂) (2 ^ n₂ * k₁) = F.W ax n₁ k₁ := F.W_scale ax n₁ n₂ k₁
+  have e₂ : F.W ax (n₁ + n₂) (2 ^ n₁ * k₂) = F.W ax n₂ k₂ := by
+    rw [Nat.add_comm]; exact F.W_scale ax n₂ n₁ k₂
+  have b₁ : 2 ^ n₂ * k₁ < 2 ^ (n₁ + n₂ + 1) := by
+    have := mul_lt_mul_of_pos_left hk₁ (pow_pos (by norm_num : (0 : ℕ) < 2) n₂)
+    rwa [← pow_add, show n₂ + (n₁ + 1) = n₁ + n₂ + 1 by omega] at this
+  have b₂ : 2 ^ n₁ * k₂ < 2 ^ (n₁ + n₂ + 1) := by
+    have := mul_lt_mul_of_pos_left hk₂ (pow_pos (by norm_num : (0 : ℕ) < 2) n₁)
+    rwa [← pow_add, show n₁ + (n₂ + 1) = n₁ + n₂ + 1 by omega] at this
+  have p₁ : 0 < 2 ^ n₂ * k₁ := Nat.mul_pos (pow_pos (by norm_num) _) hk₁0
+  have p₂ : 0 < 2 ^ n₁ * k₂ := Nat.mul_pos (pow_pos (by norm_num) _) hk₂0
+  have l₁' : G.LtA F.A0 F.O (F.W ax (n₁ + n₂) (2 ^ n₂ * k₁)) A B X ∨
+      G.CongA F.A0 F.O (F.W ax (n₁ + n₂) (2 ^ n₂ * k₁)) A B X := by rw [e₁]; exact l₁
+  have l₂' : G.LtA F.A0 F.O (F.W ax (n₁ + n₂) (2 ^ n₁ * k₂)) X B C ∨
+      G.CongA F.A0 F.O (F.W ax (n₁ + n₂) (2 ^ n₁ * k₂)) X B C := by rw [e₂]; exact l₂
+  have N := (F.proto ax (n₁ + n₂)).1
+  have nj₁ := N _ p₁ b₁
+  have nj₂ := N _ p₂ b₂
+  obtain ⟨K, sK, leK, nK⟩ := sumA_le_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+    nX nX' nC nj₂ s l₂'
+  obtain ⟨G1, H1, I1, sG, leG, nG⟩ := sumA_le_left ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9
+    nX nj₂ nK nj₁ sK l₁'
+  have hb := F.sum_bound ax h9 p₁ p₂ b₁ b₂ sG nG
+  have c := sumA_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nj₁ nj₂
+    (F.proto_sum ax h9 (n₁ + n₂) _ _ p₂ hb) sG
+  have le₁ := lec_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nG nK (Or.inr c) leG
+  have le₂ := lec_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nK nC le₁ leK
+  refine ⟨n₁ + n₂, 2 ^ n₂ * k₁ + 2 ^ n₁ * k₂, ?_, Or.inr ⟨hb, le₂⟩⟩
+  rw [div_add_div _ _ (pow_ne_zero _ two_ne_zero) (pow_ne_zero _ two_ne_zero), pow_add]
+  push_cast
+  ring
+
+/-- **Superadditivity of angle measure**: for x inside the proper angle abc (with abx, xbc
+proper), ameas abx + ameas xbc ≤ ameas abc.  Footprint: A1–A9. -/
+theorem ameas_add_le (h9 : G.A9) {A B C X : P} (nC : ¬ G.Col B A C) (nX : ¬ G.Col B A X)
+    (nX' : ¬ G.Col B X C) (inX : G.InAngle X A B C) :
+    F.ameas ax A B X + F.ameas ax X B C ≤ F.ameas ax A B C := by
+  have s₁ : ∀ r₂ ∈ F.aSet ax X B C, F.ameas ax A B X ≤ F.ameas ax A B C - r₂ := fun r₂ h₂ =>
+    csSup_le ⟨0, F.zero_mem_aSet ax A B X⟩ (fun r₁ h₁ => by
+      have := F.le_ameas ax (F.aSet_add ax h9 nC nX nX' inX h₁ h₂)
+      linarith)
+  have s₂ : F.ameas ax X B C ≤ F.ameas ax A B C - F.ameas ax A B X :=
+    csSup_le ⟨0, F.zero_mem_aSet ax X B C⟩ (fun r₂ h₂ => by
+      have := s₁ r₂ h₂
+      linarith)
+  linarith
+
+/-! ### Additivity, second half -/
+
+/-- **The integer part at level n**: for a proper angle def some a has a₀o(ray a) ≤ def (or
+a = 0) and def < a₀o(ray a + 1) unless a + 1 is the straight angle.  Footprint: A1–A9. -/
+theorem afloor (h9 : G.A9) (n : ℕ) {D E F' : P} (nF : ¬ G.Col E D F') :
+    ∃ a, (a = 0 ∨ (a < 2 ^ (n + 1) ∧ (G.LtA F.A0 F.O (F.W ax n a) D E F' ∨
+      G.CongA F.A0 F.O (F.W ax n a) D E F'))) ∧
+      (a + 1 < 2 ^ (n + 1) → G.LtA D E F' F.A0 F.O (F.W ax n (a + 1))) := by
+  have N := (F.proto ax n).1
+  by_contra hne
+  have all : ∀ j, j < 2 ^ (n + 1) → (j = 0 ∨ (j < 2 ^ (n + 1) ∧
+      (G.LtA F.A0 F.O (F.W ax n j) D E F' ∨ G.CongA F.A0 F.O (F.W ax n j) D E F'))) := by
+    intro j
+    induction j with
+    | zero => intro _; exact Or.inl rfl
+    | succ j ih =>
+      intro hj
+      have fj := ih (by omega)
+      by_cases hl : G.LtA D E F' F.A0 F.O (F.W ax n (j + 1))
+      · exact (hne ⟨j, fj, fun _ => hl⟩).elim
+      · exact Or.inr ⟨hj, not_lta_cases ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nF
+          (N (j + 1) (by omega) hj) hl⟩
+  have hp : 0 < 2 ^ (n + 1) := by positivity
+  exact hne ⟨2 ^ (n + 1) - 1, all _ (by omega), fun h => absurd h (by omega)⟩
+
+/-- At level n, a protractor angle k/2ⁿ that fits abc exceeds ameas abx + ameas xbc by at most
+two steps.  Footprint: A1–A9. -/
+theorem abound_add (h9 : G.A9) {A B C X : P} (nC : ¬ G.Col B A C) (nX : ¬ G.Col B A X)
+    (nX' : ¬ G.Col B X C) (inX : G.InAngle X A B C) {n k : ℕ} (hk : k < 2 ^ (n + 1))
+    (l : G.LtA F.A0 F.O (F.W ax n k) A B C ∨ G.CongA F.A0 F.O (F.W ax n k) A B C) :
+    (k : ℝ) / 2 ^ n ≤ F.ameas ax A B X + F.ameas ax X B C + 2 / 2 ^ n := by
+  have N := (F.proto ax n).1
+  obtain ⟨a, fa, ha⟩ := F.afloor ax h9 n nX
+  obtain ⟨b, fb, hb⟩ := F.afloor ax h9 n nX'
+  have hk' : k ≤ a + b + 2 := by
+    by_contra hlt
+    have hk0 : 0 < k := by omega
+    have s := sumA_of_inangle ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 inX
+    have p := F.proto_sum ax h9 n (a + 1) (b + 1) (by omega) (by omega)
+    have nS := N (a + 1 + (b + 1)) (by omega) (by omega)
+    obtain ⟨G1, H1, I1, sG, leG, nG⟩ := sumA_le_left ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9
+      (N (a + 1) (by omega) (by omega)) (N (b + 1) (by omega) (by omega)) nS nX p
+      (Or.inl (ha (by omega)))
+    obtain ⟨K, sK, leK, nK⟩ := sumA_le_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+      nX (N (b + 1) (by omega) (by omega)) nG nX' sG (Or.inl (hb (by omega)))
+    have c := sumA_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nX nX' s sK
+    have le₁ := lec_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nK nG (Or.inr c) leK
+    have le₂ := lec_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nG nS le₁ leG
+    have le₃ := lec_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nC nS l le₂
+    have lt := F.proto_lt ax h9 (show a + 1 + (b + 1) < k by omega) hk
+    rcases le₃ with l' | c'
+    · exact lta_asym ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nS (N k hk0 hk) lt l'
+    · exact lta_not_conga ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 (N k hk0 hk) lt
+        (conga_symm ax.h1 ax.h2 c')
+  have ha' := F.le_ameas ax (show (a : ℝ) / 2 ^ n ∈ F.aSet ax A B X from ⟨n, a, rfl, fa⟩)
+  have hb' := F.le_ameas ax (show (b : ℝ) / 2 ^ n ∈ F.aSet ax X B C from ⟨n, b, rfl, fb⟩)
+  have hk'' : (k : ℝ) ≤ (a : ℝ) + b + 2 := by exact_mod_cast hk'
+  have hd : (k : ℝ) / 2 ^ n ≤ ((a : ℝ) + b + 2) / 2 ^ n := by gcongr
+  rw [add_div, add_div] at hd
+  linarith
+
+/-- **Subadditivity of angle measure**: ameas abc ≤ ameas abx + ameas xbc (each fitting k/2ⁿ,
+read at ever finer levels, exceeds the sum by less than any ε).  Footprint: A1–A9. -/
+theorem ameas_le_add (h9 : G.A9) {A B C X : P} (nC : ¬ G.Col B A C) (nX : ¬ G.Col B A X)
+    (nX' : ¬ G.Col B X C) (inX : G.InAngle X A B C) :
+    F.ameas ax A B C ≤ F.ameas ax A B X + F.ameas ax X B C := by
+  have z₁ := F.ameas_nonneg ax A B X
+  have z₂ := F.ameas_nonneg ax X B C
+  refine csSup_le ⟨0, F.zero_mem_aSet ax A B C⟩ ?_
+  rintro r ⟨n, k, rfl, h⟩
+  rcases h with rfl | ⟨hk, l⟩
+  · rw [Nat.cast_zero, zero_div]
+    linarith
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one (show 0 < ε / 2 by positivity) (show (1 / 2 : ℝ) < 1 by norm_num)
+  have hkm : 2 ^ m * k < 2 ^ (n + m + 1) := by
+    have := mul_lt_mul_of_pos_left hk (pow_pos (by norm_num : (0 : ℕ) < 2) m)
+    rwa [← pow_add, show m + (n + 1) = n + m + 1 by omega] at this
+  have l' : G.LtA F.A0 F.O (F.W ax (n + m) (2 ^ m * k)) A B C ∨
+      G.CongA F.A0 F.O (F.W ax (n + m) (2 ^ m * k)) A B C := by rw [F.W_scale ax n m k]; exact l
+  have key := F.abound_add ax h9 nC nX nX' inX hkm l'
+  have e₁ : ((2 ^ m * k : ℕ) : ℝ) / 2 ^ (n + m) = (k : ℝ) / 2 ^ n := by
+    rw [pow_add]
+    push_cast
+    rw [mul_comm ((2 : ℝ) ^ n), mul_div_mul_left _ _ (pow_ne_zero _ two_ne_zero)]
+  have e₂ : (2 : ℝ) / 2 ^ (n + m) ≤ 2 / 2 ^ m := by
+    have hp : (2 : ℝ) ^ m ≤ 2 ^ (n + m) := pow_le_pow_right₀ (by norm_num) (by omega)
+    gcongr
+  have e₃ : (2 : ℝ) / 2 ^ m = 2 * (1 / 2) ^ m := by
+    rw [one_div_pow]
+    ring
+  rw [e₁] at key
+  linarith
+
+/-- **Additivity of angle measure**: for x inside the proper angle abc (abx, xbc proper),
+ameas abc = ameas abx + ameas xbc.  Footprint: A1–A9. -/
+theorem ameas_add (h9 : G.A9) {A B C X : P} (nC : ¬ G.Col B A C) (nX : ¬ G.Col B A X)
+    (nX' : ¬ G.Col B X C) (inX : G.InAngle X A B C) :
+    F.ameas ax A B C = F.ameas ax A B X + F.ameas ax X B C :=
+  _root_.le_antisymm (F.ameas_le_add ax h9 nC nX nX' inX) (F.ameas_add_le ax h9 nC nX nX' inX)
+
+/-! ### Positivity and order -/
+
+omit ax in
+theorem two_lt_top (n : ℕ) : 2 < 2 ^ (n + 1 + 1) := by
+  have : 4 ≤ 2 ^ (n + 1 + 1) := by
+    calc 4 = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ (n + 1 + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  omega
+
+omit ax in
+theorem one_lt_top (n : ℕ) : 1 < 2 ^ (n + 1) := by
+  calc 1 < 2 ^ 1 := by norm_num
+    _ ≤ 2 ^ (n + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+
+/-- **Archimedes for angles**: every proper angle holds some half-step a₀o(ray 1) of level n.
+Otherwise abc is below every half-step, and so is its double, and its double, …: the angles
+below every half-step, marked on the crossbar a₀e₀ (`place_crossbar`), would form a set closed
+under doubling — impossible (`angle_dbl_bound`, from Dedekind's axiom).  Footprint: A1–A9 and
+A11. -/
+theorem apos_exists (h9 : G.A9) {A B C : P} (nC : ¬ G.Col B A C) :
+    ∃ n, G.LtA F.A0 F.O (F.W ax n 1) A B C ∨ G.CongA F.A0 F.O (F.W ax n 1) A B C := by
+  by_contra hc
+  have N := fun m => (F.proto ax m).1
+  have lt : ∀ n, G.LtA A B C F.A0 F.O (F.W ax n 1) := fun n => by
+    rcases lta_trichotomy ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9
+        (N n 1 (by norm_num) (one_lt_top n)) nC with l | c | l
+    · exact (hc ⟨n, Or.inl l⟩).elim
+    · exact (hc ⟨n, Or.inr c⟩).elim
+    · exact l
+  have nV : ¬ G.Col F.O F.A0 F.E0 := F.nE
+  have lt₀ := lt 0
+  rw [F.W_zero_one ax] at lt₀
+  obtain ⟨Z0, bZ0, hZ0, cZ0⟩ := place_crossbar ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nV nC (Or.inl lt₀)
+  have ncZ : ∀ Z, G.Bet F.A0 Z F.E0 → Z ≠ F.A0 → ¬ G.Col F.O F.A0 Z := fun Z b hZ k =>
+    F.nE (col_rot (col_rot (col_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hZ)
+      (Or.inl b) (col_rot k))))
+  refine angle_dbl_bound ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 ax.h11 nV
+    {Z | G.Bet F.A0 Z F.E0 ∧ (Z ≠ F.A0 → ∀ n, G.LtA F.A0 F.O Z F.A0 F.O (F.W ax n 1))}
+    (fun Z hZ => hZ.1)
+    ⟨bZ0, fun _ n => lta_conga_left ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+      (conga_symm ax.h1 ax.h2 cZ0) (lt n)⟩ hZ0 ?_
+  intro Z hZ hZU
+  have ltZ := hZ.2 hZU
+  have nZ := ncZ Z hZ.1 hZU
+  have dbl : ∀ n, ∃ G1 H1 I1, G.SumA F.A0 F.O Z F.A0 F.O Z G1 H1 I1 ∧
+      (G.LtA G1 H1 I1 F.A0 F.O (F.W ax (n + 1) (1 + 1)) ∨ G.CongA G1 H1 I1 F.A0 F.O (F.W ax (n + 1) (1 + 1))) ∧
+      ¬ G.Col H1 G1 I1 := fun n => by
+    have n1 := N (n + 1) 1 (by norm_num) (one_lt_top (n + 1))
+    have n2 := N (n + 1) (1 + 1) (by norm_num) (two_lt_top n)
+    have s := F.proto_sum ax h9 (n + 1) 1 1 (by norm_num) (two_lt_top n)
+    obtain ⟨K, sK, leK, nK⟩ := sumA_le_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+      n1 n1 n2 nZ s (Or.inl (ltZ (n + 1)))
+    obtain ⟨G1, H1, I1, sG, leG, nG⟩ := sumA_le_left ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9
+      n1 nZ nK nZ sK (Or.inl (ltZ (n + 1)))
+    exact ⟨G1, H1, I1, sG, lec_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nK n2 leG leK, nG⟩
+  obtain ⟨G1, H1, I1, sG, -, nG⟩ := dbl 0
+  have Dlt : ∀ n, G.LtA G1 H1 I1 F.A0 F.O (F.W ax n 1) := fun n => by
+    obtain ⟨G2, H2, I2, sG2, le2, nG2⟩ := dbl (n + 1)
+    have c := sumA_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nZ nZ sG sG2
+    have n2 := N (n + 1 + 1) (1 + 1) (by norm_num) (two_lt_top (n + 1))
+    have le := lec_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nG2 n2 (Or.inr c) le2
+    rw [show (1 : ℕ) + 1 = 2 * 1 by norm_num, F.W_even ax (n + 1) 1] at le
+    have lt' := F.proto_lt ax h9 (n := n + 1) (j := 1) (k := 2 * 1) (by norm_num) (two_lt_top n)
+    rw [F.W_even ax n 1] at lt'
+    rcases le with l | c'
+    · exact lta_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+        (N (n + 1) 1 (by norm_num) (one_lt_top (n + 1))) (N n 1 (by norm_num) (one_lt_top n)) l lt'
+    · exact lta_conga_left ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 c' lt'
+  have D0 := Dlt 0
+  rw [F.W_zero_one ax] at D0
+  obtain ⟨W, bW, hW, cW⟩ := place_crossbar ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nV nG (Or.inl D0)
+  refine ⟨W, W, ⟨bW, fun _ n => lta_conga_left ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+    (conga_symm ax.h1 ax.h2 cW) (Dlt n)⟩, bet_trivial ax.h3 ax.h4 F.A0 W, hW, ?_⟩
+  obtain ⟨J, iJ, c₁, c₂⟩ := sG
+  exact ⟨J, iJ, c₁, conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 c₂ cW⟩
+
+/-- **A proper angle has positive measure.**  Footprint: A1–A9 and A11. -/
+theorem ameas_pos (h9 : G.A9) {A B C : P} (nC : ¬ G.Col B A C) : 0 < F.ameas ax A B C := by
+  obtain ⟨n, l⟩ := F.apos_exists ax h9 nC
+  have m : (1 : ℝ) / 2 ^ n ∈ F.aSet ax A B C := ⟨n, 1, by norm_num, Or.inr ⟨one_lt_top n, l⟩⟩
+  exact lt_of_lt_of_le (by positivity) (F.le_ameas ax m)
+
+/-- A smaller or equal angle has smaller or equal measure. -/
+theorem ameas_mono {A B C D E F' : P} (nF : ¬ G.Col E D F') (nC : ¬ G.Col B A C)
+    (l : G.LtA D E F' A B C ∨ G.CongA D E F' A B C) : F.ameas ax D E F' ≤ F.ameas ax A B C :=
+  csSup_le_csSup (F.bddAbove_aSet ax A B C) ⟨0, F.zero_mem_aSet ax D E F'⟩ (F.aSet_sub_le ax nF nC l)
+
+/-- **A smaller angle has smaller measure**: def < abc gives ameas def < ameas abc (the rest
+pbc of abc has positive measure).  Footprint: A1–A9 and A11. -/
+theorem ameas_lt (h9 : G.A9) {A B C D E F' : P} (nF : ¬ G.Col E D F') (nC : ¬ G.Col B A C)
+    (l : G.LtA D E F' A B C) : F.ameas ax D E F' < F.ameas ax A B C := by
+  obtain ⟨Q, inQ, noQ, cQ⟩ := l
+  have nQ : ¬ G.Col B A Q :=
+    ncol_of_conga ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_symm ax.h1 ax.h2 cQ) nF
+  have nQ' : ¬ G.Col B Q C := fun k =>
+    inangle_ncol ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nC inQ noQ
+      (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k)))
+  rw [F.ameas_add ax h9 nC nQ nQ' inQ, F.ameas_conga ax nF cQ]
+  linarith [F.ameas_pos ax h9 nQ']
+
+/-- **Comparing angles is comparing measures** (proper angles).  Footprint: A1–A9 and A11. -/
+theorem lec_iff_ameas_le (h9 : G.A9) {A B C D E F' : P} (nF : ¬ G.Col E D F') (nC : ¬ G.Col B A C) :
+    (G.LtA D E F' A B C ∨ G.CongA D E F' A B C) ↔ F.ameas ax D E F' ≤ F.ameas ax A B C := by
+  constructor
+  · exact F.ameas_mono ax nF nC
+  · intro h
+    rcases lta_trichotomy ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nF nC with l | c | l
+    · exact Or.inl l
+    · exact Or.inr c
+    · exact absurd h (not_le.mpr (F.ameas_lt ax h9 nC nF l))
+
+/-- **Equal angles exactly when equal measure** (proper angles).  Footprint: A1–A9 and A11. -/
+theorem conga_iff_ameas_eq (h9 : G.A9) {A B C D E F' : P} (nF : ¬ G.Col E D F') (nC : ¬ G.Col B A C) :
+    G.CongA D E F' A B C ↔ F.ameas ax D E F' = F.ameas ax A B C := by
+  constructor
+  · exact F.ameas_conga ax nF
+  · intro h
+    rcases lta_trichotomy ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 nF nC with l | c | l
+    · exact absurd h (ne_of_lt (F.ameas_lt ax h9 nF nC l))
+    · exact c
+    · exact absurd h (ne_of_gt (F.ameas_lt ax h9 nC nF l))
+
+/-! ### Every measure in between is taken -/
+
+/-- **Intermediate values** (Dedekind): for a proper angle ubv and 0 < y < ameas ubv, some z on
+the crossbar uv has ameas ubz = y.  Dedekind's axiom cuts the crossbar between the points below
+y and those above; a small half-step laid off from the cut point b₀ (`place_crossbar`), towards
+v or towards u, contradicts the cut unless ameas ub₀ = y.  Footprint: A1–A9 and A11. -/
+theorem ameas_ivt (h9 : G.A9) {U B V : P} (nV : ¬ G.Col B U V) {y : ℝ} (hy0 : 0 < y)
+    (hy : y < F.ameas ax U B V) : ∃ Z, G.Bet U Z V ∧ Z ≠ U ∧ F.ameas ax U B Z = y := by
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm ax.h3 ax.h4 ax.h6 ax.h7 h
+  have hUV : U ≠ V := fun e => nV (by rw [e]; exact Or.inl (bet_trivial ax.h3 ax.h4 B V))
+  have hUB : U ≠ B := Ne.symm (ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 nV)
+  have pr : ∀ Z, G.Bet U Z V → Z ≠ U → ¬ G.Col B U Z := fun Z b h => ncol_seg ax nV b h
+  have bV : G.Bet U V V := bet_trivial ax.h3 ax.h4 U V
+  have small : ∀ ε : ℝ, 0 < ε → ∃ n : ℕ, (1 : ℝ) / 2 ^ n < ε := fun ε hε => by
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hε (show (1 / 2 : ℝ) < 1 by norm_num)
+    rw [one_div_pow] at hn
+    exact ⟨n, hn⟩
+  have mα : ∀ n : ℕ, F.ameas ax F.A0 F.O (F.W ax n 1) = 1 / 2 ^ n := fun n => by
+    rw [F.ameas_proto ax h9 (n := n) (k := 1) (by norm_num) (one_lt_top n)]
+    norm_num
+  have place : ∀ X Y : P, ∀ n : ℕ, ¬ G.Col B X Y → (1 : ℝ) / 2 ^ n < F.ameas ax X B Y →
+      ∃ Z, G.Bet X Z Y ∧ Z ≠ X ∧ F.ameas ax X B Z = 1 / 2 ^ n := by
+    intro X Y n nXY h
+    have Nn := (F.proto ax n).1 1 (by norm_num) (one_lt_top n)
+    have l := (F.lec_iff_ameas_le ax h9 Nn nXY).2 (by rw [mα]; exact h.le)
+    obtain ⟨Z, bZ, hZ, cZ⟩ := place_crossbar ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nXY Nn l
+    refine ⟨Z, bZ, hZ, ?_⟩
+    rw [← F.ameas_conga ax Nn cZ, mα]
+  have inS : ∀ {X Z : P}, G.Bet U X Z → X ≠ B → Z ≠ B → G.InAngle X U B Z := fun b hX hZ =>
+    ⟨hUB, hZ, hX, _, b, Or.inr (out_refl ax.h3 ax.h4 hX)⟩
+  obtain ⟨B0, hB0⟩ := ax.h11 {Z | G.Bet U Z V ∧ (Z = U ∨ F.ameas ax U B Z < y)}
+    {Z | G.Bet U Z V ∧ Z ≠ U ∧ y < F.ameas ax U B Z} ⟨U, fun z₁ h₁ z₂ h₂ => by
+      rcases h₁.2 with e | l₁
+      · rw [e]; exact bet_trivial_left ax.h3 ax.h4 ax.h6 ax.h7 U z₂
+      · rcases l5_3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h₁.1 h₂.1 with b | b
+        · exact b
+        · exfalso
+          by_cases e : z₂ = z₁
+          · rw [e] at h₂; linarith [h₂.2.2]
+          have hz₁ : z₁ ≠ U := fun e' => h₂.2.1 (by rw [e'] at b; exact (ax.h6 _ _ b).symm)
+          have n₁ := pr z₁ h₁.1 hz₁
+          have n₂ := pr z₂ h₂.1 h₂.2.1
+          have n₁₂ := ncol_seg2 ax nV h₂.1 h₁.1 e
+          have a := F.ameas_add ax h9 n₁ n₂ n₁₂ (inS b (ne_of_ncol3 ax n₂) (ne_of_ncol3 ax n₁))
+          linarith [F.ameas_nonneg ax z₂ B z₁, h₂.2.2]⟩
+  have hS₂V : G.Bet U V V ∧ V ≠ U ∧ y < F.ameas ax U B V := ⟨bV, Ne.symm hUV, hy⟩
+  have bB0 : G.Bet U B0 V :=
+    hB0 U ⟨bet_trivial_left ax.h3 ax.h4 ax.h6 ax.h7 U V, Or.inl rfl⟩ V hS₂V
+  have hB0U : B0 ≠ U := by
+    intro e
+    obtain ⟨n, hn⟩ := small (min y (F.ameas ax U B V)) (lt_min hy0 (lt_trans hy0 hy))
+    obtain ⟨Z, bZ, hZ, mZ⟩ := place U V n nV (lt_of_lt_of_le hn (min_le_right _ _))
+    have b := hB0 Z ⟨bZ, Or.inr (by rw [mZ]; exact lt_of_lt_of_le hn (min_le_left _ _))⟩ V hS₂V
+    rw [e] at b
+    exact hZ (bet_antisymm ax.h6 ax.h7 b bZ)
+  have nB0 := pr B0 bB0 hB0U
+  refine ⟨B0, bB0, hB0U, ?_⟩
+  rcases lt_trichotomy (F.ameas ax U B B0) y with hlt | heq | hgt
+  · -- b₀ is too near u: a small step towards v stays below y, yet lies past the cut
+    exfalso
+    have hB0V : B0 ≠ V := fun e => by rw [e] at hlt; linarith
+    have nB0V := ncol_seg2 ax nV bB0 bV hB0V
+    have aV := F.ameas_add ax h9 nV nB0 nB0V (inS bB0 (ne_of_ncol3 ax nB0) (ne_of_ncol3 ax nV))
+    obtain ⟨n, hn⟩ := small (min (y - F.ameas ax U B B0) (F.ameas ax B0 B V)) (lt_min (by linarith) (by linarith))
+    obtain ⟨Z, bZ, hZ, mZ⟩ := place B0 V n nB0V (lt_of_lt_of_le hn (min_le_right _ _))
+    have bUZ : G.Bet U Z V := bet_exch2 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 bB0 bZ
+    have bUB0Z : G.Bet U B0 Z := bet_inner_trans ax.h3 ax.h4 ax.h6 ax.h7 bB0 bZ
+    have hZU : Z ≠ U := fun e => hB0U (by rw [e] at bUB0Z; exact (ax.h6 _ _ bUB0Z).symm)
+    have nZ := pr Z bUZ hZU
+    have nB0Z := ncol_seg2 ax nV bB0 bUZ (Ne.symm hZ)
+    have aZ := F.ameas_add ax h9 nZ nB0 nB0Z (inS bUB0Z (ne_of_ncol3 ax nB0) (ne_of_ncol3 ax nZ))
+    have hZ₁ : F.ameas ax U B Z < y := by
+      rw [aZ, mZ]
+      linarith [min_le_left (y - F.ameas ax U B B0) (F.ameas ax B0 B V)]
+    have b := hB0 Z ⟨bUZ, Or.inr hZ₁⟩ V hS₂V
+    exact hZ (bet_antisymm ax.h6 ax.h7 b bZ)
+  · exact heq
+  · -- b₀ is too far from u: a small step back towards u stays above y, yet lies before the cut
+    exfalso
+    have nB0U : ¬ G.Col B B0 U := fun k => nB0 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k)))
+    have eq := F.ameas_conga ax nB0
+      (conga_pseudo_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hUB (ne_of_ncol3 ax nB0))
+    obtain ⟨n, hn⟩ := small (min (F.ameas ax U B B0 - y) (F.ameas ax U B B0)) (lt_min (by linarith) (by linarith))
+    obtain ⟨Z, bZ, hZ, mZ⟩ := place B0 U n nB0U (by rw [← eq]; exact lt_of_lt_of_le hn (min_le_right _ _))
+    have bUZB0 : G.Bet U Z B0 := bs bZ
+    have bUZ : G.Bet U Z V := bet_exch3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 bUZB0 bB0
+    have hZU : Z ≠ U := by
+      intro e
+      rw [e] at mZ
+      linarith [min_le_left (F.ameas ax U B B0 - y) (F.ameas ax U B B0)]
+    have nZ := pr Z bUZ hZU
+    have nZB0 := ncol_seg2 ax nV bUZ bB0 hZ
+    have aB0 := F.ameas_add ax h9 nB0 nZ nZB0 (inS bUZB0 (ne_of_ncol3 ax nZ) (ne_of_ncol3 ax nB0))
+    have eZ := F.ameas_conga ax nZB0
+      (conga_pseudo_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (ne_of_ncol3 ax nZ) (ne_of_ncol3 ax nB0))
+    have hZ₂ : y < F.ameas ax U B Z := by
+      linarith [min_le_left (F.ameas ax U B B0 - y) (F.ameas ax U B B0)]
+    have b := hB0 U ⟨bet_trivial_left ax.h3 ax.h4 ax.h6 ax.h7 U V, Or.inl rfl⟩ Z ⟨bUZ, hZU, hZ₂⟩
+    exact hZ (bet_antisymm ax.h6 ax.h7 (bs b) bZ)
+
+/-- e₀oa₀' measures 1 as well. -/
+theorem ameas_E0_Ap : F.ameas ax F.E0 F.O F.Ap = F.ameas ax F.A0 F.O F.E0 :=
+  F.ameas_conga ax (F.ncol_E0_Ap ax)
+    (l11_16 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (F.hE0 ax) F.hAp (F.hA0 ax) (F.hE0 ax)
+      (F.per_E0_Ap ax) F.per)
+
+/-- **Every measure between 0 and 2 is taken**: for 0 < x < 2 there is a proper angle a₀oz with
+ameas a₀oz = x — on the crossbar a₀e₀ for x < 1, at e₀ for x = 1, and for x > 1 the right angle
+a₀oe₀ plus a part of the right angle e₀oa₀' of measure x − 1 (`ameas_ivt`, `ameas_add`).
+Footprint: A1–A9 and A11. -/
+theorem ameas_surj (h9 : G.A9) {x : ℝ} (hx0 : 0 < x) (hx : x < 2) :
+    ∃ Z, ¬ G.Col F.O F.A0 Z ∧ F.ameas ax F.A0 F.O Z = x := by
+  have hR := F.ameas_right ax h9
+  rcases lt_trichotomy x 1 with h | h | h
+  · obtain ⟨Z, bZ, hZ, mZ⟩ := F.ameas_ivt ax h9 F.nE hx0 (by rw [hR]; exact h)
+    exact ⟨Z, ncol_seg ax F.nE bZ hZ, mZ⟩
+  · exact ⟨F.E0, F.nE, by rw [hR, h]⟩
+  · have nV := F.ncol_E0_Ap ax
+    have m1 : F.ameas ax F.E0 F.O F.Ap = 1 := by rw [F.ameas_E0_Ap ax, hR]
+    obtain ⟨Z, bZ, hZ, mZ⟩ := F.ameas_ivt ax h9 nV (y := x - 1) (by linarith) (by rw [m1]; linarith)
+    have hZAp : Z ≠ F.Ap := by
+      intro e
+      rw [e, m1] at mZ
+      linarith
+    have nV' : ¬ G.Col F.O F.Ap F.E0 := fun k => nV (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k)))
+    have nApZ := ncol_seg ax nV' (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bZ) hZAp
+    have nZ : ¬ G.Col F.O F.A0 Z := fun k =>
+      nApZ (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot
+        (col_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm (F.hA0 ax)) k
+          (Or.inr (Or.inr (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 F.bA)))))))
+    have inE : G.InAngle F.E0 F.A0 F.O Z :=
+      inangle_supp ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nApZ
+        ⟨F.hAp, F.hE0 ax, ne_of_ncol3 ax nApZ, Z, bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bZ,
+          Or.inr (out_refl ax.h3 ax.h4 (ne_of_ncol3 ax nApZ))⟩
+        (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 F.bA) (F.hA0 ax)
+    refine ⟨Z, nZ, ?_⟩
+    rw [F.ameas_add ax h9 nZ F.nE (ncol_seg ax nV bZ hZ) inE, hR, mZ]
+    ring
+
+end AFrame
+
 /-! ## Axiom audit -/
 
 #print axioms Frame.len_unit
@@ -636,6 +1681,12 @@ end Frame
 #print axioms Frame.len_add
 #print axioms Frame.le_iff_len_le
 #print axioms Frame.len_surj
+#print axioms AFrame.ameas_right
+#print axioms AFrame.conga_iff_ameas_eq
+#print axioms AFrame.lec_iff_ameas_le
+#print axioms AFrame.ameas_pos
+#print axioms AFrame.ameas_add
+#print axioms AFrame.ameas_surj
 
 end Tarski
 end Bolyai.Absolute

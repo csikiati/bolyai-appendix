@@ -128,8 +128,12 @@ quantitative sections (§23–§43) need: from A1–A8 and Dedekind's axiom alon
 again and again, its dyadic multiples are laid off along a ray, and the length of ab is the
 supremum of the dyadic numbers that fit within ab. The length is 1 on oe, equal exactly on
 congruent segments, 0 exactly on null segments, additive along a line (len ac = len ab + len bc),
-order-preserving, and takes every value x ≥ 0 (`len_surj`, by Dedekind's cut). Angle measure and
-arc length on L are next.
+order-preserving, and takes every value x ≥ 0 (`len_surj`, by Dedekind's cut). Angles are
+measured the same way, with the right angle as unit: a protractor of bisectors halves it again and
+again, and the measure of an angle is the supremum of the dyadic numbers whose protractor angle fits
+inside it. It is 1 on the right angle, equal exactly on equal angles, additive, order-preserving,
+positive on proper angles, and takes every value between 0 and 2 (A1–A9 and Dedekind's axiom).
+Arc length on L is next.
 
 ## Rebuilding the graph
 
