@@ -14215,6 +14215,104 @@ theorem bolyai_23 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
   rw [eC'F] at rC
   exact cong_right_comm h1 h2 (l10_10 h1 h2 h3 h4 h5 h6 h7 h8 hBN rC rD)
 
+/-- **Bolyai, Appendix §25, the figure** (Fig. 10: "Sit enim abc = R, et am ⊥ bac, atque sint
+bn, cp ∥ am; erit cab ⊥ ambn, adeoque (cum cb ⊥ ba sit) cb ⊥ ambn, consequ. cpbn ⊥ ambn.  Secet F
+ipsius cp~, rectas bn~, am~ in d, e … erit cde = R … atque ced = cab"): in a triangle abc right
+at b, with am perpendicular to its plane and bn, cp ∥ am,
+1. cb is perpendicular to the plane ambn (`plane_perp_foot`: the foot of c on it is b);
+2. so every plane through cb — cpbn among them — holds a perpendicular to it: the L-angle cde at
+   d is right (§20);
+3. F of cp meets the lines bn and am, at d and e (§7, §11);
+4. the angle of the planes along am, measured at any point o of am, is cab — the L-angle ced.
+The ratio of the circumferences ○ac : ○bc = 1 : sin cab, which Bolyai reads off the L-triangle
+ced by §21, needs measure and is not formalized.
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem bolyai_25 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5)
+    (h6 : G.A6) (h7 : G.A7) (h8 : G.A8) (h11 : G.A11) (hup : G.Upper3) (hn : G.Normal3)
+    {P0 Q0 P1 Q1 A B C M N Pc : P} (hPQ : P0 ≠ Q0)
+    (hA0 : G.Cong A P0 A Q0) (hM0 : G.Cong M P0 M Q0) (hB0 : G.Cong B P0 B Q0)
+    (hB1 : G.Cong B P1 B Q1) (hC1 : G.Cong C P1 C Q1)
+    (rB : G.Per A B C) (hAB : A ≠ B) (hCB : C ≠ B) (pMB : G.Per M A B) (pMC : G.Per M A C)
+    (hMA : M ≠ A) (pB : G.BolyaiPar B N A M) (pCP : G.BolyaiPar C Pc A M) :
+    (∀ W, G.Cong W P0 W Q0 → G.Per C B W) ∧ G.PlanePerp P1 Q1 P0 Q0 ∧
+    (∃ D E, G.Col B N D ∧ G.FSurf C Pc D ∧ G.Col A M E ∧ G.FSurf C Pc E) ∧
+    (∀ O Y Z, G.Col A M O → (∀ U, G.Col A M U → G.Per U O Y) → (∀ U, G.Col A M U → G.Per U O Z) →
+      Y ≠ O → Z ≠ O → G.OS A M B Y → G.OS A M C Z → G.CongA B A C Y O Z) := by
+  have hAM : A ≠ M := Ne.symm hMA
+  have hN0 := par_in_plane h1 h2 h3 h4 h5 h6 h7 h8 hA0 hM0 hB0 pB
+  have nBAC : ¬ G.Col B A C := fun k =>
+    (per_col_eq h1 h2 h3 h4 h5 h6 h7 rB (col_swap h3 h4 h6 h7 k)).elim hAB hCB
+  have hCA : C ≠ A := by intro e; apply nBAC; rw [e]; exact Or.inl (bet_trivial h3 h4 B A)
+  obtain ⟨nABN, -⟩ := bolyai_par_os h1 h2 h3 h4 h5 h6 h7 h8 pB
+  -- the plane σ of the triangle; am is normal to it
+  obtain ⟨P2, Q2, hPQ2, hA2, hB2, hC2⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A B C
+  have pp1 : G.PlanePerp P0 Q0 P2 Q2 := ⟨M, A, B, C, hM0, hA0, hA2, hB2, hC2, hMA, nBAC, pMB, pMC⟩
+  have nall := normal_all h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ2 hA2 hB2 hC2 nBAC hMA pMB pMC
+  have nM2 : ¬ G.Cong M P2 M Q2 := fun h => hMA (per_self h1 h2 h3 h4 h5 h6 h7 (nall M h))
+  have pp2 : G.PlanePerp P2 Q2 P0 Q0 :=
+    planePerp_symm h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ2 pp1 hA0 hB0 hA2 hB2 hAB
+  have nC0 : ¬ G.Cong C P0 C Q0 := fun h =>
+    nBAC (col_swap h3 h4 h6 h7
+      (plane_meet_col h1 h2 h3 h4 h5 h6 h7 h8 hup hPQ hA2 hB2 hC2 hA0 hB0 h hM0 nM2))
+  -- 1. the foot of c on the plane ambn is b
+  obtain ⟨C', cC', fC'⟩ :=
+    plane_perp_foot h1 h2 h3 h4 h5 h6 h7 h8 hup hn hPQ hPQ2 pp2 hA0 hB0 hA2 hB2 hAB hC2 nC0
+  have eC : C' = B := per_per_eq h1 h2 h3 h4 h5 h6 h7 (fC' B hB0)
+    (per_symm h1 h2 h3 h4 h5 h6 h7 (per_col h1 h2 h3 h4 h5 h6 h7 rB hAB (col_swap h3 h4 h6 h7 cC')))
+  rw [eC] at fC'
+  refine ⟨fC', ⟨C, B, A, N, hC1, hB1, hB0, hA0, hN0, hCB, nABN, fC' A hA0, fC' N hN0⟩, ?_, ?_⟩
+  · -- 3. F of cp meets bn and am
+    have nBNC : ¬ G.Col B N C := fun k =>
+      nC0 (plane_col h1 h2 h3 h4 h5 h6 h7 k (Ne.symm pB.2.1) hB0 hN0)
+    obtain ⟨D, W1, cD, hD⟩ := corr_exists h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn
+      (bolyai_7_space h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn pB pCP nBNC)
+    obtain ⟨P3, Q3, hPQ3, hA3, hM3, hC3⟩ := plane_through h1 h2 h3 h4 h5 h6 hn A M C
+    obtain ⟨E, W2, cE, hE⟩ := corr_exists h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hn
+      (par_symm3 h1 h2 h3 h4 h5 h6 h7 h8 h11 hup hPQ3 hA3 hM3 hC3 pCP)
+    exact ⟨D, E, cD, Or.inr ⟨W1, hD⟩, cE, Or.inr ⟨W2, hE⟩⟩
+  · -- 4. the angle along am is cab
+    intro O Y Z cO pY pZ hYO hZO sY sZ
+    exact dihedral_move h1 h2 h3 h4 h5 h6 h7 h8 hup hn hAM (Or.inr (Or.inl (bet_trivial h3 h4 M A)))
+      cO (fun _ k => per_col h1 h2 h3 h4 h5 h6 h7 pMB hMA k)
+      (fun _ k => per_col h1 h2 h3 h4 h5 h6 h7 pMC hMA k) pY pZ (Ne.symm hAB) hCA hYO hZO sY sZ
+
+/-- **Bolyai, Appendix §39, the first step** (Fig. 19: "et ab, cd sint ⊥res ad mn aequales;
+manifesto est Δdec ≡ Δbea … atque ec = ea"): let ab, cd be equal perpendiculars to the line mn
+(feet b ≠ d), with a and c on opposite sides — the segment ac crosses mn at e.  Then e is the
+midpoint of ac and of bd, and the triangles dec, bea are congruent.  The right triangles abd,
+cdb give ad ≡ cb (`l10_12`), and in the quadrilateral abcd with opposite sides equal the
+diagonals bisect each other (`l7_21`).  The rest of §39 — triangles on ag between the curves
+pq, st equidistant from mn, and their equal angle sums via §32 — rests on measure and area and is
+not formalized.  Footprint: A1–A8. -/
+theorem bolyai_39 (h1 : G.A1) (h2 : G.A2) (h3 : G.A3) (h4 : G.A4) (h5 : G.A5) (h6 : G.A6)
+    (h7 : G.A7) (h8 : G.A8) {M N A B C D E : P} (hMN : M ≠ N) (cB : G.Col M N B)
+    (cD : G.Col M N D) (fA : ∀ U, G.Col M N U → G.Per U B A) (fC : ∀ U, G.Col M N U → G.Per U D C)
+    (hAB : A ≠ B) (e : G.Cong A B C D) (hBD : B ≠ D) (cE : G.Col M N E) (bE : G.Bet A E C) :
+    G.Midpoint E A C ∧ G.Midpoint E B D ∧ G.Cong D E B E ∧ G.Cong E C E A ∧ G.Cong D C B A := by
+  have hCD : C ≠ D := by
+    intro e'; rw [e'] at e; exact hAB (h3 A B D e)
+  have pA : G.Per A B D := per_symm h1 h2 h3 h4 h5 h6 h7 (fA D cD)
+  have pC : G.Per C D B := per_symm h1 h2 h3 h4 h5 h6 h7 (fC B cB)
+  have eAD : G.Cong A D C B := l10_12 h1 h2 h3 h4 h5 h6 h7 h8 pA pC e (h1 B D)
+  have cBED : G.Col B E D := col3 h1 h2 h3 h4 h5 h6 h7 h8 hMN cB cE cD
+  have nABC : ¬ G.Col A B C := fun k =>
+    hBD (per_per_eq h1 h2 h3 h4 h5 h6 h7
+      (per_col h1 h2 h3 h4 h5 h6 h7 pA hAB (col_swap h3 h4 h6 h7 k)) pC)
+  have cBDM : G.Col B D M := col3 h1 h2 h3 h4 h5 h6 h7 h8 hMN cB cD (Or.inr (Or.inl (bet_trivial h3 h4 N M)))
+  have cBDN : G.Col B D N := col3 h1 h2 h3 h4 h5 h6 h7 h8 hMN cB cD (Or.inl (bet_trivial h3 h4 M N))
+  have nBCD : ¬ G.Col B C D := fun k =>
+    hCD (per_self h1 h2 h3 h4 h5 h6 h7 (fC C (col3 h1 h2 h3 h4 h5 h6 h7 h8 hBD cBDM cBDN
+      (col_swap h3 h4 h6 h7 (col_rot (col_rot k))))))
+  have hCA : C ≠ A := by
+    intro e'; rw [e'] at bE; rw [← h6 A E bE] at cE
+    exact hAB (per_self h1 h2 h3 h4 h5 h6 h7 (fA A cE))
+  have m1 : G.Midpoint E A C := l7_21 h1 h2 h3 h4 h5 h6 h7 h8 nABC hBD e
+    (cong_comm h1 h2 (cong_symm h1 h2 eAD)) (Or.inl bE) cBED
+  have m2 : G.Midpoint E B D := l7_21 h1 h2 h3 h4 h5 h6 h7 h8 nBCD hCA
+    (cong_comm h1 h2 (cong_symm h1 h2 eAD)) (cong_symm h1 h2 e) cBED (Or.inl (bet_symm h3 h4 h6 h7 bE))
+  exact ⟨m1, m2, cong_left_comm h1 h2 (cong_symm h1 h2 m2.2),
+    cong_right_comm h1 h2 (cong_symm h1 h2 m1.2), cong_symm h1 h2 (cong_comm h1 h2 e)⟩
+
 end Tarski
 
 /-! ## Model 1: the Euclidean plane ℝ² -/
@@ -15786,3 +15884,5 @@ end Bolyai.Absolute
 #print axioms Bolyai.Absolute.Tarski.bolyai_22
 #print axioms Bolyai.Absolute.Tarski.corr_angle_eq
 #print axioms Bolyai.Absolute.Tarski.bolyai_23
+#print axioms Bolyai.Absolute.Tarski.bolyai_25
+#print axioms Bolyai.Absolute.Tarski.bolyai_39
