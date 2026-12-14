@@ -46,6 +46,10 @@ decidendi, num Σ aut aliquod S sit, demonstrare … occasioni magis idoneae res
 STATUS: compiles (Lean 4 + Mathlib, 2026-12-14) — all theorems proved, no sorry.
 -/
 
+set_option linter.style.longLine false
+set_option linter.style.show false
+set_option linter.style.whitespace false
+
 namespace Bolyai.Absolute
 
 /-- A Tarski geometry signature: points of type `P`, betweenness and congruence. -/
@@ -15718,6 +15722,7 @@ theorem euclid3_normal3 : euclid3.Normal3 := by
   · exact h (by linarith)
 
 set_option maxHeartbeats 1000000 in
+-- the coordinate computation of the common points of two planes needs a larger budget
 /-- **`Upper3` in ℝ³**: the plane of p₀, q₀ is m·x = const with m = q₀ − p₀, the plane of x, y is
 w·x = const with w = y − x, and m ⊥ w because x, y lie in the first plane; so the common points
 lie on the line a + ℓ·(m × w). -/
