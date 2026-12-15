@@ -133,7 +133,12 @@ measured the same way, with the right angle as unit: a protractor of bisectors h
 again, and the measure of an angle is the supremum of the dyadic numbers whose protractor angle fits
 inside it. It is 1 on the right angle, equal exactly on equal angles, additive, order-preserving,
 positive on proper angles, and takes every value between 0 and 2 (A1–A9 and Dedekind's axiom).
-Arc length on L is next.
+
+For arcs of L the file builds the dyadic structure of an L-line — arcs halved by the axis through
+the chord's midpoint and laid off by reflecting in the axes — and proves §23 for dyadic arcs:
+carrying L along the axes to a concentric L′ (§22) takes each level of the graduation to equal
+steps on L′ and halvings to halvings (`bolyai_23_dyadic`). Order along L and a real arc measure,
+for the ratio X of §23–§24 itself, are still open.
 
 ## Rebuilding the graph
 

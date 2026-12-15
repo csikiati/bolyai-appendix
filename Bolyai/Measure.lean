@@ -3,7 +3,7 @@ import Bolyai.Absolute
 /-!
 # Measure: real lengths from Tarski's axioms and Dedekind's axiom
 
-STATUS: compiles (Lean 4 + Mathlib, 2026-12-14) — segment length and angle measure complete, no sorry.
+STATUS: compiles (Lean 4 + Mathlib, 2026-12-15) — segment length, angle measure, and §23 for dyadic arcs of L; no sorry.
 
 The synthetic theory (`Bolyai/Absolute.lean`) compares segments (`Le`) but never assigns them
 numbers.  Bolyai's later sections (§23–§43) speak of ratios, circumferences and sines, so they
@@ -32,6 +32,15 @@ fits abc, in right angles.  Proved: `ameas_right` (the right angle measures 1), 
 ameas xbc), `ameas_pos` (Archimedes for angles, `apos_exists`, from `angle_dbl_bound`),
 `ameas_le_two`, and `ameas_surj` (every x in (0, 2) is a measure; `ameas_ivt` by Dedekind's cut
 on a crossbar).  Planar: footprint A1–A9 and A11.
+
+**Arcs of L** (from `LFrame`, an L-line of am in a plane through am with a unit arc ae): the
+reflection in an axis keeps L (`reflect_axis_L`, Bolyai's turning of F, §17); a point of L is
+fixed by its distance and side from another (`L_unique`); the arc is halved by the axis through
+the chord's midpoint (`arcmid_exists`, §8 and §11) and laid off by reflections (`g`, with equal
+chords `g_step`).  §23 for dyadic arcs (`bolyai_23_dyadic`): carrying L along the axes to the
+concentric L′ (§22, `carry`) takes the graduation of every level to equal steps on L′ and the
+halvings to halvings.  Order along L and a real arc measure are not yet done.  Footprint:
+A1–A8, A11, `Upper3` and `Normal3`.
 
 Compile with `lake env lean Measure.lean` after `lake build Bolyai.Absolute`.
 -/
@@ -1672,6 +1681,444 @@ theorem ameas_surj (h9 : G.A9) {x : ℝ} (hx0 : 0 < x) (hx : x < 2) :
     ring
 
 end AFrame
+
+/-! ## Arcs of L
+
+Bolyai's §23–§24 compare arcs of L-lines.  On one L-line two arcs are equal exactly when their
+chords are, so arcs are measured by chords: a unit arc is halved again and again (the arc
+midpoint lies on the axis through the chord's midpoint, §8) and laid off along L by reflecting in
+the axes — the reflection of space in an axis of F (a half-turn about it, Bolyai's turning of F,
+§17) keeps F and every plane through that axis, so it keeps L.  First that reflection. -/
+
+section Arcs
+
+variable (ax : G.Abs) (hup : G.Upper3) (hn : G.Normal3)
+include ax
+
+/-- A point of a line is its own mirror image. -/
+theorem reflectL_on_line {U V X Y : P} (r : G.ReflectL U V X Y) (c : G.Col U V X) : Y = X := by
+  obtain ⟨-, -, -, e⟩ := r
+  exact (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 (e X c))).symm
+
+include hup hn in
+/-- **Reflecting in an axis keeps F**: if xn is an axis of F (x = a with n = m, or xn ≏ am),
+the mirror image q of a point p of F in the line xn is in F.  The midpoint k of pq is the foot of
+p on xn, and q lies on the perpendicular from k opposite to p at the same distance: Bolyai's
+turning of F about its axis (`bolyai_17_turn`, and `corr_copy3` for the axis am itself).
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem reflect_axis_F {A M X Nx Pp Q : P} (hax : (X = A ∧ Nx = M) ∨ G.Corr X Nx A M)
+    (r : G.ReflectL X Nx Pp Q) (hP : G.FSurf A M Pp) : G.FSurf A M Q := by
+  by_cases cP : G.Col X Nx Pp
+  · rw [reflectL_on_line ax r cP]; exact hP
+  obtain ⟨K, cK, mK, eK⟩ := r
+  have hPK : Pp ≠ K := fun e => cP (by rw [e]; exact cK)
+  have hQK : Q ≠ K := fun e => hPK (by rw [e] at mK; exact ax.h3 _ _ _ mK.2)
+  have fX : ∀ U, G.Col X Nx U → G.Per U K Pp := fun U cU => ⟨Q, mK, eK U cU⟩
+  have fZ : ∀ U, G.Col X Nx U → G.Per U K Q := fun U cU =>
+    ⟨Pp, midpoint_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 mK, cong_symm ax.h1 ax.h2 (eK U cU)⟩
+  have hKQ : G.Cong K Q K Pp := cong_symm ax.h1 ax.h2 (cong_left_comm ax.h1 ax.h2 mK.2)
+  have cX : G.Col X Nx X := Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 Nx X))
+  rcases hax with ⟨rfl, rfl⟩ | hC
+  · rcases hP with e | ⟨N, c⟩
+    · exact absurd (by rw [e]; exact cX) cP
+    obtain ⟨Y', N', oY, eY, cY⟩ := corr_copy3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn
+      c cK fX fZ hQK
+    have e := out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oY
+      (cong_trans ax.h1 ax.h2 eY (cong_symm ax.h1 ax.h2 hKQ))
+    rw [← e]
+    exact Or.inr ⟨N', cY⟩
+  · have hPX : Pp ≠ X := fun e => cP (by rw [e]; exact cX)
+    obtain ⟨X', oX, eX, fX'⟩ := bolyai_17_turn ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11
+      hup hn hC hP hPX cK fX fZ hQK
+    have e := out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oX
+      (cong_trans ax.h1 ax.h2 eX (cong_symm ax.h1 ax.h2 hKQ))
+    rw [← e]
+    exact fX'
+
+/-- **Reflecting in a line of a plane keeps the plane.**  Footprint: A1–A7. -/
+theorem reflect_plane {P0 Q0 X Nx Pp Q : P} (hXN : X ≠ Nx) (hX : G.Cong X P0 X Q0)
+    (hN : G.Cong Nx P0 Nx Q0) (hP : G.Cong Pp P0 Pp Q0) (r : G.ReflectL X Nx Pp Q) :
+    G.Cong Q P0 Q Q0 := by
+  obtain ⟨K, cK, mK, -⟩ := r
+  have hK := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 cK hXN hX hN
+  by_cases hPK : Pp = K
+  · rw [hPK] at mK
+    rw [← ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 mK.2)]
+    exact hK
+  · exact plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl mK.1) hPK hP hK
+
+include hup hn in
+/-- **Reflecting in an axis keeps L**: in a plane through the axis xn of F, the mirror image of a
+point of L is in L, at the same distance from x.  Footprint: A1–A8, A11, `Upper3` and
+`Normal3`. -/
+theorem reflect_axis_L {P0 Q0 A M X Nx Pp Q : P} (hax : (X = A ∧ Nx = M) ∨ G.Corr X Nx A M)
+    (hXN : X ≠ Nx) (hX : G.Cong X P0 X Q0) (hN : G.Cong Nx P0 Nx Q0)
+    (r : G.ReflectL X Nx Pp Q) (hP : G.LCurve A M P0 Q0 Pp) :
+    G.LCurve A M P0 Q0 Q ∧ G.Cong X Pp X Q := by
+  refine ⟨⟨reflect_axis_F ax hup hn hax r hP.1, reflect_plane ax hXN hX hN hP.2 r⟩, ?_⟩
+  obtain ⟨-, -, -, e⟩ := r
+  exact e X (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 Nx X)))
+
+/-- Every point of L has an axis in the plane of L: am itself at a, otherwise its parallel xn ≏ am
+(which lies in the plane: `par_in_plane`).  Stated for all x, to be chosen uniformly. -/
+theorem axis_exists {A M P0 Q0 : P} (hA : G.Cong A P0 A Q0) (hM : G.Cong M P0 M Q0) (hAM : A ≠ M)
+    (X : P) : ∃ N, G.LCurve A M P0 Q0 X →
+      ((X = A ∧ N = M) ∨ G.Corr X N A M) ∧ X ≠ N ∧ G.Cong N P0 N Q0 := by
+  by_cases hX : X = A
+  · exact ⟨M, fun _ => ⟨Or.inl ⟨hX, rfl⟩, by rw [hX]; exact hAM, hM⟩⟩
+  by_cases hL : G.LCurve A M P0 Q0 X
+  · obtain ⟨hF, hXp⟩ := hL
+    rcases hF with e | ⟨N, c⟩
+    · exact absurd e hX
+    · exact ⟨N, fun _ => ⟨Or.inr c, Ne.symm c.1.2.1,
+        par_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hA hM hXp c.1⟩⟩
+  · exact ⟨X, fun h => absurd h hL⟩
+
+include hup hn in
+/-- **The midpoint of an arc**: for b ≠ a on L, the axis through the midpoint of the chord ab
+(§8, `corr_bisector`) carries a point h of F (§11), in the plane of L, with ha ≡ hb.
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem arcmid_exists {A M P0 Q0 : P} (hPQ : P0 ≠ Q0) (hA : G.Cong A P0 A Q0)
+    (hM : G.Cong M P0 M Q0) (B : P) : ∃ H, (G.LCurve A M P0 Q0 B ∧ B ≠ A) →
+      G.LCurve A M P0 Q0 H ∧ G.Cong H A H B := by
+  by_cases hB : G.LCurve A M P0 Q0 B ∧ B ≠ A
+  · obtain ⟨⟨hF, hBp⟩, hBA⟩ := hB
+    rcases hF with e | ⟨N, c⟩
+    · exact absurd e hBA
+    obtain ⟨D, X, hD, hX, eD, eX, par, -⟩ := corr_bisector ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+      ax.h11 hup hPQ hA hM hBp c
+    obtain ⟨⟨H, cH, fH⟩, -⟩ := bolyai_11 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn par
+    have hDX : D ≠ X := Ne.symm par.2.1
+    exact ⟨H, fun _ => ⟨⟨fH, plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 cH hDX hD hX⟩,
+      plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 cH hDX eD eX⟩⟩
+  · exact ⟨B, fun h => absurd h hB⟩
+
+include hup hn in
+/-- **A point of L is fixed by its distance and its side**: two points x, y of L (seen from its
+point b with axis bn, in the plane of L), on the same side of bn and equally far from b, are the
+same.  The chord fixes the angle with the axis (`corr_angle_eq`, in the plane), so bx and by are
+one ray (`conga_os_out3`).  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem L_unique {P0 Q0 B N X Y : P} (hPQ : P0 ≠ Q0) (hB0 : G.Cong B P0 B Q0)
+    (hN0 : G.Cong N P0 N Q0) (hX : G.LCurve B N P0 Q0 X) (hY : G.LCurve B N P0 Q0 Y)
+    (hXB : X ≠ B) (hYB : Y ≠ B) (os : G.OS B N X Y) (e : G.Cong B X B Y) : X = Y := by
+  obtain ⟨fX, hX0⟩ := hX
+  obtain ⟨fY, hY0⟩ := hY
+  rcases fX with eX | ⟨Nx, cX⟩
+  · exact absurd eX hXB
+  rcases fY with eY | ⟨Ny, cY⟩
+  · exact absurd eY hYB
+  have hNx := par_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hB0 hN0 hX0 cX.1
+  have hNy := par_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hB0 hN0 hY0 cY.1
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ :=
+    plane_axioms ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hPQ hB0 hN0 hX0 cX.1.1
+  have cang : G.CongA X B N Y B N :=
+    (conga_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7).1
+      (corr_angle_eq a1 a2 a3 a4 a5 a6 a7 a8 a9 (A := ⟨B, hB0⟩) (M := ⟨N, hN0⟩) (B := ⟨X, hX0⟩)
+        (N := ⟨Nx, hNx⟩) (A' := ⟨B, hB0⟩) (M' := ⟨N, hN0⟩) (B' := ⟨Y, hY0⟩) (N' := ⟨Ny, hNy⟩)
+        ⟨par_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 cX.1,
+          (conga_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7).2 cX.2⟩
+        ⟨par_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 cY.1,
+          (conga_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7).2 cY.2⟩ e)
+  have o := conga_os_out3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn
+    (conga_comm ax.h1 ax.h2 cang) os
+  exact out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 o e
+
+end Arcs
+
+/-- An **L-frame**: an L-line (of the axis am, in the plane of p₀, q₀ through am) with a unit arc
+from a to e. -/
+structure LFrame (G : Tarski P) where
+  A : P
+  M : P
+  P0 : P
+  Q0 : P
+  E : P
+  hPQ : P0 ≠ Q0
+  hAM : A ≠ M
+  hA : G.Cong A P0 A Q0
+  hM : G.Cong M P0 M Q0
+  hE : G.LCurve A M P0 Q0 E
+  hEA : E ≠ A
+
+namespace LFrame
+
+variable (ax : G.Abs) (hup : G.Upper3) (hn : G.Normal3) (L : G.LFrame)
+include ax
+
+/-- A chosen axis of a point of L. -/
+noncomputable def axis (X : P) : P := Classical.choose (axis_exists ax L.hA L.hM L.hAM X)
+
+theorem axis_spec {X : P} (h : G.LCurve L.A L.M L.P0 L.Q0 X) :
+    ((X = L.A ∧ L.axis ax X = L.M) ∨ G.Corr X (L.axis ax X) L.A L.M) ∧ X ≠ L.axis ax X ∧
+      G.Cong (L.axis ax X) L.P0 (L.axis ax X) L.Q0 :=
+  Classical.choose_spec (axis_exists ax L.hA L.hM L.hAM X) h
+
+/-- A chosen mirror image in a line. -/
+noncomputable def refl (U V C : P) : P :=
+  Classical.choose (reflectL_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 U V C)
+
+theorem refl_spec (U V C : P) : G.ReflectL U V C (refl ax U V C) :=
+  Classical.choose_spec (reflectL_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 U V C)
+
+/-- A chosen arc midpoint of a and b. -/
+noncomputable def amid (B : P) : P := Classical.choose (arcmid_exists ax hup hn L.hPQ L.hA L.hM B)
+
+/-- `hpt n`: the unit arc ae halved n times (its end point). -/
+noncomputable def hpt : ℕ → P
+  | 0 => L.E
+  | n + 1 => L.amid ax hup hn (hpt n)
+
+/-- **The graduation of L** at level n: g n 0 = a, g n 1 = hpt n, and each next point is the
+mirror image of the one before the last in the axis of the last. -/
+noncomputable def g (n : ℕ) : ℕ → P
+  | 0 => L.A
+  | 1 => L.hpt ax hup hn n
+  | k + 2 => refl ax (g n (k + 1)) (L.axis ax (g n (k + 1))) (g n k)
+
+omit ax in
+theorem A_L : G.LCurve L.A L.M L.P0 L.Q0 L.A := ⟨Or.inl rfl, L.hA⟩
+
+/-- The halvings are points of L other than a. -/
+theorem hpt_spec (n : ℕ) : G.LCurve L.A L.M L.P0 L.Q0 (L.hpt ax hup hn n) ∧ L.hpt ax hup hn n ≠ L.A := by
+  induction n with
+  | zero => exact ⟨L.hE, L.hEA⟩
+  | succ n ih =>
+    have s := Classical.choose_spec (arcmid_exists ax hup hn L.hPQ L.hA L.hM (L.hpt ax hup hn n)) ih
+    refine ⟨s.1, fun e => ih.2 ?_⟩
+    have s2 := s.2
+    change G.Cong (L.hpt ax hup hn (n + 1)) L.A (L.hpt ax hup hn (n + 1)) (L.hpt ax hup hn n) at s2
+    rw [e] at s2
+    exact (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 s2)).symm
+
+/-- The next halving is equally far from a and from the previous one (the arc midpoint). -/
+theorem hpt_mid (n : ℕ) :
+    G.Cong (L.hpt ax hup hn (n + 1)) L.A (L.hpt ax hup hn (n + 1)) (L.hpt ax hup hn n) :=
+  (Classical.choose_spec (arcmid_exists ax hup hn L.hPQ L.hA L.hM (L.hpt ax hup hn n))
+    (L.hpt_spec ax hup hn n)).2
+
+include hup hn in
+/-- **The graduation stays on L.** -/
+theorem g_L (n : ℕ) : ∀ k, G.LCurve L.A L.M L.P0 L.Q0 (L.g ax hup hn n k) ∧
+    G.LCurve L.A L.M L.P0 L.Q0 (L.g ax hup hn n (k + 1)) := by
+  intro k
+  induction k with
+  | zero => exact ⟨L.A_L, (L.hpt_spec ax hup hn n).1⟩
+  | succ k ih =>
+    have sp := L.axis_spec ax ih.2
+    exact ⟨ih.2, (reflect_axis_L ax hup hn sp.1 sp.2.1 ih.2.2 sp.2.2
+      (refl_spec ax _ _ _) ih.1).1⟩
+
+include hup hn in
+/-- **The steps of the graduation are equal chords**: g n k to g n (k + 1) is as long as a to
+hpt n. -/
+theorem g_step (n : ℕ) : ∀ k, G.Cong (L.g ax hup hn n k) (L.g ax hup hn n (k + 1)) L.A (L.hpt ax hup hn n) := by
+  intro k
+  induction k with
+  | zero => exact cong_refl ax.h1 ax.h2 _ _
+  | succ k ih =>
+    have gl := L.g_L ax hup hn n k
+    have sp := L.axis_spec ax gl.2
+    have r := (reflect_axis_L ax hup hn sp.1 sp.2.1 gl.2.2 sp.2.2 (refl_spec ax _ _ _) gl.1).2
+    exact cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 r)
+      (cong_trans ax.h1 ax.h2 (ax.h1 _ _) ih)
+
+/-! ### §23 for the graduation: carrying L to a concentric L′ -/
+
+include hup hn in
+/-- Neighbouring points of the graduation differ. -/
+theorem step_ne (n k : ℕ) : L.g ax hup hn n k ≠ L.g ax hup hn n (k + 1) := fun e =>
+  (L.hpt_spec ax hup hn n).2 (by
+    have s := L.g_step ax hup hn n k
+    rw [e] at s
+    exact (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 s)).symm)
+
+include hup hn in
+/-- A point of L is off the axis line of any other point of L (§11: each parallel carries one
+point of F). -/
+theorem not_on_axis {X Y : P} (hX : G.LCurve L.A L.M L.P0 L.Q0 X) (hY : G.LCurve L.A L.M L.P0 L.Q0 Y)
+    (hXY : X ≠ Y) : ¬ G.Col Y (L.axis ax Y) X := by
+  intro k
+  rcases (L.axis_spec ax hY).1 with ⟨eY, eN⟩ | c
+  · rw [eN, eY] at k
+    rcases hX.1 with eX | ⟨Nx, cX⟩
+    · exact hXY (eX.trans eY.symm)
+    · exact cX.1.1 k
+  · obtain ⟨-, uniq⟩ := bolyai_11 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn c.1
+    exact hXY (uniq X Y k (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))) hX.1 hY.1)
+
+include hup hn in
+/-- **The axes of two points of L correspond** (§10, `bolyai_10`; at a, its axis am). -/
+theorem axis_corr {X Y : P} (hX : G.LCurve L.A L.M L.P0 L.Q0 X) (hY : G.LCurve L.A L.M L.P0 L.Q0 Y)
+    (hXY : X ≠ Y) : G.Corr Y (L.axis ax Y) X (L.axis ax X) := by
+  rcases (L.axis_spec ax hX).1 with ⟨eX, eNX⟩ | cX
+  · rw [eNX, eX]
+    rcases (L.axis_spec ax hY).1 with ⟨eY, -⟩ | cY
+    · exact absurd (eX.trans eY.symm) hXY
+    · exact cY
+  · rcases (L.axis_spec ax hY).1 with ⟨eY, eNY⟩ | cY
+    · rw [eNY, eY]
+      exact corr_symm3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn cX
+    · exact bolyai_10 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn cY cX (L.not_on_axis ax hup hn hX hY hXY)
+
+include hup hn in
+/-- The points two steps apart lie on opposite sides of the axis between them (the second is the
+mirror image of the first). -/
+theorem ts_step (n k : ℕ) :
+    G.TS (L.g ax hup hn n (k + 1)) (L.axis ax (L.g ax hup hn n (k + 1)))
+      (L.g ax hup hn n k) (L.g ax hup hn n (k + 2)) := by
+  have gl := L.g_L ax hup hn n k
+  have gl2 := L.g_L ax hup hn n (k + 1)
+  obtain ⟨K, cK, mK, -⟩ := refl_spec ax (L.g ax hup hn n (k + 1)) (L.axis ax (L.g ax hup hn n (k + 1)))
+    (L.g ax hup hn n k)
+  exact ⟨L.not_on_axis ax hup hn gl.1 gl.2 (L.step_ne ax hup hn n k),
+    L.not_on_axis ax hup hn gl2.2 gl.2 (Ne.symm (L.step_ne ax hup hn n (k + 1))), K, cK, mK.1⟩
+
+/-- Carrying along the axis: the point on the axis of x at distance ac from x. -/
+theorem carry_exists (C X : P) : ∃ D, (G.LCurve L.A L.M L.P0 L.Q0 X ∧ L.A ≠ C) →
+    G.Out X D (L.axis ax X) ∧ G.Cong X D L.A C := by
+  by_cases h : G.LCurve L.A L.M L.P0 L.Q0 X ∧ L.A ≠ C
+  · obtain ⟨D, o, e⟩ := out_construct ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm (L.axis_spec ax h.1).2.1) h.2
+    exact ⟨D, fun _ => ⟨o, e⟩⟩
+  · exact ⟨X, fun h' => absurd h' h⟩
+
+/-- **Bolyai's carrying** (§22): x of L goes to the point of its axis at distance ac. -/
+noncomputable def carry (C X : P) : P := Classical.choose (L.carry_exists ax C X)
+
+theorem carry_spec {C X : P} (hX : G.LCurve L.A L.M L.P0 L.Q0 X) (hC : L.A ≠ C) :
+    G.Out X (L.carry ax C X) (L.axis ax X) ∧ G.Cong X (L.carry ax C X) L.A C :=
+  Classical.choose_spec (L.carry_exists ax C X) ⟨hX, hC⟩
+
+include hup hn in
+/-- **The carried points lie on L′** (§22): for c between a and m, the carried point of any x of
+L is on L of cm.  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem carry_L {C X : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M)
+    (hX : G.LCurve L.A L.M L.P0 L.Q0 X) : G.LCurve C L.M L.P0 L.Q0 (L.carry ax C X) := by
+  have s := L.carry_spec ax hX (Ne.symm hCA)
+  refine (bolyai_22 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn L.hPQ L.hA L.hM bC hCA hCM _).2 ?_
+  rcases (L.axis_spec ax hX).1 with ⟨eX, eN⟩ | c
+  · subst eX
+    left
+    rw [eN] at s
+    have oC : G.Out L.A C L.M := ⟨hCA, Ne.symm L.hAM, Or.inl bC⟩
+    exact out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7
+      (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 s.1 (out_symm oC)) s.2
+  · exact Or.inr ⟨X, L.axis ax X, hX, c, s.1, s.2⟩
+
+include hup hn in
+/-- **§23, equal steps, for the graduation**: carrying three consecutive points of the
+graduation gives two equal chords (`bolyai_23`).  Footprint: A1–A8, A11, `Upper3` and
+`Normal3`. -/
+theorem carry_step {C : P} (hC : L.A ≠ C) (n k : ℕ) :
+    G.Cong (L.carry ax C (L.g ax hup hn n k)) (L.carry ax C (L.g ax hup hn n (k + 1)))
+      (L.carry ax C (L.g ax hup hn n (k + 1))) (L.carry ax C (L.g ax hup hn n (k + 2))) := by
+  have gl := L.g_L ax hup hn n k
+  have gl2 := L.g_L ax hup hn n (k + 1)
+  have c₀ := L.carry_spec ax gl.1 hC
+  have c₁ := L.carry_spec ax gl.2 hC
+  have c₂ := L.carry_spec ax gl2.2 hC
+  exact bolyai_23 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn L.hPQ gl.1.2 (L.axis_spec ax gl.1).2.2 gl.2.2 gl2.2.2
+    (L.axis_corr ax hup hn gl.1 gl.2 (L.step_ne ax hup hn n k))
+    (L.axis_corr ax hup hn gl2.1 gl2.2 (L.step_ne ax hup hn n (k + 1)))
+    (L.ts_step ax hup hn n k)
+    (cong_trans ax.h1 ax.h2 (L.g_step ax hup hn n k) (cong_symm ax.h1 ax.h2 (L.g_step ax hup hn n (k + 1))))
+    c₀.1 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 c₁.1))))
+    c₂.1 (cong_trans ax.h1 ax.h2 c₀.2 (cong_symm ax.h1 ax.h2 c₂.2))
+
+include hup hn in
+/-- **The graduation of L goes to a graduation of L′** (Bolyai §23, "erit manifesto cd = df", for
+every level): carrying the points of the n-th graduation of L to L′ gives points with all chords
+equal to the first.  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem carry_graduation {C : P} (hC : L.A ≠ C) (n : ℕ) : ∀ k,
+    G.Cong (L.carry ax C (L.g ax hup hn n k)) (L.carry ax C (L.g ax hup hn n (k + 1)))
+      (L.carry ax C (L.g ax hup hn n 0)) (L.carry ax C (L.g ax hup hn n 1)) := by
+  intro k
+  induction k with
+  | zero => exact cong_refl ax.h1 ax.h2 _ _
+  | succ k ih =>
+    exact cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 (L.carry_step ax hup hn hC n k)) ih
+
+include hup hn in
+/-- The arc midpoint differs from the end it halves. -/
+theorem hpt_ne_succ (n : ℕ) : L.hpt ax hup hn n ≠ L.hpt ax hup hn (n + 1) := fun e => by
+  have m := L.hpt_mid ax hup hn n
+  rw [← e] at m
+  exact (L.hpt_spec ax hup hn n).2 (ax.h3 _ _ _ m)
+
+include hup hn in
+/-- **The ends of a halved arc lie on opposite sides of the midpoint's axis**: both are points of
+L equally far from the midpoint, so on one side they would coincide (`L_unique`, seen from the
+midpoint by §12).  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem hpt_ts (n : ℕ) :
+    G.TS (L.hpt ax hup hn (n + 1)) (L.axis ax (L.hpt ax hup hn (n + 1))) L.A (L.hpt ax hup hn n) := by
+  have sH := L.hpt_spec ax hup hn (n + 1)
+  have sh := L.hpt_spec ax hup hn n
+  have hne := L.hpt_ne_succ ax hup hn n
+  have nA := L.not_on_axis ax hup hn (L.A_L) sH.1 (Ne.symm sH.2)
+  have nB := L.not_on_axis ax hup hn sh.1 sH.1 hne
+  have spH := L.axis_spec ax sH.1
+  rcases ts_or_os3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup L.hPQ sH.1.2 spH.2.2 L.hA sh.1.2 nA nB with ts | os
+  · exact ts
+  · exfalso
+    rcases spH.1 with ⟨e, -⟩ | c
+    · exact sH.2 e
+    have tr := bolyai_12_L ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn (P0 := L.P0) (Q0 := L.Q0) c
+    exact sh.2 (L_unique ax hup hn L.hPQ sH.1.2 spH.2.2 ((tr _).1 (L.A_L)) ((tr _).1 sh.1)
+      (Ne.symm sH.2) hne os (L.hpt_mid ax hup hn n)).symm
+
+/-- At a, the carried point is c itself. -/
+theorem carry_A {C : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) : L.carry ax C L.A = C := by
+  have s := L.carry_spec ax (L.A_L) (Ne.symm hCA)
+  rcases (L.axis_spec ax (L.A_L)).1 with ⟨-, eN⟩ | c
+  · rw [eN] at s
+    have oC : G.Out L.A C L.M := ⟨hCA, Ne.symm L.hAM, Or.inl bC⟩
+    exact out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 s.1 (out_symm oC)) s.2
+  · exact absurd (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))) c.1.1
+
+include hup hn in
+/-- **Carrying keeps the halving** (§23 for the arc midpoints): the carried midpoint of an arc
+is equally far from the carried ends (`bolyai_23`).  Footprint: A1–A8, A11, `Upper3` and
+`Normal3`. -/
+theorem carry_halving {C : P} (hC : L.A ≠ C) (n : ℕ) :
+    G.Cong (L.carry ax C L.A) (L.carry ax C (L.hpt ax hup hn (n + 1)))
+      (L.carry ax C (L.hpt ax hup hn (n + 1))) (L.carry ax C (L.hpt ax hup hn n)) := by
+  have sH := L.hpt_spec ax hup hn (n + 1)
+  have sh := L.hpt_spec ax hup hn n
+  have hne := L.hpt_ne_succ ax hup hn n
+  have c₀ := L.carry_spec ax (L.A_L) hC
+  have c₁ := L.carry_spec ax sH.1 hC
+  have c₂ := L.carry_spec ax sh.1 hC
+  exact bolyai_23 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn L.hPQ L.hA (L.axis_spec ax (L.A_L)).2.2 sH.1.2 sh.1.2
+    (L.axis_corr ax hup hn (L.A_L) sH.1 (Ne.symm sH.2))
+    (L.axis_corr ax hup hn sH.1 sh.1 (Ne.symm hne))
+    (L.hpt_ts ax hup hn n)
+    (cong_left_comm ax.h1 ax.h2 (L.hpt_mid ax hup hn n))
+    c₀.1 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 c₁.1))))
+    c₂.1 (cong_trans ax.h1 ax.h2 c₀.2 (cong_symm ax.h1 ax.h2 c₂.2))
+
+include hup hn in
+/-- **Bolyai, Appendix §23, for dyadic arcs**: let c lie between a and m, and carry L of am to
+L′ = L of cm along the axes (§22).  Then the whole dyadic structure of L goes over to L′: the
+carried graduation lies on L′, its steps at level n are all equal to the chord from c to the
+carried n-th halving, and that halving is again the arc midpoint of c and the carried
+(n − 1)-th.  So an arc of k steps of level n of L goes to an arc of k equal steps of level n of
+L′ — the arcs of L and L′ cut off by the same axes stand in one fixed dyadic relation, Bolyai's
+"ab : cd = X" before any measure.  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem bolyai_23_dyadic {C : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M) (n k : ℕ) :
+    G.LCurve C L.M L.P0 L.Q0 (L.carry ax C (L.g ax hup hn n k)) ∧
+      G.Cong (L.carry ax C (L.g ax hup hn n k)) (L.carry ax C (L.g ax hup hn n (k + 1)))
+        C (L.carry ax C (L.hpt ax hup hn n)) ∧
+      G.Cong C (L.carry ax C (L.hpt ax hup hn (n + 1)))
+        (L.carry ax C (L.hpt ax hup hn (n + 1))) (L.carry ax C (L.hpt ax hup hn n)) := by
+  have eA := L.carry_A ax bC hCA
+  have hC : L.A ≠ C := Ne.symm hCA
+  refine ⟨L.carry_L ax hup hn bC hCA hCM (L.g_L ax hup hn n k).1, ?_, ?_⟩
+  · have s := L.carry_graduation ax hup hn hC n k
+    change G.Cong _ _ (L.carry ax C L.A) (L.carry ax C (L.hpt ax hup hn n)) at s
+    rwa [eA] at s
+  · have s := L.carry_halving ax hup hn hC n
+    rwa [eA] at s
+
+end LFrame
 
 /-! ## Axiom audit -/
 
