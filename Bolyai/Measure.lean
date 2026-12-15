@@ -3,7 +3,7 @@ import Bolyai.Absolute
 /-!
 # Measure: real lengths from Tarski's axioms and Dedekind's axiom
 
-STATUS: compiles through §24 (X = 1 in Σ, X > 1 in S) (2026-12-15); S2 compiled.
+STATUS: compiles through §24 complete (Y = X^(y/x); X = 1 in Σ, X > 1 in S) (2026-12-15); R2 compiled.
 
 The synthetic theory (`Bolyai/Absolute.lean`) compares segments (`Le`) but never assigns them
 numbers.  Bolyai's later sections (§23–§43) speak of ratios, circumferences and sines, so they
@@ -2306,6 +2306,118 @@ theorem sumLt2R_chord3 {P0 Q0 A M E N C K : P} (hPQ : P0 ≠ Q0) (hA0 : G.Cong A
     (C := ⟨C, hC0⟩) (K := ⟨K, hK0⟩) (par_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 h) bC
     (fun e => hCA (congrArg Subtype.val e)) (fun e => hCM (congrArg Subtype.val e)) (out_T.2 oK) eK).2.2 sP)
 
+
+/-- **On a line, a reflection in a perpendicular is the point reflection about the foot**: for
+oq ⊥ om at o, x on the line om and x′ symmetric to x about o, the reflection in oq takes x to x′.
+Footprint: A1–A7. -/
+theorem reflectL_perp {O M Q X X' : P} (hQO : Q ≠ O) (pQ : G.Per M O Q) (hOM : O ≠ M)
+    (cX : G.Col O M X) (mX : G.Midpoint O X X') : G.ReflectL O Q X X' := by
+  refine ⟨O, Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)), mX, fun W cW => ?_⟩
+  have p1 : G.Per W O M := per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7
+    (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pQ) hQO cW
+  have p2 : G.Per X O W := per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7
+    (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p1) (Ne.symm hOM) cX
+  obtain ⟨X'', m'', e''⟩ := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p2
+  rw [reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 mX m'']
+  exact e''
+
+/-- **A translation along am in a plane** (Bolyai's "manifestly": the L-lines along one axis are
+congruent): for c between a and m, and e a third point of the plane, there is a map τ — the
+reflection in the perpendicular to am at a, then the reflection in the perpendicular at the
+midpoint of ac — that keeps distances, betweenness, sides, corresponding parallels and the plane,
+takes a to c, and takes the ray am into the ray cm.  Footprint: A1–A8. -/
+theorem translation_exists {P0 Q0 A M C E : P} (hA0 : G.Cong A P0 A Q0) (hM0 : G.Cong M P0 M Q0)
+    (hE0 : G.Cong E P0 E Q0) (nE : ¬ G.Col A M E) (bC : G.Bet A C M) (hCA : C ≠ A) (hCM : C ≠ M) :
+    ∃ τ : P → P, (∀ X Y, G.Cong X Y (τ X) (τ Y)) ∧ τ A = C ∧
+      (∀ X, G.Cong X P0 X Q0 → G.Cong (τ X) P0 (τ X) Q0) ∧
+      (∀ B N A' M', G.Corr B N A' M' → G.Corr (τ B) (τ N) (τ A') (τ M')) ∧
+      (∀ K L X Y, G.OS K L X Y → G.OS (τ K) (τ L) (τ X) (τ Y)) ∧
+      (∀ X Y Z, G.Bet X Y Z → G.Bet (τ X) (τ Y) (τ Z)) ∧
+      (∀ X, G.Out A X M → G.Out C (τ X) M) := by
+  have hAM : A ≠ M := ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 nE
+  obtain ⟨Q1, p1, o1⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nE
+  have n1 : ¬ G.Col A M Q1 := by
+    obtain ⟨_, -, t⟩ := o1
+    exact t.1
+  have hQ1 : Q1 ≠ A := fun e => n1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  have hQ10 : G.Cong Q1 P0 Q1 Q0 := os_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hAM hA0 hM0 hE0
+    (os_symm o1)
+  obtain ⟨H, mH⟩ := midpoint_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 A C
+  have hHA : H ≠ A := fun e => by
+    have c := mH.2
+    rw [e] at c
+    exact hCA (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 c)).symm
+  have cAMH : G.Col A M H := col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hCA)
+    (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))) (Or.inl bC)
+    (Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 mH.1)))
+  have toAM : ∀ {W : P}, G.Col H A W → G.Col A M W := fun k =>
+    col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hHA (Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+      (col_rot (col_rot cAMH)) k
+  have nHE : ¬ G.Col H A E := fun k => nE (toAM k)
+  have hH0 : G.Cong H P0 H Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 cAMH hAM hA0 hM0
+  obtain ⟨Q2, p2, o2⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nHE
+  have n2 : ¬ G.Col H A Q2 := by
+    obtain ⟨_, -, t⟩ := o2
+    exact t.1
+  have hQ2 : Q2 ≠ H := fun e => n2 (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  have hQ20 : G.Cong Q2 P0 Q2 Q0 := os_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hHA hH0 hA0 hE0
+    (os_symm o2)
+  choose σ1 s1 using fun X => reflectL_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 A Q1 X
+  choose σ2 s2 using fun X => reflectL_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 H Q2 X
+  have u1 : A ≠ Q1 := Ne.symm hQ1
+  have u2 : H ≠ Q2 := Ne.symm hQ2
+  have cong : ∀ X Y, G.Cong X Y (σ2 (σ1 X)) (σ2 (σ1 Y)) := fun X Y =>
+    cong_trans ax.h1 ax.h2 (l10_10 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 u1 (s1 X) (s1 Y))
+      (l10_10 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 u2 (s2 (σ1 X)) (s2 (σ1 Y)))
+  have eA1 : σ1 A = A := reflectL_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (s1 A)
+    (reflectL_self ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))))
+  have eAC : σ2 (σ1 A) = C := by
+    rw [eA1]
+    exact reflectL_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (s2 A)
+      (reflectL_perp ax hQ2 p2 hHA (Or.inl (bet_trivial ax.h3 ax.h4 _ _)) mH)
+  refine ⟨fun X => σ2 (σ1 X), cong, eAC,
+    fun X hX => reflect_plane ax u2 hH0 hQ20 (reflect_plane ax u1 hA0 hQ10 hX (s1 X)) (s2 (σ1 X)),
+    fun B N A' M' h => reflectL_corr ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 u2 (s2 _) (s2 _) (s2 _) (s2 _)
+      (reflectL_corr ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 u1 (s1 B) (s1 N) (s1 A') (s1 M') h),
+    fun K L X Y h => reflectL_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 u2 (s2 _) (s2 _) (s2 _) (s2 _)
+      (reflectL_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 u1 (s1 K) (s1 L) (s1 X) (s1 Y) h),
+    fun X Y Z h => reflectL_bet ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 u2 (s2 _) (s2 _) (s2 _)
+      (reflectL_bet ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 u1 (s1 X) (s1 Y) (s1 Z) h), ?_⟩
+  intro X oX
+  have cAX : G.Col A X M := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oX
+  obtain ⟨X1, m1⟩ := reflect_exists ax.h1 ax.h2 ax.h4 A X
+  have cAMX : G.Col A M X := col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot cAX))
+  have e1 : σ1 X = X1 := reflectL_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (s1 X)
+    (reflectL_perp ax hQ1 p1 hAM cAMX m1)
+  have bC1 : G.Bet C A X1 := bet_of_out_bet ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7
+    (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oX (out_symm ⟨hCA, Ne.symm hAM, Or.inl bC⟩)) m1.1
+  have cAMX1 : G.Col A M X1 := col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm oX.1)
+    (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))) cAX
+    (Or.inr (Or.inr (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 m1.1)))
+  have cHA : G.Col H A X1 := col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hAM cAMH
+    (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))) cAMX1
+  obtain ⟨Y, mY⟩ := reflect_exists ax.h1 ax.h2 ax.h4 H X1
+  have e2 : σ2 X1 = Y := reflectL_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (s2 X1)
+    (reflectL_perp ax hQ2 p2 hHA cHA mY)
+  have bY : G.Bet A C Y := l7_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+    (midpoint_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 mH) mH mY bC1
+  have cXY := cong X A
+  show G.Out C (σ2 (σ1 X)) M
+  rw [eAC, e1, e2] at cXY
+  rw [e1, e2]
+  have hYC : Y ≠ C := fun e => by
+    rw [e] at cXY
+    exact oX.1 (ax.h3 _ _ _ cXY)
+  exact out_of_bet_bet ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hYC (Ne.symm hCM) (Ne.symm hCA)
+    (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bY) (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bC)
+
+
+/-- Corresponding to the ray am means corresponding to any ray am′ = am. -/
+theorem corr_out {B N A M M' : P} (h : G.Corr B N A M) (o : G.Out A M M') : G.Corr B N A M' :=
+  ⟨bolyai_par_tgt_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h.1 o,
+    conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h.2 (out_refl ax.h3 ax.h4 h.2.1)
+      (out_refl ax.h3 ax.h4 h.2.2.1) (out_refl ax.h3 ax.h4 h.2.2.2.1) (out_symm o)⟩
+
 end Arcs
 
 /-- An **L-frame**: an L-line (of the axis am, in the plane of p₀, q₀ through am) with a unit arc
@@ -3511,11 +3623,12 @@ theorem seg_le_lt {A B C D E F' : P} (h : G.Le A B C D) (h' : G.Lt C D E F') : G
       (le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h c (cong_refl ax.h1 ax.h2 C D)))⟩
 
 include hup hn in
-/-- **Chords from the far end shrink**: for w before y before z on e's side (by their chords
-from a), z·y < z·w.  The axis of y separates a from z and keeps w on a's side, so it separates z
-from w; then `chord_grows3` seen from z.  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
-theorem far_chord_lt {W Y Z : P} (sW : L.Side W) (sY : L.Side Y) (sZ : L.Side Z)
-    (l1 : G.Lt L.A W L.A Y) (l2 : G.Lt L.A Y L.A Z) : G.Lt Z Y Z W := by
+/-- **The axis of a middle point separates the ends**: for w before y before z on e's side (by
+their chords from a), the axis of y separates z from w.  It separates a from z (`order_cases`)
+and keeps w on a's side (else `chord_grows3` would put w beyond y).
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem between_ts {W Y Z : P} (sW : L.Side W) (sY : L.Side Y) (sZ : L.Side Z)
+    (l1 : G.Lt L.A W L.A Y) (l2 : G.Lt L.A Y L.A Z) : G.TS Y (L.axis ax Y) Z W := by
   have hW := sW.1
   have hY := sY.1
   have hZ := sZ.1
@@ -3550,8 +3663,32 @@ theorem far_chord_lt {W Y Z : P} (sW : L.Side W) (sY : L.Side Y) (sZ : L.Side Z)
           (chord_grows3 ax hup L.hPQ L.hA L.hM hY.2 spY.2.2 hW.2 (L.axis_spec ax hW).2.2
             (L.corr_of_ne ax hY hYA) (L.axis_corr ax hup hn hY hW (Ne.symm hWY)) t).1)
       · exact ts_symm ax.h3 ax.h4 ax.h6 ax.h7 (l9_8_2 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 tsYZ o)
-  exact chord_grows3 ax hup L.hPQ hZ.2 (L.axis_spec ax hZ).2.2 hY.2 spY.2.2 hW.2 (L.axis_spec ax hW).2.2
-    (L.axis_corr ax hup hn hZ hY (Ne.symm hYZ)) (L.axis_corr ax hup hn hY hW (Ne.symm hWY)) tsZW
+  exact tsZW
+
+include hup hn in
+/-- **Chords from the far end shrink**: for w before y before z on e's side (by their chords
+from a), z·y < z·w (`between_ts`, then `chord_grows3` seen from z).
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem far_chord_lt {W Y Z : P} (sW : L.Side W) (sY : L.Side Y) (sZ : L.Side Z)
+    (l1 : G.Lt L.A W L.A Y) (l2 : G.Lt L.A Y L.A Z) : G.Lt Z Y Z W := by
+  have hYZ : Y ≠ Z := fun e => l2.2 (by rw [e]; exact cong_refl ax.h1 ax.h2 _ _)
+  have hWY : W ≠ Y := fun e => l1.2 (by rw [e]; exact cong_refl ax.h1 ax.h2 _ _)
+  exact chord_grows3 ax hup L.hPQ sZ.1.2 (L.axis_spec ax sZ.1).2.2 sY.1.2 (L.axis_spec ax sY.1).2.2 sW.1.2
+    (L.axis_spec ax sW.1).2.2 (L.axis_corr ax hup hn sZ.1 sY.1 (Ne.symm hYZ))
+    (L.axis_corr ax hup hn sY.1 sW.1 (Ne.symm hWY)) (L.between_ts ax hup hn sW sY sZ l1 l2)
+
+include hup hn in
+/-- **Chords from the near end grow**: for w before y before z on e's side (by their chords
+from a), w·y < w·z (`between_ts`, then `chord_grows3` seen from w).
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem near_chord_lt {W Y Z : P} (sW : L.Side W) (sY : L.Side Y) (sZ : L.Side Z)
+    (l1 : G.Lt L.A W L.A Y) (l2 : G.Lt L.A Y L.A Z) : G.Lt W Y W Z := by
+  have hYZ : Y ≠ Z := fun e => l2.2 (by rw [e]; exact cong_refl ax.h1 ax.h2 _ _)
+  have hWY : W ≠ Y := fun e => l1.2 (by rw [e]; exact cong_refl ax.h1 ax.h2 _ _)
+  exact chord_grows3 ax hup L.hPQ sW.1.2 (L.axis_spec ax sW.1).2.2 sY.1.2 (L.axis_spec ax sY.1).2.2 sZ.1.2
+    (L.axis_spec ax sZ.1).2.2 (L.axis_corr ax hup hn sW.1 sY.1 hWY)
+    (L.axis_corr ax hup hn sY.1 sZ.1 hYZ)
+    (ts_symm ax.h3 ax.h4 ax.h6 ax.h7 (L.between_ts ax hup hn sW sY sZ l1 l2))
 
 include hup hn in
 /-- **An arc short of the unit measures less than 1** (under arc continuity): for y on e's side
@@ -3634,6 +3771,1049 @@ theorem bigX_S {C : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M
   rw [lt_div_iff₀ hp, one_mul]
   exact L.ratio_lt_one ax hup hn bC hCA hCM hS hc
 
+
+/-! ### §24: additivity of arc measure along L -/
+
+include hup hn in
+/-- **The graduation is translation-invariant**: points i and i + k are as far apart as a and
+point k.  One reflection at the next level, in the axis of point i + k, takes a to point 2(i + k)
+and point 2k to point 2i (`grad_sym`), and reflections keep distances (`l10_10`).
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem grad_translate (n i k : ℕ) :
+    G.Cong (L.g ax hup hn n i) (L.g ax hup hn n (i + k)) L.A (L.g ax hup hn n k) := by
+  have dbl : ∀ j, L.g ax hup hn (n + 1) (2 * j) = L.g ax hup hn n j := fun j =>
+    (L.grad_double ax hup hn n j).1
+  have sp := L.axis_spec ax (L.g_L ax hup hn (n + 1) (i + k)).1
+  have r0 := (L.grad_sym ax hup hn (n + 1) (i + k) (i + k)).1 0 (by omega)
+  have r1 : G.ReflectL (L.g ax hup hn (n + 1) (i + k)) (L.axis ax (L.g ax hup hn (n + 1) (i + k)))
+      (L.g ax hup hn (n + 1) (2 * k)) (L.g ax hup hn (n + 1) (2 * i)) := by
+    rcases le_total k i with h | h
+    · have r := (L.grad_sym ax hup hn (n + 1) (i + k) (i - k)).1 (2 * k) (by omega)
+      rw [show i + k + (i - k) = 2 * i by omega] at r
+      exact r
+    · have r := (L.grad_sym ax hup hn (n + 1) (i + k) (k - i)).1 (2 * i) (by omega)
+      rw [show i + k + (k - i) = 2 * k by omega] at r
+      exact reflectL_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 r
+  have e := l10_10 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 sp.2.1 r0 r1
+  rw [show i + k + (i + k) = 2 * (i + k) by omega, dbl, dbl, dbl] at e
+  exact cong_left_comm ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 e)
+
+
+include hup hn in
+/-- **Laying arcs end to end keeps their order**: if x ≤ z ≤ w and the chord xy is at most the
+chord zw (all on e's side, ≤ by chords from a), then y ≤ w.  Were w < y: z·w < z·y (from z,
+`near_chord_lt`) and z·y ≤ x·y (from y, `far_chord_lt`), against xy ≤ zw.
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem add_mono {X Y Z W : P} (sX : L.Side X) (sY : L.Side Y) (sZ : L.Side Z) (sW : L.Side W)
+    (hXZ : G.Le L.A X L.A Z) (hZW : G.Le L.A Z L.A W) (hc : G.Le X Y Z W) : G.Le L.A Y L.A W := by
+  have strict : ∀ {U V : P}, L.Side U → L.Side V → G.Le L.A U L.A V → U ≠ V → G.Lt L.A U L.A V :=
+    fun sU sV l ne => ⟨l, fun c => ne (L.side_cong_eq ax hup hn sU sV c)⟩
+  by_contra hnot
+  have lt : G.Lt L.A W L.A Y :=
+    ⟨(le_cases ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 L.A Y L.A W).resolve_left hnot,
+      fun c => hnot ⟨W, bet_trivial ax.h3 ax.h4 _ _, cong_symm ax.h1 ax.h2 c⟩⟩
+  have ltZY := seg_le_lt ax hZW lt
+  have hZY : Z ≠ Y := fun e => ltZY.2 (by rw [e]; exact cong_refl ax.h1 ax.h2 _ _)
+  have c1 : G.Lt Z W Z Y := by
+    by_cases e : Z = W
+    · rw [← e]
+      exact ⟨le_zero ax.h3 ax.h4 ax.h6 ax.h7 _ _ _, fun c => hZY (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 c))⟩
+    · exact L.near_chord_lt ax hup hn sZ sW sY (strict sZ sW hZW e) lt
+  have c2 : G.Le Z Y X Y := by
+    by_cases e : X = Z
+    · rw [e]
+      exact le_refl ax.h1 ax.h2 ax.h3 ax.h4 _ _
+    · exact le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+        (L.far_chord_lt ax hup hn sX sZ sY (strict sX sZ hXZ e) ltZY).1 (ax.h1 Y Z) (ax.h1 Y X)
+  have x := seg_lt_le ax c1 c2
+  exact x.2 (le_antisymm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 x.1 hc)
+
+theorem alen_grad_le (n j : ℕ) : L.alen ax hup hn (L.g ax hup hn n j) ≤ (j : ℝ) / 2 ^ n := by
+  by_cases h : j ≤ 2 ^ n
+  · exact (L.alen_grad ax hup hn h).le
+  · have h1 : (1 : ℝ) ≤ j / 2 ^ n := by
+      rw [le_div_iff₀ (by positivity), one_mul]
+      exact_mod_cast (not_le.mp h).le
+    exact _root_.le_trans (L.alen_le_one ax hup hn _) h1
+
+include hup hn in
+/-- **The grid around a point**: for x on e's side, up to e, and each level n, there is i ≤ 2ⁿ
+with point i ≤ x ≤ point i + 1 (the largest i with point i ≤ x, `Nat.findGreatest`), so
+i/2ⁿ ≤ alen x ≤ (i + 1)/2ⁿ.  (The bracket comes from the order of chords, not from the measure:
+without continuity a point may measure exactly i/2ⁿ yet lie before point i.) -/
+theorem grid_bracket (n : ℕ) {X : P} (hXE : G.Le L.A X L.A L.E) :
+    ∃ i, i ≤ 2 ^ n ∧ G.Le L.A (L.g ax hup hn n i) L.A X ∧ G.Le L.A X L.A (L.g ax hup hn n (i + 1)) ∧
+      (i : ℝ) / 2 ^ n ≤ L.alen ax hup hn X ∧ L.alen ax hup hn X ≤ ((i : ℝ) + 1) / 2 ^ n := by
+  classical
+  obtain ⟨i, hi⟩ : ∃ i, i = Nat.findGreatest (fun j => G.Le L.A (L.g ax hup hn n j) L.A X) (2 ^ n) :=
+    ⟨_, rfl⟩
+  have hle : i ≤ 2 ^ n := by
+    rw [hi]
+    exact Nat.findGreatest_le _
+  have gi : G.Le L.A (L.g ax hup hn n i) L.A X := by
+    rw [hi]
+    exact Nat.findGreatest_spec (P := fun j => G.Le L.A (L.g ax hup hn n j) L.A X) (Nat.zero_le _)
+      (show G.Le L.A L.A L.A X from le_zero ax.h3 ax.h4 ax.h6 ax.h7 _ _ _)
+  have gi1 : G.Le L.A X L.A (L.g ax hup hn n (i + 1)) := by
+    rcases lt_or_eq_of_le hle with h | h
+    · have nl : ¬ G.Le L.A (L.g ax hup hn n (i + 1)) L.A X := by
+        rw [hi] at h ⊢
+        exact Nat.findGreatest_is_greatest (P := fun j => G.Le L.A (L.g ax hup hn n j) L.A X)
+          (Nat.lt_succ_self _) h
+      exact (le_cases ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 L.A X L.A
+        (L.g ax hup hn n (i + 1))).resolve_right nl
+    · rw [h]
+      have g2 := (L.grad_le_iff ax hup hn n (2 ^ n) (2 ^ n + 1)).2 (Nat.le_succ _)
+      rw [L.g_unit ax hup hn n] at g2
+      exact le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hXE g2
+  refine ⟨i, hle, gi, gi1, L.le_alen ax hup hn ⟨n, i, rfl, hle, gi⟩, ?_⟩
+  have u := _root_.le_trans (L.alen_mono ax hup hn gi1) (L.alen_grad_le ax hup hn n (i + 1))
+  push_cast at u
+  exact u
+
+omit ax in
+/-- Two reals that agree up to 2/2ⁿ for every n. -/
+theorem dyadic_le {a b : ℝ} (h : ∀ n : ℕ, a ≤ b + 2 / 2 ^ n) : a ≤ b := by
+  by_cases hab : a ≤ b
+  · exact hab
+  have hba : b < a := not_le.mp hab
+  exfalso
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < (a - b) / 2 by linarith [hba])
+    (show (1 / 2 : ℝ) < 1 by norm_num)
+  have e : (2 : ℝ) / 2 ^ n = 2 * (1 / 2) ^ n := by
+    rw [one_div_pow]
+    ring
+  have := h n
+  linarith
+
+include hup hn in
+/-- **Arc measure is additive along L** (no continuity hypothesis): for x ≤ y up to e and r on
+e's side with chord xy ≡ chord ar, alen y = alen x + alen r.  With the grid brackets of x and r
+at level n, the arc from point i laid along k steps (`grad_translate`) ends before y, and the arc
+from point i + 1 along k + 1 steps ends beyond it (`add_mono`); so alen y is within 2/2ⁿ of
+alen x + alen r.  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem alen_add {X Y R : P} (sX : L.Side X) (sY : L.Side Y) (sR : L.Side R)
+    (hXY : G.Le L.A X L.A Y) (e : G.Cong X Y L.A R) (hYE : G.Le L.A Y L.A L.E) :
+    L.alen ax hup hn Y = L.alen ax hup hn X + L.alen ax hup hn R := by
+  have sA : L.Side L.A := ⟨L.A_L, Or.inl rfl⟩
+  have hXE := le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hXY hYE
+  have hRY : G.Le L.A R L.A Y := L.add_mono ax hup hn sA sR sX sY (le_zero ax.h3 ax.h4 ax.h6 ax.h7 _ _ _) hXY
+    ⟨Y, bet_trivial ax.h3 ax.h4 _ _, cong_symm ax.h1 ax.h2 e⟩
+  have hRE := le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hRY hYE
+  refine _root_.le_antisymm (dyadic_le fun n => ?_) (dyadic_le fun n => ?_)
+  · obtain ⟨i, -, -, gi1, bi, -⟩ := L.grid_bracket ax hup hn n hXE
+    obtain ⟨k, -, -, gk1, bk, -⟩ := L.grid_bracket ax hup hn n hRE
+    have tr := L.grad_translate ax hup hn n (i + 1) (k + 1)
+    have m := L.add_mono ax hup hn sX sY (L.grad_side ax hup hn n (i + 1))
+      (L.grad_side ax hup hn n (i + 1 + (k + 1))) gi1 ((L.grad_le_iff ax hup hn n _ _).2 (by omega))
+      (le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 gk1 (cong_symm ax.h1 ax.h2 e)
+        (cong_symm ax.h1 ax.h2 tr))
+    have u := _root_.le_trans (L.alen_mono ax hup hn m) (L.alen_grad_le ax hup hn n (i + 1 + (k + 1)))
+    push_cast at u
+    have h2 : ((i : ℝ) + 1 + (k + 1)) / 2 ^ n = i / 2 ^ n + k / 2 ^ n + 2 / 2 ^ n := by ring
+    linarith
+  · obtain ⟨i, -, gi, -, -, bi⟩ := L.grid_bracket ax hup hn n hXE
+    obtain ⟨k, -, gk, -, -, bk⟩ := L.grid_bracket ax hup hn n hRE
+    have tr := L.grad_translate ax hup hn n i k
+    have m := L.add_mono ax hup hn (L.grad_side ax hup hn n i) (L.grad_side ax hup hn n (i + k)) sX sY gi hXY
+      (le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 gk (cong_symm ax.h1 ax.h2 tr)
+        (cong_symm ax.h1 ax.h2 e))
+    have hle : i + k ≤ 2 ^ n := by
+      have hE := hYE
+      rw [← L.g_unit ax hup hn n] at hE
+      exact (L.grad_le_iff ax hup hn n _ _).1 (le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 m hE)
+    have u := L.le_alen ax hup hn
+      (show ((i + k : ℕ) : ℝ) / 2 ^ n ∈ L.aSetL ax hup hn Y from ⟨n, i + k, rfl, hle, m⟩)
+    push_cast at u
+    have h2 : ((i : ℝ) + 1) / 2 ^ n + ((k : ℝ) + 1) / 2 ^ n = (i + k) / 2 ^ n + 2 / 2 ^ n := by ring
+    linarith
+
+
+/-! ### §24: change of unit on one L-line -/
+
+omit ax in
+/-- **The same L-line with another unit end** e′ (a point of L other than a). -/
+def withUnit (E' : P) (hE' : G.LCurve L.A L.M L.P0 L.Q0 E') (hE'A : E' ≠ L.A) : G.LFrame where
+  A := L.A
+  M := L.M
+  P0 := L.P0
+  Q0 := L.Q0
+  E := E'
+  hPQ := L.hPQ
+  hAM := L.hAM
+  hA := L.hA
+  hM := L.hM
+  hE := hE'
+  hEA := hE'A
+
+/-- With the new unit end on e's side, the two frames have the same side. -/
+theorem side_withUnit {E' X : P} (hE' : G.LCurve L.A L.M L.P0 L.Q0 E') (hE'A : E' ≠ L.A)
+    (sE' : L.Side E') : (L.withUnit E' hE' hE'A).Side X ↔ L.Side X := by
+  have o := sE'.2.resolve_left hE'A
+  constructor
+  · rintro ⟨h, k⟩
+    exact ⟨h, k.imp id fun o' => os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 o o'⟩
+  · rintro ⟨h, k⟩
+    exact ⟨h, k.imp id fun o' => os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_symm o) o'⟩
+
+theorem alen_A : L.alen ax hup hn L.A = 0 := by
+  have h := L.alen_grad ax hup hn (n := 0) (k := 0) (Nat.zero_le _)
+  rw [show L.g ax hup hn 0 0 = L.A from rfl] at h
+  simpa using h
+
+include hup hn in
+/-- **The other unit's graduation, measured in the unit e**: for a unit end e′ on e's side with
+a·e′ ≤ a·e, point k of level n of e′ measures k/2ⁿ of alen e′ (`alen_add`, one step at a time,
+since the steps all have the chord of the first point).
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem alen_unit_grad {E' : P} (hE' : G.LCurve L.A L.M L.P0 L.Q0 E') (hE'A : E' ≠ L.A)
+    (sE' : L.Side E') (hle : G.Le L.A E' L.A L.E) (n k : ℕ) (hk : k ≤ 2 ^ n) :
+    L.alen ax hup hn ((L.withUnit E' hE' hE'A).g ax hup hn n k) = (k : ℝ) / 2 ^ n * L.alen ax hup hn E' := by
+  have side : ∀ {X : P}, (L.withUnit E' hE' hE'A).Side X → L.Side X := fun h => (L.side_withUnit ax hE' hE'A sE').mp h
+  have step : ∀ j, j ≤ 2 ^ n → L.alen ax hup hn ((L.withUnit E' hE' hE'A).g ax hup hn n j) =
+      j * L.alen ax hup hn ((L.withUnit E' hE' hE'A).g ax hup hn n 1) := by
+    intro j
+    induction j with
+    | zero =>
+      intro _
+      rw [Nat.cast_zero, zero_mul]
+      exact L.alen_A ax hup hn
+    | succ j ih =>
+      intro hj
+      have hYE : G.Le L.A ((L.withUnit E' hE' hE'A).g ax hup hn n (j + 1)) L.A L.E := by
+        have h := ((L.withUnit E' hE' hE'A).grad_le_iff ax hup hn n (j + 1) (2 ^ n)).2 hj
+        rw [(L.withUnit E' hE' hE'A).g_unit ax hup hn n] at h
+        exact le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h hle
+      rw [L.alen_add ax hup hn (side ((L.withUnit E' hE' hE'A).grad_side ax hup hn n j)) (side ((L.withUnit E' hE' hE'A).grad_side ax hup hn n (j + 1)))
+        (side ((L.withUnit E' hE' hE'A).grad_side ax hup hn n 1)) ((L.withUnit E' hE' hE'A).grad_lt ax hup hn n j).1 ((L.withUnit E' hE' hE'A).g_step ax hup hn n j) hYE,
+        ih (by omega)]
+      push_cast
+      ring
+  have top : L.alen ax hup hn E' = (2 : ℝ) ^ n * L.alen ax hup hn ((L.withUnit E' hE' hE'A).g ax hup hn n 1) := by
+    have h := step (2 ^ n) le_rfl
+    rw [(L.withUnit E' hE' hE'A).g_unit ax hup hn n] at h
+    push_cast at h
+    exact h
+  rw [step k hk, top]
+  field_simp
+
+include hup hn in
+/-- **Change of unit on one L-line** (no continuity hypothesis): for a unit end e′ on e's side
+with a·e′ ≤ a·e, and y on that side with a·y ≤ a·e′, alen y = alen e′ · alen′ y — the measure in
+the unit ae is the measure of e′ times the measure in the unit ae′.  The grid of e′ around y
+(`grid_bracket`) gives alen y within alen e′/2ⁿ of both.
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem alen_change_unit {E' Y : P} (hE' : G.LCurve L.A L.M L.P0 L.Q0 E') (hE'A : E' ≠ L.A)
+    (sE' : L.Side E') (hle : G.Le L.A E' L.A L.E) (hY : G.Le L.A Y L.A E') :
+    L.alen ax hup hn Y = L.alen ax hup hn E' * (L.withUnit E' hE' hE'A).alen ax hup hn Y := by
+  have hr0 := L.alen_nonneg ax hup hn E'
+  have hr1 := L.alen_le_one ax hup hn E'
+  have gk := L.alen_unit_grad ax hup hn hE' hE'A sE' hle
+  refine _root_.le_antisymm (dyadic_le fun n => ?_) (dyadic_le fun n => ?_)
+  · obtain ⟨i, -, -, gi1, bi, -⟩ := (L.withUnit E' hE' hE'A).grid_bracket ax hup hn n hY
+    have ub : L.alen ax hup hn Y ≤ ((i : ℝ) + 1) / 2 ^ n * L.alen ax hup hn E' := by
+      by_cases h : i + 1 ≤ 2 ^ n
+      · have u := L.alen_mono ax hup hn gi1
+        rw [gk n (i + 1) h] at u
+        push_cast at u
+        exact u
+      · have h1 : (1 : ℝ) ≤ ((i : ℝ) + 1) / 2 ^ n := by
+          rw [le_div_iff₀ (by positivity), one_mul]
+          exact_mod_cast (not_le.mp h).le
+        exact _root_.le_trans (L.alen_mono ax hup hn hY) (le_mul_of_one_le_left hr0 h1)
+    have m1 : (i : ℝ) / 2 ^ n * L.alen ax hup hn E' ≤ L.alen ax hup hn E' * (L.withUnit E' hE' hE'A).alen ax hup hn Y := by
+      rw [mul_comm (L.alen ax hup hn E')]
+      exact mul_le_mul_of_nonneg_right bi hr0
+    have small : L.alen ax hup hn E' / 2 ^ n ≤ 2 / 2 ^ n := by
+      gcongr
+      linarith [hr1]
+    have key : ((i : ℝ) + 1) / 2 ^ n * L.alen ax hup hn E' =
+        (i : ℝ) / 2 ^ n * L.alen ax hup hn E' + L.alen ax hup hn E' / 2 ^ n := by ring
+    linarith [ub, m1, small, key]
+  · obtain ⟨i, hi, gi, -, -, bi1⟩ := (L.withUnit E' hE' hE'A).grid_bracket ax hup hn n hY
+    have lb := L.alen_mono ax hup hn gi
+    rw [gk n i hi] at lb
+    have m2 : L.alen ax hup hn E' * (L.withUnit E' hE' hE'A).alen ax hup hn Y ≤ ((i : ℝ) + 1) / 2 ^ n * L.alen ax hup hn E' := by
+      rw [mul_comm (L.alen ax hup hn E')]
+      exact mul_le_mul_of_nonneg_right bi1 hr0
+    have small : L.alen ax hup hn E' / 2 ^ n ≤ 2 / 2 ^ n := by
+      gcongr
+      linarith [hr1]
+    have key : ((i : ℝ) + 1) / 2 ^ n * L.alen ax hup hn E' =
+        (i : ℝ) / 2 ^ n * L.alen ax hup hn E' + L.alen ax hup hn E' / 2 ^ n := by ring
+    linarith [lb, m2, small, key]
+
+
+/-! ### §24: equal-step chains are unique; transporting the measure -/
+
+include hup hn in
+/-- `add_mono`, strictly: if x ≤ z < w and xy < zw, then y < w. -/
+theorem add_mono_lt {X Y Z W : P} (sX : L.Side X) (sY : L.Side Y) (sZ : L.Side Z) (sW : L.Side W)
+    (hXZ : G.Le L.A X L.A Z) (hZW : G.Lt L.A Z L.A W) (hc : G.Lt X Y Z W) : G.Lt L.A Y L.A W := by
+  refine ⟨L.add_mono ax hup hn sX sY sZ sW hXZ hZW.1 hc.1, fun c => ?_⟩
+  have eYW := L.side_cong_eq ax hup hn sY sW c
+  subst eYW
+  have c2 : G.Le Z Y X Y := by
+    by_cases e : X = Z
+    · rw [e]
+      exact le_refl ax.h1 ax.h2 ax.h3 ax.h4 _ _
+    · exact le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+        (L.far_chord_lt ax hup hn sX sZ sY ⟨hXZ, fun c' => e (L.side_cong_eq ax hup hn sX sZ c')⟩ hZW).1
+        (ax.h1 Y Z) (ax.h1 Y X)
+  exact hc.2 (le_antisymm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hc.1 c2)
+
+include hup hn in
+/-- **Equal division of an arc is unique**: two increasing chains p₀ = a, …, p_N and
+q₀ = a, …, q_N on e's side, each of equal steps, with p_N = q_N, coincide.  A shorter first step
+stays behind all the way (`add_mono_lt`), so the first steps are equal; then each next point is
+the one at that distance beyond (`add_mono` both ways).
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem chain_unique (N : ℕ) (p q : ℕ → P) (sp : ∀ k, k ≤ N → L.Side (p k))
+    (sq : ∀ k, k ≤ N → L.Side (q k)) (p0 : p 0 = L.A) (q0 : q 0 = L.A) (pN : p N = q N)
+    (pinc : ∀ k, k < N → G.Lt L.A (p k) L.A (p (k + 1)))
+    (qinc : ∀ k, k < N → G.Lt L.A (q k) L.A (q (k + 1)))
+    (pst : ∀ k, k < N → G.Cong (p k) (p (k + 1)) L.A (p 1))
+    (qst : ∀ k, k < N → G.Cong (q k) (q (k + 1)) L.A (q 1)) :
+    ∀ k, k ≤ N → p k = q k := by
+  have nlt : ∀ a b : ℕ → P, (∀ k, k ≤ N → L.Side (a k)) → (∀ k, k ≤ N → L.Side (b k)) → a N = b N →
+      (∀ k, k < N → G.Lt L.A (b k) L.A (b (k + 1))) → (∀ k, k < N → G.Cong (a k) (a (k + 1)) L.A (a 1)) →
+      (∀ k, k < N → G.Cong (b k) (b (k + 1)) L.A (b 1)) → 1 ≤ N → ¬ G.Lt L.A (a 1) L.A (b 1) := by
+    intro a b sa sb aN binc ast bst hN l1
+    have grow : ∀ k, 1 ≤ k → k ≤ N → G.Lt L.A (a k) L.A (b k) := by
+      intro k hk1 hkN
+      induction k with
+      | zero => omega
+      | succ k ih =>
+        rcases Nat.eq_zero_or_pos k with rfl | hk
+        · exact l1
+        · have ihk := ih (by omega) (by omega)
+          have hc : G.Lt (a k) (a (k + 1)) (b k) (b (k + 1)) :=
+            seg_le_lt ax ⟨a 1, bet_trivial ax.h3 ax.h4 _ _, ast k (by omega)⟩
+              (seg_lt_le ax l1 ⟨b (k + 1), bet_trivial ax.h3 ax.h4 _ _, cong_symm ax.h1 ax.h2 (bst k (by omega))⟩)
+          exact L.add_mono_lt ax hup hn (sa k (by omega)) (sa (k + 1) hkN) (sb k (by omega)) (sb (k + 1) hkN)
+            ihk.1 (binc k (by omega)) hc
+    have g := grow N hN le_rfl
+    rw [aN] at g
+    exact g.2 (cong_refl ax.h1 ax.h2 _ _)
+  rcases Nat.eq_zero_or_pos N with hN0 | hN
+  · intro k hk
+    have hk0 : k = 0 := by omega
+    subst hk0
+    rw [p0, q0]
+  have c1 : G.Cong L.A (p 1) L.A (q 1) := by
+    by_contra hc
+    rcases le_cases ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 L.A (p 1) L.A (q 1) with l | l
+    · exact nlt p q sp sq pN qinc pst qst hN ⟨l, hc⟩
+    · exact nlt q p sq sp pN.symm pinc qst pst hN ⟨l, fun c => hc (cong_symm ax.h1 ax.h2 c)⟩
+  intro k hk
+  induction k with
+  | zero => rw [p0, q0]
+  | succ k ih =>
+    have e := ih (by omega)
+    have st : G.Cong (p k) (p (k + 1)) (q k) (q (k + 1)) := cong_trans ax.h1 ax.h2 (pst k (by omega))
+      (cong_trans ax.h1 ax.h2 c1 (cong_symm ax.h1 ax.h2 (qst k (by omega))))
+    have l1 : G.Le L.A (p (k + 1)) L.A (q (k + 1)) := L.add_mono ax hup hn (sp k (by omega)) (sp (k + 1) hk)
+      (sq k (by omega)) (sq (k + 1) hk) (by rw [e]; exact le_refl ax.h1 ax.h2 ax.h3 ax.h4 _ _)
+      (qinc k (by omega)).1 ⟨q (k + 1), bet_trivial ax.h3 ax.h4 _ _, st⟩
+    have l2 : G.Le L.A (q (k + 1)) L.A (p (k + 1)) := L.add_mono ax hup hn (sq k (by omega)) (sq (k + 1) hk)
+      (sp k (by omega)) (sp (k + 1) hk) (by rw [e]; exact le_refl ax.h1 ax.h2 ax.h3 ax.h4 _ _)
+      (pinc k (by omega)).1 ⟨p (k + 1), bet_trivial ax.h3 ax.h4 _ _, cong_symm ax.h1 ax.h2 st⟩
+    exact L.side_cong_eq ax hup hn (sp (k + 1) hk) (sq (k + 1) hk)
+      (le_antisymm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 l1 l2)
+
+include hup hn in
+/-- **Transporting the measure**: a map φ from L (with unit e) to another frame F′, taking a to
+a′ and e to e′, e's side into the side of F′, keeping the order of chords from a both ways, and
+keeping the equal steps of the graduation equal, takes the graduation of L to that of F′
+(`chain_unique`) — so it keeps arc measure: alen′ (φ x) = alen x.
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem transport (F' : G.LFrame) (φ : P → P) (hA : φ L.A = F'.A) (hE : φ L.E = F'.E)
+    (side : ∀ X, L.Side X → F'.Side (φ X))
+    (mono : ∀ X Y, L.Side X → L.Side Y → (G.Le L.A X L.A Y ↔ G.Le F'.A (φ X) F'.A (φ Y)))
+    (steps : ∀ n k, G.Cong (φ (L.g ax hup hn n k)) (φ (L.g ax hup hn n (k + 1))) F'.A
+      (φ (L.g ax hup hn n 1))) :
+    (∀ n k, k ≤ 2 ^ n → F'.g ax hup hn n k = φ (L.g ax hup hn n k)) ∧
+      ∀ X, L.Side X → F'.alen ax hup hn (φ X) = L.alen ax hup hn X := by
+  have ltφ : ∀ X Y, L.Side X → L.Side Y → G.Lt L.A X L.A Y → G.Lt F'.A (φ X) F'.A (φ Y) :=
+    fun X Y sX sY l => ⟨(mono X Y sX sY).1 l.1, fun c => l.2 (le_antisymm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6
+      ax.h7 ax.h8 l.1 ((mono Y X sY sX).2 ⟨φ X, bet_trivial ax.h3 ax.h4 _ _, cong_symm ax.h1 ax.h2 c⟩))⟩
+  have grad : ∀ n k, k ≤ 2 ^ n → F'.g ax hup hn n k = φ (L.g ax hup hn n k) := fun n =>
+    F'.chain_unique ax hup hn (2 ^ n) (F'.g ax hup hn n) (fun k => φ (L.g ax hup hn n k))
+      (fun k _ => F'.grad_side ax hup hn n k) (fun k _ => side _ (L.grad_side ax hup hn n k)) rfl hA
+      (by
+        show F'.g ax hup hn n (2 ^ n) = φ (L.g ax hup hn n (2 ^ n))
+        rw [F'.g_unit ax hup hn n, L.g_unit ax hup hn n, hE])
+      (fun k _ => F'.grad_lt ax hup hn n k)
+      (fun k _ => ltφ _ _ (L.grad_side ax hup hn n k) (L.grad_side ax hup hn n (k + 1)) (L.grad_lt ax hup hn n k))
+      (fun k _ => F'.g_step ax hup hn n k) (fun k _ => steps n k)
+  refine ⟨grad, fun X sX => ?_⟩
+  show sSup (F'.aSetL ax hup hn (φ X)) = sSup (L.aSetL ax hup hn X)
+  congr 1
+  ext r
+  constructor
+  · rintro ⟨n, k, hr, hk, l⟩
+    rw [grad n k hk] at l
+    exact ⟨n, k, hr, hk, (mono _ _ (L.grad_side ax hup hn n k) sX).2 l⟩
+  · rintro ⟨n, k, hr, hk, l⟩
+    refine ⟨n, k, hr, hk, ?_⟩
+    rw [grad n k hk]
+    exact (mono _ _ (L.grad_side ax hup hn n k) sX).1 l
+
+/-- One side of a line, read from other points of the same line. -/
+theorem os_sameline {U V U' V' X Y : P} (hUV : U ≠ V) (hU'V' : U' ≠ V') (cU : G.Col U V U')
+    (cV : G.Col U V V') (os : G.OS U V X Y) : G.OS U' V' X Y := by
+  obtain ⟨T, t1, t2⟩ := os
+  exact ⟨T, ts_sameline ax hUV hU'V' cU cV t1, ts_sameline ax hUV hU'V' cU cV t2⟩
+
+include hup hn in
+/-- A carried point stays on its own side of am (its axis line never meets am). -/
+theorem carry_os {C X : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M)
+    (hX : G.LCurve L.A L.M L.P0 L.Q0 X) (hXA : X ≠ L.A) : G.OS C L.M (L.carry ax C X) X := by
+  have cperm : ∀ {U V W : P}, G.Col U V W → G.Col U W V := fun k =>
+    col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))
+  have cX := L.corr_of_ne ax hX hXA
+  have s := L.carry_spec ax hX (Ne.symm hCA)
+  have hC0 : G.Cong C L.P0 C L.Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7
+    (Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bC))) L.hAM L.hA L.hM
+  have hK := L.carry_L ax hup hn bC hCA hCM hX
+  have toAM : ∀ {W : P}, G.Col C L.M W → G.Col L.A L.M W := fun k =>
+    col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hCM (Or.inr (Or.inr bC))
+      (Or.inl (bet_trivial ax.h3 ax.h4 _ _)) k
+  have cK : G.Col X (L.axis ax X) (L.carry ax C X) := cperm (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 s.1)
+  have disj : ∀ W, G.Col X (L.axis ax X) W → G.Col L.A L.M W → False := fun W k k' =>
+    par_line3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup L.hPQ L.hA L.hM hX.2 cX.1 k k'
+  have nK : ¬ G.Col C L.M (L.carry ax C X) := fun k => disj _ cK (toAM k)
+  have nX : ¬ G.Col C L.M X := fun k => cX.1.1 (toAM k)
+  have hKX : L.carry ax C X ≠ X := s.1.1
+  rcases ts_or_os3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup L.hPQ hC0 L.hM hK.2 hX.2 nK nX with t | o
+  · exfalso
+    obtain ⟨-, -, T, cT, bT⟩ := t
+    exact disj T (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hKX)
+      (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))) (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 s.1)
+      (Or.inr (Or.inl bT))) (toAM cT)
+  · exact o
+
+include hup hn in
+/-- Carrying takes e's side of L to the side of L′ (`carry_os`). -/
+theorem shift_side {C X : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M) (sX : L.Side X) :
+    (L.shift ax hup hn C bC hCA hCM).Side (L.carry ax C X) := by
+  refine ⟨L.carry_L ax hup hn bC hCA hCM sX.1, ?_⟩
+  by_cases hXA : X = L.A
+  · left
+    rw [hXA]
+    exact L.carry_A ax bC hCA
+  · right
+    have oE : G.OS C L.M L.E X := os_sameline ax L.hAM hCM
+      (Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bC))) (Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+      (sX.2.resolve_left hXA)
+    exact os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+      (os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (L.carry_os ax hup hn bC hCA hCM L.hE L.hEA) oE)
+      (os_symm (L.carry_os ax hup hn bC hCA hCM sX.1 hXA))
+
+include hup hn in
+/-- **L′'s own measure is the carried one** (§23 for the frame L′ itself): the graduation of L′
+is the carried graduation (`transport`, with `carry_le_iff` and `bolyai_23_dyadic`), so
+alen′ (κx) = alen x.  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem shift_alen {C X : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M) (sX : L.Side X) :
+    (L.shift ax hup hn C bC hCA hCM).alen ax hup hn (L.carry ax C X) = L.alen ax hup hn X :=
+  (L.transport ax hup hn (L.shift ax hup hn C bC hCA hCM) (L.carry ax C) (L.carry_A ax bC hCA) rfl
+    (fun _ sY => L.shift_side ax hup hn bC hCA hCM sY)
+    (fun _ _ sY sZ => L.carry_le_iff ax hup hn bC hCA hCM sY sZ)
+    (fun n k => (L.bolyai_23_dyadic ax hup hn bC hCA hCM n k).2.1)).2 X sX
+
+
+/-! ### §24: L-lines along one axis are congruent -/
+
+include hup hn in
+/-- **The isometry taking L to the L-line through c with its congruent unit**: for c between a
+and m there is a map φ keeping distances, the plane, corresponding parallels and sides, taking a
+to c, the ray am into the ray cm, and e to the congruent unit end e′.  (The translation τ along
+am takes e to a point of the L-line through c at the chord of ae from c: e′ itself, or its mirror
+in am — then follow τ by the reflection in am.)  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem translate_to {C : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M) :
+    ∃ φ : P → P, (∀ X Y, G.Cong X Y (φ X) (φ Y)) ∧ φ L.A = C ∧
+      (∀ X, G.Cong X L.P0 X L.Q0 → G.Cong (φ X) L.P0 (φ X) L.Q0) ∧
+      (∀ B N A' M', G.Corr B N A' M' → G.Corr (φ B) (φ N) (φ A') (φ M')) ∧
+      (∀ K L' X Y, G.OS K L' X Y → G.OS (φ K) (φ L') (φ X) (φ Y)) ∧
+      (∀ X, G.Out L.A X L.M → G.Out C (φ X) L.M) ∧ φ L.E = L.unitPt ax hup hn C bC hCM := by
+  have cE := L.corr_of_ne ax L.hE L.hEA
+  have hC0 : G.Cong C L.P0 C L.Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7
+    (Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bC))) L.hAM L.hA L.hM
+  have u := L.unitPt_spec ax hup hn bC hCM
+  have nU : ¬ G.Col C L.M (L.unitPt ax hup hn C bC hCM) := by
+    obtain ⟨_, t, -⟩ := u.2.2.2
+    exact t.1
+  obtain ⟨τ, iso, hτA, pl, corr, os, -, ray⟩ :=
+    translation_exists ax L.hA L.hM L.hE.2 cE.1.1 bC hCA hCM
+  have rM : G.Out C (τ L.M) L.M := ray L.M (out_refl ax.h3 ax.h4 (Ne.symm L.hAM))
+  have cT : G.Corr (τ L.E) (τ (L.axis ax L.E)) C L.M := by
+    have c1 := corr _ _ _ _ cE
+    rw [hτA] at c1
+    exact corr_out ax c1 rM
+  have eT : G.Cong C (τ L.E) C (L.unitPt ax hup hn C bC hCM) := by
+    have i := iso L.A L.E
+    rw [hτA] at i
+    exact cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 i) (cong_symm ax.h1 ax.h2 u.2.2.1)
+  have hT0 := pl _ L.hE.2
+  rcases ts_or_os3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup L.hPQ hC0 L.hM u.1.2 hT0 nU cT.1.1 with
+    t | o
+  · -- τ e is the mirror of e′ in am: follow τ by the reflection in am
+    choose ρ sρ using fun X => reflectL_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 C L.M X
+    have fix : ∀ X, G.Col C L.M X → ρ X = X := fun X k => reflectL_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5
+      ax.h6 ax.h7 (sρ X) (reflectL_self ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 k)
+    have fC := fix C (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+    have fM := fix L.M (Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+    have cR : G.Corr (ρ (τ L.E)) (ρ (τ (L.axis ax L.E))) C L.M := by
+      have c1 := reflectL_corr ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hCM (sρ _) (sρ _) (sρ C) (sρ L.M) cT
+      rw [fC, fM] at c1
+      exact c1
+    have tsR : G.TS C L.M (τ L.E) (ρ (τ L.E)) := by
+      obtain ⟨K, cK, mK, -⟩ := sρ (τ L.E)
+      exact ⟨cT.1.1, cR.1.1, K, cK, mK.1⟩
+    have side : (L.shiftU ax hup hn C bC hCM).Side (ρ (τ L.E)) :=
+      ⟨⟨Or.inr ⟨_, cR⟩, reflect_plane ax hCM hC0 L.hM hT0 (sρ _)⟩,
+        Or.inr ⟨τ L.E, t, ts_symm ax.h3 ax.h4 ax.h6 ax.h7 tsR⟩⟩
+    have eR : G.Cong C (ρ (τ L.E)) C (L.unitPt ax hup hn C bC hCM) := by
+      have i := l10_10 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hCM (sρ C) (sρ (τ L.E))
+      rw [fC] at i
+      exact cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 i) eT
+    refine ⟨fun X => ρ (τ X), fun X Y => cong_trans ax.h1 ax.h2 (iso X Y)
+        (l10_10 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hCM (sρ _) (sρ _)), ?_,
+      fun X hX => reflect_plane ax hCM hC0 L.hM (pl X hX) (sρ _),
+      fun B N A' M' h => reflectL_corr ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hCM (sρ _) (sρ _)
+        (sρ _) (sρ _) (corr B N A' M' h),
+      fun K L' X Y h => reflectL_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hCM (sρ _) (sρ _)
+        (sρ _) (sρ _) (os K L' X Y h), fun X oX => ?_, ?_⟩
+    · show ρ (τ L.A) = C
+      rw [hτA, fC]
+    · show G.Out C (ρ (τ X)) L.M
+      have o' := ray X oX
+      rw [fix _ (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 o'))))]
+      exact o'
+    · exact (L.shiftU ax hup hn C bC hCM).side_cong_eq ax hup hn side
+        ((L.shiftU ax hup hn C bC hCM).E_side ax) eR
+  · refine ⟨τ, iso, hτA, pl, corr, os, ray, ?_⟩
+    exact (L.shiftU ax hup hn C bC hCM).side_cong_eq ax hup hn
+      ⟨⟨Or.inr ⟨_, cT⟩, hT0⟩, Or.inr o⟩ ((L.shiftU ax hup hn C bC hCM).E_side ax) eT
+
+include hup hn in
+/-- **An isometry keeps arc measure**: a map φ keeping distances, corresponding parallels, sides
+and the plane, taking L's a, e to a frame's a′, e′ and the ray am into the ray a′m′, takes
+alen to alen′ (`transport`).  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem iso_transport (F' : G.LFrame) (φ : P → P) (iso : ∀ X Y, G.Cong X Y (φ X) (φ Y))
+    (hA : φ L.A = F'.A) (hE : φ L.E = F'.E)
+    (plane : ∀ X, G.Cong X L.P0 X L.Q0 → G.Cong (φ X) F'.P0 (φ X) F'.Q0)
+    (corr : ∀ B N A' M', G.Corr B N A' M' → G.Corr (φ B) (φ N) (φ A') (φ M'))
+    (os : ∀ K L' X Y, G.OS K L' X Y → G.OS (φ K) (φ L') (φ X) (φ Y))
+    (ray : G.Out F'.A (φ L.M) F'.M) :
+    ∀ X, L.Side X → F'.alen ax hup hn (φ X) = L.alen ax hup hn X := by
+  have isoA : ∀ X, G.Cong L.A X F'.A (φ X) := fun X => by
+    have i := iso L.A X
+    rw [hA] at i
+    exact i
+  refine (L.transport ax hup hn F' φ hA hE ?_ ?_ ?_).2
+  · rintro X ⟨⟨hF, h0⟩, hs⟩
+    refine ⟨⟨?_, plane X h0⟩, ?_⟩
+    · rcases hF with e | ⟨N, c⟩
+      · left
+        rw [e, hA]
+      · right
+        have c1 := corr _ _ _ _ c
+        rw [hA] at c1
+        exact ⟨_, corr_out ax c1 ray⟩
+    · rcases hs with e | o
+      · left
+        rw [e, hA]
+      · right
+        have o1 := os _ _ _ _ o
+        rw [hA, hE] at o1
+        exact os_sameline ax ray.1.symm F'.hAM (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+          (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 ray) o1
+  · intro X Y _ _
+    exact ⟨fun l => le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 l (isoA X) (isoA Y),
+      fun l => le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 l (cong_symm ax.h1 ax.h2 (isoA X))
+        (cong_symm ax.h1 ax.h2 (isoA Y))⟩
+  · intro n k
+    exact cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 (iso _ _))
+      (cong_trans ax.h1 ax.h2 (L.g_step ax hup hn n k) (isoA _))
+
+include hup hn in
+/-- **The L-line through c, with the congruent unit, measures exactly like L**: the isometry of
+`translate_to` keeps arc measure (`iso_transport`).  Footprint: A1–A8, A11, `Upper3` and
+`Normal3`. -/
+theorem shiftU_iso {C : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M) :
+    ∃ φ : P → P, (∀ X Y, G.Cong X Y (φ X) (φ Y)) ∧ φ L.A = C ∧
+      (∀ X, G.Cong X L.P0 X L.Q0 → G.Cong (φ X) L.P0 (φ X) L.Q0) ∧
+      (∀ B N A' M', G.Corr B N A' M' → G.Corr (φ B) (φ N) (φ A') (φ M')) ∧
+      (∀ K L' X Y, G.OS K L' X Y → G.OS (φ K) (φ L') (φ X) (φ Y)) ∧
+      (∀ X, G.Out L.A X L.M → G.Out C (φ X) L.M) ∧ φ L.E = L.unitPt ax hup hn C bC hCM ∧
+      ∀ X, L.Side X → (L.shiftU ax hup hn C bC hCM).alen ax hup hn (φ X) = L.alen ax hup hn X := by
+  obtain ⟨φ, iso, hA, pl, corr, os, ray, hE⟩ := L.translate_to ax hup hn bC hCA hCM
+  exact ⟨φ, iso, hA, pl, corr, os, ray, hE, L.iso_transport ax hup hn (L.shiftU ax hup hn C bC hCM) φ iso hA hE
+    pl corr os (ray L.M (out_refl ax.h3 ax.h4 (Ne.symm L.hAM)))⟩
+
+
+include hup hn in
+/-- **Bolyai's X depends only on the distance** (§24: X is a function of x alone): measured from
+c₁ (on the L-line through c₁, with its congruent unit) over the step c₁c₂, it is L's X over an
+equal step ac′.  The isometry φ of `shiftU_iso` takes c′ to c₂, commutes with carrying (the
+parallel from φx to cm is unique, `omega_unique`), takes the congruent unit at c′ to the one at
+c₂ (`side_cong_eq`), and so keeps the measure of the carried unit arc (`iso_transport`).
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem ratio_shift_invariant {C1 C2 C' : P} (bC1 : G.Bet L.A C1 L.M) (hC1A : C1 ≠ L.A)
+    (hC1M : C1 ≠ L.M) (bC2 : G.Bet C1 C2 L.M) (hC2C1 : C2 ≠ C1) (hC2M : C2 ≠ L.M)
+    (bC' : G.Bet L.A C' L.M) (hC'A : C' ≠ L.A) (hC'M : C' ≠ L.M) (e : G.Cong L.A C' C1 C2) :
+    (L.shiftU ax hup hn C1 bC1 hC1M).ratio ax hup hn C2 bC2 hC2M = L.ratio ax hup hn C' bC' hC'M := by
+  obtain ⟨φ, iso, hA, pl, corr, os, ray, hE, -⟩ := L.shiftU_iso ax hup hn bC1 hC1A hC1M
+  have isoBet : ∀ X Y Z, G.Bet X Y Z → G.Bet (φ X) (φ Y) (φ Z) := fun X Y Z b =>
+    bet_of_cong3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 b ⟨iso X Y, iso X Z, iso Y Z⟩
+  have isoNe : ∀ X Y, X ≠ Y → φ X ≠ φ Y := fun X Y h e' => h (by
+    have c := iso X Y
+    rw [e'] at c
+    exact ax.h3 _ _ _ c)
+  have isoOut : ∀ {O X Y : P}, G.Out O X Y → G.Out (φ O) (φ X) (φ Y) := fun o =>
+    ⟨isoNe _ _ o.1, isoNe _ _ o.2.1, o.2.2.imp (isoBet _ _ _) (isoBet _ _ _)⟩
+  have isoA : ∀ X, G.Cong L.A X C1 (φ X) := fun X => by
+    have i := iso L.A X
+    rw [hA] at i
+    exact i
+  have oC2 : G.Out C1 C2 L.M := ⟨hC2C1, Ne.symm hC1M, Or.inl bC2⟩
+  have hφC' : φ C' = C2 := out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7
+    (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (ray C' ⟨hC'A, Ne.symm L.hAM, Or.inl bC'⟩)
+      (out_symm oC2))
+    (cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 (isoA C')) e)
+  have hφMC2 : φ L.M ≠ C2 := by
+    rw [← hφC']
+    exact isoNe _ _ (Ne.symm hC'M)
+  have bφM : G.Bet C1 C2 (φ L.M) := by
+    have b := isoBet _ _ _ bC'
+    rw [hA, hφC'] at b
+    exact b
+  have rM2 : G.Out C2 (φ L.M) L.M := out_of_bet_bet ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hφMC2
+    (Ne.symm hC2M) (Ne.symm hC2C1) (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bφM) (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bC2)
+  -- φ commutes with carrying
+  have carry_comm : ∀ X, G.LCurve L.A L.M L.P0 L.Q0 X →
+      φ (L.carry ax C' X) = (L.shiftU ax hup hn C1 bC1 hC1M).carry ax C2 (φ X) := by
+    intro X hX
+    by_cases hXA : X = L.A
+    · rw [hXA, L.carry_A ax bC' hC'A, hφC', hA]
+      exact ((L.shiftU ax hup hn C1 bC1 hC1M).carry_A ax bC2 hC2C1).symm
+    · have cX := L.corr_of_ne ax hX hXA
+      have s := L.carry_spec ax hX (Ne.symm hC'A)
+      have c1 := corr _ _ _ _ cX
+      rw [hA] at c1
+      have cφ := corr_out ax c1 (ray L.M (out_refl ax.h3 ax.h4 (Ne.symm L.hAM)))
+      have hφX : G.LCurve C1 L.M L.P0 L.Q0 (φ X) := ⟨Or.inr ⟨_, cφ⟩, pl X hX.2⟩
+      have hφXC : φ X ≠ C1 := by
+        rw [← hA]
+        exact isoNe _ _ hXA
+      have s' := (L.shiftU ax hup hn C1 bC1 hC1M).carry_spec ax hφX (Ne.symm hC2C1)
+      have cU : G.Corr (φ X) ((L.shiftU ax hup hn C1 bC1 hC1M).axis ax (φ X)) C1 L.M := by
+        rcases ((L.shiftU ax hup hn C1 bC1 hC1M).axis_spec ax hφX).1 with ⟨e', -⟩ | c
+        · exact absurd e' hφXC
+        · exact c
+      have oN := omega_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn cφ.1 cU.1
+      have oK := isoOut s.1
+      exact out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7
+        (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+          (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oK oN) (out_symm s'.1))
+        (cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 (iso X (L.carry ax C' X)))
+          (cong_trans ax.h1 ax.h2 s.2 (cong_trans ax.h1 ax.h2 e (cong_symm ax.h1 ax.h2 s'.2))))
+  -- φ takes the congruent unit at c′ to the one at c₂
+  have u' := L.unitPt_spec ax hup hn bC' hC'M
+  have w := (L.shiftU ax hup hn C1 bC1 hC1M).unitPt_spec ax hup hn bC2 hC2M
+  have hU : φ (L.unitPt ax hup hn C' bC' hC'M) = (L.shiftU ax hup hn C1 bC1 hC1M).unitPt ax hup hn C2 bC2 hC2M := by
+    obtain ⟨_, cu⟩ := u'.1.1.resolve_left u'.2.1
+    have c1 := corr _ _ _ _ cu
+    rw [hφC'] at c1
+    have cφ := corr_out ax c1 rM2
+    have side : ((L.shiftU ax hup hn C1 bC1 hC1M).shiftU ax hup hn C2 bC2 hC2M).Side (φ (L.unitPt ax hup hn C' bC' hC'M)) := by
+      refine ⟨⟨Or.inr ⟨_, cφ⟩, pl _ u'.1.2⟩, Or.inr ?_⟩
+      have o1 := os _ _ _ _ u'.2.2.2
+      rw [hφC', hE] at o1
+      have o2 := os_sameline ax (Ne.symm hφMC2) hC2M (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+        (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 rM2) o1
+      exact os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 w.2.2.2 (os_symm o2)
+    have ch : G.Cong C2 (φ (L.unitPt ax hup hn C' bC' hC'M)) C2 ((L.shiftU ax hup hn C1 bC1 hC1M).unitPt ax hup hn C2 bC2 hC2M) := by
+      have i := iso C' (L.unitPt ax hup hn C' bC' hC'M)
+      rw [hφC'] at i
+      have j := isoA L.E
+      rw [hE] at j
+      exact cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 i)
+        (cong_trans ax.h1 ax.h2 u'.2.2.1 (cong_trans ax.h1 ax.h2 j (cong_symm ax.h1 ax.h2 w.2.2.1)))
+    exact ((L.shiftU ax hup hn C1 bC1 hC1M).shiftU ax hup hn C2 bC2 hC2M).side_cong_eq ax hup hn side
+      (((L.shiftU ax hup hn C1 bC1 hC1M).shiftU ax hup hn C2 bC2 hC2M).E_side ax) ch
+  have key := (L.shiftU ax hup hn C' bC' hC'M).iso_transport ax hup hn
+    ((L.shiftU ax hup hn C1 bC1 hC1M).shiftU ax hup hn C2 bC2 hC2M) φ iso hφC' hU pl corr os rM2 _
+    (L.carry_E_in_unit ax hup hn bC' hC'A hC'M).1
+  rw [carry_comm _ L.hE, hE] at key
+  exact key
+
+
+include hup hn in
+/-- **The ratio is multiplicative** (§24: "X = ab : cd = cd : gk"): carrying from a to c₁ and
+then from c₁ to c₂ multiplies the ratios — cd : ab for ac₂ is the product of those for ac₁ and
+for c₁c₂ (measured from c₁).  Carrying composes (`carry_comp`); on the L-line through c₂ the
+congruent units coincide, the unit carried from c₁ lies within them (`carry_E_in_unit`), and the
+change of unit (`alen_change_unit`) with L′'s own measure (`shift_alen`) gives the product.  No
+continuity hypothesis.  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem ratio_mul {C1 C2 : P} (bC1 : G.Bet L.A C1 L.M) (hC1A : C1 ≠ L.A) (hC1M : C1 ≠ L.M)
+    (bC2 : G.Bet C1 C2 L.M) (hC2C1 : C2 ≠ C1) (hC2M : C2 ≠ L.M) (bA2 : G.Bet L.A C2 L.M) :
+    L.ratio ax hup hn C2 bA2 hC2M =
+      L.ratio ax hup hn C1 bC1 hC1M * (L.shiftU ax hup hn C1 bC1 hC1M).ratio ax hup hn C2 bC2 hC2M := by
+  have u1 := L.unitPt_spec ax hup hn bC1 hC1M
+  have u2 := L.unitPt_spec ax hup hn bA2 hC2M
+  have w := (L.shiftU ax hup hn C1 bC1 hC1M).unitPt_spec ax hup hn bC2 hC2M
+  have oE : G.OS C2 L.M (L.unitPt ax hup hn C1 bC1 hC1M) L.E := os_sameline ax hC1M hC2M
+    (Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bC2))) (Or.inl (bet_trivial ax.h3 ax.h4 _ _)) u1.2.2.2
+  have hw : (L.shiftU ax hup hn C1 bC1 hC1M).unitPt ax hup hn C2 bC2 hC2M = L.unitPt ax hup hn C2 bA2 hC2M :=
+    (L.shiftU ax hup hn C2 bA2 hC2M).side_cong_eq ax hup hn
+      ⟨w.1, Or.inr (os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 u2.2.2.2
+        (os_symm (os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 w.2.2.2 oE)))⟩
+      ((L.shiftU ax hup hn C2 bA2 hC2M).E_side ax)
+      (cong_trans ax.h1 ax.h2 w.2.2.1 (cong_trans ax.h1 ax.h2 u1.2.2.1 (cong_symm ax.h1 ax.h2 u2.2.2.1)))
+  have hW : (L.shiftU ax hup hn C1 bC1 hC1M).shiftU ax hup hn C2 bC2 hC2M = (L.shiftU ax hup hn C2 bA2 hC2M) := ext_pts rfl rfl rfl rfl hw
+  have hY : L.carry ax C2 L.E = (L.shiftU ax hup hn C1 bC1 hC1M).carry ax C2 (L.carry ax C1 L.E) :=
+    (L.carry_comp ax hup hn bC1 hC1A hC1M bC2 hC2C1 L.hE).symm
+  have sK1 := L.carry_E_in_unit ax hup hn bC1 hC1A hC1M
+  have vin := (L.shiftU ax hup hn C1 bC1 hC1M).carry_E_in_unit ax hup hn bC2 hC2C1 hC2M
+  have sv := vin.1
+  rw [hW] at sv
+  have lv := vin.2
+  rw [hw] at lv
+  have lY := ((L.shiftU ax hup hn C1 bC1 hC1M).carry_le_iff ax hup hn bC2 hC2C1 hC2M sK1.1 ((L.shiftU ax hup hn C1 bC1 hC1M).E_side ax)).1 sK1.2
+  have hE' := (L.shiftU ax hup hn C1 bC1 hC1M).carry_L ax hup hn bC2 hC2C1 hC2M (L.shiftU ax hup hn C1 bC1 hC1M).hE
+  have hE'A := (L.shiftU ax hup hn C1 bC1 hC1M).carry_ne ax hup hn bC2 hC2C1 hC2M (L.shiftU ax hup hn C1 bC1 hC1M).hE (L.shiftU ax hup hn C1 bC1 hC1M).hEA
+  have cu := (L.shiftU ax hup hn C2 bA2 hC2M).alen_change_unit ax hup hn hE' hE'A sv lv lY
+  have eV : (L.shiftU ax hup hn C2 bA2 hC2M).withUnit ((L.shiftU ax hup hn C1 bC1 hC1M).carry ax C2 (L.shiftU ax hup hn C1 bC1 hC1M).E) hE' hE'A = (L.shiftU ax hup hn C1 bC1 hC1M).shift ax hup hn C2 bC2 hC2C1 hC2M :=
+    ext_pts rfl rfl rfl rfl rfl
+  have sa := (L.shiftU ax hup hn C1 bC1 hC1M).shift_alen ax hup hn bC2 hC2C1 hC2M sK1.1
+  show (L.shiftU ax hup hn C2 bA2 hC2M).alen ax hup hn (L.carry ax C2 L.E) =
+    (L.shiftU ax hup hn C1 bC1 hC1M).alen ax hup hn (L.carry ax C1 L.E) *
+      ((L.shiftU ax hup hn C1 bC1 hC1M).shiftU ax hup hn C2 bC2 hC2M).alen ax hup hn ((L.shiftU ax hup hn C1 bC1 hC1M).carry ax C2 (L.shiftU ax hup hn C1 bC1 hC1M).E)
+  rw [hY, cu, eV, sa, hW]
+  ring
+
+
+/-! ### §24: monotone multiplicative functions are powers (real analysis) -/
+
+omit ax in
+/-- Two reals that agree up to c/2ⁿ⁺ⁿ⁰ for every n. -/
+theorem dyadic_le_c {a b c : ℝ} (n0 : ℕ) (hc : 0 ≤ c) (h : ∀ n : ℕ, a ≤ b + c / 2 ^ (n + n0)) :
+    a ≤ b := by
+  by_cases hab : a ≤ b
+  · exact hab
+  have hba : b < a := not_le.mp hab
+  exfalso
+  have hc1 : (0 : ℝ) < c + 1 := by linarith
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < (a - b) / (c + 1) from div_pos (by linarith [hba]) hc1)
+    (show (1 / 2 : ℝ) < 1 by norm_num)
+  have hn' : (1 / 2 : ℝ) ^ n * (c + 1) < a - b := by
+    have h' := hn
+    rw [lt_div_iff₀ hc1] at h'
+    exact h'
+  have h2 : (1 : ℝ) ≤ 2 ^ n0 := by exact_mod_cast Nat.one_le_two_pow
+  have e1 : c / 2 ^ (n + n0) ≤ c / 2 ^ n := by
+    rw [pow_add]
+    exact div_le_div_of_nonneg_left hc (by positivity) (le_mul_of_one_le_right (by positivity) h2)
+  have e2 : c / 2 ^ n = (1 / 2 : ℝ) ^ n * c := by
+    rw [one_div_pow]
+    ring
+  have e3 : (1 / 2 : ℝ) ^ n * c ≤ (1 / 2 : ℝ) ^ n * (c + 1) :=
+    mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  have := h n
+  linarith [e1, e2, e3, hn']
+
+omit ax in
+/-- **An additive, non-increasing function on an interval is linear**: if h(s + t) = h s + h t
+and h is non-increasing on (0, a), then h t = (t/s)·h s.  (Cut s into N = 2ⁿ equal parts u;
+t lies between k·u and (k + 1)·u, so h t is within −h u = −h s/N of (t/s)·h s.) -/
+theorem additive_mono_linear {a : ℝ} (h : ℝ → ℝ)
+    (hadd : ∀ s t, 0 < s → 0 < t → s + t < a → h (s + t) = h s + h t)
+    (hmono : ∀ s t, 0 < s → s ≤ t → t < a → h t ≤ h s) {s t : ℝ} (hs : 0 < s) (hsa : s < a)
+    (ht : 0 < t) (hta : t < a) : h t = t / s * h s := by
+  have hs0 : s ≠ 0 := hs.ne'
+  have hmul : ∀ m : ℕ, 1 ≤ m → ∀ u, 0 < u → (m : ℝ) * u < a → h (m * u) = m * h u := by
+    intro m hm
+    induction m, hm using Nat.le_induction with
+    | base =>
+      intro u _ _
+      simp
+    | succ k hk ih =>
+      intro u hu hk1
+      have hkpos : 0 < (k : ℝ) * u := mul_pos (by exact_mod_cast (show 0 < k by omega)) hu
+      have e : ((k + 1 : ℕ) : ℝ) * u = k * u + u := by
+        push_cast
+        ring
+      have hk1' : (k : ℝ) * u < a := by
+        rw [e] at hk1
+        linarith
+      rw [e, hadd _ _ hkpos hu (by rw [← e]; exact hk1), ih u hu hk1']
+      push_cast
+      ring
+  have hsn : h s ≤ 0 := by
+    have e := hadd (s / 2) (s / 2) (by linarith) (by linarith) (by linarith)
+    rw [add_halves] at e
+    have m := hmono (s / 2) s (by linarith) (by linarith) hsa
+    linarith
+  obtain ⟨n0, hn0⟩ := exists_pow_lt_of_lt_one
+    (show 0 < min t ((a - t) / 2) / s from div_pos (lt_min ht (by linarith)) hs)
+    (show (1 / 2 : ℝ) < 1 by norm_num)
+  have bounds : ∀ n : ℕ, h t ≤ t / s * h s + -h s / 2 ^ (n + n0) ∧
+      t / s * h s ≤ h t + -h s / 2 ^ (n + n0) := by
+    intro n
+    obtain ⟨N, hN⟩ : ∃ N : ℕ, N = 2 ^ (n + n0) := ⟨_, rfl⟩
+    have hNr : (N : ℝ) = 2 ^ (n + n0) := by
+      rw [hN, Nat.cast_pow, Nat.cast_ofNat]
+    have hNpos : (0 : ℝ) < N := by
+      rw [hNr]
+      positivity
+    have hN0 : (N : ℝ) ≠ 0 := hNpos.ne'
+    obtain ⟨u, hu⟩ : ∃ u : ℝ, u = s / N := ⟨_, rfl⟩
+    have hupos : 0 < u := by
+      rw [hu]
+      exact div_pos hs hNpos
+    have hsN : (N : ℝ) * u = s := by
+      rw [hu]
+      field_simp [hN0]
+    have hu_small : u < min t ((a - t) / 2) := by
+      have h1 : u = s * (1 / 2) ^ (n + n0) := by
+        rw [hu, hNr, one_div_pow]
+        ring
+      have h2 : (1 / 2 : ℝ) ^ (n + n0) ≤ (1 / 2) ^ n0 :=
+        pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+      rw [h1]
+      calc s * (1 / 2) ^ (n + n0) ≤ s * (1 / 2) ^ n0 := mul_le_mul_of_nonneg_left h2 hs.le
+        _ < s * (min t ((a - t) / 2) / s) := mul_lt_mul_of_pos_left hn0 hs
+        _ = min t ((a - t) / 2) := by field_simp [hs0]
+    have hut : u ≤ t := _root_.le_trans hu_small.le (min_le_left _ _)
+    have hua : u < (a - t) / 2 := lt_of_lt_of_le hu_small (min_le_right _ _)
+    obtain ⟨k, hk⟩ : ∃ k : ℕ, k = ⌊t / u⌋₊ := ⟨_, rfl⟩
+    have hk1 : (k : ℝ) ≤ t / u := by
+      rw [hk]
+      exact Nat.floor_le (div_pos ht hupos).le
+    have hk2 : t / u < k + 1 := by
+      rw [hk]
+      exact Nat.lt_floor_add_one _
+    have hkge : 1 ≤ k := by
+      rw [hk]
+      exact Nat.le_floor (by rw [Nat.cast_one, le_div_iff₀ hupos, one_mul]; exact hut)
+    have hku : (k : ℝ) * u ≤ t := by
+      have h' := hk1
+      rw [le_div_iff₀ hupos] at h'
+      exact h'
+    have hk1u : t < ((k + 1 : ℕ) : ℝ) * u := by
+      push_cast
+      have h' := hk2
+      rw [div_lt_iff₀ hupos] at h'
+      exact h'
+    have hk1a : ((k + 1 : ℕ) : ℝ) * u < a := by
+      have e : ((k + 1 : ℕ) : ℝ) * u = k * u + u := by
+        push_cast
+        ring
+      rw [e]
+      linarith [hku, hua]
+    have hkpos : 0 < (k : ℝ) * u := mul_pos (by exact_mod_cast (show 0 < k by omega)) hupos
+    have eN := hmul N (by rw [hN]; exact Nat.one_le_two_pow) u hupos (by rw [hsN]; exact hsa)
+    rw [hsN] at eN
+    have eK := hmul k hkge u hupos (by linarith)
+    have eK1 := hmul (k + 1) (by omega) u hupos hk1a
+    have m1 := hmono _ _ hkpos hku hta
+    have m2 := hmono _ _ ht hk1u.le hk1a
+    rw [eK] at m1
+    rw [eK1] at m2
+    push_cast at m2
+    have hu0 : h u ≤ 0 := by
+      have e2 := hadd u u hupos hupos (by linarith)
+      have m := hmono u (u + u) hupos (by linarith) (by linarith)
+      linarith [e2, m]
+    have ets : t / s * h s = t / u * h u := by
+      rw [eN, ← hsN]
+      field_simp [hN0, hupos.ne']
+    have hhu : -h u = -h s / 2 ^ (n + n0) := by
+      rw [eN, ← hNr]
+      field_simp [hN0]
+    have A1 := mul_le_mul_of_nonpos_right (show t / u - 1 ≤ (k : ℝ) by linarith) hu0
+    have A2 := mul_le_mul_of_nonpos_right (show (k : ℝ) + 1 ≤ t / u + 1 by linarith) hu0
+    have f1 : (t / u - 1) * h u = t / u * h u - h u := by ring
+    have f2 : (t / u + 1) * h u = t / u * h u + h u := by ring
+    constructor
+    · linarith [m1, A1, f1, ets, hhu]
+    · linarith [m2, A2, f2, ets, hhu]
+  exact _root_.le_antisymm (dyadic_le_c n0 (by linarith [hsn]) fun n => (bounds n).1)
+    (dyadic_le_c n0 (by linarith [hsn]) fun n => (bounds n).2)
+
+omit ax in
+/-- **A positive, multiplicative, non-increasing function on an interval is a power**:
+g t = (g s)^(t/s) (`additive_mono_linear` for log g). -/
+theorem mul_mono_pow {a : ℝ} (g : ℝ → ℝ) (hpos : ∀ s, 0 < s → s < a → 0 < g s)
+    (hmul : ∀ s t, 0 < s → 0 < t → s + t < a → g (s + t) = g s * g t)
+    (hmono : ∀ s t, 0 < s → s ≤ t → t < a → g t ≤ g s) {s t : ℝ} (hs : 0 < s) (hsa : s < a)
+    (ht : 0 < t) (hta : t < a) : g t = g s ^ (t / s) := by
+  have hl : Real.log (g t) = t / s * Real.log (g s) :=
+    additive_mono_linear (a := a) (fun x => Real.log (g x))
+      (fun x y hx hy hxy => by
+        show Real.log (g (x + y)) = Real.log (g x) + Real.log (g y)
+        rw [hmul x y hx hy hxy, Real.log_mul (hpos x hx (by linarith)).ne' (hpos y hy (by linarith)).ne'])
+      (fun x y hx hxy hya => Real.log_le_log (hpos y (by linarith) hya) (hmono x y hx hxy hya))
+      hs hsa ht hta
+  rw [Real.rpow_def_of_pos (hpos s hs hsa), mul_comm, ← hl, Real.exp_log (hpos t ht hta)]
+
+
+/-! ### §24: Y = X^(y/x) -/
+
+/-- **A length frame on the axis line am**: lengths along am, in units of am. -/
+noncomputable def amFrame : G.Frame where
+  Q := Classical.choose (extend_distinct ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 ax.h8 L.M L.A)
+  O := L.A
+  E := L.M
+  bQ := bet_symm ax.h3 ax.h4 ax.h6 ax.h7
+    (Classical.choose_spec (extend_distinct ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 ax.h8 L.M L.A)).1
+  hQO := Ne.symm (Classical.choose_spec (extend_distinct ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 ax.h8 L.M L.A)).2
+  hOE := L.hAM
+
+theorem am_out {X : P} (bX : G.Bet (L.amFrame ax).Q L.A X) (hXA : X ≠ L.A) : G.Out L.A X L.M :=
+  out_of_bet_bet ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hXA (Ne.symm L.hAM) (L.amFrame ax).hQO
+    (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bX) (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 (L.amFrame ax).bQ)
+
+theorem am_lt_bet {X Y : P} (o : G.Out L.A X Y) (l : (L.amFrame ax).len ax L.A X < (L.amFrame ax).len ax L.A Y) :
+    G.Bet L.A X Y := by
+  rcases o.2.2 with b | b
+  · exact b
+  · exfalso
+    have e := (L.amFrame ax).len_add ax b
+    have n := (L.amFrame ax).len_nonneg ax Y X
+    linarith [e, n, l]
+
+/-- Every length strictly between 0 and 1 (in units of am) is the length ax of one point x of the
+segment am (`len_surj`). -/
+theorem am_point {x : ℝ} (h0 : 0 < x) (h1 : x < 1) :
+    ∃ X, G.Bet L.A X L.M ∧ X ≠ L.A ∧ X ≠ L.M ∧ (L.amFrame ax).len ax L.A X = x := by
+  obtain ⟨X, bX, lX⟩ := (L.amFrame ax).len_surj ax h0.le
+  have len1 : (L.amFrame ax).len ax L.A L.M = 1 := (L.amFrame ax).len_unit ax
+  have lX' : (L.amFrame ax).len ax L.A X = x := lX
+  have hXA : X ≠ L.A := fun e => by
+    rw [e, (L.amFrame ax).len_self ax] at lX'
+    linarith
+  have bXM : G.Bet L.A X L.M := L.am_lt_bet ax (L.am_out ax bX hXA) (by rw [lX', len1]; exact h1)
+  exact ⟨X, bXM, hXA, fun e => by rw [e, len1] at lX'; linarith, lX'⟩
+
+theorem ratio_congr {X Y : P} (e : X = Y) (bX : G.Bet L.A X L.M) (hXM : X ≠ L.M)
+    (bY : G.Bet L.A Y L.M) (hYM : Y ≠ L.M) : L.ratio ax hup hn X bX hXM = L.ratio ax hup hn Y bY hYM := by
+  subst e
+  rfl
+
+include hup hn in
+/-- **§24, the ratio as a power of the distance**: for c, d strictly between a and m, the ratio
+cd : ab for ad is the ratio for ac raised to the power ad/ac (lengths along am).  The ratio, as a
+function of the distance, is multiplicative (`ratio_mul`, `ratio_shift_invariant`), positive
+(arc continuity on the L-lines along am, `ratio_pos`) and non-increasing (`ratio_le_one`), hence a
+power (`mul_mono_pow`).  Footprint: A1–A8, A11, `Upper3`, `Normal3` and `ArcCont` on the L-lines
+along am. -/
+theorem bolyai_24_ratio
+    (hc : ∀ C (bC : G.Bet L.A C L.M) (hCM : C ≠ L.M), (L.shiftU ax hup hn C bC hCM).ArcCont ax hup hn)
+    {C D : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M)
+    (bD : G.Bet L.A D L.M) (hDA : D ≠ L.A) (hDM : D ≠ L.M) :
+    L.ratio ax hup hn D bD hDM =
+      L.ratio ax hup hn C bC hCM ^ ((L.amFrame ax).len ax L.A D / (L.amFrame ax).len ax L.A C) := by
+  have len1 : (L.amFrame ax).len ax L.A L.M = 1 := (L.amFrame ax).len_unit ax
+  have lpos : ∀ X, G.Bet L.A X L.M → X ≠ L.A → X ≠ L.M →
+      0 < (L.amFrame ax).len ax L.A X ∧ (L.amFrame ax).len ax L.A X < 1 := by
+    intro X bX hXA hXM
+    have e := (L.amFrame ax).len_add ax bX
+    have n1 := (L.amFrame ax).len_nonneg ax L.A X
+    have n2 := (L.amFrame ax).len_nonneg ax X L.M
+    have z1 : (L.amFrame ax).len ax L.A X ≠ 0 := fun h => hXA (((L.amFrame ax).len_eq_zero_iff ax).1 h).symm
+    have z2 : (L.amFrame ax).len ax X L.M ≠ 0 := fun h => hXM (((L.amFrame ax).len_eq_zero_iff ax).1 h)
+    have p2 := lt_of_le_of_ne n2 (Ne.symm z2)
+    exact ⟨lt_of_le_of_ne n1 (Ne.symm z1), by linarith [e, len1, p2]⟩
+  choose Pt hPt using fun (x : ℝ) (h0 : 0 < x) (h1 : x < 1) => L.am_point ax h0 h1
+  obtain ⟨g, hg⟩ : ∃ g : ℝ → ℝ, ∀ x (h0 : 0 < x) (h1 : x < 1),
+      g x = L.ratio ax hup hn (Pt x h0 h1) (hPt x h0 h1).1 (hPt x h0 h1).2.2.1 :=
+    ⟨fun x => if h : 0 < x ∧ x < 1 then
+        L.ratio ax hup hn (Pt x h.1 h.2) (hPt x h.1 h.2).1 (hPt x h.1 h.2).2.2.1 else 1,
+      fun x h0 h1 => by simp [h0, h1]⟩
+  have same : ∀ X Y, G.Bet L.A X L.M → X ≠ L.A → G.Bet L.A Y L.M → Y ≠ L.A →
+      (L.amFrame ax).len ax L.A X = (L.amFrame ax).len ax L.A Y → X = Y := by
+    intro X Y bX hXA bY hYA e
+    have oX : G.Out L.A X L.M := ⟨hXA, Ne.symm L.hAM, Or.inl bX⟩
+    have oY : G.Out L.A Y L.M := ⟨hYA, Ne.symm L.hAM, Or.inl bY⟩
+    exact out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7
+      (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oX (out_symm oY)) (((L.amFrame ax).cong_iff_len_eq ax).2 e)
+  have gval : ∀ X (bX : G.Bet L.A X L.M) (hXA : X ≠ L.A) (hXM : X ≠ L.M),
+      g ((L.amFrame ax).len ax L.A X) = L.ratio ax hup hn X bX hXM := by
+    intro X bX hXA hXM
+    have hl := lpos X bX hXA hXM
+    rw [hg _ hl.1 hl.2]
+    have sp := hPt _ hl.1 hl.2
+    exact L.ratio_congr ax hup hn (same _ _ sp.1 sp.2.1 bX hXA sp.2.2.2) _ _ _ _
+  have hpos : ∀ x, 0 < x → x < 1 → 0 < g x := by
+    intro x h0 h1
+    rw [hg x h0 h1]
+    have sp := hPt x h0 h1
+    exact L.ratio_pos ax hup hn sp.1 sp.2.1 sp.2.2.1 (hc _ _ _)
+  have hmulg : ∀ s t, 0 < s → 0 < t → s + t < 1 → g (s + t) = g s * g t := by
+    intro s t hs ht hst
+    have h1s : s < 1 := by linarith
+    have h1t : t < 1 := by linarith
+    have hst0 : 0 < s + t := by linarith
+    have p1 := hPt s hs h1s
+    have p2 := hPt (s + t) hst0 hst
+    have p' := hPt t ht h1t
+    rw [hg s hs h1s, hg (s + t) hst0 hst, hg t ht h1t]
+    have o1 : G.Out L.A (Pt s hs h1s) L.M := ⟨p1.2.1, Ne.symm L.hAM, Or.inl p1.1⟩
+    have o2 : G.Out L.A (Pt (s + t) hst0 hst) L.M := ⟨p2.2.1, Ne.symm L.hAM, Or.inl p2.1⟩
+    have b12 : G.Bet L.A (Pt s hs h1s) (Pt (s + t) hst0 hst) :=
+      L.am_lt_bet ax (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 o1 (out_symm o2))
+        (by rw [p1.2.2.2, p2.2.2.2]; linarith)
+    have bC12 := bet_trans_right ax.h3 ax.h4 ax.h6 ax.h7 b12 p2.1
+    have h21 : Pt (s + t) hst0 hst ≠ Pt s hs h1s := fun e => by
+      have l2 := p2.2.2.2
+      rw [e, p1.2.2.2] at l2
+      linarith
+    have ec : G.Cong L.A (Pt t ht h1t) (Pt s hs h1s) (Pt (s + t) hst0 hst) := by
+      apply ((L.amFrame ax).cong_iff_len_eq ax).2
+      have e := (L.amFrame ax).len_add ax b12
+      rw [p'.2.2.2]
+      linarith [e, p1.2.2.2, p2.2.2.2]
+    rw [L.ratio_mul ax hup hn p1.1 p1.2.1 p1.2.2.1 bC12 h21 p2.2.2.1 p2.1,
+      L.ratio_shift_invariant ax hup hn p1.1 p1.2.1 p1.2.2.1 bC12 h21 p2.2.2.1 p'.1 p'.2.1 p'.2.2.1 ec]
+  have hmonog : ∀ s t, 0 < s → s ≤ t → t < 1 → g t ≤ g s := by
+    intro s t hs hst ht1
+    rcases eq_or_lt_of_le hst with e | hlt
+    · subst e
+      exact le_rfl
+    · have hd : 0 < t - s := by linarith
+      have e := hmulg s (t - s) hs hd (by linarith)
+      rw [show s + (t - s) = t by ring] at e
+      rw [e]
+      have g1 : g (t - s) ≤ 1 := by
+        rw [hg _ hd (by linarith)]
+        exact L.ratio_le_one ax hup hn _ _
+      exact mul_le_of_le_one_right (hpos s hs (by linarith)).le g1
+  have lC := lpos C bC hCA hCM
+  have lD := lpos D bD hDA hDM
+  have r := mul_mono_pow (a := 1) g hpos hmulg hmonog lC.1 lC.2 lD.1 lD.2
+  rw [gval D bD hDA hDM, gval C bC hCA hCM] at r
+  exact r
+
+include hup hn in
+/-- **Bolyai's §24: Y = X^(y/x)** ("Y = X^(y/x)"): for distances x = ac and y = ad along the axis,
+the ratios X = ab : cd and Y of corresponding arcs satisfy Y = X^(y/x) — the commensurable case by
+`ratio_mul` and its incommensurable extension ("Idem ad casum incommensurabilitatis facile
+extenditur") by monotonicity (`mul_mono_pow`).  Together with `bigX_sigma` (X = 1 in Σ) and
+`bigX_S` (X > 1 in S) this is all of §24.  Footprint: A1–A8, A11, `Upper3`, `Normal3` and
+`ArcCont` on the L-lines along am. -/
+theorem bolyai_24
+    (hc : ∀ C (bC : G.Bet L.A C L.M) (hCM : C ≠ L.M), (L.shiftU ax hup hn C bC hCM).ArcCont ax hup hn)
+    {C D : P} (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M)
+    (bD : G.Bet L.A D L.M) (hDA : D ≠ L.A) (hDM : D ≠ L.M) :
+    L.bigX ax hup hn D bD hDM =
+      L.bigX ax hup hn C bC hCM ^ ((L.amFrame ax).len ax L.A D / (L.amFrame ax).len ax L.A C) := by
+  have hp := L.ratio_pos ax hup hn bC hCA hCM (hc _ _ _)
+  show 1 / L.ratio ax hup hn D bD hDM = (1 / L.ratio ax hup hn C bC hCM) ^ ((L.amFrame ax).len ax L.A D / (L.amFrame ax).len ax L.A C)
+  rw [L.bolyai_24_ratio ax hup hn hc bC hCA hCM bD hDA hDM, one_div, one_div, Real.inv_rpow hp.le]
+
 end LFrame
 
 /-! ## Axiom audit -/
@@ -3661,6 +4841,15 @@ end LFrame
 #print axioms LFrame.carry_E_in_unit
 #print axioms LFrame.bigX_sigma
 #print axioms LFrame.bigX_S
+#print axioms LFrame.alen_add
+#print axioms LFrame.alen_change_unit
+#print axioms LFrame.chain_unique
+#print axioms LFrame.shift_alen
+#print axioms translation_exists
+#print axioms LFrame.shiftU_iso
+#print axioms LFrame.ratio_shift_invariant
+#print axioms LFrame.ratio_mul
+#print axioms LFrame.bolyai_24
 
 end Tarski
 end Bolyai.Absolute
