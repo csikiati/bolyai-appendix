@@ -1,5 +1,6 @@
 import Bolyai.Absolute
 import Bolyai.Measure
+import Bolyai.Area
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel

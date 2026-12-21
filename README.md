@@ -215,6 +215,24 @@ triangle (§27, §29); here a half-turn about the midpoint of a segment 2c gives
 cosh c = κ(b)·cosh a (`kappa_turn`), so κ = cosh and III at once. (`Sec31RightTriangle.lean` checks
 the same equations in the hyperboloid model.)
 
+### Area
+
+[`Bolyai/Area.lean`](Bolyai/Area.lean) (on top of `Measure.lean`; plane geometry, A1–A9 and
+Dedekind's A11) treats area by its properties. An **area** is any function on triangles that is
+positive, equal on congruent triangles, independent of the order of the vertices, and additive when
+a segment from a vertex cuts the triangle in two (`IsArea`). In S:
+
+* every triangle has angle sum < 2R (`right_lt`, `defect_pos`), from §14;
+* the defect 2R − (angle sum) is an area (`defect_isArea`);
+* **§39** a triangle keeps its area when its vertex moves and the line through the midpoints of the
+  two sides stays the same (`mshear`, `mslab`, `slide`);
+* **§41** with its converse (`bolyai_42_iff`): two triangles have equal areas exactly when they have
+  equal defects; the change of the longest side by a circle is Bolyai's (`change_side`);
+* **§42** (`bolyai_42`): every area is k · defect with one k > 0, the incommensurable case included,
+  so Δabc : Δdef = u : v, and the areas of all triangles have a common bound.
+
+The constant k is still open here; §43 fixes it (Δ = z·i²).
+
 ## Rebuilding the graph
 
 ```
