@@ -3,8 +3,8 @@ import Bolyai.Absolute
 /-!
 # Measure: real lengths from Tarski's axioms and Dedekind's axiom
 
-STATUS: compiles through §29 (2026-12-21); last round R8b (§29: Y = cot ½u, by Bolyai's
-Fig. 14).
+STATUS: compiles through §30 (2026-12-21); last round R9 (§30: the natural unit i,
+X = e^(x/i), r = i tan z).
 
 The synthetic theory (`Bolyai/Absolute.lean`) compares segments (`Le`) but never assigns them
 numbers.  Bolyai's later sections (§23–§43) speak of ratios, circumferences and sines, so they
@@ -10631,7 +10631,6 @@ theorem fig14 (hS : G.SPar) {P0 Q0 A M B N C Pp : P} (hPQ : P0 ≠ Q0) (hA : G.C
     reflectL_bolyai_par ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hAM rB rP (rl (c0 _ _)) (rl (c1 _ _)) pBN
   have hPC : Pp ≠ C := pCP.2.1
   have cgBC : G.CongA A B N A C Pp := reflectL_conga_img ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hAM (rl (c0 _ _)) rB rP (Ne.symm hBA) hNB
-  have hNp := par_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hA hM hB pBN
   have hCp : G.Cong C P0 C Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl mC.1 : G.Col B A C) hBA hB hA
   have hPp := par_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hA hM hCp pCP
   have nABN := (bolyai_par_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 pBN).1
@@ -10716,7 +10715,6 @@ theorem fig14 (hS : G.SPar) {P0 Q0 A M B N C Pp : P} (hPQ : P0 ≠ Q0) (hA : G.C
   have cFWE : G.Col F W E := c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oE)
   have hEp : G.Cong E P0 E Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 cFWE hFW hFp hWp
   have nFWB := kFB.1.1
-  have nFWC := kCF.1.1
   have hBE : B ≠ E := fun e => nFWB (by rw [e]; exact cFWE)
   -- the reflection in cd: k and the ray cq
   have rDC : ∀ {X Y : P}, G.ReflectL C K0 X Y → G.ReflectL D C X Y := fun r =>
@@ -10761,7 +10759,6 @@ theorem fig14 (hS : G.SPar) {P0 Q0 A M B N C Pp : P} (hPQ : P0 ≠ Q0) (hA : G.C
   have bFsY : G.Bet Fs F Y := bet_of_out_bet ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oFKFs bY
   have hYFs : Y ≠ Fs := fun e => hFsF (by rw [e] at bFsY; exact ax.h6 _ _ bFsY)
   have hYK : Y ≠ K := fun e => hKF (by rw [e] at bY; exact ax.h6 _ _ bY)
-  have hYF : Y ≠ F := Ne.symm hFY
   -- the ray bn* is bq
   have onL : ∀ {X Z U : P}, G.Col F W X → G.Col F W Z → X ≠ Z → G.Col X Z U → G.Col F W U :=
     fun {X Z U} cX cZ hXZ cU => col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hXZ (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hFW cX cZ (c0 _ _))
@@ -10788,7 +10785,6 @@ theorem fig14 (hS : G.SPar) {P0 Q0 A M B N C Pp : P} (hPQ : P0 ≠ Q0) (hA : G.C
   obtain ⟨Dx, oDx, eDx⟩ := out_construct ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oFsEW.2.1 hBC
   obtain ⟨N', kDx, -, -⟩ := corr_shift ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn kFs' bQ1 (Ne.symm hBC) (Ne.symm hQ1C) oDx
     (cong_symm ax.h1 ax.h2 eDx)
-  have hKW1 : K ≠ W1 := Ne.symm oKDW.2.1
   have cFWY : G.Col F W Y := onL cFWK (c0 _ _) hKF (Or.inl bY)
   have cFsYW2 : G.Col Fs Y W2 := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm oFsY)
   have cFWW2 : G.Col F W W2 := onL cFWFs cFWY (Ne.symm hYFs) cFsYW2
@@ -10900,7 +10896,6 @@ theorem bisector_off {A B N W : P} (nN : ¬ G.Col B A N) (i : G.InAngle W A B N)
   have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
   have c132 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k => col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))
   obtain ⟨hAB, hNB, hWB, X, bX, h⟩ := i
-  have hAN : A ≠ N := fun e => nN (by rw [e]; exact Or.inl (bt _ _))
   have cX : G.Col B A X := by
     rcases h with e | o
     · rw [e]; exact Or.inr (Or.inl (bt _ _))
@@ -10975,7 +10970,6 @@ theorem bolyai_29 (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
     ⟨nCPQ, bQ1, hQ1C, mK0, oK0, pK0⟩, ⟨oN1, mX0, oX0, pX0⟩, hPp, hDp, hEp⟩ :=
     fig14 ax hup hn hS hPQ hA hM hB pA pBN mC rP
   set Pp := refl ax A M N with hPpd
-  have hCA : C ≠ A := fun e => hBA (by rw [e] at mC; exact ax.h3 _ _ _ mC.2)
   have hBC : B ≠ C := fun e => hBA (by
     have b := mC.1
     rw [← e] at b
@@ -10987,17 +10981,6 @@ theorem bolyai_29 (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
   have hEB : E ≠ B := oX0.2.1
   have hDC : D ≠ C := oK0.2.1
   -- ½u at b: ebn ≡ abw
-  have nXN : ¬ G.Col B X0 N := fun k => by
-    have hNN : N ≠ X0 := fun e => by
-      have b := mX0.2
-      rw [← e] at b
-      have e2 : N = N1 := (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 b))
-      have o := oN1
-      rw [← e2] at o
-      exact nBAN (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hBC (c0 _ _) (Or.inr (Or.inl (bs mC.1))) (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm o)))
-    rcases per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pX0 k with e | e
-    · exact oX0.1 e.symm
-    · exact hNN e
   have oN1A : G.Out B N1 A := out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oN1 ⟨Ne.symm hBC, Ne.symm hBA, Or.inr mC.1⟩
   have hN1p : G.Cong N1 P0 N1 Q0 := in_of_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oN1A hB hA
   have eN1 : G.Cong B N1 B N := by
@@ -11120,6 +11103,1642 @@ theorem bolyai_29 (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
   rw [one_div, inv_mul_eq_iff_eq_mul₀ r1.ne', z', v']
   ring
 
+/-! ### §30, stage a: arcs of L of any length, and ○ as a function of the radius -/
+
+include hup hn in
+/-- An L-frame whose unit is at least L's unit and four given segments (`big_frame`, twice). -/
+theorem big_frame4 (X1 Y1 X2 Y2 X3 Y3 X4 Y4 : P) :
+    ∃ L1 : G.LFrame, G.Le L.A L.E L1.A L1.E ∧ G.Le X1 Y1 L1.A L1.E ∧ G.Le X2 Y2 L1.A L1.E ∧
+      G.Le X3 Y3 L1.A L1.E ∧ G.Le X4 Y4 L1.A L1.E := by
+  obtain ⟨L1, h0, h1, h2, h3⟩ := L.big_frame ax hup hn X1 Y1 X2 Y2 X3 Y3
+  obtain ⟨L2, k0, k1, -, -⟩ := L1.big_frame ax hup hn X4 Y4 X4 Y4 X4 Y4
+  exact ⟨L2, le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h0 k0, le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h1 k0, le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h2 k0, le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h3 k0, k1⟩
+
+/-- **The arc of L over the chord xy, of any length**, in the unit arc of L: measured in a frame
+whose unit holds the chord (`chordAlen` is cut off at its unit) and rescaled. -/
+noncomputable def arc (X Y : P) : ℝ :=
+  let L1 := Classical.choose (L.big_frame4 ax hup hn X Y X Y X Y X Y)
+  L1.chordAlen ax hup hn X Y / L1.chordAlen ax hup hn L.A L.E
+
+/-- The arc can be read in any frame whose unit holds L's unit and the chord. -/
+theorem arc_eq (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) (L1 : G.LFrame)
+    (hle : G.Le L.A L.E L1.A L1.E) {X Y : P} (h : G.Le X Y L1.A L1.E) :
+    L.arc ax hup hn X Y = L1.chordAlen ax hup hn X Y / L1.chordAlen ax hup hn L.A L.E := by
+  have sp := Classical.choose_spec (L.big_frame4 ax hup hn X Y X Y X Y X Y)
+  have two : ∀ La Lb : G.LFrame, G.Le La.A La.E Lb.A Lb.E → G.Le L.A L.E La.A La.E →
+      G.Le X Y La.A La.E → La.chordAlen ax hup hn X Y / La.chordAlen ax hup hn L.A L.E =
+        Lb.chordAlen ax hup hn X Y / Lb.chordAlen ax hup hn L.A L.E := by
+    intro La Lb hab h1 h2
+    rw [Lb.chordAlen_scale ax hup hn La hab h1, Lb.chordAlen_scale ax hup hn La hab h2]
+    have p := Lb.chordAlen_pos ax hup hn (hArc _) (Ne.symm La.hEA)
+    rw [mul_div_mul_left _ _ p.ne']
+  unfold arc
+  rcases le_cases ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Classical.choose (L.big_frame4 ax hup hn X Y X Y X Y X Y)).A
+    (Classical.choose (L.big_frame4 ax hup hn X Y X Y X Y X Y)).E L1.A L1.E with q | q
+  · exact two _ _ q sp.1 sp.2.1
+  · exact (two _ _ q hle h).symm
+
+/-- Within L's unit the arc is `chordAlen`. -/
+theorem arc_unit (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) {X Y : P}
+    (h : G.Le X Y L.A L.E) : L.arc ax hup hn X Y = L.chordAlen ax hup hn X Y := by
+  rw [L.arc_eq ax hup hn hArc L (le_refl ax.h1 ax.h2 ax.h3 ax.h4 _ _) h,
+    ← L.alen_chord ax hup hn L (cong_refl ax.h1 ax.h2 _ _) (L.E_side ax), L.alen_unit ax hup hn, div_one]
+
+theorem arc_congr (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) {X Y X' Y' : P}
+    (e : G.Cong X Y X' Y') : L.arc ax hup hn X Y = L.arc ax hup hn X' Y' := by
+  obtain ⟨L1, h0, h1, h2, -, -⟩ := L.big_frame4 ax hup hn X Y X' Y' X Y X Y
+  rw [L.arc_eq ax hup hn hArc L1 h0 h1, L.arc_eq ax hup hn hArc L1 h0 h2,
+    L1.chordAlen_congr ax hup hn e]
+
+theorem arc_pos (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) {X Y : P} (h : X ≠ Y) :
+    0 < L.arc ax hup hn X Y := by
+  obtain ⟨L1, h0, h1, -, -, -⟩ := L.big_frame4 ax hup hn X Y X Y X Y X Y
+  rw [L.arc_eq ax hup hn hArc L1 h0 h1]
+  exact div_pos (L1.chordAlen_pos ax hup hn (hArc _) h)
+    (L1.chordAlen_pos ax hup hn (hArc _) (Ne.symm L.hEA))
+
+include hup hn in
+/-- **The arc is a continuous function of its chord**: x and y in the frame of L, for a chord of
+length ℓ > 0 and ε > 0 there is δ > 0 such that chords within δ of ℓ have arcs within ε. -/
+theorem arc_cont (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) (Fr : G.Frame) {X Y : P}
+    (hXY : X ≠ Y) {ε : ℝ} (hε : 0 < ε) : ∃ δ, 0 < δ ∧ ∀ X' Y',
+      |Fr.len ax X' Y' - Fr.len ax X Y| < δ → |L.arc ax hup hn X' Y' - L.arc ax hup hn X Y| < ε := by
+  -- a frame whose unit is longer than xy
+  obtain ⟨Z, bZ, hZ⟩ := extend_distinct ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 ax.h8 X Y
+  obtain ⟨L1, h0, h1, -, -, -⟩ := L.big_frame4 ax hup hn X Z X Z X Z X Z
+  have hXYle : G.Le X Y L1.A L1.E := le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ⟨Y, bZ, cong_refl ax.h1 ax.h2 _ _⟩ h1
+  have kp := L1.chordAlen_pos ax hup hn (hArc _) (Ne.symm L.hEA)
+  set k := L1.chordAlen ax hup hn L.A L.E with hk
+  obtain ⟨sR, cR⟩ := L1.chordPt_spec ax hup hn X Y
+  set R := L1.chordPt ax hup hn X Y with hR
+  have ex : L1.chordAlen ax hup hn X Y = L1.alen ax hup hn R := rfl
+  have hRE : G.Le L1.A R L1.A L1.E := le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hXYle (cong_symm ax.h1 ax.h2 cR) (cong_refl ax.h1 ax.h2 _ _)
+  have x0 : 0 < L1.alen ax hup hn R := by rw [← ex]; exact L1.chordAlen_pos ax hup hn (hArc _) hXY
+  have x1 : L1.alen ax hup hn R < 1 := by
+    by_contra h
+    have h' : L1.alen ax hup hn L1.E ≤ L1.alen ax hup hn R := by
+      rw [L1.alen_unit ax hup hn]; exact not_lt.mp h
+    have l := L1.chord_le_of_alen ax hup hn (hArc _) Fr (L1.E_side ax) sR
+      (le_refl ax.h1 ax.h2 ax.h3 ax.h4 _ _) hRE h'
+    have l2 := Fr.len_le_of_le ax h1
+    have l3 := Fr.len_add ax bZ
+    have l4 := Fr.len_pos ax hZ
+    rw [Fr.len_cong ax cR] at l
+    linarith [l, l2, l3, l4]
+  set x := L1.alen ax hup hn R with hx
+  -- points at arcs x ± η
+  set η := min (min (x / 2) ((1 - x) / 2)) (ε * k / 2) with hη
+  have η0 : 0 < η := lt_min (lt_min (by linarith [x0]) (by linarith [x1])) (by positivity)
+  have η1 : η ≤ x / 2 := (min_le_left _ _).trans (min_le_left _ _)
+  have η2 : η ≤ (1 - x) / 2 := (min_le_left _ _).trans (min_le_right _ _)
+  have η3 : η ≤ ε * k / 2 := min_le_right _ _
+  obtain ⟨S, sS, hS, eS⟩ := L1.alen_surj ax hup hn (hArc _)
+    (by linarith [η1, x0] : (0 : ℝ) ≤ x - η) (by linarith [x1, η0])
+  obtain ⟨T, sT, hT, eT⟩ := L1.alen_surj ax hup hn (hArc _)
+    (by linarith [η0, x0] : (0 : ℝ) ≤ x + η) (by linarith [x1, η2])
+  have lS := L1.chord_lt_of_alen ax hup hn Fr (Y := S) (Z := R) (by rw [eS]; linarith [η0])
+  have lT := L1.chord_lt_of_alen ax hup hn Fr (Y := R) (Z := T) (by rw [eT]; linarith [η0])
+  rw [Fr.len_cong ax cR] at lS lT
+  refine ⟨min (Fr.len ax X Y - Fr.len ax L1.A S) (Fr.len ax L1.A T - Fr.len ax X Y),
+    lt_min (by linarith [lS]) (by linarith [lT]), fun X' Y' h => ?_⟩
+  have h1' := (abs_lt.mp h).1
+  have h2' := (abs_lt.mp h).2
+  have m1 := min_le_left (Fr.len ax X Y - Fr.len ax L1.A S) (Fr.len ax L1.A T - Fr.len ax X Y)
+  have m2 := min_le_right (Fr.len ax X Y - Fr.len ax L1.A S) (Fr.len ax L1.A T - Fr.len ax X Y)
+  have lT1 := Fr.len_le_of_le ax hT
+  have hXY' : G.Le X' Y' L1.A L1.E := Fr.le_of_len_le ax (by linarith [h2', m2, lT1])
+  obtain ⟨sR', cR'⟩ := L1.chordPt_spec ax hup hn X' Y'
+  have eR' := Fr.len_cong ax cR'
+  have hRE' : G.Le L1.A (L1.chordPt ax hup hn X' Y') L1.A L1.E :=
+    le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hXY' (cong_symm ax.h1 ax.h2 cR') (cong_refl ax.h1 ax.h2 _ _)
+  have b1 : x - η ≤ L1.alen ax hup hn (L1.chordPt ax hup hn X' Y') := by
+    by_contra q
+    have l := L1.chord_lt_of_alen ax hup hn Fr (Y := L1.chordPt ax hup hn X' Y') (Z := S) (by rw [eS]; exact not_le.mp q)
+    linarith [l, eR', h1', m1]
+  have b2 : L1.alen ax hup hn (L1.chordPt ax hup hn X' Y') ≤ x + η := by
+    by_contra q
+    have l := L1.chord_lt_of_alen ax hup hn Fr (Y := T) (Z := L1.chordPt ax hup hn X' Y') (by rw [eT]; exact not_le.mp q)
+    linarith [l, eR', h2', m2]
+  rw [L.arc_eq ax hup hn hArc L1 h0 hXY', L.arc_eq ax hup hn hArc L1 h0 hXYle, ← sub_div, abs_div,
+    abs_of_pos kp, div_lt_iff₀ kp]
+  change |L1.alen ax hup hn (L1.chordPt ax hup hn X' Y') - x| < ε * k
+  have pk : 0 < ε * k := mul_pos hε kp
+  rw [abs_lt]
+  constructor
+  · linarith [b1, η3, pk]
+  · linarith [b2, η3, pk]
+
+/-- **○ of radius kb as an L-radius**: half the arc of L over the chord 2kb (`rho_circ`: it is the
+arc eb of the F through b with its axis perpendicular to kb at k, for every such figure). -/
+noncomputable def rho (K B : P) : ℝ := L.arc ax hup hn B (psym ax K B) / 2
+
+theorem rho_congr (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) {K B K' B' : P}
+    (e : G.Cong K B K' B') : L.rho ax hup hn K B = L.rho ax hup hn K' B' := by
+  have m := psym_spec ax K B
+  have m' := psym_spec ax K' B'
+  unfold rho
+  rw [L.arc_congr ax hup hn hArc]
+  refine (L.amFrame ax).cong_iff_len_eq ax |>.2 ?_
+  have a := (L.amFrame ax).len_add ax m.1
+  have a' := (L.amFrame ax).len_add ax m'.1
+  have b := (L.amFrame ax).len_cong ax m.2
+  have b' := (L.amFrame ax).len_cong ax m'.2
+  have d := (L.amFrame ax).len_cong ax e
+  rw [(L.amFrame ax).len_comm ax K B, (L.amFrame ax).len_comm ax K' B'] at d
+  linarith [a, a', b, b', d]
+
+theorem rho_comm (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) (K B : P) :
+    L.rho ax hup hn K B = L.rho ax hup hn B K :=
+  L.rho_congr ax hup hn hArc (cong_right_comm ax.h1 ax.h2 (cong_refl ax.h1 ax.h2 K B))
+
+theorem rho_pos (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) {K B : P} (h : K ≠ B) :
+    0 < L.rho ax hup hn K B := by
+  have m := psym_spec ax K B
+  refine half_pos (L.arc_pos ax hup hn hArc fun e => h ?_)
+  have b := m.1
+  rw [← e] at b
+  exact (ax.h6 _ _ b).symm
+
+include hup hn in
+/-- **The L-radius of any circle of radius kb** is `rho`: the side of a polygon is twice the
+L-radius of its half (`poly_half`), for an isosceles triangle over the chord bb*, and all circles
+about k through b have one L-radius (`circ_rot`). -/
+theorem rho_circ (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) {K N B D : P}
+    (f : G.CircFig K N B D) : L.arc ax hup hn D B = L.rho ax hup hn K B := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  have hBK : B ≠ K := fun e => f.2.1 (by rw [e]; exact Or.inr (Or.inl (bt _ _)))
+  have m := psym_spec ax K B
+  set B' := psym ax K B with hB'
+  obtain ⟨Z, nZ⟩ := not_col_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hBK)
+  obtain ⟨A, pA, oA⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nZ
+  obtain ⟨_, -, tA⟩ := id oA
+  have nA : ¬ G.Col K B A := tA.1
+  have eA : G.Cong A B A B' := by
+    obtain ⟨T, mT, e⟩ := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pA
+    rw [reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 mT m] at e
+    exact e
+  have nBAB' : ¬ G.Col B A B' := fun k => nA (by
+    have hBB' : B ≠ B' := fun e => hBK (by
+      have b := m.1
+      rw [← e] at b
+      exact ax.h6 _ _ b)
+    exact col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hBB' (Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 m.1))) (Or.inr (Or.inl (bt _ _)))
+      (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))))
+  obtain ⟨M, hMA, pB, pB'⟩ := hn A B B'
+  have pMB := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pB
+  have hBA : B ≠ A := fun e => nA (by rw [e]; exact Or.inl (bt _ _))
+  have nMB : ¬ G.Col A M B := fun k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pMB (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim hMA hBA
+  obtain ⟨E, fA⟩ := circfig_exists ax hup hn pMB nMB
+  obtain ⟨L1, h0, h1, h2, -, -⟩ := L.big_frame4 ax hup hn B B' D B B B' B B'
+  obtain ⟨N', D', fK, u, two⟩ := poly_half ax hup hn L1 fA (Ne.symm hMA) (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pB') eA nBAB' m h1
+  unfold rho
+  rw [L.arc_eq ax hup hn hArc L1 h0 h1, L.arc_eq ax hup hn hArc L1 h0 h2, two,
+    L1.chordAlen_congr ax hup hn (circ_rot ax hup hn f fK)]
+  ring
+
+include hup hn in
+/-- **§25 with ○ as a function of the radius**: in two triangles abc, a₂b₂c₂ right at b, b₂ with
+cab ≡ c₂a₂b₂, ○bc : ○ac = ○b₂c₂ : ○a₂c₂, with no restriction on lengths (`bolyai_25_eq` in a frame
+whose unit holds the four L-radii, `rho_circ`). -/
+theorem rho_sin (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    {A B C A2 B2 C2 : P} (rB : G.Per A B C) (hAB : A ≠ B) (hCB : C ≠ B) (rB2 : G.Per A2 B2 C2)
+    (hAB2 : A2 ≠ B2) (hCB2 : C2 ≠ B2) (ang : G.CongA C A B C2 A2 B2) :
+    L.rho ax hup hn B2 C2 * L.rho ax hup hn A C = L.rho ax hup hn B C * L.rho ax hup hn A2 C2 := by
+  have hAC : A ≠ C := fun e => by
+    rw [← e] at rB
+    exact hAB (per_self ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 rB)
+  have hAC2 : A2 ≠ C2 := fun e => by
+    rw [← e] at rB2
+    exact hAB2 (per_self ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 rB2)
+  obtain ⟨M1, E, fA⟩ := circ_exists ax hup hn hAC
+  obtain ⟨N1, D, fB⟩ := circ_exists ax hup hn (Ne.symm hCB)
+  obtain ⟨M2, E2, fA2⟩ := circ_exists ax hup hn hAC2
+  obtain ⟨N2, D2, fB2⟩ := circ_exists ax hup hn (Ne.symm hCB2)
+  obtain ⟨L1, h0, h1, h2, h3, h4⟩ := L.big_frame4 ax hup hn E C D C E2 C2 D2 C2
+  have r := bolyai_25_eq ax hup hn hS hArc L1 rB hAB hCB fA fB rB2 hAB2 hCB2 fA2 fB2 ang h1 h2 h3 h4
+  rw [← L.rho_circ ax hup hn hArc fA, ← L.rho_circ ax hup hn hArc fB,
+    ← L.rho_circ ax hup hn hArc fA2, ← L.rho_circ ax hup hn hArc fB2,
+    L.arc_eq ax hup hn hArc L1 h0 h1, L.arc_eq ax hup hn hArc L1 h0 h2,
+    L.arc_eq ax hup hn hArc L1 h0 h3, L.arc_eq ax hup hn hArc L1 h0 h4, div_mul_div_comm,
+    div_mul_div_comm, r]
+
+
+/-! ### §30, stage b: κ, X and the sine through ○ -/
+
+include hup hn in
+/-- A unit on the same L at least as long as L's and three given segments. -/
+theorem big_unit (X1 Y1 X2 Y2 X3 Y3 : P) : ∃ E' : P, L.Side E' ∧ E' ≠ L.A ∧
+    G.Le L.A L.E L.A E' ∧ G.Le X1 Y1 L.A E' ∧ G.Le X2 Y2 L.A E' ∧ G.Le X3 Y3 L.A E' := by
+  obtain ⟨L1, h0, h1, h2, h3⟩ := L.big_frame ax hup hn X1 Y1 X2 Y2 X3 Y3
+  obtain ⟨E', s, e⟩ := L.side_at ax hup hn (C := L1.A) (D := L1.E)
+  have t : ∀ {X Y : P}, G.Le X Y L1.A L1.E → G.Le X Y L.A E' := fun h =>
+    le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h (cong_refl ax.h1 ax.h2 _ _) (cong_symm ax.h1 ax.h2 e)
+  exact ⟨E', s, fun h => L1.hEA (by
+    rw [h] at e
+    exact (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 e)).symm), t h0, t h1, t h2, t h3⟩
+
+include hup hn in
+/-- **κ through ○** (§27's core, `kappa_ratio`, with no restriction on lengths): for ab ⊥ ca and
+cm ⊥ ca, b on m's side, and e the foot of b on cm: κ(ab) · ○ca = ○eb — the curve at height ab
+over ca is to ca as ○eb to ○ca. -/
+theorem kappa_rho (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (hcb : ∀ L' : G.LFrame, L'.ChordBound ax hup hn) {C M A B E : P} (pA : G.Per M C A)
+    (hMC : M ≠ C) (hAC : A ≠ C) (pB : G.Per C A B) (oB : G.OS C A M B) (cE : G.Col C M E)
+    (fE : ∀ U, G.Col C M U → G.Per U E B) (hsb : SummitBound ax (L.amFrame ax) A B) :
+    kappa ax (L.amFrame ax) A B * L.rho ax hup hn C A = L.rho ax hup hn E B := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  have hCM : C ≠ M := Ne.symm hMC
+  obtain ⟨_, -, tB⟩ := id oB
+  have nA : ¬ G.Col C M A := fun k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pA (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim hMC hAC
+  have nB : ¬ G.Col C M B := fun k =>
+    hAC (per_per_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pA hMC k) (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pB)).symm
+  obtain ⟨Eb, fA⟩ := circfig_exists ax hup hn pA nA
+  obtain ⟨M', cM', hEM'⟩ : ∃ M', G.Col C M M' ∧ E ≠ M' := by
+    by_cases h : E = M
+    · exact ⟨C, Or.inr (Or.inl (bt _ _)), by rw [h]; exact hMC⟩
+    · exact ⟨M, Or.inl (bt _ _), h⟩
+  have nB' : ¬ G.Col E M' B := fun k => nB (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hEM'
+    (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hCM cE cM' (Or.inr (Or.inl (bt _ _)))) (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hCM cE cM' (Or.inl (bt _ _))) k)
+  obtain ⟨Ed, fD⟩ := circfig_exists ax hup hn (fE M' cM') nB'
+  obtain ⟨E', sE', hE'A, h0, h1, h2, -⟩ := L.big_unit ax hup hn Eb A Ed B Ed B
+  have r := kappa_ratio ax hup hn hS hArc (L.withUnit E' sE'.1 hE'A) (hcb _) hCM fA hAC pB oB cE fE fD
+    hEM' cM' hsb h1 h2
+  rw [← L.rho_circ ax hup hn hArc fA, ← L.rho_circ ax hup hn hArc fD,
+    L.arc_eq ax hup hn hArc (L.withUnit E' sE'.1 hE'A) h0 h1,
+    L.arc_eq ax hup hn hArc (L.withUnit E' sE'.1 hE'A) h0 h2, ← r, mul_div_assoc]
+  rfl
+
+include hup hn in
+/-- **A right L-triangle for every right triangle** (Bolyai's figure of §25, `bolyai_25_ratio`):
+for abc right at b, one with the angle cab, hypotenuse ○ac and leg ○bc. -/
+theorem rightL_of (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) {A B C : P}
+    (rB : G.Per A B C) (hAB : A ≠ B) (hCB : C ≠ B) :
+    ∃ A' M' P0' Q0' P1' V1' C' D' Y' Z' : P, G.RightL A' M' P0' Q0' P1' V1' C' D' Y' Z' ∧
+      G.CongA C A B Y' A' Z' ∧ L.arc ax hup hn A' C' = L.rho ax hup hn A C ∧
+      L.arc ax hup hn D' C' = L.rho ax hup hn B C := by
+  have hCA : C ≠ A := fun e => by
+    rw [e] at rB
+    exact hAB (per_self ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 rB)
+  obtain ⟨M, hMA, pBM, pCM⟩ := hn A B C
+  have pMB := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pBM
+  have pMC := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pCM
+  have nB : ¬ G.Col A M B := fun k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pMB (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim hMA (fun e => hAB e.symm)
+  have nC : ¬ G.Col A M C := fun k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pMC (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim hMA hCA
+  obtain ⟨N, pB⟩ := par_exists3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn nB
+  obtain ⟨Pc, pC⟩ := par_exists3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn nC
+  obtain ⟨P0, Q0, hPQ, hA0, hM0, hB0⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A M B
+  obtain ⟨D0, E0, fA0, fB0, ⟨W, P3, Q3, Y, Z, t, a0⟩, -⟩ := bolyai_25_ratio ax hup hn hS hArc L
+    hPQ hA0 hM0 hB0 rB hAB hCB pMB pMC hMA pB pC
+  exact ⟨E0, W, P3, Q3, P0, Q0, C, D0, Y, Z, t, conga_symm ax.h1 ax.h2 a0, L.rho_circ ax hup hn hArc fA0,
+    L.rho_circ ax hup hn hArc fB0⟩
+
+include hup hn in
+/-- **§28 through ○** (right angle at c): for b on L with axis bn, c its foot on am and d the
+foot of c on bn, X(ac) · ○dc = ○bc, with no restriction on lengths. -/
+theorem bigX_rho (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) {B C D : P}
+    (sB : L.Side B) (hBA : B ≠ L.A) (bC : G.Bet L.A C L.M)
+    (hCA : C ≠ L.A) (hCM : C ≠ L.M) (fC : ∀ U, G.Col L.A L.M U → G.Per U C B)
+    (fD : ∀ U, G.Col B (L.axis ax B) U → G.Per U D C) (oD : G.Out B D (L.axis ax B)) :
+    L.bigX ax hup hn C bC hCM * L.rho ax hup hn D C = L.rho ax hup hn B C := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  have cBN : G.Corr B (L.axis ax B) L.A L.M := (L.axis_spec ax sB.1).1.resolve_left (fun h => hBA h.1)
+  have hBC : B ≠ C := fun e => cBN.1.1 (by rw [e]; exact Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bC)))
+  have hCD : C ≠ D := fun e => by
+    obtain ⟨P0, Q0, hPQ, hA0, hM0, hB0⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn L.A L.M B
+    have cD := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oD
+    rw [← e] at cD
+    exact par_line3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hPQ hA0 hM0 hB0 cBN.1 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot cD)))
+      (Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bC)))
+  obtain ⟨A', M', P0', Q0', P1', V1', C', D', Y', Z', t, a, e1, e2⟩ :=
+    L.rightL_of ax hup hn hS hArc (fD B (Or.inr (Or.inl (bt _ _)))) (Ne.symm oD.1) hCD
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hY, hZ, -⟩ := id t
+  obtain ⟨E', sE', hE'A, h0, h1, h2, h3⟩ := L.big_unit ax hup hn L.A B A' C' D' C'
+  have r := (L.withUnit E' sE'.1 hE'A).bolyai_28_right ax hup hn hS hArc
+    ((L.side_withUnit ax sE'.1 hE'A sE').2 sB) hBA h1 bC hCA hCM fC fD oD t
+    (conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 a (out_refl ax.h3 ax.h4 (Ne.symm hBC)) (out_symm oD) (out_refl ax.h3 ax.h4 hY)
+      (out_refl ax.h3 ax.h4 hZ)) h2 h3
+  have u := L.ratio_withUnit ax hup hn sE'.1 hE'A sE' h0 (hArc _) bC hCA hCM
+  unfold bigX at r ⊢
+  rw [u] at r
+  rw [← e1, ← e2, L.arc_eq ax hup hn hArc (L.withUnit E' sE'.1 hE'A) h0 h2,
+    L.arc_eq ax hup hn hArc (L.withUnit E' sE'.1 hE'A) h0 h3, ← r, mul_div_assoc]
+
+
+/-! ### §30, stage c: the ray cb tends to the parallel ("Crescat jam p … in infinitum") -/
+
+include hup hn in
+/-- §1 in space: every point of the ray am is inside the angle acn, for cn ∥ am. -/
+theorem par_inangle3 {A C M N D : P} (h : G.BolyaiPar C N A M) (oD : G.Out A D M) :
+    G.InAngle D A C N := by
+  obtain ⟨P0, Q0, hPQ, hA, hM, hC⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A M C
+  have hN := par_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hA hM hC h
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := plane_axioms ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hPQ hA hM hC h.1
+  have hD := in_of_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oD hA hM
+  exact (inangle_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7).1 (par_inangle a1 a2 a3 a4 a5 a6 a7 a8 a9
+    (A := ⟨A, hA⟩) (B := ⟨C, hC⟩) (M := ⟨M, hM⟩) (N := ⟨N, hN⟩) (D := ⟨D, hD⟩)
+    (par_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 h) (out_T.2 oD)).1
+
+include hup hn in
+/-- **The ray cb comes as near to n as we like**: for cn ∥ am and δ > 0 there is b₁ on the ray am
+such that for every b beyond b₁ the ray cb has a point within δ of n.  A point t of the segment
+na near n is inside the angle acn, so the ray ct meets the ray am (§1), at b₁; for b beyond b₁
+the ray cb crosses the segment na between t and n. -/
+theorem ray_near (Fr : G.Frame) {A C M N : P} (h : G.BolyaiPar C N A M) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ B1, G.Out A B1 M ∧ ∀ B, G.Bet A B1 B → ∃ X, G.Out C X B ∧ Fr.len ax N X < δ := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  have c132 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k => col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))
+  have nACN := (bolyai_par_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h).1
+  have hNC : N ≠ C := h.2.1
+  have hAC : A ≠ C := fun e => h.1 (by rw [e]; exact Or.inr (Or.inl (bt _ _)))
+  have hNA : N ≠ A := fun e => nACN (by rw [e]; exact Or.inr (Or.inl (bt _ _)))
+  have lNA := Fr.len_pos ax hNA
+  -- t on the segment na, within δ of n
+  obtain ⟨R, -, hR⟩ := Fr.len_surj ax (x := min (δ / 2) (Fr.len ax N A / 2))
+    (le_min (by linarith [hδ]) (by linarith [lNA]))
+  have rp : 0 < min (δ / 2) (Fr.len ax N A / 2) := lt_min (by linarith [hδ]) (by linarith [lNA])
+  have hOR : Fr.O ≠ R := fun e => by
+    rw [← e, Fr.len_self ax] at hR
+    linarith [hR, rp]
+  obtain ⟨T, oT, eT⟩ := ray_pt ax (Ne.symm hNA) hOR
+  have lT := (Fr.len_cong ax eT).trans hR
+  have r1 := min_le_left (δ / 2) (Fr.len ax N A / 2)
+  have r2 := min_le_right (δ / 2) (Fr.len ax N A / 2)
+  have bT : G.Bet N T A := bet_of_out_le ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oT (Fr.le_of_len_le ax (by linarith [lT, r2, lNA]))
+  have hTN : T ≠ N := oT.1
+  have hTA : T ≠ A := fun e => by
+    rw [e] at lT
+    linarith [lT, r2, lNA]
+  have cANT : G.Col A N T := Or.inr (Or.inl bT)
+  have hTC : T ≠ C := fun e => nACN (by rw [e] at cANT; exact c132 cANT)
+  have noT : ¬ G.Out C T N := fun o => hTN (l6_21 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hNA) (Ne.symm hNC) (fun k => nACN (c132 k))
+    cANT (Or.inl (bt _ _)) (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm o)) (Or.inl (bt _ _)))
+  have iT : G.InAngle T A C N := ⟨hAC, hNC, hTC, T, bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bT, Or.inr (out_refl ax.h3 ax.h4 hTC)⟩
+  obtain ⟨B1, r3, r4⟩ := h.2.2.2 T iT noT
+  have nCTA : ¬ G.Col C T A := fun k => by
+    have : G.Col T A N := Or.inr (Or.inr bT)
+    exact nACN (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hTA (Or.inl (bt _ _)) (col_rot k) this)
+  have oB1 : G.Out C B1 T := by
+    rcases r3 with e | o
+    · exfalso
+      rcases r4 with e' | o'
+      · exact hAC (e'.symm.trans e)
+      · rw [e] at o'
+        exact h.1 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm o'))
+    · exact o
+  have oAB1 : G.Out A B1 M := by
+    rcases r4 with e | o
+    · exact absurd (by rw [e] at oB1; exact c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oB1)) nCTA
+    · exact o
+  refine ⟨B1, oAB1, fun B bB => ?_⟩
+  have hBA : B ≠ A := fun e => oAB1.1 (by rw [e] at bB; exact (ax.h6 _ _ bB).symm)
+  have oAB : G.Out A B M := out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ⟨hBA, oAB1.1, Or.inr bB⟩ oAB1
+  obtain ⟨-, -, hBC, X, bX, hX⟩ := par_inangle3 ax hup hn h oAB
+  have oX : G.Out C X B := by
+    rcases hX with e | o
+    · exact absurd (by rw [e] at bX; exact Or.inl bX) nACN
+    · exact o
+  refine ⟨X, oX, ?_⟩
+  have nCAB : ¬ G.Col C A B := fun k => h.1 (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hBA) (Or.inr (Or.inl (bt _ _)))
+    (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oAB) (col_rot k))
+  have iB : G.InAngle B1 A C X := inangle_out_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nCAB
+    ⟨hAC, hBC, oB1.1, B1, bB, Or.inr (out_refl ax.h3 ax.h4 oB1.1)⟩ (out_symm oX)
+  obtain ⟨-, -, -, T', bT', hT'⟩ := iB
+  have cANX : G.Col A N X := c132 (Or.inl bX)
+  have hXA : X ≠ A := fun e => nCAB (by rw [e] at oX; exact col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oX)
+  have cANT' : G.Col A N T' := by
+    have k : G.Col A X T' := c132 (Or.inl bT')
+    exact col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hXA) (Or.inr (Or.inl (bt _ _))) (c132 cANX) k
+  have oT' : G.Out C T' B1 := by
+    rcases hT' with e | o
+    · exact absurd (by rw [e] at cANT'; exact c132 cANT') nACN
+    · exact o
+  have eT' : T' = T := l6_21 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hNA) (Ne.symm hTC) (fun k => nACN (c132 k)) cANT' cANT
+    (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oT' oB1))) (Or.inl (bt _ _))
+  rw [eT'] at bT'
+  have b2 : G.Bet T X N := bet_trans_right ax.h3 ax.h4 ax.h6 ax.h7 bT' bX
+  have l1 := Fr.len_add ax b2
+  have l2 := Fr.len_nonneg ax T X
+  rw [Fr.len_comm ax N X]
+  rw [Fr.len_comm ax N T] at lT
+  linarith [l1, l2, lT, r1, hδ]
+
+include hup hn in
+/-- A leg is at most the hypotenuse, in lengths (`per_le` in the plane of the triangle). -/
+theorem leg_le (Fr : G.Frame) {X H U : P} (p : G.Per U H X) : Fr.len ax H X ≤ Fr.len ax U X := by
+  by_cases hUH : U = H
+  · rw [hUH]
+  by_cases hXH : X = H
+  · rw [hXH, Fr.len_self ax]
+    exact Fr.len_nonneg ax _ _
+  have nC : ¬ G.Col U H X := fun k => (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p k).elim hUH hXH
+  obtain ⟨P0, Q0, hPQ, hU, hH, hX⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn U H X
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := plane_axioms ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hPQ hU hH hX nC
+  have l := le_of_T (per_le a1 a2 a3 a4 a5 a6 a7 a8 a9 (A := ⟨X, hX⟩) (C := ⟨H, hH⟩) (Y := ⟨U, hU⟩)
+    (per_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p)))
+  have l' := Fr.len_le_of_le ax l
+  rw [Fr.len_comm ax H X, Fr.len_comm ax U X]
+  exact l'
+
+include hup hn in
+/-- **Distances from a line are contracting**: with feet h, k of x, y on a line uv,
+|xh − yk| ≤ xy (`leg_le`, `len_tri`). -/
+theorem leg_near (Fr : G.Frame) {U V X Y H K : P} (cH : G.Col U V H) (cK : G.Col U V K)
+    (fH : ∀ W, G.Col U V W → G.Per W H X) (fK : ∀ W, G.Col U V W → G.Per W K Y) :
+    |Fr.len ax H X - Fr.len ax K Y| ≤ Fr.len ax X Y := by
+  have a1 := leg_le ax hup hn Fr (fH K cK)
+  have a2 := leg_le ax hup hn Fr (fK H cH)
+  have t1 := len_tri ax hup hn Fr K Y X
+  have t2 := len_tri ax hup hn Fr H X Y
+  rw [Fr.len_comm ax Y X] at t1
+  rw [abs_le]
+  constructor <;> linarith [a1, a2, t1, t2]
+
+include hup hn in
+/-- **The complement of an acute angle is acute**: in the right angle acg, for x on g's side of
+ca with acx acute, the angle gcx is acute. -/
+theorem acute_compl {A C G' X : P} (p : G.Per A C G') (hA : A ≠ C) (hG : G' ≠ C)
+    (os : G.OS C A X G') (a : G.Acute A C X) : G.Acute G' C X := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  obtain ⟨_, t1, t2⟩ := id os
+  have nX : ¬ G.Col C A X := t1.1
+  have nG : ¬ G.Col C A G' := t2.1
+  have hXC : X ≠ C := fun e => nX (by rw [e]; exact Or.inr (Or.inl (bt _ _)))
+  obtain ⟨U, V, W, q, hU, hW, l⟩ := a
+  have nU : ¬ G.Col V U W := fun k => (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 q (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim hU hW
+  obtain ⟨Z, iZ, nZ, cZ⟩ := lta_conga_right ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nU l (l11_16 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hU hW hA hG q p)
+  have hZC : Z ≠ C := iZ.2.2.1
+  have nCZ : ¬ G.Col C A Z := fun k => by
+    rcases bet_or_out ax.h3 ax.h4 ax.h6 ax.h7 hA hZC (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k) with b | o
+    · obtain ⟨-, -, -, X0, bX0, h⟩ := iZ
+      have cX : G.Col C A X0 := by
+        rcases h with e | o
+        · rw [e]; exact Or.inr (Or.inl (bt _ _))
+        · exact col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hZC) (Or.inr (Or.inl (bt _ _))) (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k)))
+            (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm o))
+      have eX : X0 = A := by
+        by_contra hne
+        exact nG (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hne) (col_rot cX) (Or.inr (Or.inl (bt _ _))) (Or.inl bX0))
+      rcases h with e | o
+      · exact hA (eX.symm.trans e)
+      · rw [eX] at o
+        rcases o.2.2 with b3 | b3
+        · exact hA (bet_antisymm ax.h6 ax.h7 b b3)
+        · exact hZC (bet_antisymm ax.h6 ax.h7 (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 b) b3)
+    · have o2 : G.Out C A X := conga_out_zero ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 cZ o
+      exact nX (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 o2)
+  have oZX : G.Out C X Z := conga_os_out3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn cZ
+    (os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 os (os_symm (inangle_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nG iZ nCZ)))
+  obtain ⟨-, -, -, X0, bX0, h⟩ := iZ
+  have iX : G.InAngle X G' C A := by
+    refine ⟨hG, hA, hXC, X0, bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bX0, ?_⟩
+    rcases h with e | o
+    · exact Or.inl e
+    · exact Or.inr (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 o (out_symm oZX))
+  exact ⟨G', C, A, per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p, hG, hA,
+    lta_of_inangle ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 iX (fun o => nX (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm o)))⟩
+
+/-- **The figure of §30** (Fig. 15): ac ⊥ am, cn ∥ am, cg ⊥ ca on m's side, and the feet h, k of n
+on ca and cg.  The angle acn is the angle of parallelism of ac, z = ncg its complement; nh : cn
+and nk : cn are the straight legs for sin acn = cos z and sin z. -/
+def _root_.Bolyai.Absolute.Tarski.ParFig (T : Tarski P) (A M C N G' H K : P) : Prop :=
+  T.Per M A C ∧ C ≠ A ∧ T.BolyaiPar C N A M ∧ T.Per A C G' ∧ G' ≠ C ∧ T.OS C A N G' ∧
+    T.Out C H A ∧ T.Out C K G' ∧ (∀ U, T.Col C A U → T.Per U H N) ∧ ∀ U, T.Col C G' U → T.Per U K N
+
+include hup hn in
+/-- The figure exists for every c ⊥ am at a (in S the angles acn and ncg are acute). -/
+theorem parFig_exists (hS : G.SPar) {A M C N : P} (pC : G.Per M A C) (h : G.BolyaiPar C N A M) :
+    ∃ G' H K, G.ParFig A M C N G' H K := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  have hCA : C ≠ A := fun e => h.1 (by rw [e]; exact Or.inr (Or.inl (bt _ _)))
+  have nACN := (bolyai_par_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h).1
+  have nCAN : ¬ G.Col C A N := fun k => nACN (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)
+  obtain ⟨G', pG, oG⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nCAN
+  obtain ⟨_, -, tG⟩ := id oG
+  have hGC : G' ≠ C := fun e => tG.1 (by rw [e]; exact Or.inr (Or.inl (bt _ _)))
+  have a1 : G.Acute A C N := par_acute ax hup hn hS (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pC) h
+  have a2 := acute_compl ax hup hn pG (Ne.symm hCA) hGC oG a1
+  have hNC : N ≠ C := h.2.1
+  have nCGN : ¬ G.Col C G' N := fun k => by
+    have pN : G.Per A C N := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pG) hGC k)
+    obtain ⟨U, V, W, q, hU, hW, l⟩ := a1
+    exact per_not_lta3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn pN q (Ne.symm hCA) hNC hU hW l
+  obtain ⟨H, oH, fH⟩ := foot_ray3 ax hup hn nCAN (acute_swap ax a1 (Ne.symm hCA) hNC)
+  obtain ⟨K, oK, fK⟩ := foot_ray3 ax hup hn nCGN (acute_swap ax a2 hGC hNC)
+  exact ⟨G', H, K, pC, hCA, h, pG, hGC, oG, oH, oK, fH, fK⟩
+
+include hup hn in
+/-- **○ is a continuous function of the radius** (`arc_cont`). -/
+theorem rho_cont (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) (Fr : G.Frame) {K B : P}
+    (hKB : K ≠ B) {ε : ℝ} (hε : 0 < ε) : ∃ δ, 0 < δ ∧ ∀ K' B',
+      |Fr.len ax K' B' - Fr.len ax K B| < δ → |L.rho ax hup hn K' B' - L.rho ax hup hn K B| < ε := by
+  have two : ∀ X Y : P, Fr.len ax Y (psym ax X Y) = 2 * Fr.len ax X Y := fun X Y => by
+    have m := psym_spec ax X Y
+    have a := Fr.len_add ax m.1
+    have b := Fr.len_cong ax m.2
+    rw [Fr.len_comm ax Y X] at a b
+    linarith [a, b]
+  have hne : B ≠ psym ax K B := fun e => hKB (by
+    have b := (psym_spec ax K B).1
+    rw [← e] at b
+    exact (ax.h6 _ _ b).symm)
+  obtain ⟨δ, hδ, h⟩ := L.arc_cont ax hup hn hArc Fr hne hε
+  refine ⟨δ / 2, by linarith, fun K' B' l => ?_⟩
+  have s := h B' (psym ax K' B') (by
+    rw [two, two, ← mul_sub, abs_mul, abs_two]
+    linarith [l])
+  unfold rho
+  rw [← sub_div, abs_div, abs_two]
+  have p := abs_nonneg (L.arc ax hup hn B' (psym ax K' B') - L.arc ax hup hn B (psym ax K B))
+  linarith [s, p]
+
+include hup hn in
+/-- **One finite step of §30**: for b on the ray am and x on the ray cb with feet h′, k′ on ca and
+cg: ○ac · ○xh′ · κ(ab) = ○ab · ○xk′ — that is ○y · tan u = ○p : κ(p), where u = acb, y = ac,
+p = ab.  By §25 (`rho_sin`) in cab, ch′x and in ceb, ck′x, and §27's core (`kappa_rho`) over
+ca.  The right side does not involve c. -/
+theorem fig_step (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (hcb : ∀ L' : G.LFrame, L'.ChordBound ax hup hn)
+    (hsb : ∀ U V : P, SummitBound ax (L.amFrame ax) U V) {A M C N G' H K B X : P}
+    (f : G.ParFig A M C N G' H K) (oB : G.Out A B M) (oX : G.Out C X B) :
+    ∃ H' K', (G.Col C A H' ∧ ∀ U, G.Col C A U → G.Per U H' X) ∧
+      (G.Col C G' K' ∧ ∀ U, G.Col C G' U → G.Per U K' X) ∧ K' ≠ X ∧
+      L.rho ax hup hn C A * L.rho ax hup hn H' X * kappa ax (L.amFrame ax) A B =
+        L.rho ax hup hn A B * L.rho ax hup hn K' X := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  have c132 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k => col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))
+  obtain ⟨pC, hCA, par, pG, hGC, oG, -, -, -, -⟩ := f
+  have hBA : B ≠ A := oB.1
+  have hMA : M ≠ A := oB.2.1
+  have pBA : G.Per B A C := per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pC hMA (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm oB))
+  have nCAB : ¬ G.Col C A B := fun k => (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pBA (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot k))).elim hBA hCA
+  have hBC : B ≠ C := fun e => nCAB (by rw [e]; exact Or.inr (Or.inl (bt _ _)))
+  -- b, x, g on one side of ca
+  have oNM : G.OS C A N M := os_swapline ax (bolyai_par_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 par).2
+  have oMB : G.OS C A M B := by
+    have nM : ¬ G.Col C A M := fun k => nCAB (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hMA) (col_rot k)
+      (Or.inr (Or.inl (bt _ _))) (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm oB)))
+    exact os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nM) (Or.inl (bt _ _)) (out_symm oB)
+  have oGB : G.OS C A G' B := os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_symm oG) (os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oNM oMB)
+  -- the feet of b
+  have acB : G.Acute A C B := ⟨B, A, C, pBA, hBA, hCA, lta_conga_left ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+    (conga_pseudo_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hCA) hBC) (per_acute ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 pBA hBA hCA)⟩
+  have acG := acute_compl ax hup hn pG (Ne.symm hCA) hGC (os_symm oGB) acB
+  have nCGB : ¬ G.Col C G' B := fun k => by
+    have pN : G.Per A C B := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pG) hGC k)
+    obtain ⟨U, V, W, q, hU, hW, l⟩ := acB
+    exact per_not_lta3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn pN q (Ne.symm hCA) hBC hU hW l
+  obtain ⟨E, oE, fE⟩ := foot_ray3 ax hup hn nCGB (acute_swap ax acG hGC hBC)
+  have kr := L.kappa_rho ax hup hn hS hArc hcb (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pG) hGC (Ne.symm hCA) (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pBA)
+    oGB (c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oE)) fE (hsb A B)
+  -- the feet of x
+  have hXC : X ≠ C := oX.1
+  have cCXB : G.Col C X B := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oX
+  have nCAX : ¬ G.Col C A X := fun k => nCAB (c132 (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hXC)
+    (Or.inr (Or.inl (bt _ _))) cCXB (c132 k)))
+  have nCGX : ¬ G.Col C G' X := fun k => nCGB (c132 (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hXC)
+    (Or.inr (Or.inl (bt _ _))) cCXB (c132 k)))
+  obtain ⟨H', oH', fH'⟩ := foot_ray3 ax hup hn nCAX
+    (acute_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (acute_swap ax acB (Ne.symm hCA) hBC) oX (Ne.symm hCA))
+  obtain ⟨K', oK', fK'⟩ := foot_ray3 ax hup hn nCGX
+    (acute_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (acute_swap ax acG hGC hBC) oX hGC)
+  have cH' := c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oH')
+  have cK' := c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oK')
+  have hXH : X ≠ H' := fun e => nCAX (by rw [e]; exact cH')
+  have hXK : X ≠ K' := fun e => nCGX (by rw [e]; exact cK')
+  have hBE : B ≠ E := fun e => nCGB (by rw [e]; exact c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oE))
+  have c0 : ∀ X Y : P, G.Col X Y X := fun X Y => Or.inr (Or.inl (bt _ _))
+  -- §25 twice
+  have s1 := L.rho_sin ax hup hn hS hArc (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pBA) hCA hBA (fH' C (c0 _ _))
+    (Ne.symm oH'.1) hXH (conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hBC (Ne.symm hCA)) (out_refl ax.h3 ax.h4 hBC)
+      (out_refl ax.h3 ax.h4 (Ne.symm hCA)) oX oH')
+  have s2 := L.rho_sin ax hup hn hS hArc (fE C (c0 _ _)) (Ne.symm oE.1) hBE (fK' C (c0 _ _))
+    (Ne.symm oK'.1) hXK (conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hBC hGC) (out_refl ax.h3 ax.h4 hBC)
+      oE oX oK')
+  refine ⟨H', K', ⟨cH', fH'⟩, ⟨cK', fK'⟩, Ne.symm hXK, ?_⟩
+  have pos := L.rho_pos ax hup hn hArc (Ne.symm hBC)
+  apply mul_left_cancel₀ pos.ne'
+  rw [← kr] at s2
+  linear_combination (L.rho ax hup hn C A * kappa ax (L.amFrame ax) A B) * s1 -
+    L.rho ax hup hn A B * s2
+
+include hup hn in
+/-- **The limit of §30**: ○p : κ(p) → ○y · (○nh : ○nk) = ○y · tan(acn) as b goes out along the ray
+am — in Bolyai's words, "crescat jam p ab a incipiendo in infinitum; tum w → z". -/
+theorem fig_limit (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (hcb : ∀ L' : G.LFrame, L'.ChordBound ax hup hn)
+    (hsb : ∀ U V : P, SummitBound ax (L.amFrame ax) U V) {A M C N G' H K : P}
+    (f : G.ParFig A M C N G' H K) {ε : ℝ} (hε : 0 < ε) :
+    ∃ B1, G.Out A B1 M ∧ ∀ B, G.Bet A B1 B →
+      |L.rho ax hup hn A B / kappa ax (L.amFrame ax) A B -
+        L.rho ax hup hn C A * L.rho ax hup hn H N / L.rho ax hup hn K N| < ε := by
+  have c132 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k => col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))
+  obtain ⟨pC, hCA, par, pG, hGC, oG, oH, oK, fH, fK⟩ := id f
+  have cH := c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oH)
+  have cK := c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oK)
+  obtain ⟨_, tN, -⟩ := id oG
+  have hHN : H ≠ N := fun e => tN.1 (by rw [← e]; exact cH)
+  have hKN : K ≠ N := fun e => by
+    have k : G.Col C G' N := by rw [← e]; exact cK
+    have pN : G.Per A C N := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pG) hGC k)
+    obtain ⟨U, V, W, q, hU, hW, l⟩ := par_acute ax hup hn hS (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pC) par
+    exact per_not_lta3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn pN q (Ne.symm hCA) par.2.1 hU hW l
+  have k0 := L.rho_pos ax hup hn hArc hKN
+  have cont : ContinuousAt (fun p : ℝ × ℝ => L.rho ax hup hn C A * p.1 / p.2)
+      (L.rho ax hup hn H N, L.rho ax hup hn K N) :=
+    (continuousAt_const.mul continuousAt_fst).div continuousAt_snd k0.ne'
+  obtain ⟨η, hη, near⟩ := Metric.continuousAt_iff.mp cont ε hε
+  obtain ⟨δ1, hδ1, c1⟩ := L.rho_cont ax hup hn hArc (L.amFrame ax) hHN hη
+  obtain ⟨δ2, hδ2, c2⟩ := L.rho_cont ax hup hn hArc (L.amFrame ax) hKN hη
+  obtain ⟨B1, oB1, hB⟩ := ray_near ax hup hn (L.amFrame ax) par (lt_min hδ1 hδ2)
+  refine ⟨B1, oB1, fun B bB => ?_⟩
+  obtain ⟨X, oX, lX⟩ := hB B bB
+  have hBA : B ≠ A := fun e => oB1.1 (by rw [e] at bB; exact (ax.h6 _ _ bB).symm)
+  have oB : G.Out A B M := out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ⟨hBA, oB1.1, Or.inr bB⟩ oB1
+  obtain ⟨H', K', ⟨cH', fH'⟩, ⟨cK', fK'⟩, hK'X, st⟩ := L.fig_step ax hup hn hS hArc hcb hsb f oB oX
+  have d1 := leg_near ax hup hn (L.amFrame ax) cH' cH fH' fH
+  have d2 := leg_near ax hup hn (L.amFrame ax) cK' cK fK' fK
+  rw [(L.amFrame ax).len_comm ax X N] at d1 d2
+  have e1 := c1 H' X (_root_.lt_of_le_of_lt d1 (_root_.lt_of_lt_of_le lX (min_le_left _ _)))
+  have e2 := c2 K' X (_root_.lt_of_le_of_lt d2 (_root_.lt_of_lt_of_le lX (min_le_right _ _)))
+  have n := near (x := (L.rho ax hup hn H' X, L.rho ax hup hn K' X))
+    (by rw [Prod.dist_eq]; exact max_lt e1 e2)
+  have k1 := _root_.lt_of_lt_of_le one_pos (one_le_kappa ax hup hn (L.amFrame ax) (Ne.symm hBA) (hsb A B))
+  have k2 := L.rho_pos ax hup hn hArc hK'X
+  have e : L.rho ax hup hn A B / kappa ax (L.amFrame ax) A B =
+      L.rho ax hup hn C A * L.rho ax hup hn H' X / L.rho ax hup hn K' X := by
+    rw [div_eq_div_iff k1.ne' k2.ne']
+    linear_combination -st
+  rw [e]
+  exact n
+
+include hup hn in
+/-- **○y · tan(acn) is the same for every c** ("r : r′ = tang z : tang z′"), over one line am:
+both are the limit of ○p : κ(p) (`fig_limit`). -/
+theorem fig_const (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (hcb : ∀ L' : G.LFrame, L'.ChordBound ax hup hn)
+    (hsb : ∀ U V : P, SummitBound ax (L.amFrame ax) U V) {A M C N G' H K C' N' G'' H' K' : P}
+    (f : G.ParFig A M C N G' H K) (f' : G.ParFig A M C' N' G'' H' K') :
+    L.rho ax hup hn C A * L.rho ax hup hn H N / L.rho ax hup hn K N =
+      L.rho ax hup hn C' A * L.rho ax hup hn H' N' / L.rho ax hup hn K' N' := by
+  by_contra ne
+  have pos : 0 < |L.rho ax hup hn C A * L.rho ax hup hn H N / L.rho ax hup hn K N -
+      L.rho ax hup hn C' A * L.rho ax hup hn H' N' / L.rho ax hup hn K' N'| :=
+    abs_pos.mpr (sub_ne_zero.mpr ne)
+  obtain ⟨B1, o1, h1⟩ := L.fig_limit ax hup hn hS hArc hcb hsb f (half_pos pos)
+  obtain ⟨B2, o2, h2⟩ := L.fig_limit ax hup hn hS hArc hcb hsb f' (half_pos pos)
+  obtain ⟨B, b1, b2⟩ : ∃ B, G.Bet A B1 B ∧ G.Bet A B2 B := by
+    rcases (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 o1 (out_symm o2)).2.2 with b | b
+    · exact ⟨B2, b, bet_trivial ax.h3 ax.h4 _ _⟩
+    · exact ⟨B1, bet_trivial ax.h3 ax.h4 _ _, b⟩
+  have a1 := h1 B b1
+  have a2 := h2 B b2
+  rw [abs_sub_comm] at a1
+  have t := abs_sub_le (L.rho ax hup hn C A * L.rho ax hup hn H N / L.rho ax hup hn K N)
+    (L.rho ax hup hn A B / kappa ax (L.amFrame ax) A B)
+    (L.rho ax hup hn C' A * L.rho ax hup hn H' N' / L.rho ax hup hn K' N')
+  linarith [a1, a2, t]
+
+
+/-! ### §30, stage d: the constant, for figures anywhere in space -/
+
+include hup hn in
+/-- A motion keeps parallels (it keeps corresponding points; every parallel has some). -/
+theorem iso_par {φ : P → P} (iφ : G.IsIso φ) {A M C N : P} (h : G.BolyaiPar C N A M) :
+    G.BolyaiPar (φ C) (φ N) (φ A) (φ M) := by
+  have hAM : A ≠ M := fun e => h.1 (by rw [e]; exact Or.inl (bet_trivial_left ax.h3 ax.h4 ax.h6 ax.h7 _ _))
+  obtain ⟨F, W, cF, k⟩ := corr_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn (par_swap ax hup hn h)
+  obtain ⟨Y, oY, bY, hYF⟩ : ∃ Y, G.Out A Y M ∧ (G.Bet F A Y ∨ G.Bet A F Y) ∧ Y ≠ F := by
+    by_cases hFA : F = A
+    · exact ⟨M, out_refl ax.h3 ax.h4 (Ne.symm hAM), Or.inr (by rw [hFA]; exact bet_trivial_left ax.h3 ax.h4 ax.h6 ax.h7 _ _),
+        by rw [hFA]; exact Ne.symm hAM⟩
+    · rcases bet_or_out ax.h3 ax.h4 ax.h6 ax.h7 hFA (Ne.symm hAM) (col_rot (col_rot cF)) with b | o
+      · exact ⟨M, out_refl ax.h3 ax.h4 (Ne.symm hAM), Or.inl b, fun e => hFA (by
+          rw [e] at b; exact ax.h6 _ _ b)⟩
+      · obtain ⟨Y, bY, hY⟩ := extend_distinct ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 ax.h8 A F
+        have hYA : Y ≠ A := fun e => hFA (by rw [e] at bY; exact (ax.h6 _ _ bY).symm)
+        exact ⟨Y, out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ⟨hYA, hFA, Or.inr bY⟩ o, Or.inr bY, Ne.symm hY⟩
+  have p1 : G.BolyaiPar C N F Y := par_tgt_any ax hup hn h oY bY.symm hYF
+  have o1 : G.Out F W Y := omega_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn k.1 (par_swap ax hup hn p1)
+  have k2 := iφ.2.1 _ _ _ _ (corr_out ax (corr_symm3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn k) o1)
+  have hYA := oY.1
+  have p2 := par_tgt_any ax hup hn k2.1 (out_refl ax.h3 ax.h4 (iso_ne ax iφ hYF))
+    (bY.imp (iso_bet ax iφ) (iso_bet ax iφ)) (iso_ne ax iφ hYA)
+  exact bolyai_par_tgt_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 p2 (iso_out ax iφ oY)
+
+include hup hn in
+/-- **Two figures over congruent distances ac ≡ a′c′ have the same tangent**: a motion takes a, c
+and the ray am to a′, c′ and the ray a′m′, so cn to c′n′ and cg to c′g′ as rays; the angles acn and
+gcn are equal to a′c′n′ and g′c′n′, and §25 (`rho_sin`). -/
+theorem fig_congr (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    {A M C N G' H K A' M' C' N' G'' H' K' : P}
+    (f : G.ParFig A M C N G' H K) (f' : G.ParFig A' M' C' N' G'' H' K') (e : G.Cong A C A' C') :
+    L.rho ax hup hn H N * L.rho ax hup hn K' N' = L.rho ax hup hn K N * L.rho ax hup hn H' N' := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  have c132 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k => col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))
+  have c0 : ∀ X Y : P, G.Col X Y X := fun X Y => Or.inr (Or.inl (bt _ _))
+  obtain ⟨pC, hCA, par, pG, hGC, oG, oH, oK, fH, fK⟩ := id f
+  obtain ⟨pC', hCA', par', pG', hGC', oG', oH', oK', fH', fK'⟩ := id f'
+  have hAM : A ≠ M := fun e => par.1 (by rw [e]; exact Or.inl (bet_trivial_left ax.h3 ax.h4 ax.h6 ax.h7 _ _))
+  have hAM' : A' ≠ M' := fun e => par'.1 (by rw [e]; exact Or.inl (bet_trivial_left ax.h3 ax.h4 ax.h6 ax.h7 _ _))
+  -- the motion
+  obtain ⟨φ₁, i₁, a₁⟩ := point_move ax A A'
+  have hc₁ : φ₁ C ≠ A' := by rw [← a₁]; exact iso_ne ax i₁ hCA
+  obtain ⟨φ₂, i₂, a₂, o₂⟩ := ray_rotation ax hup hn hc₁ hCA'
+  have i₁₂ := isIso_comp ax i₁ i₂
+  have a₁₂ : (φ₂ ∘ φ₁) A = A' := by rw [Function.comp_apply, a₁, a₂]
+  have c₁₂ : (φ₂ ∘ φ₁) C = C' := by
+    have q := i₁₂.1 A C
+    rw [a₁₂] at q
+    exact out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 o₂ (cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 q) e)
+  have pM₁ : G.Per C' A' ((φ₂ ∘ φ₁) M) := by
+    have q := per_cong3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pC)
+      ⟨i₁₂.1 C A, i₁₂.1 C M, i₁₂.1 A M⟩
+    rwa [a₁₂, c₁₂] at q
+  have hM₁ : (φ₂ ∘ φ₁) M ≠ A' := by
+    have q := iso_ne ax i₁₂ (Ne.symm hAM)
+    rwa [a₁₂] at q
+  obtain ⟨φ₃, i₃, a₃, c₃, o₃⟩ := axis_rotation ax hup hn (Ne.symm hCA') pM₁ (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pC')
+    hM₁ (Ne.symm hAM')
+  have i := isIso_comp ax i₁₂ i₃
+  set φ := φ₃ ∘ (φ₂ ∘ φ₁) with hφ
+  have aφ : φ A = A' := by rw [hφ, Function.comp_apply, a₁₂, a₃]
+  have cφ : φ C = C' := by rw [hφ, Function.comp_apply, c₁₂, c₃]
+  -- the ray cn goes to c′n′
+  have hNC : N ≠ C := par.2.1
+  have hNC' : N' ≠ C' := par'.2.1
+  have p := iso_par ax hup hn i par
+  rw [aφ, cφ] at p
+  have oN : G.Out C' (φ N) N' := omega_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn (bolyai_par_tgt_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 p o₃) par'
+  -- the ray cg goes to c′g′
+  have pG₁ : G.Per A' C' (φ G') := by
+    have q := per_cong3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 pG ⟨i.1 A C, i.1 A G', i.1 C G'⟩
+    rwa [aφ, cφ] at q
+  have hG₁ : φ G' ≠ C' := by
+    have q := iso_ne ax i hGC
+    rwa [cφ] at q
+  have os₁ : G.OS C' A' (φ G') G'' := by
+    have q := i.2.2 _ _ _ _ oG
+    rw [aφ, cφ] at q
+    have nN : ¬ G.Col C' A' (φ N) := by obtain ⟨_, t, -⟩ := q; exact t.1
+    exact os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_symm q)
+      (os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nN) (c0 _ _) oN) oG')
+  have oGG : G.Out C' (φ G') G'' := conga_os_out3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn
+    (l11_16 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hCA') hG₁ (Ne.symm hCA') hGC' pG₁ pG') os₁
+  have an : ∀ X : P, X ≠ C → G.CongA N C X (φ N) C' (φ X) := fun X hX => by
+    have h1 := i.1 C N
+    have h2 := i.1 C X
+    have hN := iso_ne ax i hNC
+    have hX' := iso_ne ax i hX
+    rw [cφ] at h1 h2 hN hX'
+    exact l11_3_bis ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (out_refl ax.h3 ax.h4 hNC) (out_refl ax.h3 ax.h4 hX) (out_refl ax.h3 ax.h4 hN)
+      (out_refl ax.h3 ax.h4 hX') h1 h2 (i.1 N X)
+  obtain ⟨_, tN, -⟩ := id oG
+  obtain ⟨_, tN', -⟩ := id oG'
+  have cH := c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oH)
+  have cH' := c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oH')
+  have cK := c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oK)
+  have cK' := c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oK')
+  have nK : ∀ {A M C N G' K : P}, G.Per M A C → C ≠ A → G.BolyaiPar C N A M → G.Per A C G' → G' ≠ C →
+      G.Col C G' K → N ≠ K := by
+    intro A M C N G' K pC hCA par pG hGC cK e
+    have k : G.Col C G' N := by rw [e]; exact cK
+    have pN : G.Per A C N := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pG) hGC k)
+    obtain ⟨U, V, W, q, hU, hW, l⟩ := par_acute ax hup hn hS (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pC) par
+    exact per_not_lta3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn pN q (Ne.symm hCA) par.2.1 hU hW l
+  have hNH : N ≠ H := fun e => tN.1 (by rw [e]; exact cH)
+  have hNH' : N' ≠ H' := fun e => tN'.1 (by rw [e]; exact cH')
+  have g₁ := an A (Ne.symm hCA)
+  rw [aφ] at g₁
+  have g₂ := an G' hGC
+  have s1 := L.rho_sin ax hup hn hS hArc (fH C (c0 _ _)) (Ne.symm oH.1) hNH (fH' C' (c0 _ _))
+    (Ne.symm oH'.1) hNH' (conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 g₁ (out_refl ax.h3 ax.h4 hNC) oH (out_symm oN) oH')
+  have s2 := L.rho_sin ax hup hn hS hArc (fK C (c0 _ _)) (Ne.symm oK.1)
+    (nK pC hCA par pG hGC cK) (fK' C' (c0 _ _)) (Ne.symm oK'.1) (nK pC' hCA' par' pG' hGC' cK')
+    (conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 g₂ (out_refl ax.h3 ax.h4 hNC) oK (out_symm oN) (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oK' (out_symm oGG)))
+  have q0 := L.rho_pos ax hup hn hArc (Ne.symm hNC)
+  have q1 := L.rho_pos ax hup hn hArc (Ne.symm hNC')
+  apply mul_left_cancel₀ (mul_pos q0 q1).ne'
+  linear_combination (L.rho ax hup hn C' N' * L.rho ax hup hn H N) * s2 -
+    (L.rho ax hup hn C' N' * L.rho ax hup hn K N) * s1
+
+include hup hn in
+/-- **The constant of §30** ("Constans r : tang z (ab r independens)"): there is one j > 0 such
+that for every c ⊥ am and cn ∥ am, anywhere in space, ○ac · tan(acn) = j, i.e.
+○ac = j · tan z with z = R − acn (`fig_const` over one line, `fig_congr` between lines). -/
+theorem fig_constant (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (hcb : ∀ L' : G.LFrame, L'.ChordBound ax hup hn)
+    (hsb : ∀ U V : P, SummitBound ax (L.amFrame ax) U V) :
+    ∃ j : ℝ, 0 < j ∧ ∀ {A M C N G' H K : P}, G.ParFig A M C N G' H K →
+      L.rho ax hup hn C A * L.rho ax hup hn H N = j * L.rho ax hup hn K N := by
+  have posf : ∀ {A M C N G' H K : P}, G.ParFig A M C N G' H K →
+      0 < L.rho ax hup hn C A ∧ 0 < L.rho ax hup hn H N ∧ 0 < L.rho ax hup hn K N := by
+    intro A M C N G' H K f
+    obtain ⟨pC, hCA, par, pG, hGC, oG, oH, oK, fH, fK⟩ := f
+    obtain ⟨_, tN, -⟩ := oG
+    refine ⟨L.rho_pos ax hup hn hArc hCA, L.rho_pos ax hup hn hArc (fun e => tN.1 (by
+      rw [← e]; exact col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oH))))),
+      L.rho_pos ax hup hn hArc (fun e => ?_)⟩
+    have k : G.Col C G' N := by
+      rw [← e]; exact col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oK)))
+    have pN : G.Per A C N := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pG) hGC k)
+    obtain ⟨U, V, W, q, hU, hW, l⟩ := par_acute ax hup hn hS (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pC) par
+    exact per_not_lta3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn pN q (Ne.symm hCA) par.2.1 hU hW l
+  -- a first figure, over L's axis
+  obtain ⟨Z, nZ⟩ := not_col_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 L.hAM
+  obtain ⟨C, pC, oC⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nZ
+  obtain ⟨_, -, tC⟩ := id oC
+  obtain ⟨N, pN⟩ := par_exists3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn tC.1
+  obtain ⟨G', H, K, f⟩ := parFig_exists ax hup hn hS pC pN
+  obtain ⟨q1, q2, q3⟩ := posf f
+  refine ⟨L.rho ax hup hn C L.A * L.rho ax hup hn H N / L.rho ax hup hn K N,
+    div_pos (mul_pos q1 q2) q3, fun {A' M' C' N' G'' H' K'} f' => ?_⟩
+  obtain ⟨r1, r2, r3⟩ := posf f'
+  -- the congruent figure over L's axis
+  have hCA' : C' ≠ A' := f'.2.1
+  have hCA : C ≠ L.A := f.2.1
+  obtain ⟨C0, o0, e0⟩ := ray_pt ax hCA (Ne.symm hCA')
+  have p0 : G.Per L.M L.A C0 := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pC) hCA
+    (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm o0)))
+  have n0 : ¬ G.Col L.A L.M C0 := fun k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p0 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim (fun e => L.hAM e.symm) o0.1
+  obtain ⟨N0, pN0⟩ := par_exists3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn n0
+  obtain ⟨G0, H0, K0, f0⟩ := parFig_exists ax hup hn hS p0 pN0
+  obtain ⟨-, s2, s3⟩ := posf f0
+  have k1 := L.fig_const ax hup hn hS hArc hcb hsb f f0
+  have k2 := L.fig_congr ax hup hn hS hArc f0 f' e0
+  have k3 : L.rho ax hup hn C0 L.A = L.rho ax hup hn C' A' := by
+    rw [L.rho_comm ax hup hn hArc C0, L.rho_comm ax hup hn hArc C',
+      L.rho_congr ax hup hn hArc e0]
+  rw [k1, k3, div_mul_eq_mul_div, eq_div_iff s3.ne']
+  linear_combination -(L.rho ax hup hn C' A') * k2
+
+
+/-! ### §30, stage e: 2○y = j(Y − Y⁻¹), from Fig. 14 -/
+
+include hup hn in
+/-- **The bisector of the supplement is perpendicular to the bisector**: for bn ≡ bn₁ with midpoint
+x₀ of nn₁ and v₁ opposite to n₁ at b, the midpoint i of nv₁ is on the perpendicular bg to bx₀, on
+n's side.  (Reflecting i in bx₀ and in b gives the same point.) -/
+theorem half_supp {B X0 N N1 V1 G' : P} (mX : G.Midpoint X0 N N1) (pX : G.Per B X0 N)
+    (nN : ¬ G.Col B N N1) (mV : G.Midpoint B N1 V1) (pG : G.Per X0 B G') (hG : G' ≠ B)
+    (os : G.OS B X0 N G') :
+    ∃ I, G.Midpoint I N V1 ∧ G.Out B I G' ∧ G.Per B I N ∧ I ≠ B ∧ N ≠ I := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  have c0 : ∀ X Y : P, G.Col X Y X := fun X Y => Or.inr (Or.inl (bt _ _))
+  have c1 : ∀ X Y : P, G.Col X Y Y := fun X Y => Or.inl (bt _ _)
+  have c132 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k => col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))
+  have hN1B : N1 ≠ B := fun e => nN (by rw [e]; exact c0 _ _)
+  have hV1B : V1 ≠ B := fun e => hN1B (by rw [e] at mV; exact ax.h3 _ _ _ mV.2)
+  have hNN1 : N ≠ N1 := fun e => nN (by rw [e]; exact c1 _ _)
+  have hX0B : X0 ≠ B := fun e => nN (by
+    have b := mX.1
+    rw [e] at b
+    exact Or.inr (Or.inr (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 b)))
+  have cBV : G.Col B N1 V1 := Or.inr (Or.inr (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 mV.1))
+  have hNV : N ≠ V1 := fun e => nN (by rw [e]; exact c132 cBV)
+  have e1 : G.Cong B N B N1 := by
+    obtain ⟨T, mT, e⟩ := pX
+    rw [reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 mT mX] at e
+    exact e
+  have e2 : G.Cong B N B V1 := cong_trans ax.h1 ax.h2 e1 (cong_left_comm ax.h1 ax.h2 mV.2)
+  obtain ⟨I, mI⟩ := midpoint_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 N V1
+  have pI : G.Per B I N := ⟨V1, mI, e2⟩
+  have hIB : I ≠ B := fun e => nN (by
+    have b := mI.1
+    rw [e] at b
+    exact c132 (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hV1B) (c0 _ _) (c132 cBV) (Or.inr (Or.inr b))))
+  have hNI : N ≠ I := fun e => hNV (by rw [← e] at mI; exact ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 mI.2))
+  -- the reflection in bx₀ and the point reflection in b agree at i
+  have rN : G.ReflectL B X0 N N1 := by
+    have pN : G.Per N X0 B := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pX
+    exact reflectL_sameline ax hX0B (Ne.symm hX0B) (c1 _ _) (c0 _ _)
+      (reflectL_perp ax (Ne.symm hX0B) pN (fun e => hNN1 (by
+        rw [e] at mX; exact ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 mX.2))) (c1 _ _) mX)
+  have i := isIso_refl ax (Ne.symm hX0B)
+  have eN : refl ax B X0 N = N1 := reflectL_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (refl_spec ax B X0 N) rN
+  have eB : refl ax B X0 B = B := reflectL_on_line ax (refl_spec ax B X0 B) (c0 _ _)
+  have eX : refl ax B X0 X0 = X0 := reflectL_on_line ax (refl_spec ax B X0 X0) (c1 _ _)
+  have eN1 : refl ax B X0 N1 = N := reflectL_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (refl_spec ax B X0 N1)
+    (reflectL_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 rN)
+  set V2 := refl ax B X0 V1 with hV2
+  have mV2 : G.Midpoint B N V2 := by
+    have b := iso_bet ax i mV.1
+    have q := iso_cong ax i mV.2
+    simp only [eN1, eB] at b q
+    exact ⟨b, q⟩
+  set I2 := refl ax B X0 I with hI2
+  have mI2 : G.Midpoint I2 N1 V2 := by
+    have b := iso_bet ax i mI.1
+    have q := iso_cong ax i mI.2
+    simp only [eN] at b q
+    exact ⟨b, q⟩
+  have mI3 : G.Midpoint B I I2 := by
+    have m := psym_spec ax B I
+    have b1 : psym ax B N = V2 := reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 (psym_spec ax B N) mV2
+    have b2 : psym ax B V1 = N1 := reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 (psym_spec ax B V1)
+      (midpoint_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 mV)
+    have j := isIso_psym ax B
+    have b := iso_bet ax j mI.1
+    have q := iso_cong ax j mI.2
+    rw [b1, b2] at b q
+    have e : psym ax B I = I2 := l7_17 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (⟨b, q⟩ : G.Midpoint (psym ax B I) V2 N1)
+      (midpoint_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 mI2)
+    rwa [e] at m
+  have pI2 : G.Per X0 B I := ⟨I2, mI3, by
+    have q := i.1 X0 I
+    simp only [eX] at q
+    exact q⟩
+  -- i and g on one side of bx₀
+  have nBXN : ¬ G.Col B X0 N := by obtain ⟨_, t, -⟩ := id os; exact t.1
+  have oI : G.OS B X0 N I := by
+    have nI : ¬ G.Col B X0 I := fun k => by
+      rcases per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pI2 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k) with e | e
+      · exact hX0B e
+      · exact hIB e
+    have hXN1 : X0 ≠ N1 := fun e => hNN1 (by rw [e] at mX; exact ax.h3 _ _ _ mX.2)
+    have nN1 : ¬ G.Col B X0 N1 := fun k => nBXN (by
+      have k1 : G.Col X0 N1 B := col_rot k
+      have k2 : G.Col X0 N1 N := Or.inr (Or.inr mX.1)
+      exact col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hXN1 k1 (c0 _ _) k2)
+    obtain ⟨Q, bQ1, bQ2⟩ := l3_17 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 mX.1 (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 mV.1) mI.1
+    have cQ : G.Col B X0 Q := Or.inr (Or.inl bQ2)
+    exact ⟨N1, ⟨nBXN, nN1, X0, c1 _ _, mX.1⟩, ⟨nI, nN1, Q, cQ, bQ1⟩⟩
+  exact ⟨I, mI, conga_os_out3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn (l11_16 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hX0B hIB hX0B hG pI2 pG)
+    (os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_symm oI) os), pI, hIB, hNI⟩
+
+/-- The midpoint of the base of an isosceles triangle halves the angle at the apex. -/
+theorem mid_bis {B N V I : P} (mI : G.Midpoint I N V) (pI : G.Per B I N) (hN : N ≠ B) (hV : V ≠ B)
+    (hI : I ≠ B) : G.InAngle I N B V ∧ G.CongA N B I I B V := by
+  have e : G.Cong B N B V := by
+    obtain ⟨T, mT, e⟩ := pI
+    rw [reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 mT mI] at e
+    exact e
+  exact ⟨⟨hN, hV, hI, I, mI.1, Or.inr (out_refl ax.h3 ax.h4 hI)⟩, conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
+    (l11_3_bis ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (out_refl ax.h3 ax.h4 hN) (out_refl ax.h3 ax.h4 hI) (out_refl ax.h3 ax.h4 hV)
+      (out_refl ax.h3 ax.h4 hI) e (cong_refl ax.h1 ax.h2 B I) (cong_right_comm ax.h1 ax.h2 mI.2))
+    (conga_pseudo_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hV hI)⟩
+
+/-- Another base frame rescales every arc by one factor. -/
+theorem arc_base (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) (Lf : G.LFrame) (X Y : P) :
+    Lf.arc ax hup hn X Y = Lf.arc ax hup hn L.A L.E * L.arc ax hup hn X Y := by
+  obtain ⟨L1, h0, h1, h2, -, -⟩ := L.big_frame4 ax hup hn X Y Lf.A Lf.E X Y X Y
+  have p := L1.chordAlen_pos ax hup hn (hArc _) (Ne.symm L.hEA)
+  rw [Lf.arc_eq ax hup hn hArc L1 h2 h1, Lf.arc_eq ax hup hn hArc L1 h2 h0,
+    L.arc_eq ax hup hn hArc L1 h0 h1, div_mul_div_comm, mul_comm (L1.chordAlen ax hup hn L.A L.E),
+    mul_div_mul_right _ _ p.ne']
+
+theorem rho_base (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) (Lf : G.LFrame) (X Y : P) :
+    Lf.rho ax hup hn X Y = Lf.arc ax hup hn L.A L.E * L.rho ax hup hn X Y := by
+  unfold rho
+  rw [L.arc_base ax hup hn hArc Lf, mul_div_assoc]
+
+include hup hn in
+/-- **X = 1 : sin v** (§28, right angle at c) read on the figure of §30 at b: for b on L (axis the
+ray bn), c its foot on am and the feet of n on bc and on the perpendicular to it. -/
+theorem bigX_sin (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) (Lb : G.LFrame)
+    {B C N M' G' H K : P} (sB : L.Side B) (hBA : B ≠ L.A) (kB : G.Corr B N L.A L.M)
+    (bC : G.Bet L.A C L.M) (hCA : C ≠ L.A) (hCM : C ≠ L.M)
+    (fC : ∀ U, G.Col L.A L.M U → G.Per U C B) (f : G.ParFig C M' B N G' H K) :
+    L.bigX ax hup hn C bC hCM * Lb.rho ax hup hn H N = Lb.rho ax hup hn B N := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  have c0 : ∀ X Y : P, G.Col X Y X := fun X Y => Or.inr (Or.inl (bt _ _))
+  have c132 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k => col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))
+  have cBN : G.Corr B (L.axis ax B) L.A L.M := (L.axis_spec ax sB.1).1.resolve_left (fun h => hBA h.1)
+  have oN : G.Out B (L.axis ax B) N := omega_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn cBN.1 kB.1
+  have p : G.BolyaiPar B (L.axis ax B) C L.M :=
+    par_tgt_any ax hup hn cBN.1 (out_refl ax.h3 ax.h4 (Ne.symm L.hAM)) (Or.inl bC) (Ne.symm hCM)
+  have a := par_acute ax hup hn hS (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (fC L.M (Or.inl (bt _ _)))) p
+  have nC := (bolyai_par_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 p).1
+  obtain ⟨D, oD, fD⟩ := foot_ray3 ax hup hn (fun k => nC (col_rot (col_rot k))) a
+  have x := L.bigX_rho ax hup hn hS hArc sB hBA bC hCA hCM fC fD oD
+  obtain ⟨-, hBC, -, -, -, oG, oH, -, fH, -⟩ := f
+  obtain ⟨_, tN, -⟩ := oG
+  have hNH : N ≠ H := fun e => tN.1 (by rw [e]; exact c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oH))
+  have hNB : N ≠ B := oN.2.1
+  have hCD : C ≠ D := fun e => nC (by
+    have k := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oD
+    rw [← e] at k
+    exact col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)
+  have s := Lb.rho_sin ax hup hn hS hArc (fD B (c0 _ _)) (Ne.symm oD.1) hCD (fH B (c0 _ _))
+    (Ne.symm oH.1) hNH (conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_pseudo_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hBC) hNB)
+      (out_refl ax.h3 ax.h4 (Ne.symm hBC)) (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oD oN) (out_refl ax.h3 ax.h4 hNB) oH)
+  rw [Lb.rho_base ax hup hn hArc L D C, Lb.rho_base ax hup hn hArc L B C, mul_left_comm] at x
+  have q := L.arc_pos ax hup hn hArc (Ne.symm Lb.hEA)
+  have x' := mul_left_cancel₀ q.ne' x
+  have r := Lb.rho_pos ax hup hn hArc hBC
+  apply mul_left_cancel₀ r.ne'
+  linear_combination (L.bigX ax hup hn C bC hCM) * s + (Lb.rho ax hup hn B N) * x'
+
+include hup hn in
+/-- **○y = j·½(Y − Y⁻¹)** (§30: "Ex §29 fit tang z = ½(Y − Y⁻¹)"), y = ab, bn ∥ am, Y Bolyai's
+ratio at the distance y.  In Fig. 14 (`fig14`) the arcs of the L-line through f, c, b are
+fb = ○eb and fc = ○dc, and cb = 2○ab; with the constant j of `fig_constant` at the feet e, d and
+§28 (`bigX_sin`), ½u and R − ½u being complementary (`half_supp`, `half_conga3`), ○eb = j·Z/V = jY and
+○dc = j·V/Z = j/Y.  So 2○ab = jY − j/Y. -/
+theorem two_rho (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn) {j : ℝ} (hj0 : 0 < j)
+    (hj : ∀ {A M C N G' H K : P}, G.ParFig A M C N G' H K →
+      L.rho ax hup hn C A * L.rho ax hup hn H N = j * L.rho ax hup hn K N)
+    {A M B N C' : P} (pA : G.Per M A B) (pBN : G.BolyaiPar B N A M)
+    (bC' : G.Bet L.A C' L.M) (hC'M : C' ≠ L.M) (eC' : G.Cong L.A C' A B) :
+    2 * L.rho ax hup hn A B =
+      j * (L.bigX ax hup hn C' bC' hC'M - (L.bigX ax hup hn C' bC' hC'M)⁻¹) := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  have bs : ∀ {X Y Z : P}, G.Bet X Y Z → G.Bet Z Y X := fun h => bet_symm ax.h3 ax.h4 ax.h6 ax.h7 h
+  have c0 : ∀ X Y : P, G.Col X Y X := fun X Y => Or.inr (Or.inl (bt _ _))
+  have c1 : ∀ X Y : P, G.Col X Y Y := fun X Y => Or.inl (bt _ _)
+  have c132 : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k => col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))
+  have rf : ∀ {X Y : P}, X ≠ Y → G.Out Y X X := fun h => out_refl ax.h3 ax.h4 h
+  have nAMB := pBN.1
+  have hAM : A ≠ M := fun e => nAMB (by rw [e]; exact Or.inl (bet_trivial_left ax.h3 ax.h4 ax.h6 ax.h7 _ _))
+  have hBA : B ≠ A := fun e => nAMB (by rw [e]; exact c0 _ _)
+  have hNB : N ≠ B := pBN.2.1
+  have nABN := (bolyai_par_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 pBN).1
+  have nBAN : ¬ G.Col B A N := fun k => nABN (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)
+  obtain ⟨P0, Q0, hPQ, hA, hM, hB⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A M B
+  have hN := par_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hA hM hB pBN
+  have mC := psym_spec ax A B
+  set C := psym ax A B with hC
+  have rP := refl_spec ax A M N
+  obtain ⟨F, D, E, M0, Q1, K0, N1, X0, kB, kC, osBC, bDE, bEM, hDF, hDE, hEM, eDE, fE, fD,
+    ⟨nCPQ, bQ1, hQ1C, mK0, oK0, pK0⟩, ⟨oN1, mX0, oX0, pX0⟩, hPp, hDp, hEp⟩ :=
+    fig14 ax hup hn hS hPQ hA hM hB pA pBN mC rP
+  set Pp := refl ax A M N with hPpd
+  have hCA : C ≠ A := fun e => hBA (by rw [e] at mC; exact ax.h3 _ _ _ mC.2)
+  have hBC : B ≠ C := fun e => hBA (by
+    have b := mC.1
+    rw [← e] at b
+    exact ax.h6 _ _ b)
+  have hPC : Pp ≠ C := kC.1.2.1
+  have hCp : G.Cong C P0 C Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl mC.1 : G.Col B A C) hBA hB hA
+  have hQ1p : G.Cong Q1 P0 Q1 Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl bQ1 : G.Col B C Q1) hBC hB hCp
+  have hEF : E ≠ F := fun e => hDF (by rw [e] at bDE; exact (ax.h6 _ _ bDE).symm)
+  have hEB : E ≠ B := oX0.2.1
+  have hDC : D ≠ C := oK0.2.1
+  have hBF : B ≠ F := fun e => kB.1.1 (by rw [e]; exact c0 _ _)
+  have hCF : C ≠ F := fun e => kC.1.1 (by rw [e]; exact c0 _ _)
+  have hFM : F ≠ M0 := fun e => hEF (by rw [← e] at bEM; exact (ax.h6 _ _ bEM).symm)
+  have oN1A : G.Out B N1 A := out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oN1 ⟨Ne.symm hBC, Ne.symm hBA, Or.inr mC.1⟩
+  have hN1p : G.Cong N1 P0 N1 Q0 := in_of_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oN1A hB hA
+  have nN : ¬ G.Col B N N1 := fun k => nBAN
+    (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm oN1.1) (c0 _ _) (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oN1A) (c132 k))
+  -- the angles: abn ≡ acp, and the supplements
+  have rB : G.ReflectL A M B C := reflectL_perp ax (Ne.symm hAM) (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pA) (Ne.symm hBA)
+    (c1 _ _) mC
+  have rA : G.ReflectL A M A A := by
+    have r := refl_spec ax A M A
+    rwa [reflectL_on_line ax r (c0 _ _)] at r
+  have cgBC : G.CongA A B N A C Pp := reflectL_conga_img ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hAM rA rB rP (Ne.symm hBA) hNB
+  have bAQ : G.Bet A C Q1 := bet_trans_right ax.h3 ax.h4 ax.h6 ax.h7 mC.1 bQ1
+  have mV := psym_spec ax B N1
+  set V := psym ax B N1 with hV
+  have mV2 := psym_spec ax C Q1
+  set V2 := psym ax C Q1 with hV2
+  have hVB : V ≠ B := fun e => oN1.1 (by rw [e] at mV; exact ax.h3 _ _ _ mV.2)
+  have hV2C : V2 ≠ C := fun e => hQ1C (by rw [e] at mV2; exact ax.h3 _ _ _ mV2.2)
+  have hVp : G.Cong V P0 V Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl mV.1 : G.Col N1 B V) oN1.1 hN1p hB
+  have hV2p : G.Cong V2 P0 V2 Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl mV2.1 : G.Col Q1 C V2) hQ1C hQ1p hCp
+  have oV2 : G.Out C V2 A := ⟨hV2C, Ne.symm hCA, l5_2 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hQ1C mV2.1 (bs bAQ)⟩
+  have cN1 : G.CongA N B N1 Pp C V2 := conga_comm ax.h1 ax.h2
+    (conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 cgBC oN1A (rf hNB) oV2 (rf hPC))
+  have cS : G.CongA N B V Pp C Q1 := conga_comm ax.h1 ax.h2
+    (conga_supp ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 cgBC oN1A (rf hNB) (rf (Ne.symm hCA)) (rf hPC)) mV.1 hVB bAQ hQ1C)
+  -- the figures of §30 at b over e and at c over d
+  have pEN : G.BolyaiPar B N E M0 :=
+    par_tgt_any ax hup hn kB.1 (rf (Ne.symm hFM)) (Or.inl bEM) (Ne.symm hEM)
+  have bFDM : G.Bet F D M0 := bet_exch3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 bDE bEM
+  have bDM : G.Bet D E M0 := bet_trans_right ax.h3 ax.h4 ax.h6 ax.h7 bDE bEM
+  have hDM : D ≠ M0 := fun e => hDE (by
+    rw [← e] at bDM
+    exact ax.h6 _ _ bDM)
+  have pDP : G.BolyaiPar C Pp D M0 :=
+    par_tgt_any ax hup hn kC.1 (rf (Ne.symm hFM)) (Or.inl bFDM) (Ne.symm hDM)
+  obtain ⟨Gb, Hb, Kb, fb⟩ := parFig_exists ax hup hn hS (fE M0 (c1 _ _)) pEN
+  obtain ⟨Gc, Hc, Kc, fc⟩ := parFig_exists ax hup hn hS (fD M0 (c1 _ _)) pDP
+  obtain ⟨-, -, -, pGb, hGb, oGb, oHb, oKb, fHb, fKb⟩ := id fb
+  obtain ⟨-, -, -, pGc, hGc, oGc, oHc, oKc, fHc, fKc⟩ := id fc
+  have cBX : G.Col B E X0 := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm oX0)
+  have cCK : G.Col C D K0 := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm oK0)
+  obtain ⟨I, mI, oI, pI, hIB, hNI⟩ := half_supp ax hup hn mX0 pX0 nN mV
+    (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pGb hEB cBX)
+    hGb (os_sameline ax (Ne.symm hEB) (Ne.symm oX0.1) (c0 _ _) cBX oGb)
+  obtain ⟨J, mJ, oJ, pJ, hJC, hPJ⟩ := half_supp ax hup hn mK0 pK0 nCPQ mV2
+    (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pGc hDC cCK) hGc
+    (os_sameline ax (Ne.symm hDC) (Ne.symm oK0.1) (c0 _ _) cCK oGc)
+  have hIp : G.Cong I P0 I Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (c132 (Or.inl mI.1) : G.Col N V I)
+    (fun e => hNI (by rw [← e] at mI; exact ax.h6 _ _ mI.1)) hN hVp
+  have hJp : G.Cong J P0 J Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (c132 (Or.inl mJ.1) : G.Col Pp V2 J)
+    (fun e => hPJ (by rw [← e] at mJ; exact ax.h6 _ _ mJ.1)) hPp hV2p
+  have hX0p : G.Cong X0 P0 X0 Q0 := in_of_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oX0 hB hEp
+  have hK0p : G.Cong K0 P0 K0 Q0 := in_of_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oK0 hCp hDp
+  have nNV : ¬ G.Col B N V := fun k => nN (c132 (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hVB) (c0 _ _)
+    (Or.inr (Or.inr mV.1)) (c132 k)))
+  have nPV : ¬ G.Col C Pp V2 := fun k => nCPQ (c132 (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm hV2C) (c0 _ _)
+    (Or.inr (Or.inr mV2.1)) (c132 k)))
+  have hNX : N ≠ X0 := fun e => nN (by
+    rw [← e] at mX0
+    rw [← ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 mX0.2)]
+    exact c1 _ _)
+  have hPK : Pp ≠ K0 := fun e => nCPQ (by
+    rw [← e] at mK0
+    rw [← ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 mK0.2)]
+    exact c1 _ _)
+  have offN : ∀ {B N I : P}, G.Per B I N → I ≠ B → N ≠ I → ¬ G.Col B N I := fun p h1 h2 k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p (c132 k)).elim (fun e => h1 e.symm) h2
+  obtain ⟨i1, b1⟩ := mid_bis ax mX0 pX0 hNB oN1.1 oX0.1
+  obtain ⟨i2, b2⟩ := mid_bis ax mI pI hNB hVB hIB
+  obtain ⟨i3, b3⟩ := mid_bis ax mK0 pK0 hPC hQ1C oK0.1
+  obtain ⟨i4, b4⟩ := mid_bis ax mJ pJ hPC hV2C hJC
+  -- ½u at b is the complement at c, and R − ½u at b is the angle at c
+  have g1 : G.CongA N B X0 Pp C J := half_conga3 ax hup hPQ hN hB hN1p hX0p hPp hCp hV2p hJp nN nPV
+    (offN pX0 oX0.1 hNX) (offN pJ hJC hPJ) i1 b1 i4 b4 cN1
+  have g2 : G.CongA N B I Pp C K0 := half_conga3 ax hup hPQ hN hB hVp hIp hPp hCp hQ1p hK0p nNV nCPQ
+    (offN pI hIB hNI) (offN pK0 oK0.1 hPK) i2 b2 i3 b3 cS
+  have ne : ∀ {A M C N G' H K : P}, G.ParFig A M C N G' H K → N ≠ H ∧ N ≠ K := by
+    intro A M C N G' H K f
+    obtain ⟨pC, hCA, par, pG, hGC, oG, oH, oK, fH, fK⟩ := f
+    obtain ⟨_, tN, -⟩ := oG
+    refine ⟨fun e => tN.1 (by rw [e]; exact c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oH)), fun e => ?_⟩
+    have k : G.Col C G' N := by rw [e]; exact c132 (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oK)
+    have pN : G.Per A C N := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pG) hGC k)
+    obtain ⟨U, V, W, q, hU, hW, l⟩ := par_acute ax hup hn hS (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pC) par
+    exact per_not_lta3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn pN q (Ne.symm hCA) par.2.1 hU hW l
+  have s1 := L.rho_sin ax hup hn hS hArc (fHb B (c0 _ _)) (Ne.symm oHb.1) (ne fb).1
+    (fKc C (c0 _ _)) (Ne.symm oKc.1) (ne fc).2
+    (conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 g1 (rf hNB) (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oHb (out_symm oX0)) (rf hPC)
+      (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oKc (out_symm oJ)))
+  have s2 := L.rho_sin ax hup hn hS hArc (fKb B (c0 _ _)) (Ne.symm oKb.1) (ne fb).2
+    (fHc C (c0 _ _)) (Ne.symm oHc.1) (ne fc).1
+    (conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 g2 (rf hNB) (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oKb (out_symm oI)) (rf hPC)
+      (out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oHc (out_symm oK0)))
+  have jb := hj fb
+  have jc := hj fc
+  -- the frame on the L-line through f, b, c
+  obtain ⟨E', sE', hE'A, l0, l1, l2, -⟩ := L.big_unit ax hup hn F B F C F C
+  have hC'A : C' ≠ L.A := fun e => hBA (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 (by rw [e] at eC'; exact eC'))).symm
+  have rU := L.ratio_withUnit ax hup hn sE'.1 hE'A sE' l0 (hArc _) bC' hC'A hC'M
+  set L1 := L.withUnit E' sE'.1 hE'A with hL1
+  have hFp : G.Cong F P0 F Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl (bs bDE) : G.Col E D F) (Ne.symm hDE) hEp hDp
+  have hM0p : G.Cong M0 P0 M0 Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl bEM : G.Col F E M0) (Ne.symm hEF) hFp hEp
+  obtain ⟨Lf, eA, eM, eP, eQ, sB, eU⟩ := frame_on ax hup hn L1 hPQ hFp hM0p hB (Or.inr ⟨N, kB⟩) kB.1.1
+  subst eA eM eP eQ
+  have sC : Lf.Side C := ⟨⟨Or.inr ⟨Pp, kC⟩, hCp⟩, Or.inr (os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (sB.2.resolve_left hBF) osBC)⟩
+  have z := Lf.bigX_sin ax hup hn hS hArc L sB hBF kB bEM hEF hEM fE fb
+  have v := Lf.bigX_sin ax hup hn hS hArc L sC hCF kC bFDM hDF hDM fD fc
+  -- Z = V · Y
+  have m := Lf.ratio_mul ax hup hn bFDM hDF hDM bDM (Ne.symm hDE) hEM bEM
+  have tr := L1.ratio_transport ax hup hn (Lf.shiftU ax hup hn D bFDM hDM)
+    (cong_trans ax.h1 ax.h2 eU (cong_symm ax.h1 ax.h2 (Lf.unitPt_spec ax hup hn bFDM hDM).2.2.1))
+    (C := C') (C' := E) bC' hC'A hC'M bDM (Ne.symm hDE) hEM (cong_trans ax.h1 ax.h2 eC' eDE)
+  rw [tr, rU] at m
+  have r0 := Lf.ratio_pos ax hup hn bFDM hDF hDM (hArc _)
+  have r1 := L.ratio_pos ax hup hn bC' hC'A hC'M (hArc _)
+  -- the arcs: fb = ○eb, fc = ○dc, cb = 2○ab
+  have a1 : L.arc ax hup hn Lf.A B = L.rho ax hup hn E B := L.rho_circ ax hup hn hArc
+    (⟨fE _ (c1 _ _), pEN.1, col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hFM (c132 (Or.inl bEM)) (c1 _ _) (c0 _ _), N, pEN,
+      Or.inr ⟨_, corr_symm3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn kB⟩⟩ : G.CircFig E Lf.M B Lf.A)
+  have a2 : L.arc ax hup hn Lf.A C = L.rho ax hup hn D C := L.rho_circ ax hup hn hArc
+    (⟨fD _ (c1 _ _), pDP.1, col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hFM (c132 (Or.inl bFDM)) (c1 _ _) (c0 _ _), Pp, pDP,
+      Or.inr ⟨_, corr_symm3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn kC⟩⟩ : G.CircFig D Lf.M C Lf.A)
+  have a3 : L.arc ax hup hn B C = 2 * L.rho ax hup hn A B := by
+    unfold rho
+    rw [← hC]; ring
+  have hle : G.Le L.A L.E L1.A L1.E := l0
+  have uBC : ∀ {X Y : P}, Lf.Side X → Lf.Side Y → G.Le Lf.A X Lf.A Y → G.Le Lf.A Y L1.A L1.E →
+      L.arc ax hup hn Lf.A Y = L.arc ax hup hn Lf.A X + L.arc ax hup hn X Y := by
+    intro X Y sX sY h1 h2
+    have s := chordAlen_split ax hup hn L1 Lf eU sX sY h1 (le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h2 (cong_refl ax.h1 ax.h2 _ _) eU)
+    have h3 : G.Le X Y L1.A L1.E := by
+      refine le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ?_ h2
+      by_cases q : G.Cong Lf.A X Lf.A Y
+      · rw [Lf.side_cong_eq ax hup hn sX sY q]
+        exact le_zero ax.h3 ax.h4 ax.h6 ax.h7 _ _ _
+      · by_cases hX : X = Lf.A
+        · rw [hX]; exact le_refl ax.h1 ax.h2 ax.h3 ax.h4 _ _
+        · have l := Lf.far_chord_lt ax hup hn (W := Lf.A) ⟨Lf.A_L, Or.inl rfl⟩ sX sY
+            ⟨le_zero ax.h3 ax.h4 ax.h6 ax.h7 _ _ _, fun k => hX (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 k)).symm⟩ ⟨h1, q⟩
+          exact le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 l.1 (ax.h1 Y X) (ax.h1 Y Lf.A)
+    rw [L.arc_eq ax hup hn hArc L1 hle h2, L.arc_eq ax hup hn hArc L1 hle (le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h1 h2),
+      L.arc_eq ax hup hn hArc L1 hle h3, s, add_div]
+  -- the values: ○eb = j/t and ○dc = j·t, with t = 1/Y
+  have pBN' := L.rho_pos ax hup hn hArc (Ne.symm hNB)
+  have pCP := L.rho_pos ax hup hn hArc (Ne.symm hPC)
+  set t := L.ratio ax hup hn C' bC' hC'M with ht
+  set d := Lf.ratio ax hup hn D bFDM hDM with hd
+  unfold bigX at z v ⊢
+  rw [m, one_div, inv_mul_eq_iff_eq_mul₀ (mul_pos r0 r1).ne'] at z
+  rw [← hd, one_div, inv_mul_eq_iff_eq_mul₀ r0.ne'] at v
+  rw [z] at s1 jb
+  rw [v] at s2 jc
+  have kc : L.rho ax hup hn Kc Pp = d * t * L.rho ax hup hn C Pp :=
+    mul_right_cancel₀ pBN'.ne' (by linear_combination s1)
+  have kb : L.rho ax hup hn Kb N = d * L.rho ax hup hn B N :=
+    mul_right_cancel₀ pCP.ne' (by linear_combination -s2)
+  rw [kb] at jb
+  rw [kc] at jc
+  have eb : L.rho ax hup hn B E * t = j :=
+    mul_right_cancel₀ (mul_pos r0 pBN').ne' (by linear_combination jb)
+  have dc : L.rho ax hup hn C D = j * t :=
+    mul_right_cancel₀ (mul_pos r0 pCP).ne' (by linear_combination jc)
+  rw [L.rho_comm ax hup hn hArc E B] at a1
+  rw [L.rho_comm ax hup hn hArc D C] at a2
+  have pAB := L.rho_pos ax hup hn hArc (Ne.symm hBA)
+  have eb' : L.rho ax hup hn B E = j * t⁻¹ := by
+    rw [← eb, mul_assoc, mul_inv_cancel₀ r1.ne', mul_one]
+  rw [one_div, inv_inv]
+  rcases le_cases ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 Lf.A C Lf.A B with h | h
+  · have s := uBC sC sB h l1
+    rw [L.arc_congr ax hup hn hArc (ax.h1 C B)] at s
+    rw [a1, a2, a3, eb', dc] at s
+    linear_combination -s
+  · exfalso
+    have s := uBC sB sC h l2
+    rw [a1, a2, a3, eb', dc] at s
+    have t1 : t ≤ 1 := L.ratio_le_one ax hup hn bC' hC'M
+    have t2 : 1 ≤ t⁻¹ := (one_le_inv₀ r1).mpr t1
+    have q := mul_le_mul_of_nonneg_left (t1.trans t2) hj0.le
+    linarith [s, q, pAB]
+
+
+/-! ### §30, stage f: the natural unit i -/
+
+/-- **Change of the unit of length**: lengths in two frames differ by the factor of the units. -/
+theorem _root_.Bolyai.Absolute.Tarski.Frame.len_change (F F' : G.Frame) (X Y : P) :
+    F'.len ax X Y = F'.len ax F.O F.E * F.len ax X Y := by
+  set c := F'.len ax F.O F.E with hc
+  have c0 : 0 ≤ c := F'.len_nonneg ax _ _
+  have hh : ∀ n : ℕ, F'.len ax F.O (F.half ax n) = c / 2 ^ n := by
+    intro n
+    induction n with
+    | zero => simp only [pow_zero, div_one]; rfl
+    | succ n ih =>
+      have m := F.half_succ ax n
+      have a := F'.len_add ax m.1
+      have b := F'.len_cong ax m.2
+      rw [ih] at a
+      rw [pow_succ, ← div_div]
+      linarith [a, b]
+  have hm : ∀ n k : ℕ, F'.len ax F.O (F.mult ax n k) = k * (c / 2 ^ n) := by
+    intro n k
+    induction k with
+    | zero =>
+      have e : F.mult ax n 0 = F.O := rfl
+      rw [e, F'.len_self ax]; simp
+    | succ k ih =>
+      have m := F.mult_succ ax n k
+      have a := F'.len_add ax (bet_trans_right ax.h3 ax.h4 ax.h6 ax.h7 (F.mult_bet ax n k) m.1)
+      have b := F'.len_cong ax m.2
+      rw [ih] at a
+      rw [a, b, hh]
+      push_cast
+      ring
+  have x0 := F.len_nonneg ax X Y
+  set x := F.len ax X Y with hx
+  have near : ∀ n : ℕ, |F'.len ax X Y - c * x| ≤ c / 2 ^ n := by
+    intro n
+    have p : (0 : ℝ) < 2 ^ n := by positivity
+    have f1 := Nat.floor_le (mul_nonneg x0 p.le)
+    have f2 := Nat.lt_floor_add_one (x * 2 ^ n)
+    set k := ⌊x * 2 ^ n⌋₊ with hk
+    have l1 : F'.len ax F.O (F.mult ax n k) ≤ F'.len ax X Y :=
+      F'.len_le_of_le ax (F.le_of_len_le ax (by
+        rw [F.len_mult ax n k, div_le_iff₀ p]
+        exact f1))
+    have l2 : F'.len ax X Y ≤ F'.len ax F.O (F.mult ax n (k + 1)) :=
+      F'.len_le_of_le ax (F.le_of_len_le ax (by
+        rw [F.len_mult ax n (k + 1), le_div_iff₀ p]
+        push_cast
+        exact f2.le))
+    rw [hm] at l1 l2
+    push_cast at l2
+    have q : c / 2 ^ n * 2 ^ n = c := div_mul_cancel₀ c p.ne'
+    have q0 : 0 ≤ c / 2 ^ n := div_nonneg c0 p.le
+    have m1 := mul_le_mul_of_nonneg_left f1 q0
+    have m2 := mul_le_mul_of_nonneg_left f2.le q0
+    have e : c / 2 ^ n * (x * 2 ^ n) = c * x := by rw [mul_comm x, ← mul_assoc, q]
+    rw [e] at m1 m2
+    rw [abs_le]
+    constructor <;> linarith
+  by_contra ne
+  have pos : 0 < |F'.len ax X Y - c * x| := abs_pos.mpr (sub_ne_zero.mpr ne)
+  obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (c / |F'.len ax X Y - c * x|) (by norm_num : (1 : ℝ) < 2)
+  have p : (0 : ℝ) < 2 ^ n := by positivity
+  have l := near n
+  rw [le_div_iff₀ p] at l
+  rw [div_lt_iff₀ pos] at hn
+  linarith
+
+include hup hn L in
+/-- For every length y > 0 there is a figure ab ⊥ am, bn ∥ am with ab of length y. -/
+theorem seg_fig (F : G.Frame) {y : ℝ} (hy : 0 < y) : ∃ A M B N, G.Per M A B ∧
+    G.BolyaiPar B N A M ∧ F.len ax A B = y := by
+  have bt : ∀ X Y : P, G.Bet X Y Y := fun X Y => bet_trivial ax.h3 ax.h4 X Y
+  obtain ⟨Z, nZ⟩ := not_col_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 L.hAM
+  obtain ⟨C, pC, oC⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nZ
+  obtain ⟨_, -, tC⟩ := id oC
+  have hCA : C ≠ L.A := fun e => tC.1 (by rw [e]; exact Or.inr (Or.inl (bt _ _)))
+  obtain ⟨R, -, hR⟩ := F.len_surj ax hy.le
+  have hOR : F.O ≠ R := fun e => by
+    rw [← e, F.len_self ax] at hR
+    linarith
+  obtain ⟨B, oB, eB⟩ := ray_pt ax hCA hOR
+  have pB : G.Per L.M L.A B := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pC) hCA
+    (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 (out_symm oB)))
+  have nB : ¬ G.Col L.A L.M B := fun k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pB (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim (fun e => L.hAM e.symm) oB.1
+  obtain ⟨N, pN⟩ := par_exists3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn nB
+  exact ⟨L.A, L.M, B, N, pB, pN, (F.len_cong ax eB).trans hR⟩
+
+/-- A point of the axis at a given distance less than ac. -/
+theorem axis_pt (F : G.Frame) {C : P} (bC : G.Bet L.A C L.M) (hCM : C ≠ L.M) {y : ℝ} (hy : 0 < y)
+    (hyC : y ≤ F.len ax L.A C) :
+    ∃ D, G.Bet L.A D L.M ∧ D ≠ L.A ∧ D ≠ L.M ∧ F.len ax L.A D = y := by
+  have hCA : C ≠ L.A := fun e => by
+    rw [e, F.len_self ax] at hyC
+    linarith
+  obtain ⟨R, -, hR⟩ := F.len_surj ax hy.le
+  have hOR : F.O ≠ R := fun e => by
+    rw [← e, F.len_self ax] at hR
+    linarith
+  obtain ⟨D, oD, eD⟩ := ray_pt ax hCA hOR
+  have lD := (F.len_cong ax eD).trans hR
+  have b : G.Bet L.A D C := bet_of_out_le ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oD (F.le_of_len_le ax (by rw [lD]; exact hyC))
+  refine ⟨D, bet_exch3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 b bC, oD.1, fun e => hCM ?_, lD⟩
+  rw [e] at b
+  exact bet_antisymm ax.h6 ax.h7 (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 b) (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bC)
+
+omit ax in
+/-- x − 1/x is injective on the positive reals. -/
+theorem sub_inv_inj {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (h : a - a⁻¹ = b - b⁻¹) : a = b := by
+  have h2 : (a - b) * (a * b + 1) = 0 := by
+    have e1 : a * a⁻¹ = 1 := mul_inv_cancel₀ ha.ne'
+    have e2 : b * b⁻¹ = 1 := mul_inv_cancel₀ hb.ne'
+    linear_combination (a * b) * h - a * e2 + b * e1
+  rcases mul_eq_zero.mp h2 with q | q
+  · linarith
+  · exact absurd q (by positivity)
+
+omit ax in
+/-- (e^{y/i} − e^{−y/i})/(2y) → 1/i as y → 0+ (from 1 + x ≤ eˣ alone). -/
+theorem sinh_lim {i : ℝ} (hi : 0 < i) : Filter.Tendsto
+    (fun y => (Real.exp (y / i) - (Real.exp (y / i))⁻¹) / (2 * y)) (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (1 / i)) := by
+  have lo : Filter.Tendsto (fun y : ℝ => (2 + y / i) / (2 * (1 + y / i)) * (1 / i))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 / i)) := by
+    have c : ContinuousAt (fun y : ℝ => (2 + y / i) / (2 * (1 + y / i)) * (1 / i)) 0 := by
+      have c1 : Continuous (fun y : ℝ => 2 + y / i) := by fun_prop
+      have c2 : Continuous (fun y : ℝ => 2 * (1 + y / i)) := by fun_prop
+      exact (c1.continuousAt.div c2.continuousAt (by simp)).mul_const _
+    have h := c.tendsto
+    simp only [zero_div, add_zero, mul_one, div_self (two_ne_zero : (2 : ℝ) ≠ 0), one_mul] at h
+    exact h.mono_left nhdsWithin_le_nhds
+  have up : Filter.Tendsto (fun y : ℝ => (2 - y / i) / (2 * (1 - y / i)) * (1 / i))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 / i)) := by
+    have c : ContinuousAt (fun y : ℝ => (2 - y / i) / (2 * (1 - y / i)) * (1 / i)) 0 := by
+      have c1 : Continuous (fun y : ℝ => 2 - y / i) := by fun_prop
+      have c2 : Continuous (fun y : ℝ => 2 * (1 - y / i)) := by fun_prop
+      exact (c1.continuousAt.div c2.continuousAt (by simp)).mul_const _
+    have h := c.tendsto
+    simp only [zero_div, sub_zero, mul_one, div_self (two_ne_zero : (2 : ℝ) ≠ 0), one_mul] at h
+    exact h.mono_left nhdsWithin_le_nhds
+  have small : ∀ᶠ y in nhdsWithin (0 : ℝ) (Set.Ioi 0), 0 < y ∧ y < i := by
+    filter_upwards [Ioo_mem_nhdsGT hi] with y hy
+    exact ⟨hy.1, hy.2⟩
+  have key : ∀ y : ℝ, 0 < y → y < i → ∃ x : ℝ, x = y / i ∧ 0 < x ∧ x < 1 ∧
+      1 + x ≤ Real.exp x ∧ 1 - x ≤ (Real.exp x)⁻¹ := fun y h0 h1 =>
+    ⟨y / i, rfl, div_pos h0 hi, (div_lt_one hi).mpr h1, by linarith [Real.add_one_le_exp (y / i)], by
+      rw [← Real.exp_neg]; linarith [Real.add_one_le_exp (-(y / i))]⟩
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' lo up ?_ ?_
+  · filter_upwards [small] with y hy
+    obtain ⟨x, hx, x0, x1, e1, e2⟩ := key y hy.1 hy.2
+    have hyx : y = i * x := by rw [hx]; field_simp
+    rw [← hx, hyx]
+    have e3 : (Real.exp x)⁻¹ ≤ (1 + x)⁻¹ := inv_anti₀ (by linarith) e1
+    have f : (2 + x) / (2 * (1 + x)) * (1 / i) = ((1 + x) - (1 + x)⁻¹) / (2 * (i * x)) := by
+      have : 1 + x ≠ 0 := by linarith
+      field_simp
+      ring
+    rw [f]
+    exact div_le_div_of_nonneg_right (by linarith) (by positivity)
+  · filter_upwards [small] with y hy
+    obtain ⟨x, hx, x0, x1, e1, e2⟩ := key y hy.1 hy.2
+    have hyx : y = i * x := by rw [hx]; field_simp
+    rw [← hx, hyx]
+    have e3 : Real.exp x ≤ (1 - x)⁻¹ := by
+      have h := inv_anti₀ (by linarith : 0 < 1 - x) e2
+      rwa [inv_inv] at h
+    have f : (2 - x) / (2 * (1 - x)) * (1 / i) = ((1 - x)⁻¹ - (1 - x)) / (2 * (i * x)) := by
+      have : 1 - x ≠ 0 := by linarith
+      field_simp
+      ring
+    rw [f]
+    exact div_le_div_of_nonneg_right (by linarith) (by positivity)
+
+/-- **The length of the arc of L over the chord xy**, in the unit of L's axis: Γ (the length of the
+unit arc, lim chord : arc, `arcGamma_spec`) times the arc. -/
+noncomputable def arcLen (X Y : P) : ℝ := L.arcGamma ax hup hn * L.arc ax hup hn X Y
+
+include hup hn in
+/-- **Bolyai, Appendix §30** ("Constans r : tang z dicatur i …"; "rectificatione ipsius L"): in S
+there is one length i > 0 such that, lengths measured in one unit (that of L's axis),
+1. **X = e^{x/i}** for the ratio X of corresponding arcs of L at any distance x, in every L-frame
+   (so Bolyai's I, the X of the distance i, is e);
+2. **the L-radius of the circle of radius y is r = i · ½(Y − Y⁻¹)**, Y = e^{y/i}: the arc eb of
+   the F through b whose axis is perpendicular to kb at k (`CircFig`), kb = y;
+3. **r = i · tang z**, z = R − (the angle of parallelism of y): r · ○nh = i · ○nk on the figure of
+   §30 (`ParFig`), ○nk : ○cn = sin z and ○nh : ○cn = cos z.
+Bolyai's way: ○y · tan u = ○p : κ(p) for finite p = ab by §25 and §27 (`fig_step`), p → ∞
+(`fig_limit`), so ○y : tan z is one constant j (`fig_constant`); 2○y = j(Y − Y⁻¹) by §29's figure
+(`two_rho`); Y = e^{y/i} by §24; and the chord 2y of the arc 2○y gives y : r → 1 as y → 0,
+so Γ · j = i.
+Hypotheses: S, arc continuity, and the chord and summit bounds (from §27).
+Footprint: A1–A8, A11, `Upper3`, `Normal3`. -/
+theorem bolyai_30 (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (hcb : ∀ L' : G.LFrame, L'.ChordBound ax hup hn)
+    (hsb : ∀ U V : P, SummitBound ax (L.amFrame ax) U V) :
+    ∃ i : ℝ, 0 < i ∧
+      (∀ (Lg : G.LFrame) {C : P} (bC : G.Bet Lg.A C Lg.M) (_ : C ≠ Lg.A) (hCM : C ≠ Lg.M),
+        Lg.bigX ax hup hn C bC hCM = Real.exp ((L.amFrame ax).len ax Lg.A C / i)) ∧
+      (∀ {K N B E : P}, G.CircFig K N B E → L.arcLen ax hup hn E B =
+        i * ((Real.exp ((L.amFrame ax).len ax K B / i) -
+          (Real.exp ((L.amFrame ax).len ax K B / i))⁻¹) / 2)) ∧
+      ∀ {A M C N G' H K E M' : P}, G.ParFig A M C N G' H K → G.CircFig A M' C E →
+        L.arcLen ax hup hn E C * L.rho ax hup hn H N = i * L.rho ax hup hn K N := by
+  set Fr := L.amFrame ax with hFr
+  obtain ⟨j, hj0, hj⟩ := L.fig_constant ax hup hn hS hArc hcb hsb
+  -- 2○y = j (Y − 1/Y) with Y read in any frame
+  have two : ∀ (Lg : G.LFrame) {A M B N C : P} (bC : G.Bet Lg.A C Lg.M) (hCM : C ≠ Lg.M),
+      G.Per M A B → G.BolyaiPar B N A M → G.Cong Lg.A C A B → 2 * L.rho ax hup hn A B =
+        j * (Lg.bigX ax hup hn C bC hCM - (Lg.bigX ax hup hn C bC hCM)⁻¹) := by
+    intro Lg A M B N C bC hCM pA pBN e
+    have k0 := Lg.arc_pos ax hup hn hArc (Ne.symm L.hEA)
+    set k := Lg.arc ax hup hn L.A L.E with hk
+    have rb := fun X Y => L.rho_base ax hup hn hArc Lg X Y
+    have t := Lg.two_rho ax hup hn hS hArc (j := k * j) (mul_pos k0 hj0) (fun {A M C N G' H K} f => by
+      rw [rb, rb, rb]
+      linear_combination (k * k) * hj f) pA pBN bC hCM e
+    rw [rb] at t
+    exact mul_left_cancel₀ k0.ne' (by linear_combination t)
+  -- i from one distance on L
+  obtain ⟨C1, mC1⟩ := midpoint_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 L.A L.M
+  have hC1A : C1 ≠ L.A := fun e => L.hAM (by
+    rw [e] at mC1; exact ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 mC1.2))
+  have hC1M : C1 ≠ L.M := fun e => L.hAM (by rw [e] at mC1; exact ax.h3 _ _ _ mC1.2)
+  have X1 := L.bigX_S ax hup hn mC1.1 hC1A hC1M hS (hArc _)
+  have x1 := Fr.len_pos ax (Ne.symm hC1A)
+  have ln1 := Real.log_pos X1
+  set i := Fr.len ax L.A C1 / Real.log (L.bigX ax hup hn C1 mC1.1 hC1M) with hi
+  have i0 : 0 < i := div_pos x1 ln1
+  have Lexp : ∀ {D : P} (bD : G.Bet L.A D L.M) (_ : D ≠ L.A) (hDM : D ≠ L.M),
+      L.bigX ax hup hn D bD hDM = Real.exp (Fr.len ax L.A D / i) := by
+    intro D bD hDA hDM
+    have p := L.bolyai_24 ax hup hn (fun C bC hCM => hArc _) mC1.1 hC1A hC1M bD hDA hDM
+    rw [p, Real.rpow_def_of_pos (by linarith [X1]), hi, ← hFr]
+    congr 1
+    field_simp
+  -- X = e^{x/i} in every frame
+  have all : ∀ (Lg : G.LFrame) {C : P} (bC : G.Bet Lg.A C Lg.M) (_ : C ≠ Lg.A) (hCM : C ≠ Lg.M),
+      Lg.bigX ax hup hn C bC hCM = Real.exp (Fr.len ax Lg.A C / i) := by
+    intro Lg C bC hCA hCM
+    have y0 := Fr.len_pos ax (Ne.symm hCA)
+    have m0 : 0 < min (Fr.len ax Lg.A C) (Fr.len ax L.A C1) := lt_min y0 x1
+    obtain ⟨D, bD, hDA, hDM, lD⟩ := Lg.axis_pt ax Fr bC hCM m0 (min_le_left _ _)
+    obtain ⟨D', bD', hDA', hDM', lD'⟩ := L.axis_pt ax Fr mC1.1 hC1M m0 (min_le_right _ _)
+    obtain ⟨A, M, B, N, pA, pN, lB⟩ := L.seg_fig ax hup hn Fr m0
+    have e1 := two Lg bD hDM pA pN ((Fr.cong_iff_len_eq ax).2 (lD.trans lB.symm))
+    have e2 := two L bD' hDM' pA pN ((Fr.cong_iff_len_eq ax).2 (lD'.trans lB.symm))
+    have g1 := Lg.bigX_S ax hup hn bD hDA hDM hS (hArc _)
+    have g2 := L.bigX_S ax hup hn bD' hDA' hDM' hS (hArc _)
+    have g3 := Lg.bigX_S ax hup hn bC hCA hCM hS (hArc _)
+    have eX := sub_inv_inj (by linarith [g1]) (by linarith [g2]) (mul_left_cancel₀ hj0.ne' (e1.symm.trans e2))
+    rw [Lexp bD' hDA' hDM', lD', ← lD] at eX
+    have p := Lg.bolyai_24 ax hup hn (fun C bC hCM => hArc _) bC hCA hCM bD hDA hDM
+    have c0 : 0 < (Lg.amFrame ax).len ax Fr.O Fr.E := (Lg.amFrame ax).len_pos ax Fr.hOE
+    rw [Fr.len_change ax (Lg.amFrame ax) Lg.A D, Fr.len_change ax (Lg.amFrame ax) Lg.A C,
+      mul_div_mul_left _ _ c0.ne', eX, Real.rpow_def_of_pos (by linarith [g3])] at p
+    have q := Real.exp_injective p
+    have d0 : 0 < Fr.len ax Lg.A D := by rw [lD]; exact m0
+    have ln : Real.log (Lg.bigX ax hup hn C bC hCM) = Fr.len ax Lg.A C / i := by
+      have q2 : Fr.len ax Lg.A D * (Real.log (Lg.bigX ax hup hn C bC hCM) / Fr.len ax Lg.A C) =
+          Fr.len ax Lg.A D * (1 / i) := by linear_combination -q
+      have q3 := mul_left_cancel₀ d0.ne' q2
+      rw [div_eq_iff y0.ne'] at q3
+      rw [q3]; ring
+    rw [← ln, Real.exp_log (by linarith [g3])]
+  -- 2○y = j (e^{y/i} − e^{−y/i}) for every y
+  have rhoE : ∀ {A B : P}, A ≠ B → 2 * L.rho ax hup hn A B =
+      j * (Real.exp (Fr.len ax A B / i) - (Real.exp (Fr.len ax A B / i))⁻¹) := by
+    intro A B hAB
+    have y0 := Fr.len_pos ax hAB
+    -- a frame with a longer axis
+    obtain ⟨C, oC, eC⟩ := ray_pt ax (Ne.symm L.hAM) hAB
+    obtain ⟨M', bM', hM'⟩ := extend_distinct ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 ax.h8 L.A C
+    have hM'A : M' ≠ L.A := fun e => oC.1 (by rw [e] at bM'; exact (ax.h6 _ _ bM').symm)
+    have oM : G.Out L.A L.M M' := out_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (out_symm oC) ⟨oC.1, hM'A, Or.inl bM'⟩
+    have fE : G.FSurf L.A M' L.E := by
+      rcases L.hE.1 with e | ⟨N, k⟩
+      · exact Or.inl e
+      · exact Or.inr ⟨N, corr_out ax k oM⟩
+    have nE : ¬ G.Col L.A M' L.E := by
+      rcases fE with e | ⟨N, k⟩
+      · exact absurd e L.hEA
+      · exact k.1.1
+    have hM'0 : G.Cong M' L.P0 M' L.Q0 := in_of_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (out_symm oM) L.hA L.hM
+    obtain ⟨Lg, eA, eM, -, -, -, -⟩ := frame_on ax hup hn L L.hPQ L.hA hM'0 L.hE.2 fE nE
+    have bC : G.Bet Lg.A C Lg.M := by rw [eA, eM]; exact bM'
+    have hCA : C ≠ Lg.A := by rw [eA]; exact oC.1
+    have hCM : C ≠ Lg.M := by rw [eM]; exact hM'
+    have lC : Fr.len ax Lg.A C = Fr.len ax A B := by rw [eA]; exact Fr.len_cong ax eC
+    obtain ⟨A', M1, B', N, pA, pN, lB⟩ := L.seg_fig ax hup hn Fr y0
+    have t := two Lg bC hCM pA pN ((Fr.cong_iff_len_eq ax).2 (lC.trans lB.symm))
+    rw [all Lg bC hCA hCM, lC, L.rho_congr ax hup hn hArc ((Fr.cong_iff_len_eq ax).2 lB)] at t
+    exact t
+  -- Γ · j = i: the chord 2y of the arc 2○y
+  obtain ⟨gu, gl⟩ := L.arcGamma_spec ax hup hn (hArc L) (hcb L)
+  set Γ := L.arcGamma ax hup hn with hΓ
+  have chord : ∀ y : ℝ, 0 < y → 2 * y ≤ Fr.len ax L.A L.E →
+      0 < j * (Real.exp (y / i) - (Real.exp (y / i))⁻¹) ∧
+      j * (Real.exp (y / i) - (Real.exp (y / i))⁻¹) ≤ 1 ∧
+        2 * y = L.arcChord ax hup hn (j * (Real.exp (y / i) - (Real.exp (y / i))⁻¹)) := by
+    intro y hy hy2
+    obtain ⟨A, M, B, N, pA, pN, lB⟩ := L.seg_fig ax hup hn Fr hy
+    have hAB : A ≠ B := fun e => by
+      rw [e, Fr.len_self ax] at lB
+      linarith
+    have m := psym_spec ax A B
+    have l1 := Fr.len_add ax m.1
+    have l2 := Fr.len_cong ax m.2
+    rw [Fr.len_comm ax B A, lB] at l1 l2
+    have l3 : Fr.len ax B (psym ax A B) = 2 * y := by linarith
+    have u : G.Le B (psym ax A B) L.A L.E := Fr.le_of_len_le ax (by rw [l3]; exact hy2)
+    have r := rhoE hAB
+    rw [lB] at r
+    have ra : 2 * L.rho ax hup hn A B = L.chordAlen ax hup hn B (psym ax A B) := by
+      rw [← L.arc_unit ax hup hn hArc u]
+      unfold rho; ring
+    rw [← r, ra]
+    refine ⟨?_, L.alen_le_one ax hup hn _, ?_⟩
+    · rw [← ra]; linarith [L.rho_pos ax hup hn hArc hAB]
+    · rw [← L.chord_arc ax hup hn (hArc L) u]; exact l3.symm
+  have T := (sinh_lim i0).const_mul j
+  have s0 : Filter.Tendsto (fun y : ℝ => j * (Real.exp (y / i) - (Real.exp (y / i))⁻¹))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+    have c1 : Continuous (fun y : ℝ => Real.exp (y / i)) := by fun_prop
+    have c2 : Continuous (fun y : ℝ => j * (Real.exp (y / i) - (Real.exp (y / i))⁻¹)) :=
+      continuous_const.mul (c1.sub (c1.inv₀ (fun y => (Real.exp_pos _).ne')))
+    have h := c2.tendsto 0
+    simp only [zero_div, Real.exp_zero, inv_one, sub_self, mul_zero] at h
+    exact h.mono_left nhdsWithin_le_nhds
+  have u0 : 0 < Fr.len ax L.A L.E := Fr.len_pos ax (Ne.symm L.hEA)
+  have ev : ∀ᶠ y in nhdsWithin (0 : ℝ) (Set.Ioi 0), 0 < y ∧ 2 * y ≤ Fr.len ax L.A L.E := by
+    filter_upwards [Ioo_mem_nhdsGT (half_pos u0)] with y hy
+    exact ⟨hy.1, by linarith [hy.2]⟩
+  have up : 1 ≤ Γ * (j * (1 / i)) := by
+    refine ge_of_tendsto (T.const_mul Γ) ?_
+    filter_upwards [ev] with y hy
+    obtain ⟨a0, a1, e⟩ := chord y hy.1 hy.2
+    have g := gu _ a0 a1
+    rw [← e, div_le_iff₀ a0] at g
+    have y2 : 0 < 2 * y := by linarith [hy.1]
+    rw [← mul_div_assoc, ← mul_div_assoc, le_div_iff₀ y2]
+    linarith
+  have lo : ∀ ε, 0 < ε → (Γ - ε) * (j * (1 / i)) ≤ 1 := by
+    intro ε hε
+    obtain ⟨η, hη, g⟩ := gl ε hε
+    refine le_of_tendsto (T.const_mul (Γ - ε)) ?_
+    filter_upwards [ev, s0.eventually (gt_mem_nhds hη)] with y hy hs
+    obtain ⟨a0, a1, e⟩ := chord y hy.1 hy.2
+    have q := g _ a0 hs
+    rw [← e, lt_div_iff₀ a0] at q
+    have y2 : 0 < 2 * y := by linarith [hy.1]
+    rw [← mul_div_assoc, ← mul_div_assoc, div_le_iff₀ y2]
+    linarith
+  have ji : 0 < j * (1 / i) := mul_pos hj0 (by positivity)
+  have eq1 : Γ * (j * (1 / i)) = 1 := by
+    refine _root_.le_antisymm (le_of_forall_pos_le_add fun ε hε => ?_) up
+    have h := lo (ε / (j * (1 / i))) (div_pos hε ji)
+    rw [sub_mul, div_mul_cancel₀ _ ji.ne'] at h
+    linarith
+  have GJ : Γ * j = i := by
+    have e : Γ * (j * (1 / i)) = Γ * j / i := by ring
+    rw [e, div_eq_one_iff_eq i0.ne'] at eq1
+    exact eq1
+  refine ⟨i, i0, all, fun {K N B E} f => ?_, fun {A M C N G' H K E M'} f f' => ?_⟩
+  · have hKB : K ≠ B := fun e => f.2.1 (by
+      rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+    have r := rhoE hKB
+    unfold arcLen
+    rw [L.rho_circ ax hup hn hArc f, ← hΓ]
+    linear_combination (Γ / 2) * r + ((Real.exp (Fr.len ax K B / i) -
+      (Real.exp (Fr.len ax K B / i))⁻¹) / 2) * GJ
+  · have r := hj f
+    unfold arcLen
+    rw [L.rho_circ ax hup hn hArc f', ← hΓ, L.rho_comm ax hup hn hArc A C]
+    linear_combination Γ * r + (L.rho ax hup hn K N) * GJ
+
 end LFrame
 
 /-! ## Axiom audit -/
@@ -11212,6 +12831,9 @@ end LFrame
 #print axioms LFrame.limit_perp3
 #print axioms LFrame.fig14
 #print axioms LFrame.bolyai_29
+#print axioms LFrame.fig_limit
+#print axioms LFrame.two_rho
+#print axioms LFrame.bolyai_30
 
 end Tarski
 end Bolyai.Absolute
