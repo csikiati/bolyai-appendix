@@ -231,7 +231,17 @@ a segment from a vertex cuts the triangle in two (`IsArea`). In S:
 * **§42** (`bolyai_42`): every area is k · defect with one k > 0, the incommensurable case included,
   so Δabc : Δdef = u : v, and the areas of all triangles have a common bound.
 
-The constant k is still open here; §43 fixes it (Δ = z·i²).
+**§43** (`bolyai_43`) fixes k. The unit of area is set in the small: right triangles with short legs
+x, y have the area ½xy, up to any relative error (`FlatSmall`, the surveyor's rule that a small plot
+is flat). Then in every plane of S
+
+  Δabc = z·i²,  z = π − (angle sum) in radians, i the length of §30 (X = e^(x/i)),
+
+and z·i² is such an area, so the condition is not empty. Every triangle is smaller than πi². This
+is not Bolyai's route: he compares the triangle with strips between L-lines (§32). Here §31 gives,
+for a right triangle with legs a, b in units of i, sin z = sinh a · sinh b : (1 + cosh a · cosh b)
+(`trig_defect`), hence z : ½ab → 1. On the way the sine of §25, a ratio of L-arcs, is shown to be
+the sine of the measured angle (`trig_sin`). Hypotheses of §43: those of §31.
 
 ## Rebuilding the graph
 

@@ -1,13 +1,13 @@
 import Bolyai.Measure
 
 /-!
-# Area from its properties (Bolyai §32, §39–§43)
+# Area from its properties (Bolyai §39–§43)
 
 Bolyai never defines area; he uses that congruent figures are equal and that a whole is the sum of
 its parts.  Here an **area** is any function on the triangles of a plane with these properties
 (`IsArea`).  In S the angle defect is one (`defect_isArea`).
 
-**Status.**  Complete through §42.
+**Status.**  Complete through §43 (rectilinear figures).
 * `right_lt`, `defect_pos`: in S every triangle has angle sum < 2R (from §14, without lengths).
 * `defect_isArea`: the defect 2R − s is an area.
 * `mshear`, `mslab`, `slide` (§39–§40): a triangle keeps its area when its vertex moves so that the
@@ -16,8 +16,12 @@ its parts.  Here an **area** is any function on the triangles of a plane with th
 * `bolyai_42`: every area is k · defect.
 * `bolyai_42_iff` (§41 and its converse): equal areas ⇔ equal defects; the areas of all triangles
   have a common bound.
+* `trig_sin`, `trig_defect`: the sine of §25 is the sine of the measured angle; in a right triangle
+  sin z = sinh a · sinh b : (1 + cosh a · cosh b), z the defect in radians.
+* `LFrame.bolyai_43`: if small right triangles are flat (area : ½xy → 1), then area = z · i².
 
-The plane geometry is Tarski's A1–A9 with Dedekind's axiom A11; S is `SPar`.
+The plane geometry (§39–§42) is Tarski's A1–A9 with Dedekind's axiom A11; S is `SPar`.  §43 is
+stated in the planes of space, since i comes from §30–§31, with their hypotheses.
 -/
 
 set_option linter.style.longLine false
@@ -1713,7 +1717,731 @@ theorem bolyai_42_iff (hS : G.SPar) {μ : P → P → P → ℝ} (m : IsArea G �
       simp only [ang]
       nlinarith [a1, a2, a3]
 
+/-! ### The sine of §25 is the sine of the measured angle -/
+
+/-- **The trigonometry of right triangles in the plane** (what §31 gives, read in a plane): lengths d
+(in units of i) for which, in triangles right at c, cosh c = cosh a · cosh b, the ratio
+sinh a : sinh c depends on the angle at a alone, and for the complement of that angle it is
+cosh a · sinh b : sinh c. -/
+structure Trig (T : Tarski P) (α : P → P → P → ℝ) (d : P → P → ℝ) : Prop where
+  pos : ∀ {A B : P}, A ≠ B → 0 < d A B
+  cong : ∀ {A B C D : P}, T.Cong A B C D → d A B = d C D
+  add : ∀ {A B C : P}, T.Bet A B C → d A C = d A B + d B C
+  lay : ∀ {A B : P} {t : ℝ}, A ≠ B → 0 < t → ∃ X, T.Out A X B ∧ d A X = t
+  pyth : ∀ {A B C : P}, ¬ T.Col A C B → T.Per A C B →
+    Real.cosh (d A B) = Real.cosh (d B C) * Real.cosh (d A C)
+  sine : ∀ {A B C A' B' C' : P}, ¬ T.Col A C B → T.Per A C B → ¬ T.Col A' C' B' → T.Per A' C' B' →
+    α B' A' C' = α B A C →
+    Real.sinh (d B' C') / Real.sinh (d A' B') = Real.sinh (d B C) / Real.sinh (d A B)
+  compl : ∀ {A B C A' B' C' : P}, ¬ T.Col A C B → T.Per A C B → ¬ T.Col A' C' B' → T.Per A' C' B' →
+    α B' A' C' = 1 - α B A C →
+    Real.sinh (d B' C') / Real.sinh (d A' B') * Real.sinh (d A B) =
+      Real.cosh (d B C) * Real.sinh (d A C)
+
+section TrigSec
+
+variable {d : P → P → ℝ} (t : Trig G (ang ax Φ) d)
+
+include h9 in
+/-- Every angle between 0 and R occurs in a right triangle. -/
+theorem right_exists {w : ℝ} (h0 : 0 < w) (h1 : w < 1) :
+    ∃ A B C : P, ¬ G.Col A C B ∧ G.Per A C B ∧ ang ax Φ B A C = w := by
+  have n0 : ¬ G.Col Φ.A0 Φ.O Φ.E0 := fun k => Φ.nE (by cp ax k)
+  obtain ⟨D, oD, aD⟩ := right_with_angle ax h9 Φ n0 Φ.per h0 h1
+  have cD : G.Col Φ.O D Φ.E0 := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oD
+  have hE := (ncne ax n0).2.2
+  refine ⟨D, Φ.A0, Φ.O, fun k => n0 (c3 ax oD.1.symm (by cp ax k) (cll ax _ _) cD), ?_, aD⟩
+  exact per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 Φ.per) hE.symm (by cp ax cD)
+
+include h9 in
+/-- The angles of a right triangle lie between 0 and R. -/
+theorem right_range (hS : G.SPar) {A B C : P} (n : ¬ G.Col A C B) (p : G.Per A C B) :
+    0 < ang ax Φ B A C ∧ 0 < ang ax Φ A B C ∧ ang ax Φ B A C + ang ax Φ A B C < 1 := by
+  have q := right_lt ax h9 Φ hS p (ncne ax n).1 (ncne ax n).2.2.symm
+  have e := ang_comm ax Φ (X := C) (Y := A) (Z := B) n
+  have q1 := Φ.ameas_pos ax h9 (A := B) (B := A) (C := C) (fun k => n (by cp ax k))
+  have q2 := Φ.ameas_pos ax h9 (A := A) (B := B) (C := C) (fun k => n (by cp ax k))
+  exact ⟨q1, q2, by linarith [q, e]⟩
+
+include t in
+theorem trig_sinh_pos {A B : P} (h : A ≠ B) : 0 < Real.sinh (d A B) :=
+  LFrame.sinh_pos_of_pos (t.pos h)
+
+include t h9 in
+/-- **The half-angle step**: for θ < ½R, the cosine of 2θ is 1 − 2 sin² θ.  Two right triangles with
+the angle θ make an isosceles one with the apex angle 2θ; its altitude on a leg gives the rest. -/
+theorem trig_double (hS : G.SPar) {A B C A' B' C' : P} (n : ¬ G.Col A C B) (p : G.Per A C B)
+    (h : 2 * ang ax Φ B A C < 1) (n' : ¬ G.Col A' C' B') (p' : G.Per A' C' B')
+    (e : ang ax Φ B' A' C' = 1 - 2 * ang ax Φ B A C) :
+    Real.sinh (d B' C') / Real.sinh (d A' B') =
+      1 - 2 * (Real.sinh (d B C) / Real.sinh (d A B)) ^ 2 := by
+  obtain ⟨Q, mQ, eQ⟩ := id p
+  have hAB := (ncne ax n).2.1
+  have hCB := (ncne ax n).2.2
+  have hQC : Q ≠ C := half_ne ax mQ hCB.symm
+  have hBQ : B ≠ Q := fun k => hCB (by rw [← k] at mQ; exact (ax.h6 _ _ mQ.1).symm)
+  have nT : ¬ G.Col A B Q := fun k => n (c3 ax hBQ (by cp ax k) (by cb ax mQ.1) (cll ax _ _))
+  have s1 := ang_split ax h9 Φ nT mQ.1 hCB hQC.symm
+  have s2 := ang_cong ax Φ (X := C) (Y := A) (Z := Q) (X' := C) (Y' := A) (Z' := B)
+    (fun k => nT (c3 ax hQC.symm (by cp ax k) (by cb ax mQ.1) (crr ax _ _)))
+    (cong_refl ax.h1 ax.h2 _ _) (by cg ax eQ) (by cg ax (mQ.2))
+  have s3 := ang_comm ax Φ (X := C) (Y := A) (Z := B) n
+  have r := right_range ax h9 Φ hS n p
+  have a1 := ang_out ax Φ (X := A) (Y := B) (Z := C) (X' := A) (Z' := Q) (fun k => n (by cp ax k))
+    (orefl ax hAB) (out_symm (obet ax mQ.1 hCB))
+  have a2 := ang_cong ax Φ (X := A) (Y := Q) (Z := B) (X' := A) (Y' := B) (Z' := Q)
+    (fun k => nT (by cp ax k)) (by cg ax eQ) (ax.h1 _ _) (by cg ax eQ)
+  -- the altitude from b on aq
+  obtain ⟨N, bN, hNA, hNQ, p1, p2⟩ := altitude ax h9 Φ (A := B) (B := A) (C := Q)
+    (fun k => nT (by cp ax k)) (by linarith [s1, s2, s3, h]) (by
+      have := ang_comm ax Φ (X := B) (Y := Q) (Z := A) (fun k => nT (by cp ax k))
+      linarith [this, a1, a2, r.1, r.2.2])
+  have nN : ¬ G.Col A N B := fun k => nT (c3 ax hNA.symm (cll ax _ _) k (by cb ax bN))
+  have nN' : ¬ G.Col Q N B := fun k => nT (c3 ax hNQ (by cb ax bN) (by cp ax k) (crr ax _ _))
+  have o := ang_out ax Φ (X := B) (Y := A) (Z := Q) (X' := B) (Z' := N) nT (orefl ax hAB.symm)
+    (obet ax bN hNA)
+  have k1 := t.compl nN p1 n' p' (by rw [e]; linarith [s1, s2, s3, o])
+  have k2 := t.pyth nN p1
+  have k3 := t.pyth nN' p2
+  have l1 := t.add bN
+  have l2 := t.add mQ.1
+  have l3 : d A Q = d A B := t.cong (by cg ax eQ)
+  have l4 : d B C = d C Q := t.cong mQ.2
+  have l5 : d N Q = d Q N := t.cong (ax.h1 _ _)
+  have l6 : d Q B = d B Q := t.cong (ax.h1 _ _)
+  have sc := trig_sinh_pos ax Φ t hAB
+  have l7 : d Q N = d A B - d A N := by linarith [l1, l3, l5]
+  have l8 : d Q B = 2 * d B C := by linarith [l2, l4, l6]
+  rw [l7, l8, Real.cosh_sub, Real.cosh_two_mul, Real.cosh_sq] at k3
+  have cs := Real.cosh_sq (d A B)
+  have key : Real.sinh (d B' C') / Real.sinh (d A' B') * Real.sinh (d A B) ^ 2 =
+      Real.sinh (d A B) ^ 2 - 2 * Real.sinh (d B C) ^ 2 := by
+    linear_combination Real.sinh (d A B) * k1 + k3 - Real.cosh (d A B) * k2 + cs
+  rw [div_pow]
+  have sc2 : Real.sinh (d A B) ^ 2 ≠ 0 := pow_ne_zero 2 sc.ne'
+  apply mul_right_cancel₀ sc2
+  rw [key]
+  field_simp
+
+omit ax in
+/-- **The sine from its half-angle step**: a positive S on (0, 1) with S(θ)² + S(1 − θ)² = 1 and
+S(1 − 2θ) = 1 − 2 S(θ)² for θ < ½ is sin (½πθ).  The error arcsin S(θ) − ½πθ is halved at each step,
+and it is bounded, so it is 0. -/
+theorem sine_unique {S : ℝ → ℝ} (h1 : ∀ w, 0 < w → w < 1 → 0 < S w)
+    (h2 : ∀ w, 0 < w → w < 1 → S w ^ 2 + S (1 - w) ^ 2 = 1)
+    (h3 : ∀ w, 0 < w → 2 * w < 1 → S (1 - 2 * w) = 1 - 2 * S w ^ 2) {w : ℝ} (hw0 : 0 < w)
+    (hw1 : w < 1) : S w = Real.sin (Real.pi / 2 * w) := by
+  have pi0 := Real.pi_pos
+  have ran : ∀ w, 0 < w → w < 1 → S w < 1 := fun w a b => by
+    nlinarith [h1 w a b, h1 (1 - w) (by linarith) (by linarith), h2 w a b,
+      sq_pos_of_pos (h1 (1 - w) (by linarith) (by linarith))]
+  let u : ℝ → ℝ := fun w => Real.arcsin (S w)
+  have su : ∀ w, 0 < w → w < 1 → Real.sin (u w) = S w := fun w a b =>
+    Real.sin_arcsin (by linarith [h1 w a b]) (ran w a b).le
+  have u0 : ∀ w, 0 < w → w < 1 → 0 < u w := fun w a b => Real.arcsin_pos.2 (h1 w a b)
+  have u1 : ∀ w, 0 < w → w < 1 → u w < Real.pi / 2 := fun w a b =>
+    Real.arcsin_lt_pi_div_two.2 (ran w a b)
+  have e1 : ∀ w, 0 < w → w < 1 → u (1 - w) = Real.pi / 2 - u w := fun w a b => by
+    have cp := Real.cos_pos_of_mem_Ioo ⟨by linarith [u0 w a b], u1 w a b⟩
+    have q := Real.sin_sq_add_cos_sq (u w)
+    rw [su w a b] at q
+    have r := h2 w a b
+    have s : Real.cos (u w) = S (1 - w) := by
+      have := h1 (1 - w) (by linarith) (by linarith)
+      nlinarith [cp, q, r, this]
+    change Real.arcsin (S (1 - w)) = _
+    rw [← s, ← Real.sin_pi_div_two_sub,
+      Real.arcsin_sin (by linarith [u1 w a b]) (by linarith [u0 w a b])]
+  have e2 : ∀ w, 0 < w → 2 * w < 1 → u (1 - 2 * w) = Real.pi / 2 - 2 * u w := fun w a b => by
+    have b' : w < 1 := by linarith
+    change Real.arcsin (S (1 - 2 * w)) = _
+    have s : S (1 - 2 * w) = Real.sin (Real.pi / 2 - 2 * u w) := by
+      rw [Real.sin_pi_div_two_sub, Real.cos_two_mul, h3 w a b]
+      have q := Real.sin_sq_add_cos_sq (u w)
+      rw [su w a b'] at q
+      linarith
+    rw [s, Real.arcsin_sin (by linarith [u1 w a b']) (by linarith [u0 w a b'])]
+  have small : ∀ n : ℕ, ∀ w, 0 < w → w < 1 → |u w - Real.pi / 2 * w| * 2 ^ n ≤ Real.pi / 2 := by
+    intro n
+    induction n with
+    | zero =>
+      intro w a b
+      rw [pow_zero, mul_one, abs_le]
+      have := mul_pos (half_pos pi0) a
+      have := mul_lt_mul_of_pos_left b (half_pos pi0)
+      constructor <;> linarith [u0 w a b, u1 w a b]
+    | succ n ih =>
+      have low : ∀ w, 0 < w → 2 * w < 1 → |u w - Real.pi / 2 * w| * 2 ^ (n + 1) ≤ Real.pi / 2 := by
+        intro w a b
+        have q := ih (1 - 2 * w) (by linarith) (by linarith)
+        rw [e2 w a b, show Real.pi / 2 - 2 * u w - Real.pi / 2 * (1 - 2 * w) =
+          (-2) * (u w - Real.pi / 2 * w) by ring, abs_mul, abs_neg, abs_two] at q
+        rw [pow_succ]
+        linarith
+      intro w a b
+      rcases lt_trichotomy (2 * w) 1 with l | l | l
+      · exact low w a l
+      · have q := e1 w a b
+        rw [show 1 - w = w by linarith] at q
+        rw [show u w - Real.pi / 2 * w = 0 by
+          have : w = 1 / 2 := by linarith
+          rw [this] at q ⊢; linarith, abs_zero, zero_mul]
+        linarith
+      · have q := low (1 - w) (by linarith) (by linarith)
+        rw [e1 w a b, show Real.pi / 2 - u w - Real.pi / 2 * (1 - w) =
+          -(u w - Real.pi / 2 * w) by ring, abs_neg] at q
+        exact q
+  have z : u w - Real.pi / 2 * w = 0 := by
+    by_contra hne
+    have hp := abs_pos.2 hne
+    obtain ⟨n, hn⟩ := exists_nat_gt (Real.pi / 2 / |u w - Real.pi / 2 * w|)
+    rw [div_lt_iff₀ hp] at hn
+    have q := small n w hw0 hw1
+    have l : (n : ℝ) ≤ 2 ^ n := by exact_mod_cast n.lt_two_pow_self.le
+    have := mul_le_mul_of_nonneg_left l hp.le
+    linarith
+  rw [← su w hw0 hw1, show u w = Real.pi / 2 * w by linarith [z]]
+
+include t h9 in
+/-- **The sine of §25 is the sine**: in a triangle right at c, sinh a = sin α · sinh c, with α = bac
+measured in right angles. -/
+theorem trig_sin (hS : G.SPar) {A B C : P} (n : ¬ G.Col A C B) (p : G.Per A C B) :
+    Real.sinh (d B C) = Real.sin (Real.pi / 2 * ang ax Φ B A C) * Real.sinh (d A B) := by
+  classical
+  let S : ℝ → ℝ := fun w => if h : 0 < w ∧ w < 1 then
+    Real.sinh (d (right_exists ax h9 Φ h.1 h.2).choose_spec.choose
+      (right_exists ax h9 Φ h.1 h.2).choose_spec.choose_spec.choose) /
+    Real.sinh (d (right_exists ax h9 Φ h.1 h.2).choose
+      (right_exists ax h9 Φ h.1 h.2).choose_spec.choose) else 0
+  have val : ∀ {A B C : P}, ¬ G.Col A C B → G.Per A C B →
+      S (ang ax Φ B A C) = Real.sinh (d B C) / Real.sinh (d A B) := by
+    intro A B C n p
+    have r := right_range ax h9 Φ hS n p
+    have h : 0 < ang ax Φ B A C ∧ ang ax Φ B A C < 1 := ⟨r.1, by linarith [r.2.1, r.2.2]⟩
+    change (if h : 0 < ang ax Φ B A C ∧ ang ax Φ B A C < 1 then _ else _) = _
+    split
+    · rename_i h'
+      have s := (right_exists ax h9 Φ h'.1 h'.2).choose_spec.choose_spec.choose_spec
+      exact t.sine n p s.1 s.2.1 s.2.2
+    · rename_i h'
+      exact absurd h h'
+  have r := right_range ax h9 Φ hS n p
+  have key := sine_unique (S := S)
+    (fun w a b => by
+      obtain ⟨A, B, C, n, p, rfl⟩ := right_exists ax h9 Φ a b
+      rw [val n p]
+      exact div_pos (trig_sinh_pos ax Φ t (ncne ax n).2.2.symm) (trig_sinh_pos ax Φ t (ncne ax n).2.1))
+    (fun w a b => by
+      obtain ⟨A, B, C, n, p, e⟩ := right_exists ax h9 Φ a b
+      obtain ⟨A', B', C', n', p', e'⟩ := right_exists ax h9 Φ (show 0 < 1 - w by linarith)
+        (show 1 - w < 1 by linarith)
+      have k1 := t.compl n p n' p' (by rw [e, e'])
+      have k2 := t.pyth n p
+      have sc := trig_sinh_pos ax Φ t (ncne ax n).2.1
+      rw [← e', val n' p', ← e, val n p]
+      have c1 := Real.cosh_sq (d A B)
+      have c2 := Real.cosh_sq (d B C)
+      have c3 := Real.cosh_sq (d A C)
+      have sc2 : Real.sinh (d A B) ^ 2 ≠ 0 := pow_ne_zero 2 sc.ne'
+      apply mul_right_cancel₀ sc2
+      have k3 : (Real.sinh (d B C) / Real.sinh (d A B)) ^ 2 * Real.sinh (d A B) ^ 2 =
+          Real.sinh (d B C) ^ 2 := by field_simp
+      rw [add_mul, k3, ← mul_pow, k1]
+      rw [k2] at c1
+      linear_combination c1 - c2 - Real.cosh (d B C) ^ 2 * c3)
+    (fun w a b => by
+      obtain ⟨A, B, C, n, p, e⟩ := right_exists ax h9 Φ a (show w < 1 by linarith)
+      obtain ⟨A', B', C', n', p', e'⟩ := right_exists ax h9 Φ (show 0 < 1 - 2 * w by linarith)
+        (show 1 - 2 * w < 1 by linarith)
+      rw [← e', val n' p', ← e, val n p]
+      exact trig_double ax h9 Φ t hS n p (by rw [e]; exact b) n' p' (by rw [e, e']))
+    r.1 (show ang ax Φ B A C < 1 by linarith [r.2.1, r.2.2])
+  rw [val n p, div_eq_iff (trig_sinh_pos ax Φ t (ncne ax n).2.1).ne'] at key
+  exact key
+
+include t h9 in
+/-- **The defect of a right triangle from its legs** (S): with z = π − (angle sum) in radians,
+sin z = sinh a · sinh b : (1 + cosh a · cosh b). -/
+theorem trig_defect (hS : G.SPar) {A B C : P} (n : ¬ G.Col A C B) (p : G.Per A C B) :
+    Real.sin (Real.pi / 2 * defect ax Φ A C B) =
+      Real.sinh (d B C) * Real.sinh (d A C) / (1 + Real.cosh (d B C) * Real.cosh (d A C)) := by
+  have r := right_range ax h9 Φ hS n p
+  have nB : ¬ G.Col B C A := fun k => n (by cp ax k)
+  have pB := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p
+  have s1 := trig_sin ax h9 Φ t hS n p
+  have s2 := trig_sin ax h9 Φ t hS nB pB
+  have sc := trig_sinh_pos ax Φ t (ncne ax n).2.1
+  have cm : ∀ X Y : P, d X Y = d Y X := fun X Y => t.cong (ax.h1 X Y)
+  -- the cosines, from right triangles with the complementary angles
+  have co : ∀ {A B C : P}, ¬ G.Col A C B → G.Per A C B →
+      Real.cos (Real.pi / 2 * ang ax Φ B A C) * Real.sinh (d A B) =
+        Real.cosh (d B C) * Real.sinh (d A C) := by
+    intro A B C n p
+    have r := right_range ax h9 Φ hS n p
+    obtain ⟨A', B', C', n', p', e'⟩ := right_exists ax h9 Φ
+      (show 0 < 1 - ang ax Φ B A C by linarith [r.2.1, r.2.2])
+      (show 1 - ang ax Φ B A C < 1 by linarith [r.1])
+    have k := t.compl n p n' p' e'
+    have s := trig_sin ax h9 Φ t hS n' p'
+    have sc' := trig_sinh_pos ax Φ t (ncne ax n').2.1
+    rw [s, mul_div_cancel_right₀ _ sc'.ne', e', show Real.pi / 2 * (1 - ang ax Φ B A C) =
+      Real.pi / 2 - Real.pi / 2 * ang ax Φ B A C by ring, Real.sin_pi_div_two_sub] at k
+    exact k
+  have c1 := co n p
+  have c2 := co nB pB
+  have D := (defect_right ax h9 Φ hS n p).1
+  have e1 := ang_comm ax Φ (X := C) (Y := A) (Z := B) n
+  rw [D, e1, show Real.pi / 2 * (1 - ang ax Φ B A C - ang ax Φ A B C) = Real.pi / 2 -
+    (Real.pi / 2 * ang ax Φ B A C + Real.pi / 2 * ang ax Φ A B C) by ring,
+    Real.sin_pi_div_two_sub, Real.cos_add]
+  rw [cm B A] at s2 c2
+  have k2 := t.pyth n p
+  have q1 := Real.cosh_sq (d A B)
+  have h1 := Real.cosh_pos (d B C)
+  have h2 := Real.cosh_pos (d A C)
+  rw [eq_div_iff (add_pos one_pos (mul_pos h1 h2)).ne']
+  have sc2 : Real.sinh (d A B) ^ 2 ≠ 0 := pow_ne_zero 2 sc.ne'
+  apply mul_right_cancel₀ sc2
+  set x := Real.cos (Real.pi / 2 * ang ax Φ B A C)
+  set y := Real.cos (Real.pi / 2 * ang ax Φ A B C)
+  set u := Real.sin (Real.pi / 2 * ang ax Φ B A C)
+  set v := Real.sin (Real.pi / 2 * ang ax Φ A B C)
+  rw [← k2, show (x * y - u * v) * (1 + Real.cosh (d A B)) * Real.sinh (d A B) ^ 2 =
+    ((x * Real.sinh (d A B)) * (y * Real.sinh (d A B)) -
+      (u * Real.sinh (d A B)) * (v * Real.sinh (d A B))) * (1 + Real.cosh (d A B)) by ring,
+    c1, c2, ← s1, ← s2]
+  linear_combination -Real.sinh (d B C) * Real.sinh (d A C) * (1 + Real.cosh (d A B)) * k2 +
+    Real.sinh (d B C) * Real.sinh (d A C) * q1
+
+end TrigSec
+
+/-! ### The unit of area: small triangles are flat -/
+
+omit ax in
+/-- Bounds for sinh and cosh near 0, from 1 + x ≤ eˣ alone. -/
+theorem small_sinh {δ x : ℝ} (hx : 0 < x) (hxδ : x < δ) :
+    (1 - δ) * x ≤ Real.sinh x ∧ (1 - δ) * Real.sinh x ≤ x ∧
+      1 ≤ Real.cosh x ∧ (1 - δ) * Real.cosh x ≤ 1 ∧ 0 < Real.sinh x := by
+  have E := Real.exp_pos x
+  have E' := Real.exp_pos (-x)
+  have p1 := Real.add_one_le_exp x
+  have p2 := Real.add_one_le_exp (-x)
+  have pe : Real.exp x * Real.exp (-x) = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have q1 : (1 + x) * Real.exp (-x) ≤ 1 := by nlinarith [p1, E', pe]
+  have q2 : (1 - x) * Real.exp x ≤ 1 := by nlinarith [p2, E, pe]
+  have sq := Real.cosh_sq x
+  have sp := LFrame.sinh_pos_of_pos hx
+  have cp := Real.cosh_pos x
+  have r1 : (1 - x) * x ≤ Real.sinh x := by
+    rw [Real.sinh_eq]
+    nlinarith [p1, q1, E', mul_pos hx hx]
+  have r2 : (1 - x) * Real.sinh x ≤ x := by
+    rw [Real.sinh_eq]
+    nlinarith [p2, q2, E, mul_pos hx hx]
+  have r3 : (1 - x) * Real.cosh x ≤ 1 := by
+    rw [Real.cosh_eq]
+    nlinarith [q1, q2, E', mul_pos hx E', mul_pos hx hx]
+  have r4 : 1 ≤ Real.cosh x := by nlinarith [sq, cp, sq_nonneg (Real.sinh x)]
+  refine ⟨by nlinarith [r1, hx, hxδ], by nlinarith [r2, sp, hxδ], r4, by nlinarith [r3, cp, hxδ], sp⟩
+
+omit ax in
+/-- The product of the legs bounds sinh a · sinh b : (1 + cosh a · cosh b). -/
+theorem small_quot {δ a b : ℝ} (h0 : 0 < δ) (h1 : δ ≤ 1 / 8) (ha : 0 < a) (haδ : a < δ) (hb : 0 < b)
+    (hbδ : b < δ) :
+    a * b / 2 * (1 - 4 * δ) ≤ Real.sinh a * Real.sinh b / (1 + Real.cosh a * Real.cosh b) ∧
+      Real.sinh a * Real.sinh b / (1 + Real.cosh a * Real.cosh b) ≤ a * b / 2 * (1 + 3 * δ) := by
+  have pp : 0 < a * b := mul_pos ha hb
+  obtain ⟨a1, a2, a3, a4, a5⟩ := small_sinh ha haδ
+  obtain ⟨b1, b2, b3, b4, b5⟩ := small_sinh hb hbδ
+  have hd : 0 < 1 - δ := by linarith [h1]
+  set S := Real.sinh a * Real.sinh b with hSdef
+  set K := Real.cosh a * Real.cosh b with hK
+  have S1 : (1 - δ) ^ 2 * (a * b) ≤ S := by
+    have := mul_le_mul a1 b1 (by positivity) a5.le
+    rw [hSdef]; linarith [this]
+  have S2 : (1 - δ) ^ 2 * S ≤ a * b := by
+    have := mul_le_mul a2 b2 (by positivity) ha.le
+    rw [hSdef]; linarith [this]
+  have K1 : 1 ≤ K := by
+    have := mul_le_mul a3 b3 zero_le_one (by linarith [a3])
+    rw [hK]; linarith [this]
+  have K2 : (1 - δ) ^ 2 * K ≤ 1 := by
+    have := mul_le_mul a4 b4 (by positivity) zero_le_one
+    rw [hK]; linarith [this]
+  have S0 : 0 < S := mul_pos a5 b5
+  set N := S / (1 + K) with hN
+  have NK : N * (1 + K) = S := by rw [hN]; field_simp
+  have N0 : 0 < N := by positivity
+  have dd : 0 < (1 - δ) ^ 2 := pow_pos hd 2
+  -- the bounds for sin w
+  have N2 : N ≤ a * b / 2 * (1 + 3 * δ) := by
+    have g : 1 ≤ (1 - δ) ^ 2 * (1 + 3 * δ) := by nlinarith [h0, h1, mul_pos h0 h0]
+    have g1 : 2 * N ≤ S := by nlinarith [NK, N0, K1]
+    have g2 : S ≤ (1 - δ) ^ 2 * S * (1 + 3 * δ) := by nlinarith [g, S0]
+    have g3 := mul_le_mul_of_nonneg_right S2 (show 0 ≤ 1 + 3 * δ by linarith [h0])
+    linarith [g1, g2, g3]
+  have N1 : a * b / 2 * (1 - 4 * δ) ≤ N := by
+    have g1 : (1 - δ) ^ 2 * (1 + K) ≤ 2 := by nlinarith [K2, h0, h1]
+    have g2 : (1 - δ) ^ 2 * S ≤ 2 * N := by
+      rw [← NK]; nlinarith [g1, N0]
+    have g3 := mul_le_mul_of_nonneg_left S1 dd.le
+    have g4 : 1 - 4 * δ ≤ (1 - δ) ^ 2 * (1 - δ) ^ 2 := by
+      nlinarith [sq_nonneg δ, sq_nonneg (δ - 1), mul_pos h0 h0, h0, h1, sq_nonneg (δ ^ 2 - 2 * δ)]
+    have g5 := mul_le_mul_of_nonneg_right g4 pp.le
+    linarith [g2, g3, g5]
+  exact ⟨N1, N2⟩
+
+omit ax in
+/-- An angle w < R whose sine is near ½q, q small, is itself near ½q. -/
+theorem small_angle {δ q N w : ℝ} (h0 : 0 < δ) (h1 : δ ≤ 1 / 8) (pp : 0 < q) (abd : q < δ ^ 2)
+    (N1 : q / 2 * (1 - 4 * δ) ≤ N) (N2 : N ≤ q / 2 * (1 + 3 * δ)) (hw : 0 < w)
+    (hwp : w < Real.pi / 2) (e : Real.sin w = N) : |w - q / 2| ≤ 4 * δ * (q / 2) := by
+  have dsq : δ ^ 2 ≤ δ / 8 := by nlinarith [h0, h1]
+  have Nsm : N < 1 / 2 := by nlinarith [N2, abd, dsq, pp, h0, h1]
+  -- w is small
+  have w1 : w ≤ 1 := by
+    by_contra hc
+    have hc' := not_le.1 hc
+    have m := Real.strictMonoOn_sin ⟨by linarith [Real.two_le_pi], by linarith [Real.two_le_pi]⟩
+      ⟨by linarith [hw, Real.pi_pos], hwp.le⟩ hc'
+    have b := Real.sin_bound (x := 1) (by rw [abs_one])
+    rw [abs_one, abs_le] at b
+    norm_num at b
+    linarith [b.1, m, e, Nsm]
+  have sb := Real.sin_bound (x := w) (by rw [abs_of_pos hw]; exact w1)
+  rw [abs_of_pos hw, abs_le, e] at sb
+  have w2 : w ^ 2 ≤ 1 := by nlinarith [hw, w1]
+  have w3 : 0 < w ^ 3 := by positivity
+  have w5 : w ^ 5 ≤ w ^ 3 := by
+    have := mul_le_mul_of_nonneg_left w2 w3.le
+    rw [show w ^ 5 = w ^ 3 * w ^ 2 by ring]; linarith [this]
+  have wlow : N ≤ w := by linarith only [sb.2, w3, w5]
+  have wup : w * (1 - w ^ 2 / 5) ≤ N := by
+    rw [show w * (1 - w ^ 2 / 5) = w - w ^ 3 / 5 by ring]; linarith only [sb.1, w3, w5]
+  have wab : w ≤ q := by
+    have g1 := mul_le_mul_of_nonneg_left w2 hw.le
+    have g2 := mul_le_mul_of_nonneg_left h1 pp.le
+    rw [show w * (1 - w ^ 2 / 5) = w - w * w ^ 2 / 5 by ring] at wup
+    linarith only [wup, g1, N2, g2, pp]
+  have wsq : w ^ 2 ≤ δ / 8 := by
+    have g1 := mul_le_mul_of_nonneg_left w1 hw.le
+    rw [pow_two]; linarith only [g1, wab, abd, dsq]
+  have wfin : w ≤ N * (1 + w ^ 2 / 4) := by
+    have g : 1 ≤ (1 - w ^ 2 / 5) * (1 + w ^ 2 / 4) := by nlinarith [w2, sq_nonneg w]
+    have g1 := mul_le_mul_of_nonneg_right wup (show 0 ≤ 1 + w ^ 2 / 4 by positivity)
+    nlinarith [g, g1, hw]
+  have up : w ≤ q / 2 * (1 + 4 * δ) := by
+    have g1 : N * (1 + w ^ 2 / 4) ≤ q / 2 * (1 + 3 * δ) * (1 + δ / 32) :=
+      mul_le_mul N2 (by linarith [wsq]) (by positivity) (by positivity)
+    have g2 : (1 + 3 * δ) * (1 + δ / 32) ≤ 1 + 4 * δ := by nlinarith [h0, h1]
+    have g3 := mul_le_mul_of_nonneg_left g2 (half_pos pp).le
+    linarith [wfin, g1, g3]
+  rw [abs_le]
+  constructor <;> linarith [up, N1, wlow]
+
+omit ax in
+/-- For small legs a, b the defect w of the right triangle is ½ab, up to any relative error. -/
+theorem flat_est {ε : ℝ} (hε : 0 < ε) : ∃ δ : ℝ, 0 < δ ∧ ∀ a b w : ℝ, 0 < a → a < δ → 0 < b → b < δ →
+    0 < w → w < Real.pi / 2 →
+    Real.sin w = Real.sinh a * Real.sinh b / (1 + Real.cosh a * Real.cosh b) →
+    |w - a * b / 2| ≤ ε * (a * b / 2) := by
+  obtain ⟨δ, h0, h1, h2⟩ : ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 8 ∧ 4 * δ ≤ ε :=
+    ⟨min (1 / 8) (ε / 4), lt_min (by norm_num) (by linarith [hε]), min_le_left _ _, by linarith [min_le_right (1 / 8) (ε / 4)]⟩
+  refine ⟨δ, h0, fun a b w ha haδ hb hbδ hw hwp e => ?_⟩
+  have pp : 0 < a * b := mul_pos ha hb
+  obtain ⟨N1, N2⟩ := small_quot h0 h1 ha haδ hb hbδ
+  have abd : a * b < δ ^ 2 := by
+    have := mul_lt_mul haδ hbδ.le hb h0.le
+    rw [pow_two]; exact this
+  exact _root_.le_trans (small_angle h0 h1 pp abd N1 N2 hw hwp e)
+    (mul_le_mul_of_nonneg_right h2 (half_pos pp).le)
+
+/-- **The unit of area, fixed in the small**: right triangles with small legs x, y have the area
+½xy, up to any relative error (the surveyor's rule: a small plot is flat). -/
+def FlatSmall (T : Tarski P) (μ : P → P → P → ℝ) (l : P → P → ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ {A B C : P}, ¬ T.Col A C B → T.Per A C B →
+    l B C < δ → l A C < δ → |μ A C B - l B C * l A C / 2| ≤ ε * (l B C * l A C / 2)
+
+section Unit
+
+variable {l : P → P → ℝ} {i : ℝ} (hi : 0 < i) (t : Trig G (ang ax Φ) (fun X Y => l X Y / i))
+include hi t h9
+
+/-- **i² z is an area, flat in the small** (z the defect in radians). -/
+theorem area_flat (hS : G.SPar) :
+    IsArea G (fun A B C => i ^ 2 * (Real.pi / 2 * defect ax Φ A B C)) ∧
+      FlatSmall G (fun A B C => i ^ 2 * (Real.pi / 2 * defect ax Φ A B C)) l := by
+  have dA := defect_isArea ax h9 Φ hS
+  have pk : 0 < i ^ 2 * (Real.pi / 2) := by have := Real.pi_pos; positivity
+  refine ⟨⟨fun k => by simp only [dA.zero k, mul_zero], fun n => ?_, fun n e1 e2 e3 => by
+    simp only [dA.congr n e1 e2 e3], fun n => by simp only [dA.rot n], fun n => by
+    simp only [dA.swap n], fun n b h1 h2 => by simp only [dA.add n b h1 h2]; ring⟩, ?_⟩
+  · have := mul_pos pk (dA.pos n)
+    change 0 < i ^ 2 * (Real.pi / 2 * _)
+    linarith [this]
+  intro ε hε
+  obtain ⟨δ, hδ, H⟩ := flat_est hε
+  refine ⟨δ * i, mul_pos hδ hi, fun {A B C} n p h1 h2 => ?_⟩
+  have r := right_range ax h9 Φ hS n p
+  have D := defect_right ax h9 Φ hS n p
+  have q1 := Φ.ameas_pos ax h9 (A := C) (B := A) (C := B) n
+  have q2 : 0 < ang ax Φ A B C := r.2.1
+  have pi0 := Real.pi_pos
+  simp only [ang] at D q2
+  have hz : Real.pi / 2 * defect ax Φ A C B < Real.pi / 2 := by
+    have := mul_lt_mul_of_pos_left (show defect ax Φ A C B < 1 by linarith [D.1, q1, q2]) (half_pos pi0)
+    linarith [this]
+  have e := H _ _ _ (t.pos (ncne ax n).2.2.symm) (by rw [div_lt_iff₀ hi]; exact h1)
+    (t.pos (ncne ax n).1) (by rw [div_lt_iff₀ hi]; exact h2)
+    (mul_pos (half_pos pi0) D.2) hz (trig_defect ax h9 Φ t hS n p)
+  have sc : l B C * l A C / 2 = i ^ 2 * (l B C / i * (l A C / i) / 2) := by field_simp
+  rw [sc, ← mul_sub, abs_mul, abs_of_pos (pow_pos hi 2)]
+  have := mul_le_mul_of_nonneg_left e (pow_pos hi 2).le
+  linarith [this]
+
+/-- **§43 in the plane**: an area that is flat in the small is i² z, z = 2R − (angle sum) in
+radians: the constant k of §42 is i². -/
+theorem area_unit (hS : G.SPar) {μ : P → P → P → ℝ} (m : IsArea G μ) (hf : FlatSmall G μ l)
+    (A B C : P) : μ A B C = i ^ 2 * (Real.pi / 2 * defect ax Φ A B C) := by
+  obtain ⟨k, hk, e⟩ := bolyai_42 ax h9 Φ hS m
+  obtain ⟨-, hf0⟩ := area_flat ax h9 Φ hi t hS
+  have pi0 := Real.pi_pos
+  have pk : 0 < i ^ 2 * (Real.pi / 2) := mul_pos (pow_pos hi 2) (half_pos pi0)
+  suffices h : k = i ^ 2 * (Real.pi / 2) by rw [e, h]; ring
+  by_contra hne
+  have hp := abs_pos.2 (sub_ne_zero.2 hne)
+  set g := |k - i ^ 2 * (Real.pi / 2)| with hg
+  obtain ⟨ε, e0, e1, e2⟩ : ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 / 2 ∧ 8 * (i ^ 2 * (Real.pi / 2)) * ε ≤ g := by
+    refine ⟨min (1 / 2) (g / (8 * (i ^ 2 * (Real.pi / 2)))), lt_min (by norm_num) (div_pos hp (by linarith [pk])), min_le_left _ _, ?_⟩
+    have := min_le_right (1 / 2) (g / (8 * (i ^ 2 * (Real.pi / 2))))
+    rwa [le_div_iff₀ (by positivity), mul_comm] at this
+  obtain ⟨δ, d0, H⟩ := hf ε e0
+  obtain ⟨δ', d0', H'⟩ := hf0 ε e0
+  -- a small right triangle
+  have n0 : ¬ G.Col Φ.A0 Φ.O Φ.E0 := fun k => Φ.nE (by cp ax k)
+  have mm : 0 < min δ δ' / (2 * i) := by positivity
+  obtain ⟨X, oX, lX⟩ := t.lay (ncne ax n0).1.symm mm
+  obtain ⟨Y, oY, lY⟩ := t.lay (ncne ax n0).2.2 mm
+  have cX := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oX
+  have cY := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oY
+  have nX : ¬ G.Col X Φ.O Φ.E0 := fun k => n0 (c3 ax oX.1.symm cX (cll ax _ _) (by cp ax k))
+  have n : ¬ G.Col X Φ.O Y := fun k => nX (c3 ax oY.1.symm (by cp ax k) (cll ax _ _) cY)
+  have pX : G.Per X Φ.O Φ.E0 := per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 Φ.per oX.2.1 (by cp ax cX)
+  have p : G.Per X Φ.O Y := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pX) oY.2.1 (by cp ax cY))
+  have cm : ∀ U V : P, l U V = l V U := fun U V => by
+    have : l U V / i = l V U / i := t.cong (ax.h1 U V)
+    rwa [div_left_inj₀ hi.ne'] at this
+  have v1 : l X Φ.O = min δ δ' / 2 := by
+    rw [cm]; change l Φ.O X / i = _ at lX
+    rw [div_eq_iff hi.ne'] at lX
+    rw [lX]; field_simp
+  have v2 : l Y Φ.O = min δ δ' / 2 := by
+    rw [cm]; change l Φ.O Y / i = _ at lY
+    rw [div_eq_iff hi.ne'] at lY
+    rw [lY]; field_simp
+  have mp : 0 < min δ δ' := lt_min d0 d0'
+  have m1 := min_le_left δ δ'
+  have m2 := min_le_right δ δ'
+  have E1 := H n p (by rw [v2]; linarith [m1, mp]) (by rw [v1]; linarith [m1, mp])
+  have E2 := H' n p (by rw [v2]; linarith [m2, mp]) (by rw [v1]; linarith [m2, mp])
+  have z0 := defect_pos ax h9 Φ hS n
+  rw [e] at E1
+  rw [v1, v2] at E1 E2
+  set z := defect ax Φ X Φ.O Y
+  set s := min δ δ' / 2 * (min δ δ' / 2) / 2
+  have s0 : 0 < s := by positivity
+  rw [abs_le] at E1 E2
+  have es := mul_le_mul_of_nonneg_right e1 s0.le
+  have s1 : s ≤ 2 * (i ^ 2 * (Real.pi / 2 * z)) := by linarith [E2.1, es]
+  have a1 : g * z ≤ 2 * (ε * s) := by
+    simp only at E2
+    rw [hg, ← abs_of_pos z0, ← abs_mul, abs_le]
+    constructor <;> linarith [E1.1, E1.2, E2.1, E2.2]
+  have a2 := mul_le_mul_of_nonneg_left s1 e0.le
+  have a3 := mul_le_mul_of_nonneg_right e2 z0.le
+  have a4 := mul_pos hp z0
+  linarith [a1, a2, a3, a4]
+
+end Unit
+
 end Area
+
+/-! ### Bolyai §43, in the planes of space -/
+
+namespace LFrame
+
+variable (ax : G.Abs) (hup : G.Upper3) (hn : G.Normal3) (L : G.LFrame)
+include ax
+
+include hup in
+/-- A plane of space, with three points of it off a line, is a plane geometry: A1–A9 and A11. -/
+theorem plane_abs {P0 Q0 : P} (hPQ : P0 ≠ Q0) {u v w : {X : P // G.Cong X P0 X Q0}}
+    (n : ¬ (G.planeG P0 Q0).Col u v w) : (G.planeG P0 Q0).Abs ∧ (G.planeG P0 Q0).A9 := by
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a11⟩ :=
+    plane_absolute ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hPQ u.2 v.2 w.2 n
+  exact ⟨⟨a1, a2, a3, a4, a5, a6, a7, a8, a11⟩, a9⟩
+
+include hup hn in
+/-- S holds in every plane of space if it holds in space (§14). -/
+theorem plane_S (hS : G.SPar) {P0 Q0 : P} (hPQ : P0 ≠ Q0) {u v w : {X : P // G.Cong X P0 X Q0}}
+    (n : ¬ (G.planeG P0 Q0).Col u v w) : (G.planeG P0 Q0).SPar := by
+  obtain ⟨axT, h9⟩ := plane_abs ax hup hPQ n
+  obtain ⟨A, B, M, N, par, lt⟩ := hS
+  obtain ⟨x, hx⟩ := bolyai_par_exists axT.h1 axT.h2 axT.h3 axT.h4 axT.h5 axT.h6 axT.h7 axT.h8 h9
+    axT.h11 n
+  obtain ⟨X, bX, hX, l⟩ := bolyai_14_space ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn par lt (par_of_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hPQ hx)
+  have huw : u.1 ≠ w.1 := fun e => n (by
+    have := Subtype.ext e; rw [this]; exact cll axT _ _)
+  have hXp : G.Cong X P0 X Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl bX) huw u.2 w.2
+  have nX : ¬ G.Col w.1 X x.1 := fun k => (bolyai_par_os axT.h1 axT.h2 axT.h3 axT.h4 axT.h5 axT.h6
+    axT.h7 axT.h8 hx).1 (c3 ax hX (by cb ax bX) (crr ax _ _) (by cp ax k))
+  exact ⟨w, u, x, v, bolyai_par_symm axT.h1 axT.h2 axT.h3 axT.h4 axT.h5 axT.h6 axT.h7 axT.h8 h9
+    axT.h11 hx, ⟨X, hXp⟩, bX, fun e => hX (congrArg Subtype.val e),
+    lta_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (a := w) (b := u) (c := v) (d := ⟨X, hXp⟩) (e := w) (f := x) nX l⟩
+
+/-- Equal angles have the same sine. -/
+theorem sinOf_conga {X Y Z X' Y' Z' : P} {s : ℝ} (c : G.CongA X' Y' Z' X Y Z)
+    (h : L.SinOf ax hup hn X Y Z s) : L.SinOf ax hup hn X' Y' Z' s := by
+  obtain ⟨A', M', P0', Q0', P1', V1', C', D', U, W, t, a, e⟩ := h
+  exact ⟨A', M', P0', Q0', P1', V1', C', D', U, W, t, conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 c a, e⟩
+
+omit ax in
+theorem os_of_T {P0 Q0 : P} {u v x y : {X : P // G.Cong X P0 X Q0}}
+    (os : (G.planeG P0 Q0).OS u v x y) : G.OS u.1 v.1 x.1 y.1 := by
+  obtain ⟨z, ⟨n1, n2, p, c, b⟩, ⟨n3, -, q, c', b'⟩⟩ := os
+  exact ⟨z.1, ⟨n1, n2, p.1, c, b⟩, ⟨n3, n2, q.1, c', b'⟩⟩
+
+/-- **The equations of §31 hold in every plane**, for the lengths in units of i. -/
+theorem plane_trig {P0 Q0 : P}
+    (axT : (G.planeG P0 Q0).Abs) (h9 : (G.planeG P0 Q0).A9)
+    (Φ : (G.planeG P0 Q0).AFrame) {i : ℝ} (hi : 0 < i)
+    (h31 : ∀ {A B C : P}, G.Per A C B → A ≠ C → B ≠ C → ∀ {a b c : ℝ},
+        a = (L.amFrame ax).len ax B C / i → b = (L.amFrame ax).len ax A C / i →
+        c = (L.amFrame ax).len ax A B / i →
+          Real.cosh c = Real.cosh a * Real.cosh b ∧
+          (∃ sα cα sβ cβ, L.SinOf ax hup hn B A C sα ∧ L.CosOf ax hup hn B A C cα ∧
+            L.SinOf ax hup hn A B C sβ ∧ L.CosOf ax hup hn A B C cβ) ∧
+          ∀ {sα cα sβ cβ : ℝ}, L.SinOf ax hup hn B A C sα → L.CosOf ax hup hn B A C cα →
+            L.SinOf ax hup hn A B C sβ → L.CosOf ax hup hn A B C cβ →
+              (sα * Real.sinh c = Real.sinh a ∧ sβ * Real.sinh c = Real.sinh b) ∧
+              (cα = Real.cosh a * sβ ∧ cβ = Real.cosh b * sα) ∧
+              cα * cβ = Real.cosh c * (sα * sβ)) :
+    Trig (G.planeG P0 Q0) (ang axT Φ) (fun X Y => (L.amFrame ax).len ax X.1 Y.1 / i) := by
+  set F := L.amFrame ax with hF
+  have ne : ∀ {x y : {X : P // G.Cong X P0 X Q0}}, x ≠ y → x.1 ≠ y.1 := fun h e => h (Subtype.ext e)
+  have sp : ∀ {x y : {X : P // G.Cong X P0 X Q0}}, x ≠ y → 0 < Real.sinh (F.len ax x.1 y.1 / i) :=
+    fun h => sinh_pos_of_pos (div_pos (F.len_pos ax (ne h)) hi)
+  refine ⟨fun h => div_pos (F.len_pos ax (ne h)) hi, fun e => ?_, fun b => ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [F.len_cong ax e]
+  · simp only [F.len_add ax b, add_div]
+  · intro x y s h hs
+    obtain ⟨Z, -, lZ⟩ := F.len_surj ax (mul_pos hs hi).le
+    have hOZ : F.O ≠ Z := fun e => by
+      rw [← e, F.len_self ax] at lZ
+      linarith [mul_pos hs hi, lZ]
+    obtain ⟨X, oX, eX⟩ := ray_pt ax (ne h).symm hOZ
+    refine ⟨⟨X, in_of_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oX x.2 y.2⟩, out_T.2 oX, ?_⟩
+    change F.len ax x.1 X / i = s
+    rw [F.len_cong ax eX, lZ, mul_div_cancel_right₀ _ hi.ne']
+  · intro A B C n p
+    exact (h31 (per_of_T p) (ne (ncne axT n).1) (ne (ncne axT n).2.2.symm) rfl rfl rfl).1
+  · intro A B C A' B' C' n p n' p' e
+    have c := (conga_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7).1 ((Φ.conga_iff_ameas_eq axT h9
+      (fun k => n' (by cp axT k)) (fun k => n (by cp axT k))).2 e)
+    obtain ⟨-, ⟨s1, k1, s2, k2, g1, g2, g3, g4⟩, r⟩ :=
+      h31 (per_of_T p) (ne (ncne axT n).1) (ne (ncne axT n).2.2.symm) rfl rfl rfl
+    obtain ⟨-, ⟨s1', k1', s2', k2', g1', g2', g3', g4'⟩, r'⟩ :=
+      h31 (per_of_T p') (ne (ncne axT n').1) (ne (ncne axT n').2.2.symm) rfl rfl rfl
+    have I := (r g1 g2 g3 g4).1.1
+    have I' := (r' (L.sinOf_conga ax hup hn c g1) g2' g3' g4').1.1
+    rw [← I, ← I', mul_div_cancel_right₀ _ (sp (ncne axT n').2.1).ne',
+      mul_div_cancel_right₀ _ (sp (ncne axT n).2.1).ne']
+  · intro A B C A' B' C' n p n' p' e
+    obtain ⟨-, ⟨s1, k1, s2, k2, g1, g2, g3, g4⟩, r⟩ :=
+      h31 (per_of_T p) (ne (ncne axT n).1) (ne (ncne axT n).2.2.symm) rfl rfl rfl
+    obtain ⟨-, ⟨s1', k1', s2', k2', g1', g2', g3', g4'⟩, r'⟩ :=
+      h31 (per_of_T p') (ne (ncne axT n').1) (ne (ncne axT n').2.2.symm) rfl rfl rfl
+    -- the complement of the angle at a, in the plane
+    obtain ⟨g, pg, og⟩ := l10_15 axT.h1 axT.h2 axT.h3 axT.h4 axT.h5 axT.h6 axT.h7 axT.h8 n
+    have hAC := (ncne axT n).1
+    have ng : ¬ (G.planeG P0 Q0).Col A C g := by obtain ⟨_, -, t⟩ := og; exact t.1
+    have hgA := (ncne axT ng).2.1.symm
+    have ra := ang_right axT h9 Φ pg hAC.symm hgA
+    have rb := right_le axT h9 Φ p hAC (ncne axT n).2.2.symm
+    have rp := Φ.ameas_pos axT h9 (A := A) (B := B) (C := C) (fun k => n (by cp axT k))
+    have cm := ang_comm axT Φ (X := C) (Y := A) (Z := B) n
+    have bt := ang_between axT h9 Φ n ng og (by simp only [ang] at *; linarith [ra, rb, rp])
+    have ce : ang axT Φ B' A' C' = ang axT Φ B A g := by linarith [bt.1, ra, cm, e]
+    have cg := (conga_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7).1 ((Φ.conga_iff_ameas_eq axT h9
+      (fun k => n' (by cp axT k)) bt.2.1).2 ce)
+    have sg := L.sinOf_conga ax hup hn (conga_symm ax.h1 ax.h2 cg) g1'
+    have kos : L.CosOf ax hup hn B.1 A.1 C.1 s1' :=
+      ⟨g.1, per_of_T pg, ne hgA, os_of_T og, sg⟩
+    have I := r g1 kos g3 g4
+    have I' := (r' g1' g2' g3' g4').1.1
+    rw [← I', mul_div_cancel_right₀ _ (sp (ncne axT n').2.1).ne', I.2.1.1, mul_assoc, I.1.2]
+
+include hup hn in
+/-- **Bolyai, Appendix §43**: Δ = z·i².  Let i be the length of §30 (X = e^{x/i} in every L-frame).
+In every plane of space S, an area μ (positive, equal on congruent triangles, additive) in which
+small right triangles are flat (area : ½xy → 1) is
+  μ (abc) = i² · z,  z = π − (sum of the angles) in radians,
+for every triangle; and this function is such an area.  So all triangles are smaller than π i².
+§42 makes μ a multiple of z.  The multiple is found in the small, not through Bolyai's strips
+(§32): by §31 a right triangle with legs a, b (in units of i) has
+sin z = sinh a · sinh b : (1 + cosh a · cosh b), so z : ½ab → 1.
+Hypotheses: S, arc continuity and §27's two bounds, as in §31. -/
+theorem bolyai_43 (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (hcb : ∀ L' : G.LFrame, L'.ChordBound ax hup hn)
+    (hsb : ∀ U V : P, SummitBound ax (L.amFrame ax) U V) :
+    ∃ i : ℝ, 0 < i ∧
+      (∀ (Lg : G.LFrame) {C : P} (bC : G.Bet Lg.A C Lg.M) (_ : C ≠ Lg.A) (hCM : C ≠ Lg.M),
+        Lg.bigX ax hup hn C bC hCM = Real.exp ((L.amFrame ax).len ax Lg.A C / i)) ∧
+      ∀ {P0 Q0 : P} (_ : P0 ≠ Q0) (axT : (G.planeG P0 Q0).Abs) (Φ : (G.planeG P0 Q0).AFrame),
+        (∀ {A B C : {X : P // G.Cong X P0 X Q0}}, ¬ (G.planeG P0 Q0).Col A C B →
+          (G.planeG P0 Q0).Per A C B →
+          Real.sin (Real.pi / 2 * defect axT Φ A C B) =
+            Real.sinh ((L.amFrame ax).len ax B.1 C.1 / i) *
+              Real.sinh ((L.amFrame ax).len ax A.1 C.1 / i) /
+            (1 + Real.cosh ((L.amFrame ax).len ax B.1 C.1 / i) *
+              Real.cosh ((L.amFrame ax).len ax A.1 C.1 / i))) ∧
+        (IsArea (G.planeG P0 Q0) (fun A B C => i ^ 2 * (Real.pi / 2 * defect axT Φ A B C)) ∧
+          FlatSmall (G.planeG P0 Q0) (fun A B C => i ^ 2 * (Real.pi / 2 * defect axT Φ A B C))
+            (fun X Y => (L.amFrame ax).len ax X.1 Y.1)) ∧
+        ∀ {μ : {X : P // G.Cong X P0 X Q0} → {X : P // G.Cong X P0 X Q0} →
+            {X : P // G.Cong X P0 X Q0} → ℝ}, IsArea (G.planeG P0 Q0) μ →
+          FlatSmall (G.planeG P0 Q0) μ (fun X Y => (L.amFrame ax).len ax X.1 Y.1) →
+          (∀ A B C, ¬ (G.planeG P0 Q0).Col A B C → μ A B C = i ^ 2 * (Real.pi -
+            Real.pi / 2 * (Φ.ameas axT B A C + Φ.ameas axT A B C + Φ.ameas axT A C B))) ∧
+          ∀ A B C, μ A B C < Real.pi * i ^ 2 := by
+  obtain ⟨i, hi, hX, h31⟩ := L.bolyai_31 ax hup hn hS hArc hcb hsb
+  refine ⟨i, hi, hX, fun {P0 Q0} hPQ axT Φ => ?_⟩
+  obtain ⟨-, h9⟩ := plane_abs ax hup hPQ Φ.nE
+  have hT := plane_S ax hup hn hS hPQ Φ.nE
+  have t := L.plane_trig ax hup hn axT h9 Φ hi h31
+  refine ⟨fun n p => trig_defect axT h9 Φ t hT n p, area_flat axT h9 Φ hi t hT, fun {μ} m hf => ?_⟩
+  have e := area_unit axT h9 Φ hi t hT m hf
+  have pi0 := Real.pi_pos
+  have i2 := pow_pos hi 2
+  refine ⟨fun A B C n => ?_, fun A B C => ?_⟩
+  · rw [e, defect_nc axT Φ n]
+    simp only [ang]
+    ring
+  · by_cases n : (G.planeG P0 Q0).Col A B C
+    · rw [m.zero n]
+      positivity
+    · have a1 := Φ.ameas_pos axT h9 (A := B) (B := A) (C := C) n
+      have a2 := Φ.ameas_nonneg axT A B C
+      have a3 := Φ.ameas_nonneg axT A C B
+      have z : defect axT Φ A B C < 2 := by
+        rw [defect_nc axT Φ n]
+        simp only [ang]
+        linarith [a1, a2, a3]
+      rw [e]
+      have := mul_lt_mul_of_pos_left z (mul_pos i2 (half_pos pi0))
+      linarith [this]
+
+end LFrame
 
 end Tarski
 end Bolyai.Absolute
@@ -1728,3 +2456,5 @@ open Bolyai.Absolute.Tarski in
 #print axioms bolyai_42
 open Bolyai.Absolute.Tarski in
 #print axioms bolyai_42_iff
+open Bolyai.Absolute.Tarski in
+#print axioms LFrame.bolyai_43
