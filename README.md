@@ -243,6 +243,20 @@ for a right triangle with legs a, b in units of i, sin z = sinh a · sinh b : (1
 (`trig_defect`), hence z : ½ab → 1. On the way the sine of §25, a ratio of L-arcs, is shown to be
 the sine of the measured angle (`trig_sin`). Hypotheses of §43: those of §31.
 
+**§32.IV and the squaring of the circle** (`bolyai_43_circle`), from the axioms, with the same i and
+the same hypotheses:
+
+* the circle of radius r has the area πi²(e^(r/i) − 2 + e^(−r/i)). Its area is defined as Archimedes
+  would: the number not less than any inscribed polygon and not greater than any circumscribed one
+  (polygons are cut at the centre into triangles whose angles there make 4R); there is exactly one;
+* triangles come as near as we please to □ = πi², and none reaches it;
+* a triangle with the angles R, ½R, ¼R exists, eight of them make □, and the circle of radius
+  2i·log ½(1 + √5) has the same area: "habeturque aut Axioma XI Euclidis verum, aut quadratura
+  circuli geometrica".
+
+What is proved is the equality of the areas; the ruler-and-compass construction of the two figures
+(§34–§38) is not formalized. `Sec43Area.lean` checks the same formulas in the hyperboloid model.
+
 ## Rebuilding the graph
 
 ```

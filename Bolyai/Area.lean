@@ -1,13 +1,13 @@
 import Bolyai.Measure
 
 /-!
-# Area from its properties (Bolyai §39–§43)
+# Area from its properties (Bolyai §39–§43 and §32.IV)
 
 Bolyai never defines area; he uses that congruent figures are equal and that a whole is the sum of
 its parts.  Here an **area** is any function on the triangles of a plane with these properties
 (`IsArea`).  In S the angle defect is one (`defect_isArea`).
 
-**Status.**  Complete through §43 (rectilinear figures).
+**Status.**  Complete through §43 for triangles and circles in the plane.
 * `right_lt`, `defect_pos`: in S every triangle has angle sum < 2R (from §14, without lengths).
 * `defect_isArea`: the defect 2R − s is an area.
 * `mshear`, `mslab`, `slide` (§39–§40): a triangle keeps its area when its vertex moves so that the
@@ -19,6 +19,10 @@ its parts.  Here an **area** is any function on the triangles of a plane with th
 * `trig_sin`, `trig_defect`: the sine of §25 is the sine of the measured angle; in a right triangle
   sin z = sinh a · sinh b : (1 + cosh a · cosh b), z the defect in radians.
 * `LFrame.bolyai_43`: if small right triangles are flat (area : ½xy → 1), then area = z · i².
+* `disc_area`, `tri_near`, `circle_squared`, `LFrame.bolyai_43_circle` (§32.IV, end of §43): the
+  circle of radius r, between its inscribed and circumscribed polygons, is
+  πi²(e^{r/i} − 2 + e^{−r/i}); triangles tend to πi²; eight triangles with angles R, ½R, ¼R are
+  equal to a circle.
 
 The plane geometry (§39–§42) is Tarski's A1–A9 with Dedekind's axiom A11; S is `SPar`.  §43 is
 stated in the planes of space, since i comes from §30–§31, with their hypotheses.
@@ -1726,6 +1730,7 @@ cosh a · sinh b : sinh c. -/
 structure Trig (T : Tarski P) (α : P → P → P → ℝ) (d : P → P → ℝ) : Prop where
   pos : ∀ {A B : P}, A ≠ B → 0 < d A B
   cong : ∀ {A B C D : P}, T.Cong A B C D → d A B = d C D
+  eq : ∀ {A B C D : P}, d A B = d C D → T.Cong A B C D
   add : ∀ {A B C : P}, T.Bet A B C → d A C = d A B + d B C
   lay : ∀ {A B : P} {t : ℝ}, A ≠ B → 0 < t → ∃ X, T.Out A X B ∧ d A X = t
   pyth : ∀ {A B C : P}, ¬ T.Col A C B → T.Per A C B →
@@ -2331,8 +2336,9 @@ theorem plane_trig {P0 Q0 : P}
   have ne : ∀ {x y : {X : P // G.Cong X P0 X Q0}}, x ≠ y → x.1 ≠ y.1 := fun h e => h (Subtype.ext e)
   have sp : ∀ {x y : {X : P // G.Cong X P0 X Q0}}, x ≠ y → 0 < Real.sinh (F.len ax x.1 y.1 / i) :=
     fun h => sinh_pos_of_pos (div_pos (F.len_pos ax (ne h)) hi)
-  refine ⟨fun h => div_pos (F.len_pos ax (ne h)) hi, fun e => ?_, fun b => ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun h => div_pos (F.len_pos ax (ne h)) hi, fun e => ?_, fun e => ?_, fun b => ?_, ?_, ?_, ?_, ?_⟩
   · simp only [F.len_cong ax e]
+  · exact (F.cong_iff_len_eq ax).2 ((div_left_inj₀ hi.ne').1 e)
   · simp only [F.len_add ax b, add_div]
   · intro x y s h hs
     obtain ⟨Z, -, lZ⟩ := F.len_surj ax (mul_pos hs hi).le
@@ -2443,6 +2449,851 @@ theorem bolyai_43 (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
 
 end LFrame
 
+/-! ### Bolyai §32.IV: the area of the circle.  Real estimates -/
+
+section Real
+
+theorem sin_le_self {w : ℝ} (h : 0 ≤ w) : Real.sin w ≤ w := by
+  by_cases h1 : w ≤ 1
+  · have b := Real.sin_bound (x := w) (by rw [abs_of_nonneg h]; exact h1)
+    rw [abs_of_nonneg h, abs_le] at b
+    have w3 : 0 ≤ w ^ 3 := pow_nonneg h 3
+    have w2 : w ^ 2 ≤ 1 := pow_le_one₀ h h1
+    have w5 := mul_le_mul_of_nonneg_left w2 w3
+    rw [show w ^ 3 * w ^ 2 = w ^ 5 by ring] at w5
+    linarith only [b.2, w3, w5]
+  · linarith [Real.sin_le_one w, not_le.1 h1]
+
+theorem self_sub_le_sin {w : ℝ} (h : 0 ≤ w) (h1 : w ≤ 1) : w - w ^ 3 / 5 ≤ Real.sin w := by
+  have b := Real.sin_bound (x := w) (by rw [abs_of_nonneg h]; exact h1)
+  rw [abs_of_nonneg h, abs_le] at b
+  have w3 : 0 ≤ w ^ 3 := pow_nonneg h 3
+  have w2 : w ^ 2 ≤ 1 := pow_le_one₀ h h1
+  have w5 := mul_le_mul_of_nonneg_left w2 w3
+  rw [show w ^ 3 * w ^ 2 = w ^ 5 by ring] at w5
+  linarith only [b.1, w3, w5]
+
+theorem one_sub_le_cos {w : ℝ} (h : 0 ≤ w) (h1 : w ≤ 1) : 1 - w ^ 2 * (3 / 5) ≤ Real.cos w := by
+  have b := Real.cos_bound (x := w) (by rw [abs_of_nonneg h]; exact h1)
+  rw [abs_of_nonneg h, abs_le] at b
+  have w3 : 0 ≤ w ^ 2 := pow_nonneg h 2
+  have w2 : w ^ 2 ≤ 1 := pow_le_one₀ h h1
+  have w5 := mul_le_mul_of_nonneg_left w2 w3
+  rw [show w ^ 2 * w ^ 2 = w ^ 4 by ring] at w5
+  linarith only [b.1, w3, w5]
+
+/-- An acute angle with a small sine s lies between s and s + s³. -/
+theorem angle_of_sin {w s : ℝ} (h : 0 < w) (hp : w < Real.pi / 2) (e : Real.sin w = s)
+    (hs : s ≤ 1 / 2) : s ≤ w ∧ w ≤ s + s ^ 3 := by
+  have lo := sin_le_self h.le
+  rw [e] at lo
+  have w1 : w ≤ 1 := by
+    by_contra hc
+    have m := Real.strictMonoOn_sin ⟨by linarith [Real.two_le_pi], by linarith [Real.two_le_pi]⟩
+      ⟨by linarith [h, Real.pi_pos], hp.le⟩ (not_le.1 hc)
+    have b := self_sub_le_sin (w := 1) zero_le_one le_rfl
+    norm_num at b
+    linarith [m, b, e, hs]
+  have up := self_sub_le_sin h.le w1
+  rw [e] at up
+  have w3 : w ^ 3 ≤ w := by
+    have := mul_le_mul_of_nonneg_left (pow_le_one₀ (n := 2) h.le w1) h.le
+    rw [show w ^ 3 = w * w ^ 2 by ring]; linarith [this]
+  have g1 : w ≤ 5 / 4 * s := by linarith [up, w3]
+  have g2 := pow_le_pow_left₀ h.le g1 3
+  rw [mul_pow] at g2
+  have s0 : 0 < s := by linarith [g1, h]
+  have s3 := pow_pos s0 3
+  refine ⟨lo, ?_⟩
+  norm_num at g2
+  linarith only [up, g2, s3]
+
+/-- If 2 f(t/2) ≤ f(t) and f(t) : t → L, then L t ≤ f(t). -/
+theorem half_lim {f : ℝ → ℝ} {L a : ℝ} (h : ∀ t, 0 < t → t ≤ a → 2 * f (t / 2) ≤ f t)
+    (hl : ∀ ε, 0 < ε → ∃ δ, 0 < δ ∧ ∀ t, 0 < t → t < δ → |f t - L * t| ≤ ε * t)
+    (ha : 0 < a) : L * a ≤ f a := by
+  have it : ∀ n : ℕ, 2 ^ n * f (a / 2 ^ n) ≤ f a := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have p : (0:ℝ) < 2 ^ n := by positivity
+      have p1 : (1:ℝ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
+      have q := h (a / 2 ^ n) (by positivity) (div_le_self ha.le p1)
+      rw [div_div, ← pow_succ] at q
+      have := mul_le_mul_of_nonneg_left q p.le
+      rw [show (2:ℝ) ^ (n + 1) * f (a / 2 ^ (n + 1)) = 2 ^ n * (2 * f (a / 2 ^ (n + 1))) by ring]
+      linarith [this, ih]
+  by_contra hc
+  have g : 0 < (L * a - f a) / (2 * a) := div_pos (by linarith [not_le.1 hc]) (by linarith [ha])
+  obtain ⟨δ, d0, H⟩ := hl _ g
+  obtain ⟨n, hn⟩ := exists_nat_gt (a / δ)
+  have l : (n : ℝ) ≤ 2 ^ n := by exact_mod_cast n.lt_two_pow_self.le
+  have p : (0:ℝ) < 2 ^ n := by positivity
+  have e := H (a / 2 ^ n) (by positivity) (by
+    rw [div_lt_iff₀ d0] at hn
+    rw [div_lt_iff₀ p]
+    have := mul_le_mul_of_nonneg_left l d0.le
+    linarith [this, hn])
+  rw [abs_le] at e
+  have e1 := mul_le_mul_of_nonneg_left e.1 p.le
+  have e2 : (2:ℝ) ^ n * -((L * a - f a) / (2 * a) * (a / 2 ^ n)) = -(L * a - f a) / 2 := by field_simp
+  have e3 : (2:ℝ) ^ n * (f (a / 2 ^ n) - L * (a / 2 ^ n)) = 2 ^ n * f (a / 2 ^ n) - L * a := by
+    field_simp
+  rw [e2, e3] at e1
+  linarith [e1, it n, not_le.1 hc]
+
+/-- sin g = H sin t, t small: g is H t up to H³t³. -/
+theorem out_small {H t g : ℝ} (hH : 1 ≤ H) (ht : 0 < t) (hs : H * t ≤ 1 / 2) (hg : 0 < g)
+    (hp : g < Real.pi / 2) (e : Real.sin g = H * Real.sin t) : |g - H * t| ≤ H ^ 3 * t ^ 3 := by
+  have t1 : t ≤ 1 := by nlinarith [hH, ht, hs]
+  have a1 := mul_le_mul_of_nonneg_left (sin_le_self ht.le) (show 0 ≤ H by linarith [hH])
+  have a2 := mul_le_mul_of_nonneg_left (self_sub_le_sin ht.le t1) (show 0 ≤ H by linarith [hH])
+  have s0 : 0 < Real.sin t := Real.sin_pos_of_pos_of_le_one ht t1
+  have s1 : 0 ≤ H * Real.sin t := mul_nonneg (by linarith [hH]) s0.le
+  obtain ⟨b1, b2⟩ := angle_of_sin hg hp e (by linarith [a1, hs])
+  have c1 := pow_le_pow_left₀ s1 a1 3
+  rw [mul_pow H t] at c1
+  have c2 : H * t ^ 3 ≤ H ^ 3 * t ^ 3 :=
+    mul_le_mul_of_nonneg_right (le_self_pow₀ hH (by norm_num)) (pow_pos ht 3).le
+  have c3 : 0 < H ^ 3 * t ^ 3 := mul_pos (pow_pos (by linarith [hH]) 3) (pow_pos ht 3)
+  rw [abs_le]
+  constructor <;> linarith only [a1, a2, b1, b2, c1, c2, c3]
+
+/-- tan g = H tan t, t small: g is H t up to 10 H³t³. -/
+theorem in_small {H t g : ℝ} (hH : 1 ≤ H) (ht : 0 < t) (hs : H * t ≤ 1 / 4) (hg : 0 < g)
+    (hp : g < Real.pi / 2) (e : Real.sin g * Real.cos t = H * Real.sin t * Real.cos g) :
+    |g - H * t| ≤ 10 * (H ^ 3 * t ^ 3) := by
+  have H0 : 0 < H := by linarith [hH]
+  have t1 : t ≤ 1 / 4 := by nlinarith [hH, ht, hs]
+  have st := sin_le_self ht.le
+  have st' := self_sub_le_sin ht.le (by linarith [t1])
+  have ct := one_sub_le_cos ht.le (by linarith [t1])
+  have t2 : t ^ 2 ≤ 1 / 16 := by
+    have := pow_le_pow_left₀ ht.le t1 2
+    norm_num at this ⊢; exact this
+  have cg0 : 0 < Real.cos g := Real.cos_pos_of_mem_Ioo ⟨by linarith [hg, Real.pi_pos], hp⟩
+  have cg1 := Real.cos_le_one g
+  have ct1 := Real.cos_le_one t
+  have s0 : 0 < Real.sin t := Real.sin_pos_of_pos_of_le_one ht (by linarith [t1])
+  have sg : 0 < Real.sin g := by
+    have : 0 < Real.sin g * Real.cos t := by rw [e]; exact mul_pos (mul_pos H0 s0) cg0
+    exact (pos_iff_pos_of_mul_pos this).2 (by linarith [ct, t2])
+  -- sin g ≤ H t (1 + t²)
+  have u1 : Real.sin g * Real.cos t ≤ H * t := by
+    rw [e]
+    have g1 := mul_le_mul_of_nonneg_left cg1 (mul_pos H0 s0).le
+    have g2 := mul_le_mul_of_nonneg_left st H0.le
+    linarith [g1, g2]
+  have u2 : Real.sin g ≤ H * t * (1 + t ^ 2) := by
+    have g0 : 1 ≤ Real.cos t * (1 + t ^ 2) := by
+      have := mul_le_mul_of_nonneg_right ct (show 0 ≤ 1 + t ^ 2 by positivity)
+      have t4 := mul_le_mul_of_nonneg_left t2 (sq_nonneg t)
+      linarith only [this, t4, sq_nonneg t]
+    have g1 := mul_le_mul_of_nonneg_right u1 (show 0 ≤ 1 + t ^ 2 by positivity)
+    have g2 := mul_le_mul_of_nonneg_left g0 sg.le
+    linarith [g1, g2]
+  have Ht := mul_pos H0 ht
+  have u3 : Real.sin g ≤ 17 / 16 * (H * t) := by
+    have := mul_le_mul_of_nonneg_left t2 Ht.le
+    linarith [u2, this]
+  obtain ⟨b1, b2⟩ := angle_of_sin hg hp rfl (by linarith [u3, hs])
+  have c1 := pow_le_pow_left₀ sg.le u3 3
+  have T : 0 < H ^ 3 * t ^ 3 := by positivity
+  have c2 : H * t ^ 3 ≤ H ^ 3 * t ^ 3 :=
+    mul_le_mul_of_nonneg_right (le_self_pow₀ hH (by norm_num)) (pow_pos ht 3).le
+  rw [mul_pow, mul_pow H t] at c1
+  norm_num at c1
+  -- g ≤ 5/4 H t, so cos g ≥ 1 - H²t²
+  have d1 : g ≤ 5 / 4 * (H * t) := by
+    have q := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ Ht.le hs 2) Ht.le
+    rw [show H * t * (H * t) ^ 2 = H ^ 3 * t ^ 3 by ring] at q
+    norm_num at q
+    linarith [b2, u3, c1, q]
+  have d2 := one_sub_le_cos hg.le (by linarith [d1, hs])
+  have d3 := pow_le_pow_left₀ hg.le d1 2
+  rw [mul_pow] at d3
+  norm_num at d3
+  have d4 : 1 - (H * t) ^ 2 ≤ Real.cos g := by linarith [d2, d3, sq_nonneg (H * t)]
+  have f1 : H * Real.sin t * Real.cos g ≤ Real.sin g := by
+    rw [← e]; exact mul_le_of_le_one_right sg.le ct1
+  have f2 := mul_le_mul_of_nonneg_left d4 (mul_pos H0 s0).le
+  have f3 := mul_le_mul_of_nonneg_left st' H0.le
+  have f4 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left st H0.le) (sq_nonneg (H * t))
+  rw [show H * t * (H * t) ^ 2 = H ^ 3 * t ^ 3 by ring] at f4
+  rw [abs_le]
+  constructor
+  · linarith only [b1, f1, f2, f3, f4, c2, T]
+  · linarith only [b2, u2, c1, c2, T]
+
+/-- **An inscribed sector is at most its share**: tan g = H tan a gives g ≤ H a. -/
+theorem in_bound {H a g : ℝ} (hH : 1 ≤ H) (ha : 0 < a) (hap : a < Real.pi / 2) (hg : 0 < g)
+    (hp : g < Real.pi / 2) (e : Real.sin g * Real.cos a = H * Real.sin a * Real.cos g) :
+    g ≤ H * a := by
+  have pi0 := Real.pi_pos
+  have ex : ∀ t, 0 < t → t < Real.pi / 2 → ∃ j, 0 < j ∧ j < Real.pi / 2 ∧
+      Real.sin j * Real.cos t = H * Real.sin t * Real.cos j := by
+    intro t h1 h2
+    have c := Real.cos_pos_of_mem_Ioo ⟨by linarith [h1, pi0], h2⟩
+    have s := Real.sin_pos_of_mem_Ioo ⟨h1, by linarith [h2, pi0]⟩
+    set D := Real.sqrt ((H * Real.sin t) ^ 2 + Real.cos t ^ 2) with hD
+    have q : 0 < (H * Real.sin t) ^ 2 + Real.cos t ^ 2 := by positivity
+    have D0 : 0 < D := Real.sqrt_pos.2 q
+    have D2 : D ^ 2 = (H * Real.sin t) ^ 2 + Real.cos t ^ 2 := Real.sq_sqrt q.le
+    have hs0 : 0 < H * Real.sin t / D := by positivity
+    have hs1 : H * Real.sin t / D < 1 := by
+      rw [div_lt_one D0]
+      exact lt_of_pow_lt_pow_left₀ 2 D0.le (by rw [D2]; linarith [pow_pos c 2])
+    have j0 := Real.arcsin_pos.2 hs0
+    have j1 := Real.arcsin_lt_pi_div_two.2 hs1
+    have cj := Real.cos_pos_of_mem_Ioo ⟨by linarith [j0, pi0], j1⟩
+    have sj := Real.sin_arcsin (by linarith [hs0]) hs1.le
+    have cj' : Real.cos (Real.arcsin (H * Real.sin t / D)) = Real.cos t / D := by
+      have r := Real.sin_sq_add_cos_sq (Real.arcsin (H * Real.sin t / D))
+      rw [sj] at r
+      have k : (Real.cos t / D) ^ 2 = 1 - (H * Real.sin t / D) ^ 2 := by
+        rw [div_pow, div_pow, eq_sub_iff_add_eq, ← add_div, div_eq_one_iff_eq (by positivity), D2]
+        ring
+      exact (pow_left_inj₀ cj.le (by positivity) two_ne_zero).1 (by rw [k]; linarith [r])
+    exact ⟨_, j0, j1, by rw [sj, cj']; ring⟩
+  classical
+  let J : ℝ → ℝ := fun t => if h : 0 < t ∧ t < Real.pi / 2 then (ex t h.1 h.2).choose else 0
+  have hJ : ∀ t, 0 < t → t < Real.pi / 2 → 0 < J t ∧ J t < Real.pi / 2 ∧
+      Real.sin (J t) * Real.cos t = H * Real.sin t * Real.cos (J t) := by
+    intro t h1 h2
+    have e : J t = (ex t h1 h2).choose := by
+      change (if h : 0 < t ∧ t < Real.pi / 2 then _ else _) = _
+      split
+      · rfl
+      · rename_i h
+        exact absurd ⟨h1, h2⟩ h
+    rw [e]; exact (ex t h1 h2).choose_spec
+  -- comparison: the larger tangent has the larger angle
+  have cmp : ∀ {t x y : ℝ}, 0 < t → t < Real.pi / 2 → 0 < x → x < Real.pi / 2 → 0 < y →
+      y < Real.pi / 2 → Real.sin x * Real.cos t = H * Real.sin t * Real.cos x →
+      H * Real.sin t * Real.cos y ≤ Real.sin y * Real.cos t → x ≤ y := by
+    intro t x y t0 t1 x0 x1 y0 y1 ex ey
+    have ct := Real.cos_pos_of_mem_Ioo ⟨by linarith [t0, pi0], t1⟩
+    have cx := Real.cos_pos_of_mem_Ioo ⟨by linarith [x0, pi0], x1⟩
+    by_contra hc
+    have hc' := not_le.1 hc
+    have s := Real.sin_pos_of_mem_Ioo (x := x - y) ⟨by linarith [hc'], by linarith [x1, y0, pi0]⟩
+    rw [Real.sin_sub] at s
+    have k := mul_pos s ct
+    have k1 := mul_le_mul_of_nonneg_right ey cx.le
+    rw [show (Real.sin x * Real.cos y - Real.cos x * Real.sin y) * Real.cos t =
+      Real.sin x * Real.cos t * Real.cos y - Real.cos x * Real.sin y * Real.cos t by ring, ex] at k
+    linarith [k, k1]
+  obtain ⟨j0, j1, je⟩ := hJ a ha hap
+  have eg : g ≤ J a := cmp ha hap hg hp j0 j1 e je.ge
+  refine _root_.le_trans eg ?_
+  have lim := half_lim (f := fun t => -J t) (L := -H) (a := a) (fun t t0 t1' => by
+    have t1 : t < Real.pi / 2 := lt_of_le_of_lt t1' hap
+    obtain ⟨x0, x1, x2⟩ := hJ t t0 t1
+    obtain ⟨y0, y1, y2⟩ := hJ (t / 2) (by linarith [t0]) (by linarith [t0, t1])
+    suffices h : J t ≤ 2 * J (t / 2) by linarith [h]
+    by_cases b : 2 * J (t / 2) < Real.pi / 2
+    · refine cmp t0 t1 x0 x1 (by linarith [y0]) b x2 ?_
+      have sh := Real.sin_pos_of_mem_Ioo (x := t / 2) ⟨by linarith [t0], by linarith [t1, pi0]⟩
+      have sj := Real.sin_pos_of_mem_Ioo (x := J (t / 2)) ⟨y0, by linarith [y1, pi0]⟩
+      have cj := Real.cos_pos_of_mem_Ioo (x := J (t / 2)) ⟨by linarith [y0, pi0], y1⟩
+      have ht : t = 2 * (t / 2) := by ring
+      rw [ht, Real.sin_two_mul, Real.cos_two_mul', Real.sin_two_mul, Real.cos_two_mul', ← ht]
+      set p := Real.sin (t / 2)
+      set q := Real.cos (t / 2)
+      set u := Real.sin (J (t / 2))
+      set v := Real.cos (J (t / 2))
+      have key : 2 * u * v * (q ^ 2 - p ^ 2) - H * (2 * p * q) * (v ^ 2 - u ^ 2) =
+          2 * u * p * (H * (u * q) - v * p) := by linear_combination 2 * v * q * y2
+      have pos : 0 ≤ H * (u * q) - v * p := by
+        rw [y2]
+        have : 1 ≤ H * H := by nlinarith [hH]
+        have := mul_le_mul_of_nonneg_right this (mul_pos sh cj).le
+        linarith [this]
+      have := mul_nonneg (mul_pos (mul_pos two_pos sj) sh).le pos
+      linarith [key, this]
+    · linarith [x1, not_lt.1 b])
+    (fun ε hε => by
+      have K0 : 0 < 10 * H ^ 3 := by positivity
+      refine ⟨min (1 / (4 * H)) (min 1 (ε / (10 * H ^ 3))), by positivity, fun t t0 t1 => ?_⟩
+      have m1 := lt_of_lt_of_le t1 (min_le_left _ _)
+      have m2 := lt_of_lt_of_le t1 (_root_.le_trans (min_le_right _ _) (min_le_left _ _))
+      have m3 := lt_of_lt_of_le t1 (_root_.le_trans (min_le_right _ _) (min_le_right _ _))
+      rw [lt_div_iff₀ (by positivity)] at m1 m3
+      obtain ⟨x0, x1, x2⟩ := hJ t t0 (by linarith [m2, Real.two_le_pi])
+      have b := in_small hH t0 (by linarith [m1]) x0 x1 x2
+      rw [show -J t - -H * t = -(J t - H * t) by ring, abs_neg]
+      refine _root_.le_trans b ?_
+      have t2 : t ^ 2 ≤ t := by
+        have := mul_le_mul_of_nonneg_left m2.le t0.le
+        rw [pow_two]; linarith [this]
+      have := mul_le_mul_of_nonneg_left t2 (mul_pos K0 t0).le
+      have := mul_le_mul_of_nonneg_right m3.le t0.le
+      rw [show 10 * (H ^ 3 * t ^ 3) = 10 * H ^ 3 * t * t ^ 2 by ring]
+      linarith) ha
+  linarith [lim]
+
+/-- **A circumscribed sector is at least its share**: sin g = H sin a gives H a ≤ g. -/
+theorem out_bound {H a g : ℝ} (hH : 1 ≤ H) (ha : 0 < a) (hap : a < Real.pi / 2) (hg : 0 < g)
+    (hp : g < Real.pi / 2) (e : Real.sin g = H * Real.sin a) : H * a ≤ g := by
+  have pi0 := Real.pi_pos
+  have H0 : 0 < H := by linarith [hH]
+  have mono : ∀ {x y : ℝ}, 0 < x → x < Real.pi / 2 → 0 < y → y < Real.pi / 2 →
+      Real.sin x ≤ Real.sin y → x ≤ y := fun {x y} x0 x1 y0 y1 h =>
+    (Real.strictMonoOn_sin.le_iff_le ⟨by linarith [x0, pi0], x1.le⟩ ⟨by linarith [y0, pi0], y1.le⟩).1 h
+  let J : ℝ → ℝ := fun t => Real.arcsin (H * Real.sin t)
+  have hs : ∀ t, 0 < t → t ≤ a → 0 < J t ∧ J t < Real.pi / 2 ∧ Real.sin (J t) = H * Real.sin t := by
+    intro t t0 t1
+    have s0 := Real.sin_pos_of_mem_Ioo (x := t) ⟨t0, by linarith [t1, hap, pi0]⟩
+    have s1 := (Real.strictMonoOn_sin.le_iff_le ⟨by linarith [t0, pi0], by linarith [t1, hap]⟩
+      ⟨by linarith [ha, pi0], hap.le⟩).2 t1
+    have g1 : Real.sin g < 1 := by
+      have := Real.strictMonoOn_sin ⟨by linarith [hg, pi0], hp.le⟩ ⟨by linarith [pi0], le_rfl⟩ hp
+      rwa [Real.sin_pi_div_two] at this
+    have k0 := mul_pos H0 s0
+    have k1 : H * Real.sin t < 1 := by linarith [mul_le_mul_of_nonneg_left s1 H0.le, e, g1]
+    exact ⟨Real.arcsin_pos.2 k0, Real.arcsin_lt_pi_div_two.2 k1,
+      Real.sin_arcsin (by linarith [k0]) k1.le⟩
+  obtain ⟨j0, j1, je⟩ := hs a ha le_rfl
+  have eg : J a ≤ g := mono j0 j1 hg hp (by rw [je, e])
+  refine _root_.le_trans ?_ eg
+  refine half_lim (f := J) (fun t t0 t1 => ?_) (fun ε hε => ?_) ha
+  · obtain ⟨x0, x1, x2⟩ := hs t t0 t1
+    obtain ⟨y0, y1, y2⟩ := hs (t / 2) (by linarith [t0]) (by linarith [t0, t1])
+    have sh := Real.sin_pos_of_mem_Ioo (x := t / 2) ⟨by linarith [t0], by linarith [t1, hap, pi0]⟩
+    have e2 : Real.sin (J t) = 2 * Real.sin (J (t / 2)) * Real.cos (t / 2) := by
+      rw [x2, y2, show Real.sin t = Real.sin (2 * (t / 2)) by ring_nf, Real.sin_two_mul]
+      ring
+    have b : 2 * J (t / 2) < Real.pi / 2 := by
+      by_contra hc
+      have hc' := not_lt.1 hc
+      have p4 := Real.sin_two_mul (Real.pi / 4)
+      rw [show 2 * (Real.pi / 4) = Real.pi / 2 by ring, Real.sin_pi_div_two] at p4
+      have sp := Real.sin_pos_of_mem_Ioo (x := Real.pi / 4) ⟨by linarith [pi0], by linarith [pi0]⟩
+      have s1 := (Real.strictMonoOn_sin.le_iff_le (a := Real.pi / 4) (b := J (t / 2))
+        ⟨by linarith [pi0], by linarith [pi0]⟩ ⟨by linarith [y0, pi0], y1.le⟩).2 (by linarith [hc'])
+      have c1 : Real.cos (Real.pi / 4) ≤ Real.cos (t / 2) := by
+        rw [← Real.sin_pi_div_two_sub, ← Real.sin_pi_div_two_sub]
+        exact (Real.strictMonoOn_sin.le_iff_le ⟨by linarith [pi0], by linarith [pi0]⟩
+          ⟨by linarith [t1, hap, pi0], by linarith [t0]⟩).2 (by linarith [t1, hap])
+      have c4 := Real.cos_pos_of_mem_Ioo (x := Real.pi / 4) ⟨by linarith [pi0], by linarith [pi0]⟩
+      have k := mul_le_mul s1 c1 c4.le (_root_.le_trans sp.le s1)
+      have l : Real.sin (J t) < 1 := by
+        have := Real.strictMonoOn_sin ⟨by linarith [x0, pi0], x1.le⟩ ⟨by linarith [pi0], le_rfl⟩ x1
+        rwa [Real.sin_pi_div_two] at this
+      linarith [k, l, e2, p4]
+    refine mono (by linarith [y0]) b x0 x1 ?_
+    have jt : t / 2 ≤ J (t / 2) := mono (by linarith [t0]) (by linarith [t0, t1, hap]) y0 y1 (by
+      rw [y2]; exact le_mul_of_one_le_left sh.le hH)
+    have c1 : Real.cos (J (t / 2)) ≤ Real.cos (t / 2) := by
+      rw [← Real.sin_pi_div_two_sub, ← Real.sin_pi_div_two_sub]
+      exact (Real.strictMonoOn_sin.le_iff_le ⟨by linarith [y1, pi0], by linarith [y0]⟩
+        ⟨by linarith [t1, hap, pi0], by linarith [t0]⟩).2 (by linarith [jt])
+    rw [Real.sin_two_mul, e2]
+    exact mul_le_mul_of_nonneg_left c1 (by rw [y2]; positivity)
+  · refine ⟨min (1 / (2 * H)) (min 1 (min a (ε / H ^ 3))), by positivity, fun t t0 t1 => ?_⟩
+    have m1 := lt_of_lt_of_le t1 (min_le_left _ _)
+    have q := lt_of_lt_of_le t1 (min_le_right _ _)
+    have m2 := lt_of_lt_of_le q (min_le_left _ _)
+    have q' := lt_of_lt_of_le q (min_le_right _ _)
+    have m4 := lt_of_lt_of_le q' (min_le_left _ _)
+    have m3 := lt_of_lt_of_le q' (min_le_right _ _)
+    rw [lt_div_iff₀ (by positivity)] at m1 m3
+    obtain ⟨x0, x1, x2⟩ := hs t t0 m4.le
+    refine _root_.le_trans (out_small hH t0 (by linarith [m1]) x0 x1 x2) ?_
+    have t2 : t ^ 2 ≤ t := by
+      have := mul_le_mul_of_nonneg_left m2.le t0.le
+      rw [pow_two]; linarith [this]
+    have K0 : 0 < H ^ 3 := by positivity
+    have := mul_le_mul_of_nonneg_left t2 (mul_pos K0 t0).le
+    have := mul_le_mul_of_nonneg_right m3.le t0.le
+    rw [show H ^ 3 * t ^ 3 = H ^ 3 * t * t ^ 2 by ring]
+    linarith
+
+end Real
+
+section Disc
+
+/-! ### The circle between its inscribed and circumscribed polygons -/
+
+theorem cosh_surj {K : ℝ} (hK : 1 < K) : ∃ c, 0 < c ∧ Real.cosh c = K := by
+  have h : K ≤ Real.cosh (2 * K) := by
+    have a := Real.add_one_le_exp K
+    have b := Real.exp_pos (-(2 * K))
+    have e : Real.exp (2 * K) = Real.exp K * Real.exp K := by rw [← Real.exp_add]; ring_nf
+    have m := mul_le_mul a a (by linarith [hK]) (Real.exp_pos K).le
+    rw [Real.cosh_eq, e]
+    nlinarith [m, b, sq_nonneg K]
+  obtain ⟨c, hc, e⟩ := intermediate_value_Icc (show (0:ℝ) ≤ 2 * K by linarith [hK])
+    Real.continuous_cosh.continuousOn ⟨by rw [Real.cosh_zero]; exact hK.le, h⟩
+  refine ⟨c, lt_of_le_of_ne hc.1 (fun k => ?_), e⟩
+  rw [← k, Real.cosh_zero] at e
+  linarith [e, hK]
+
+theorem cosh_inj {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (e : Real.cosh x = Real.cosh y) : x = y := by
+  have key : ∀ {x y : ℝ}, 0 < x → x < y → Real.cosh x < Real.cosh y := by
+    intro x y hx h
+    have b := Real.cosh_pos x
+    have c1 := LFrame.sinh_pos_of_pos (show 0 < y - x by linarith [h])
+    have s := LFrame.sinh_pos_of_pos hx
+    have k := Real.cosh_add (y - x) x
+    rw [sub_add_cancel] at k
+    have l : 1 ≤ Real.cosh (y - x) := by
+      nlinarith [Real.cosh_sq (y - x), Real.cosh_pos (y - x), sq_nonneg (Real.sinh (y - x))]
+    have m := mul_le_mul_of_nonneg_right l b.le
+    linarith [k, m, mul_pos c1 s]
+  rcases lt_trichotomy x y with h | h | h
+  · exact absurd e (key hx h).ne
+  · exact h
+  · exact absurd e (key hy h).ne'
+
+theorem one_lt_cosh {x : ℝ} (hx : 0 < x) : 1 < Real.cosh x := by
+  nlinarith [Real.cosh_sq x, Real.cosh_pos x, pow_pos (LFrame.sinh_pos_of_pos hx) 2]
+
+variable (ax : G.Abs) (h9 : G.A9) (Φ : G.AFrame) {d : P → P → ℝ} (t : Trig G (ang ax Φ) d)
+include ax h9 t
+
+/-- The cosine: cos α · sinh c = cosh a · sinh b. -/
+theorem trig_cos (hS : G.SPar) {A B C : P} (n : ¬ G.Col A C B) (p : G.Per A C B) :
+    Real.cos (Real.pi / 2 * ang ax Φ B A C) * Real.sinh (d A B) =
+      Real.cosh (d B C) * Real.sinh (d A C) := by
+  have r := right_range ax h9 Φ hS n p
+  obtain ⟨A', B', C', n', p', e'⟩ := right_exists ax h9 Φ
+    (show 0 < 1 - ang ax Φ B A C by linarith [r.2.1, r.2.2])
+    (show 1 - ang ax Φ B A C < 1 by linarith [r.1])
+  have k := t.compl n p n' p' e'
+  have s := trig_sin ax h9 Φ t hS n' p'
+  have sc' := trig_sinh_pos ax Φ t (ncne ax n').2.1
+  rw [s, mul_div_cancel_right₀ _ sc'.ne', e', show Real.pi / 2 * (1 - ang ax Φ B A C) =
+    Real.pi / 2 - Real.pi / 2 * ang ax Φ B A C by ring, Real.sin_pi_div_two_sub] at k
+  exact k
+
+/-- **A right triangle seen from a**: let a be the angle at a and g = a + z (z the defect), in
+radians; g is the complement of the angle at b.  Then tan g = cosh c · tan a, sin g = cosh b · sin a. -/
+theorem sector (hS : G.SPar) {A B C : P} (n : ¬ G.Col A C B) (p : G.Per A C B) {a g : ℝ}
+    (ea : a = Real.pi / 2 * ang ax Φ B A C) (eg : g = a + Real.pi / 2 * defect ax Φ A C B) :
+    0 < a ∧ a < g ∧ g < Real.pi / 2 ∧ g = Real.pi / 2 - Real.pi / 2 * ang ax Φ A B C ∧
+      Real.sin g * Real.cos a = Real.cosh (d A B) * Real.sin a * Real.cos g ∧
+      Real.sin g = Real.cosh (d A C) * Real.sin a := by
+  have pi0 := Real.pi_pos
+  have r := right_range ax h9 Φ hS n p
+  have D := defect_right ax h9 Φ hS n p
+  have e1 := ang_comm ax Φ (X := C) (Y := A) (Z := B) n
+  rw [e1] at D
+  have g' : g = Real.pi / 2 - Real.pi / 2 * ang ax Φ A B C := by rw [eg, ea, D.1]; ring
+  have nB : ¬ G.Col B C A := fun k => n (by cp ax k)
+  have pB := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p
+  have s1 := trig_sin ax h9 Φ t hS n p
+  have s2 := trig_sin ax h9 Φ t hS nB pB
+  have c1 := trig_cos ax h9 Φ t hS n p
+  have c2 := trig_cos ax h9 Φ t hS nB pB
+  have cm : ∀ X Y : P, d X Y = d Y X := fun X Y => t.cong (ax.h1 X Y)
+  rw [cm B A] at s2 c2
+  have k2 := t.pyth n p
+  have sc := (trig_sinh_pos ax Φ t (ncne ax n).2.1).ne'
+  have a0 : 0 < a := by rw [ea]; exact mul_pos (half_pos pi0) r.1
+  have ag : a < g := by rw [eg]; linarith [mul_pos (half_pos pi0) D.2]
+  have gp : g < Real.pi / 2 := by rw [g']; linarith [mul_pos (half_pos pi0) r.2.1]
+  have sg : Real.sin g = Real.cos (Real.pi / 2 * ang ax Φ A B C) := by
+    rw [g', Real.sin_pi_div_two_sub]
+  have cg : Real.cos g = Real.sin (Real.pi / 2 * ang ax Φ A B C) := by
+    rw [g', Real.cos_pi_div_two_sub]
+  refine ⟨a0, ag, gp, g', ?_, ?_⟩
+  · rw [sg, cg, ea]
+    apply mul_right_cancel₀ sc
+    apply mul_right_cancel₀ sc
+    set x := Real.cos (Real.pi / 2 * ang ax Φ B A C)
+    set y := Real.cos (Real.pi / 2 * ang ax Φ A B C)
+    set u := Real.sin (Real.pi / 2 * ang ax Φ B A C)
+    set v := Real.sin (Real.pi / 2 * ang ax Φ A B C)
+    rw [show y * x * Real.sinh (d A B) * Real.sinh (d A B) =
+        (y * Real.sinh (d A B)) * (x * Real.sinh (d A B)) by ring,
+      show Real.cosh (d A B) * u * v * Real.sinh (d A B) * Real.sinh (d A B) =
+        Real.cosh (d A B) * ((u * Real.sinh (d A B)) * (v * Real.sinh (d A B))) by ring,
+      c1, c2, ← s1, ← s2, k2]
+    ring
+  · rw [sg, ea]
+    apply mul_right_cancel₀ sc
+    rw [c2, mul_assoc, ← s1]
+
+/-- A right triangle with a given hypotenuse and angle. -/
+theorem right_hyp {w x : ℝ} (h0 : 0 < w) (h1 : w < 1) (hx : 0 < x) :
+    ∃ A B C : P, ¬ G.Col A C B ∧ G.Per A C B ∧ ang ax Φ B A C = w ∧ d A B = x := by
+  obtain ⟨A, B0, C0, n, p, e⟩ := right_exists ax h9 Φ h0 h1
+  obtain ⟨B, oB, eB⟩ := t.lay (ncne ax n).2.1 hx
+  have ac := acute_of_ang ax Φ h9 (A := B0) (B := A) (C := C0) (fun k => n (by cp ax k))
+    (by rw [e]; exact h1)
+  obtain ⟨C, oC, cC, pC, nC⟩ := ray_foot ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 (X := B0) (Y := A) (Z := C0) (Pp := B) n ac oB
+  have n' : ¬ G.Col A C B := fun k => nC (c3 ax oC.1.symm (cll ax _ _) (by cp ax cC) k)
+  exact ⟨A, B, C, n', pC A (cll ax _ _),
+    by rw [← ang_out ax Φ (fun k => n (by cp ax k)) oB oC]; exact e, eB⟩
+
+/-- **A right triangle with given angles** a and ½π − g (radians), a < g: it exists in S. -/
+theorem right_angles (hS : G.SPar) {a g : ℝ} (h0 : 0 < a) (hag : a < g) (hg : g < Real.pi / 2) :
+    ∃ A B C : P, ¬ G.Col A C B ∧ G.Per A C B ∧ Real.pi / 2 * ang ax Φ B A C = a ∧
+      a + Real.pi / 2 * defect ax Φ A C B = g := by
+  have pi0 := Real.pi_pos
+  have sa := Real.sin_pos_of_mem_Ioo ⟨h0, by linarith [hag, hg, pi0]⟩
+  have ca := Real.cos_pos_of_mem_Ioo (x := a) ⟨by linarith [h0, pi0], by linarith [hag, hg]⟩
+  have cg := Real.cos_pos_of_mem_Ioo (x := g) ⟨by linarith [h0, hag, pi0], hg⟩
+  have df := Real.sin_pos_of_mem_Ioo (x := g - a) ⟨by linarith [hag], by linarith [h0, hg, pi0]⟩
+  rw [Real.sin_sub] at df
+  have K1 : 1 < Real.sin g * Real.cos a / (Real.sin a * Real.cos g) := by
+    rw [one_lt_div (mul_pos sa cg)]; linarith [df]
+  obtain ⟨c, c0, ec⟩ := cosh_surj K1
+  obtain ⟨A, B, C, n, p, eA, eB⟩ := right_hyp ax h9 Φ t (w := 2 / Real.pi * a) (by positivity) (by
+    rw [div_mul_eq_mul_div, div_lt_one pi0]; linarith [hag, hg]) c0
+  have ea : a = Real.pi / 2 * ang ax Φ B A C := by rw [eA]; field_simp
+  obtain ⟨-, q1, q2, -, q4, -⟩ := sector ax h9 Φ t hS n p ea rfl
+  set g' := a + Real.pi / 2 * defect ax Φ A C B
+  refine ⟨A, B, C, n, p, ea.symm, ?_⟩
+  rw [eB, ec] at q4
+  have z : Real.sin (g' - g) = 0 := by
+    rw [Real.sin_sub]
+    field_simp [ca.ne'] at q4
+    linear_combination q4
+  have := Real.injOn_sin ⟨by linarith [q1, h0, hg], by linarith [q2, h0, hag]⟩
+    (⟨by linarith [pi0], by linarith [pi0]⟩ : (0:ℝ) ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2))
+    (z.trans Real.sin_zero.symm)
+  change g' = g
+  linarith [this]
+
+omit t in
+/-- Doubling a right triangle over its leg ac: an isosceles triangle with twice the angle at a and
+twice the area. -/
+theorem iso_of_right {μ : P → P → P → ℝ} (m : IsArea G μ) {A B C : P} (n : ¬ G.Col A C B)
+    {Q : P} (mQ : G.Midpoint C B Q) (eQ : G.Cong A B A Q) : ¬ G.Col B A Q ∧
+      ang ax Φ B A Q = 2 * ang ax Φ B A C ∧ μ A B Q = 2 * μ A C B := by
+  have hCB := (ncne ax n).2.2
+  have hQC : Q ≠ C := half_ne ax mQ hCB.symm
+  have hBQ : B ≠ Q := fun k => hCB (by rw [← k] at mQ; exact (ax.h6 _ _ mQ.1).symm)
+  have nT : ¬ G.Col A B Q := fun k => n (c3 ax hBQ (by cp ax k) (by cb ax mQ.1) (cll ax _ _))
+  have s1 := ang_split ax h9 Φ nT mQ.1 hCB hQC.symm
+  have s2 := ang_cong ax Φ (X := C) (Y := A) (Z := Q) (X' := C) (Y' := A) (Z' := B)
+    (fun k => nT (c3 ax hQC.symm (by cp ax k) (by cb ax mQ.1) (crr ax _ _)))
+    (cong_refl ax.h1 ax.h2 _ _) (by cg ax eQ) (by cg ax (mQ.2))
+  have s3 := ang_comm ax Φ (X := C) (Y := A) (Z := B) n
+  have a1 := madd ax m A mQ.1
+  have a2 := mcongr ax m (cong_refl ax.h1 ax.h2 A C) (show G.Cong A Q A B by cg ax eQ)
+    (show G.Cong C Q C B by cg ax (mQ.2))
+  have a3 := mflip ax m A B C
+  exact ⟨fun k => nT (by cp ax k), by linarith [s1, s2, s3], by linarith [a1, a2, a3]⟩
+
+
+omit ax h9 t in
+/-- The area of an inscribed polygon, cut at the centre: isosceles triangles with legs r, their
+angles at the centre together 4R. -/
+def InPoly (T : Tarski P) (α μ : P → P → P → ℝ) (l : P → P → ℝ) (r a : ℝ) : Prop :=
+  ∃ (n : ℕ) (O A B : ℕ → P), (∀ k ∈ Finset.range n, ¬ T.Col (A k) (O k) (B k) ∧
+    l (O k) (A k) = r ∧ T.Cong (O k) (A k) (O k) (B k)) ∧
+    ∑ k ∈ Finset.range n, α (A k) (O k) (B k) = 4 ∧
+    a = ∑ k ∈ Finset.range n, μ (O k) (A k) (B k)
+
+/-- The area of a circumscribed polygon, cut at the centre by the radii to the points of contact
+and the lines to the vertices: right triangles with the leg r, their angles at the centre
+together 4R. -/
+def OutPoly (T : Tarski P) (α μ : P → P → P → ℝ) (l : P → P → ℝ) (r a : ℝ) : Prop :=
+  ∃ (n : ℕ) (O A B : ℕ → P), (∀ k ∈ Finset.range n, ¬ T.Col (O k) (A k) (B k) ∧
+    T.Per (O k) (A k) (B k) ∧ l (O k) (A k) = r) ∧
+    ∑ k ∈ Finset.range n, α (A k) (O k) (B k) = 4 ∧
+    a = ∑ k ∈ Finset.range n, μ (O k) (A k) (B k)
+
+/-- **The area of the circle of radius r**: the number not less than any inscribed polygon and not
+greater than any circumscribed one (Archimedes). -/
+def DiscArea (T : Tarski P) (α μ : P → P → P → ℝ) (l : P → P → ℝ) (r c : ℝ) : Prop :=
+  (∀ a, InPoly T α μ l r a → a ≤ c) ∧ ∀ a, OutPoly T α μ l r a → c ≤ a
+
+end Disc
+
+section DiscArea
+
+variable (ax : G.Abs) (h9 : G.A9) (Φ : G.AFrame) {l : P → P → ℝ} {i : ℝ} (hi : 0 < i)
+  (t : Trig G (ang ax Φ) (fun X Y => l X Y / i)) {μ : P → P → P → ℝ}
+  (hμ : ∀ A B C, μ A B C = i ^ 2 * (Real.pi / 2 * defect ax Φ A B C))
+include ax h9 hi t hμ
+
+/-- An isosceles triangle with legs r is at most its share of the circle. -/
+theorem in_piece (hS : G.SPar) {O A B : P} {r : ℝ} (hr : 0 < r) (n : ¬ G.Col A O B)
+    (e : l O A = r) (c : G.Cong O A O B) :
+    μ O A B ≤ i ^ 2 * (Real.cosh (r / i) - 1) * (Real.pi / 2 * ang ax Φ A O B) := by
+  have m := defect_isArea ax h9 Φ hS
+  obtain ⟨M, mM⟩ := midpoint_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 A B
+  have hAB := (ncne ax n).2.1
+  have hMA : M ≠ A := fun e => hAB (by rw [e] at mM; exact ax.h3 _ _ _ (by cg ax (mM.2)))
+  have nM : ¬ G.Col O M A := fun k => n (c3 ax hMA.symm (cll ax _ _) (by cp ax k) (by cb ax mM.1))
+  have pM : G.Per O M A := ⟨B, mM, c⟩
+  obtain ⟨-, a1, a2⟩ := iso_of_right ax h9 Φ m nM mM c
+  obtain ⟨b1, b2, b3, -, b5, -⟩ := sector ax h9 Φ t hS nM pM rfl rfl
+  have b := in_bound (one_lt_cosh (div_pos hr hi)).le b1 (by linarith [b2, b3])
+    (by linarith [b1, b2]) b3 (by simp only [e] at b5; exact b5)
+  rw [hμ, a2, a1]
+  have i2 := pow_pos hi 2
+  have := mul_le_mul_of_nonneg_left b (show 0 ≤ 2 * i ^ 2 by linarith [i2])
+  linarith [this]
+
+/-- A right triangle with the leg r is at least its share of the circle. -/
+theorem out_piece (hS : G.SPar) {O A B : P} {r : ℝ} (hr : 0 < r) (n : ¬ G.Col O A B)
+    (p : G.Per O A B) (e : l O A = r) :
+    i ^ 2 * (Real.cosh (r / i) - 1) * (Real.pi / 2 * ang ax Φ A O B) ≤ μ O A B := by
+  obtain ⟨b1, b2, b3, -, -, b6⟩ := sector ax h9 Φ t hS n p rfl rfl
+  have b := out_bound (one_lt_cosh (div_pos hr hi)).le b1 (by linarith [b2, b3])
+    (by linarith [b1, b2]) b3 (by simp only [e] at b6; exact b6)
+  rw [ang_comm ax Φ (X := A) (Y := O) (Z := B) n, hμ]
+  have := mul_le_mul_of_nonneg_left b (pow_pos hi 2).le
+  linarith [this]
+
+/-- Regular inscribed polygons come as near as we please. -/
+theorem in_regular (hS : G.SPar) {r : ℝ} (hr : 0 < r) {N : ℕ} (hN : 3 ≤ N)
+    (hH : Real.cosh (r / i) * (Real.pi / N) ≤ 1 / 4) :
+    ∃ a, InPoly G (ang ax Φ) μ l r a ∧ |a - 2 * Real.pi * i ^ 2 * (Real.cosh (r / i) - 1)| ≤
+      20 * Real.pi * i ^ 2 * Real.cosh (r / i) ^ 3 * (Real.pi / N) ^ 2 := by
+  have N3 : (3:ℝ) ≤ N := by exact_mod_cast hN
+  have N0 : (0:ℝ) < N := by linarith [N3]
+  obtain ⟨A, B, C, n, p, eA, eB⟩ := right_hyp ax h9 Φ t (w := 2 / N) (by positivity)
+    (by rw [div_lt_one N0]; linarith [N3]) (div_pos hr hi)
+  have m := defect_isArea ax h9 Φ hS
+  obtain ⟨Q, mQ, eQ⟩ := id p
+  obtain ⟨nT, a1, a2⟩ := iso_of_right ax h9 Φ m n mQ eQ
+  have ea : Real.pi / N = Real.pi / 2 * ang ax Φ B A C := by rw [eA]; field_simp
+  obtain ⟨b1, b2, b3, -, b5, -⟩ := sector ax h9 Φ t hS n p ea rfl
+  have b := in_small (one_lt_cosh (div_pos hr hi)).le b1 hH (by linarith [b1, b2]) b3
+    (by rw [eB] at b5; exact b5)
+  refine ⟨_, ⟨N, fun _ => A, fun _ => B, fun _ => Q, fun _ _ => ⟨nT, ?_, eQ⟩, ?_, rfl⟩, ?_⟩
+  · exact (div_left_inj₀ hi.ne').1 eB
+  · rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, a1, eA]; field_simp; norm_num
+  · rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, hμ, a2]
+    have e : (N:ℝ) * (i ^ 2 * (Real.pi / 2 * (2 * defect ax Φ A C B))) -
+        2 * Real.pi * i ^ 2 * (Real.cosh (r / i) - 1) = 2 * N * i ^ 2 *
+        (Real.pi / N + Real.pi / 2 * defect ax Φ A C B - Real.cosh (r / i) * (Real.pi / N)) := by
+      field_simp; ring
+    have k : 0 < 2 * N * i ^ 2 := by positivity
+    rw [e, abs_mul, abs_of_pos k]
+    have q := mul_le_mul_of_nonneg_left b k.le
+    refine _root_.le_trans q (_root_.le_of_eq ?_)
+    field_simp; ring
+
+/-- Regular circumscribed polygons come as near as we please. -/
+theorem out_regular (hS : G.SPar) {r : ℝ} (hr : 0 < r) {N : ℕ} (hN : 3 ≤ N)
+    (hH : Real.cosh (r / i) * (Real.pi / N) ≤ 1 / 4) :
+    ∃ a, OutPoly G (ang ax Φ) μ l r a ∧ |a - 2 * Real.pi * i ^ 2 * (Real.cosh (r / i) - 1)| ≤
+      20 * Real.pi * i ^ 2 * Real.cosh (r / i) ^ 3 * (Real.pi / N) ^ 2 := by
+  have pi0 := Real.pi_pos
+  have N3 : (3:ℝ) ≤ N := by exact_mod_cast hN
+  have N0 : (0:ℝ) < N := by linarith [N3]
+  set H := Real.cosh (r / i) with hHd
+  have H1 : 1 < H := one_lt_cosh (div_pos hr hi)
+  have a0 : 0 < Real.pi / N := div_pos pi0 N0
+  have a1 : Real.pi / N ≤ 1 / 4 := by nlinarith [H1, a0, hH]
+  have s0 : 0 < Real.sin (Real.pi / N) := Real.sin_pos_of_pos_of_le_one a0 (by linarith [a1])
+  have s1 : H * Real.sin (Real.pi / N) ≤ 1 / 4 := by
+    have := mul_le_mul_of_nonneg_left (sin_le_self a0.le) (show 0 ≤ H by linarith [H1])
+    linarith [this, hH]
+  have s2 : Real.sin (Real.pi / N) < H * Real.sin (Real.pi / N) := lt_mul_of_one_lt_left s0 H1
+  have sG := Real.sin_arcsin (x := H * Real.sin (Real.pi / N)) (by linarith [s0, s2]) (by linarith [s1])
+  have G0 := Real.arcsin_pos.2 (show 0 < H * Real.sin (Real.pi / N) by linarith [s0, s2])
+  have G1 := Real.arcsin_lt_pi_div_two.2 (show H * Real.sin (Real.pi / N) < 1 by linarith [s1])
+  set g := Real.arcsin (H * Real.sin (Real.pi / N))
+  have ag : Real.pi / N < g :=
+    (Real.strictMonoOn_sin.lt_iff_lt ⟨by linarith [a0, pi0], by linarith [a1, Real.two_le_pi]⟩
+      ⟨by linarith [G0, pi0], G1.le⟩).1 (by rw [sG]; exact s2)
+  obtain ⟨A, B, C, n, p, ea, eg⟩ := right_angles ax h9 Φ t hS a0 ag G1
+  obtain ⟨-, -, -, -, -, b6⟩ := sector ax h9 Φ t hS n p ea.symm eg.symm
+  have leg : l A C = r := by
+    have : Real.cosh (l A C / i) = Real.cosh (r / i) := by
+      rw [sG] at b6
+      exact (mul_right_cancel₀ s0.ne' b6).symm
+    exact (div_left_inj₀ hi.ne').1 (cosh_inj (t.pos (ncne ax n).1) (div_pos hr hi) this)
+  have b := out_small H1.le a0 (by linarith [hH]) G0 G1 sG
+  have an : ang ax Φ C A B = 2 / N := by
+    rw [ang_comm ax Φ n]
+    have : Real.pi / 2 * ang ax Φ B A C = Real.pi / 2 * (2 / N) := by rw [ea]; field_simp
+    exact mul_left_cancel₀ (half_pos pi0).ne' this
+  refine ⟨_, ⟨2 * N, fun _ => A, fun _ => C, fun _ => B, fun _ _ => ⟨n, p, leg⟩, ?_, rfl⟩, ?_⟩
+  · rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, an]; push_cast; field_simp; norm_num
+  · rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, hμ]
+    have e : ((2 * N : ℕ) : ℝ) * (i ^ 2 * (Real.pi / 2 * defect ax Φ A C B)) -
+        2 * Real.pi * i ^ 2 * (H - 1) = 2 * N * i ^ 2 * (g - H * (Real.pi / N)) := by
+      rw [← eg]; push_cast; field_simp; ring
+    have k : 0 < 2 * N * i ^ 2 := by positivity
+    rw [e, abs_mul, abs_of_pos k]
+    have q := mul_le_mul_of_nonneg_left b k.le
+    have z : 2 * N * i ^ 2 * (H ^ 3 * (Real.pi / N) ^ 3) =
+        2 * Real.pi * i ^ 2 * H ^ 3 * (Real.pi / N) ^ 2 := by field_simp
+    have w : 0 < Real.pi * i ^ 2 * H ^ 3 * (Real.pi / N) ^ 2 := by positivity
+    linarith [q, z, w]
+
+/-- **Bolyai, Appendix §32.IV**: the circle of radius r has the area
+πi²(e^{r/i} − 2 + e^{−r/i}) = 4πi² sinh²(r/2i), and no other number lies between its inscribed and
+its circumscribed polygons. -/
+theorem disc_area (hS : G.SPar) {r : ℝ} (hr : 0 < r) (c : ℝ) :
+    DiscArea G (ang ax Φ) μ l r c ↔
+      c = Real.pi * i ^ 2 * (Real.exp (r / i) - 2 + Real.exp (-(r / i))) := by
+  have pi0 := Real.pi_pos
+  have form : Real.pi * i ^ 2 * (Real.exp (r / i) - 2 + Real.exp (-(r / i))) =
+      2 * Real.pi * i ^ 2 * (Real.cosh (r / i) - 1) := by rw [Real.cosh_eq]; ring
+  rw [form]
+  constructor
+  · rintro ⟨h1, h2⟩
+    by_contra hne
+    have g := abs_pos.2 (sub_ne_zero.2 hne)
+    set H := Real.cosh (r / i) with hHd
+    set K := 20 * Real.pi * i ^ 2 * H ^ 3 with hK
+    have K0 : 0 < K := by positivity
+    set D := |c - 2 * Real.pi * i ^ 2 * (H - 1)|
+    obtain ⟨N, hN⟩ := exists_nat_gt (3 + 4 * H * Real.pi + K * Real.pi / D + Real.pi)
+    have q1 : 0 < 4 * H * Real.pi := by positivity
+    have q2 : 0 < K * Real.pi / D := by positivity
+    have N3 : (3:ℝ) < N := by linarith [hN, q1, q2, pi0]
+    have N0 : (0:ℝ) < N := by linarith [N3]
+    have N3' : 3 ≤ N := by exact_mod_cast N3.le
+    have c1 : H * (Real.pi / N) ≤ 1 / 4 := by
+      rw [← mul_div_assoc, div_le_iff₀ N0]; linarith [hN, q1, q2, pi0]
+    have c2 : Real.pi / N ≤ 1 := by rw [div_le_one N0]; linarith [hN, q1, q2]
+    have c3 : K * (Real.pi / N) < D := by
+      rw [← mul_div_assoc, div_lt_iff₀ N0]
+      have : K * Real.pi / D < N := by linarith [hN, q1, pi0]
+      rw [div_lt_iff₀ g] at this
+      linarith [this]
+    have c4 : K * (Real.pi / N) ^ 2 ≤ K * (Real.pi / N) := by
+      apply mul_le_mul_of_nonneg_left _ K0.le
+      have := mul_le_mul_of_nonneg_left c2 (div_pos pi0 N0).le
+      rw [pow_two]; linarith [this]
+    obtain ⟨x, hx, ex⟩ := in_regular ax h9 Φ hi t hμ hS hr N3' c1
+    obtain ⟨y, hy, ey⟩ := out_regular ax h9 Φ hi t hμ hS hr N3' c1
+    have k1 := h1 x hx
+    have k2 := h2 y hy
+    rw [abs_le] at ex ey
+    have : D ≤ K * (Real.pi / N) ^ 2 := by
+      rw [abs_le]; constructor <;> linarith [k1, k2, ex.1, ey.2]
+    linarith [this, c3, c4]
+  · intro e
+    rw [e]
+    constructor
+    · rintro a ⟨n, O, A, B, h, s, rfl⟩
+      refine _root_.le_trans (Finset.sum_le_sum fun k hk =>
+        in_piece ax h9 Φ hi t hμ hS hr (h k hk).1 (h k hk).2.1 (h k hk).2.2) ?_
+      rw [← Finset.mul_sum, ← Finset.mul_sum, s]
+      exact _root_.le_of_eq (by ring)
+    · rintro a ⟨n, O, A, B, h, s, rfl⟩
+      refine _root_.le_trans ?_ (Finset.sum_le_sum fun k hk =>
+        out_piece ax h9 Φ hi t hμ hS hr (h k hk).1 (h k hk).2.1 (h k hk).2.2)
+      rw [← Finset.mul_sum, ← Finset.mul_sum, s]
+      exact _root_.le_of_eq (by ring)
+
+/-- **□ = πi²**: triangles come as near to πi² as we please. -/
+theorem tri_near (hS : G.SPar) {ε : ℝ} (hε : 0 < ε) :
+    ∃ A B C : P, ¬ G.Col A B C ∧ Real.pi * i ^ 2 - ε < μ A B C := by
+  have pi0 := Real.pi_pos
+  obtain ⟨a, a0, a1, a2⟩ : ∃ a : ℝ, 0 < a ∧ a < Real.pi / 4 ∧ 4 * i ^ 2 * a < ε := by
+    refine ⟨min (Real.pi / 8) (ε / (8 * i ^ 2)), lt_min (by linarith [pi0]) (by positivity), ?_, ?_⟩
+    · exact lt_of_le_of_lt (min_le_left _ _) (by linarith [pi0])
+    · have := min_le_right (Real.pi / 8) (ε / (8 * i ^ 2))
+      rw [le_div_iff₀ (by positivity)] at this
+      linarith [this, hε]
+  obtain ⟨A, B, C, n, p, -, eg⟩ := right_angles ax h9 Φ t hS a0
+    (show a < Real.pi / 2 - a by linarith [a1]) (by linarith [a0])
+  have m := defect_isArea ax h9 Φ hS
+  obtain ⟨Q, mQ, eQ⟩ := id p
+  obtain ⟨nT, -, e2⟩ := iso_of_right ax h9 Φ m n mQ eQ
+  refine ⟨A, B, Q, fun k => nT (by cp ax k), ?_⟩
+  rw [hμ, e2, show Real.pi / 2 * (2 * defect ax Φ A C B) = Real.pi - 4 * a by linarith [eg]]
+  linarith [a2]
+
+/-- **The circle squared** (§43): there is a triangle with the angles R, ½R, ¼R; eight of it make
+πi², and so does the circle of radius 2i log ½(1 + √5). -/
+theorem circle_squared (hS : G.SPar) :
+    (∃ A B C : P, ¬ G.Col A C B ∧ ang ax Φ A C B = 1 ∧ ang ax Φ B A C = 1 / 2 ∧
+      ang ax Φ A B C = 1 / 4 ∧ 8 * μ A C B = Real.pi * i ^ 2) ∧
+    DiscArea G (ang ax Φ) μ l (2 * i * Real.log ((1 + Real.sqrt 5) / 2)) (Real.pi * i ^ 2) := by
+  have pi0 := Real.pi_pos
+  constructor
+  · obtain ⟨A, B, C, n, p, ea, eg⟩ := right_angles ax h9 Φ t hS
+      (show 0 < Real.pi / 4 by linarith [pi0]) (show Real.pi / 4 < 3 * Real.pi / 8 by linarith [pi0])
+      (by linarith [pi0])
+    obtain ⟨-, -, -, b4, -, -⟩ := sector ax h9 Φ t hS n p ea.symm eg.symm
+    have h2 := (half_pos pi0).ne'
+    refine ⟨A, B, C, n, ang_right ax h9 Φ p (ncne ax n).1 (ncne ax n).2.2.symm,
+      mul_left_cancel₀ h2 (by linarith [ea]), mul_left_cancel₀ h2 (by linarith [b4]), ?_⟩
+    rw [hμ, show Real.pi / 2 * defect ax Φ A C B = Real.pi / 8 by linarith [eg]]
+    ring
+  · have s5 := Real.sq_sqrt (show (0:ℝ) ≤ 5 by norm_num)
+    have s0 := Real.sqrt_nonneg 5
+    have s1 : 1 < (1 + Real.sqrt 5) / 2 := by nlinarith [s5, s0]
+    have f0 : 0 < (1 + Real.sqrt 5) / 2 := by linarith [s1]
+    rw [disc_area ax h9 Φ hi t hμ hS (mul_pos (by linarith [hi]) (Real.log_pos s1))]
+    have e : 2 * i * Real.log ((1 + Real.sqrt 5) / 2) / i =
+        Real.log ((1 + Real.sqrt 5) / 2) + Real.log ((1 + Real.sqrt 5) / 2) := by field_simp; ring
+    rw [e, Real.exp_neg, Real.exp_add, Real.exp_log f0]
+    have k : (1 + Real.sqrt 5) / 2 * ((1 + Real.sqrt 5) / 2) = (3 + Real.sqrt 5) / 2 := by
+      linear_combination s5 / 4
+    have k' : ((3 + Real.sqrt 5) / 2)⁻¹ = (3 - Real.sqrt 5) / 2 := by
+      rw [inv_eq_iff_eq_inv, eq_comm, inv_eq_of_mul_eq_one_right]
+      linear_combination -s5 / 4
+    rw [k, k']
+    ring
+
+end DiscArea
+
+namespace LFrame
+
+variable (ax : G.Abs) (hup : G.Upper3) (hn : G.Normal3) (L : G.LFrame)
+include ax hup hn
+
+/-- **Bolyai, Appendix §32.IV and the end of §43: the circle in S, squared.**  Let i be the length
+of §30 and μ an area in a plane of S, flat in the small (so μ = i²z, `bolyai_43`).  Then:
+* **⊙r = πi²(e^{r/i} − 2 + e^{−r/i})**: this is the one number not less than any polygon inscribed in
+  the circle of radius r and not greater than any circumscribed one;
+* **□ = πi²** is the limit of the triangles: all are smaller, and some come as near as we please;
+* there is a triangle with the angles R, ½R, ¼R, **eight of it make □**, and the circle of radius
+  2i log ½(1 + √5) has the same area: "habeturque aut Axioma XI Euclidis verum, aut quadratura
+  circuli geometrica".
+Hypotheses as in §31 and §43. -/
+theorem bolyai_43_circle (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (hcb : ∀ L' : G.LFrame, L'.ChordBound ax hup hn)
+    (hsb : ∀ U V : P, SummitBound ax (L.amFrame ax) U V) :
+    ∃ i : ℝ, 0 < i ∧
+      (∀ (Lg : G.LFrame) {C : P} (bC : G.Bet Lg.A C Lg.M) (_ : C ≠ Lg.A) (hCM : C ≠ Lg.M),
+        Lg.bigX ax hup hn C bC hCM = Real.exp ((L.amFrame ax).len ax Lg.A C / i)) ∧
+      ∀ {P0 Q0 : P} (_ : P0 ≠ Q0) (axT : (G.planeG P0 Q0).Abs) (Φ : (G.planeG P0 Q0).AFrame)
+        {μ : {X : P // G.Cong X P0 X Q0} → {X : P // G.Cong X P0 X Q0} →
+          {X : P // G.Cong X P0 X Q0} → ℝ}, IsArea (G.planeG P0 Q0) μ →
+        FlatSmall (G.planeG P0 Q0) μ (fun X Y => (L.amFrame ax).len ax X.1 Y.1) →
+        (∀ {r : ℝ}, 0 < r → ∀ c : ℝ, DiscArea (G.planeG P0 Q0) (Φ.ameas axT) μ
+          (fun X Y => (L.amFrame ax).len ax X.1 Y.1) r c ↔
+            c = Real.pi * i ^ 2 * (Real.exp (r / i) - 2 + Real.exp (-(r / i)))) ∧
+        ((∀ A B C, μ A B C < Real.pi * i ^ 2) ∧
+          ∀ {ε : ℝ}, 0 < ε → ∃ A B C, ¬ (G.planeG P0 Q0).Col A B C ∧
+            Real.pi * i ^ 2 - ε < μ A B C) ∧
+        (∃ A B C, ¬ (G.planeG P0 Q0).Col A C B ∧ Φ.ameas axT A C B = 1 ∧
+          Φ.ameas axT B A C = 1 / 2 ∧ Φ.ameas axT A B C = 1 / 4 ∧ 8 * μ A C B = Real.pi * i ^ 2) ∧
+        DiscArea (G.planeG P0 Q0) (Φ.ameas axT) μ (fun X Y => (L.amFrame ax).len ax X.1 Y.1)
+          (2 * i * Real.log ((1 + Real.sqrt 5) / 2)) (Real.pi * i ^ 2) := by
+  obtain ⟨i, hi, hX, h31⟩ := L.bolyai_31 ax hup hn hS hArc hcb hsb
+  refine ⟨i, hi, hX, fun {P0 Q0} hPQ axT Φ {μ} m hf => ?_⟩
+  obtain ⟨-, h9⟩ := plane_abs ax hup hPQ Φ.nE
+  have hT := plane_S ax hup hn hS hPQ Φ.nE
+  have t := L.plane_trig ax hup hn axT h9 Φ hi h31
+  have e := area_unit axT h9 Φ hi t hT m hf
+  have sq := circle_squared axT h9 Φ hi t e hT
+  refine ⟨fun hr c => disc_area axT h9 Φ hi t e hT hr c, ⟨fun A B C => ?_, fun hε =>
+    tri_near axT h9 Φ hi t e hT hε⟩, sq.1, sq.2⟩
+  by_cases n : (G.planeG P0 Q0).Col A B C
+  · rw [m.zero n]
+    have := Real.pi_pos
+    positivity
+  · have a1 := Φ.ameas_pos axT h9 (A := B) (B := A) (C := C) n
+    have a2 := Φ.ameas_nonneg axT A B C
+    have a3 := Φ.ameas_nonneg axT A C B
+    have z : defect axT Φ A B C < 2 := by
+      rw [defect_nc axT Φ n]
+      simp only [ang]
+      linarith [a1, a2, a3]
+    rw [e]
+    have := mul_lt_mul_of_pos_left z (mul_pos (pow_pos hi 2) (half_pos Real.pi_pos))
+    linarith [this]
+
+end LFrame
+
 end Tarski
 end Bolyai.Absolute
 
@@ -2458,3 +3309,5 @@ open Bolyai.Absolute.Tarski in
 #print axioms bolyai_42_iff
 open Bolyai.Absolute.Tarski in
 #print axioms LFrame.bolyai_43
+open Bolyai.Absolute.Tarski in
+#print axioms LFrame.bolyai_43_circle
