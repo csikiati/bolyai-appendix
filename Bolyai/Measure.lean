@@ -3,7 +3,7 @@ import Bolyai.Absolute
 /-!
 # Measure: real lengths from Tarski's axioms and Dedekind's axiom
 
-STATUS: compiles through §24 complete (2026-12-15); §25 stage B (sin as a geometric ratio), round G14 (§25: ○ac : ○bc = 1 : sin cab, with ○ read through the L-radius) — awaiting compile.
+STATUS: compiles through §24 complete (2026-12-15); §25 stage B (sin as a geometric ratio), round H1 (§25 for any circles: ○ depends only on the radius; §26, the right spherical triangle) — awaiting compile.
 
 The synthetic theory (`Bolyai/Absolute.lean`) compares segments (`Le`) but never assigns them
 numbers.  Bolyai's later sections (§23–§43) speak of ratios, circumferences and sines, so they
@@ -1949,6 +1949,13 @@ lies in the plane through the axes of c and d perpendicular to α, and the L-ang
 def IsLeg (T : Tarski P) (A M P1 V1 C D : P) : Prop :=
   T.FSurf A M D ∧ T.Cong D P1 D V1 ∧ ∃ B N, T.Cong B P1 B V1 ∧
     (∀ W, T.Cong W P1 W V1 → T.Per C B W) ∧ ((D = A ∧ N = M) ∨ T.Corr D N A M) ∧ T.Col D N B
+
+
+/-- **A circle about an axis, on F** (§21, §25): c lies in the plane through a perpendicular to
+am (am ⊥ ac), cp ∥ am, and e is the point of the line am on the F of cp.  The circle about am
+through c is then the L-circle about e on that F, with L-radius ec: Bolyai reads ○ac through it. -/
+def CircFig (T : Tarski P) (A M C E : P) : Prop :=
+  T.Per M A C ∧ ¬ T.Col A M C ∧ T.Col A M E ∧ ∃ Pc, T.BolyaiPar C Pc A M ∧ T.FSurf C Pc E
 
 /-- **A right L-triangle with its angle frame** (§25): on the F of am, the hypotenuse ac in the
 plane β (of p₀, q₀) through am, the leg point d of c on the plane α (of p₁, v₁) through am, and
@@ -6016,6 +6023,11 @@ theorem translate {X Y : P} (hX : G.LCurve L.A L.M L.P0 L.Q0 X) (hY : G.LCurve L
 theorem isIso_id : G.IsIso (fun X : P => X) :=
   ⟨fun _ _ => cong_refl ax.h1 ax.h2 _ _, fun _ _ _ _ c => c, fun _ _ _ _ o => o⟩
 
+/-- A half-turn undoes itself. -/
+theorem refl_refl (U V X : P) : refl ax U V (refl ax U V X) = X :=
+  reflectL_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (refl_spec ax U V (refl ax U V X))
+    (reflectL_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 (refl_spec ax U V X))
+
 include hup hn in
 /-- **A rotation about am takes any perpendicular ray at a to any other** (§20, Bolyai's turning
 about the axis): for au₁, au₂ perpendicular to am at a there is an isometry carrying the parallel
@@ -6024,9 +6036,10 @@ about am (opposite rays), or the half-turn about au₁ followed by the half-turn
 aw of u₁au₂ (it lies in the plane normal to am at a, `normal_all`): the first reverses am and the
 second turns it back, and the second carries u₁ to a point on u₂'s side of aw at the angle of
 u₂ (`conga_os_out3`).  Footprint: A1–A8, `Upper3` and `Normal3`. -/
-theorem axis_rotation {A M U1 U2 : P} (hAM : A ≠ M) (pU1 : G.Per M A U1) (pU2 : G.Per M A U2)
+theorem axis_rotation_bij {A M U1 U2 : P} (hAM : A ≠ M) (pU1 : G.Per M A U1) (pU2 : G.Per M A U2)
     (hU1 : U1 ≠ A) (hU2 : U2 ≠ A) :
-    ∃ ρ : P → P, G.IsIso ρ ∧ ρ A = A ∧ ρ M = M ∧ G.Out A (ρ U1) U2 := by
+    ∃ ρ : P → P, G.IsIso ρ ∧ ρ A = A ∧ ρ M = M ∧ G.Out A (ρ U1) U2 ∧
+      ∃ g : P → P, (∀ X, g (ρ X) = X) ∧ ∀ X, ρ (g X) = X := by
   have fix : ∀ {U V X : P}, G.Col U V X → refl ax U V X = X := fun c =>
     reflectL_on_line ax (refl_spec ax _ _ _) c
   have cAMA : G.Col A M A := Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))
@@ -6041,12 +6054,13 @@ theorem axis_rotation {A M U1 U2 : P} (hAM : A ≠ M) (pU1 : G.Per M A U1) (pU2 
         rw [e'] at c
         exact hU1 (ax.h3 _ _ _ c)
       refine ⟨fun X => refl ax A M X, isIso_refl ax hAM, fix cAMA,
-        fix (Or.inl (bet_trivial ax.h3 ax.h4 _ _)), ?_⟩
+        fix (Or.inl (bet_trivial ax.h3 ax.h4 _ _)), ?_, fun X => refl ax A M X,
+        fun X => refl_refl ax A M X, fun X => refl_refl ax A M X⟩
       show G.Out A (refl ax A M U1) U2
       rw [e]
       exact out_of_bet_bet ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hU1' hU2 hU1 (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 m.1)
         (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 b)
-    · exact ⟨fun X => X, isIso_id ax, rfl, rfl, o⟩
+    · exact ⟨fun X => X, isIso_id ax, rfl, rfl, o, fun X => X, fun _ => rfl, fun _ => rfl⟩
   have nAU : ¬ G.Col A U1 U2 := fun k => hc (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)
   have sw : ∀ {X Y Z : P}, G.Col X Y Z → G.Col X Z Y := fun k =>
     col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot k))
@@ -6108,7 +6122,9 @@ theorem axis_rotation {A M U1 U2 : P} (hAM : A ≠ M) (pU1 : G.Per M A U1) (pU2 
   have cg : G.CongA W A U1' W A U2 := conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8
     (conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 c1 (conga_pseudo_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hWA hU1)) bs.2.1
   refine ⟨fun X => refl ax A W (refl ax A U1 X),
-    isIso_comp ax (isIso_refl ax (Ne.symm hU1)) (isIso_refl ax (Ne.symm hWA)), ?_, ?_, ?_⟩
+    isIso_comp ax (isIso_refl ax (Ne.symm hU1)) (isIso_refl ax (Ne.symm hWA)), ?_, ?_, ?_,
+    fun X => refl ax A U1 (refl ax A W X), fun X => by simp only [refl_refl ax],
+    fun X => by simp only [refl_refl ax]⟩
   · show refl ax A W (refl ax A U1 A) = A
     rw [eA1, eAW]
   · show refl ax A W (refl ax A U1 M) = M
@@ -6117,6 +6133,14 @@ theorem axis_rotation {A M U1 U2 : P} (hAM : A ≠ M) (pU1 : G.Per M A U1) (pU2 
     rw [eU1]
     exact conga_os_out3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn cg os
 
+
+include hup hn in
+/-- `axis_rotation_bij` without the inverse.  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem axis_rotation {A M U1 U2 : P} (hAM : A ≠ M) (pU1 : G.Per M A U1) (pU2 : G.Per M A U2)
+    (hU1 : U1 ≠ A) (hU2 : U2 ≠ A) :
+    ∃ ρ : P → P, G.IsIso ρ ∧ ρ A = A ∧ ρ M = M ∧ G.Out A (ρ U1) U2 := by
+  obtain ⟨ρ, i, a, m, o, -⟩ := axis_rotation_bij ax hup hn hAM pU1 pU2 hU1 hU2
+  exact ⟨ρ, i, a, m, o⟩
 
 /-! ### §25, stage B: moving one L-frame onto another -/
 
@@ -7407,13 +7431,14 @@ L-triangle ced is a `RightL` with vertex e, axis ray along am, hypotenuse plane 
 ambn; its angle at e is cab (`bolyai_25`, part 4), and its leg dc is the perpendicular from c to
 the L-line of ambn, since cb is perpendicular to that plane (part 1).  ○ is read through the
 L-radius (Bolyai's own step, §21) — circumference itself is not formalized.
+The two circles are returned as `CircFig`s (for `bolyai_25_circ`).
 Footprint: A1–A8, A11, `Upper3`, `Normal3`, S and arc continuity. -/
 theorem bolyai_25_ratio (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
     (L0 : G.LFrame) {P0 Q0 A B C M N Pc : P} (hPQ : P0 ≠ Q0)
     (hA0 : G.Cong A P0 A Q0) (hM0 : G.Cong M P0 M Q0) (hB0 : G.Cong B P0 B Q0)
     (rB : G.Per A B C) (hAB : A ≠ B) (hCB : C ≠ B) (pMB : G.Per M A B) (pMC : G.Per M A C)
     (hMA : M ≠ A) (pB : G.BolyaiPar B N A M) (pCP : G.BolyaiPar C Pc A M) :
-    ∃ D E, G.Col B N D ∧ G.FSurf C Pc D ∧ G.Col A M E ∧ G.FSurf C Pc E ∧
+    ∃ D E, G.CircFig A M C E ∧ G.CircFig B N C D ∧
       ∀ {A' M' P0' Q0' P1' V1' C' D' Y' Z' : P}, G.RightL A' M' P0' Q0' P1' V1' C' D' Y' Z' →
         G.CongA C A B Y' A' Z' → G.Le E C L0.A L0.E → G.Le D C L0.A L0.E →
         G.Le A' C' L0.A L0.E → G.Le D' C' L0.A L0.E →
@@ -7498,10 +7523,242 @@ theorem bolyai_25_ratio (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax h
     (fun _ k => per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pZ hW2E (lineE k)) (fun _ k => per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pY hW2E (lineE k))
     hZE hYE (os_sameline ax hEW hAM (lineE cAA) (lineE cMM) oZ)
     (os_sameline ax hEW hAM (lineE cAA) (lineE cMM) oY)
-  refine ⟨D, E, cD, Or.inr ⟨W1, hD⟩, cE, Or.inr ⟨W2, hE⟩, ?_⟩
+  refine ⟨D, E, ⟨pMC, pCP.1, cE, Pc, pCP, Or.inr ⟨W2, hE⟩⟩,
+    ⟨per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (perp N hN0), nBNC, cD, Pc, pCPB, Or.inr ⟨W1, hD⟩⟩, ?_⟩
   intro A' M' P0' Q0' P1' V1' C' D' Y' Z' t' ang uE uD u1' u2'
   exact sin_welldef ax hup hn hS hArc L0 t t'
     (conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_comm ax.h1 ax.h2 (conga_symm ax.h1 ax.h2 a4)) ang) uE uD u1' u2'
+
+
+include hup hn in
+/-- A chord of positive length has a positive arc (`alen_pos`). -/
+theorem chordAlen_pos (hc : L.ArcCont ax hup hn) {X Y : P} (h : X ≠ Y) :
+    0 < L.chordAlen ax hup hn X Y :=
+  L.alen_pos ax hup hn hc (fun e => by
+    have c := (L.chordPt_spec ax hup hn X Y).2
+    rw [e] at c
+    exact h (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 c)))
+
+include hup hn in
+/-- **Arcs in a longer unit** (`alen_change_unit`, `alen_chord`): if the unit of L₀ is at most
+the unit of L, every chord within L₀'s unit measures in L the arc of L₀'s unit times its measure
+in L₀.  So the ratio of two arcs does not depend on the frame.
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem chordAlen_scale (L0 : G.LFrame) (hle : G.Le L0.A L0.E L.A L.E) {X Y : P}
+    (hXY : G.Le X Y L0.A L0.E) :
+    L.chordAlen ax hup hn X Y = L.chordAlen ax hup hn L0.A L0.E * L0.chordAlen ax hup hn X Y := by
+  obtain ⟨sE, cE⟩ := L.chordPt_spec ax hup hn L0.A L0.E
+  obtain ⟨sY, cY⟩ := L.chordPt_spec ax hup hn X Y
+  have hEA : L.chordPt ax hup hn L0.A L0.E ≠ L.A := fun e => by
+    rw [e] at cE
+    exact L0.hEA (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 cE)).symm
+  have hle' : G.Le L.A (L.chordPt ax hup hn L0.A L0.E) L.A L.E :=
+    le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hle (cong_symm ax.h1 ax.h2 cE) (cong_refl ax.h1 ax.h2 _ _)
+  have hY : G.Le L.A (L.chordPt ax hup hn X Y) L.A (L.chordPt ax hup hn L0.A L0.E) :=
+    le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hXY (cong_symm ax.h1 ax.h2 cY) (cong_symm ax.h1 ax.h2 cE)
+  unfold chordAlen
+  rw [L.alen_change_unit ax hup hn sE.1 hEA sE hle' hY,
+    L0.alen_chord ax hup hn (L.withUnit _ sE.1 hEA) (cong_symm ax.h1 ax.h2 cE)
+      ((L.side_withUnit ax sE.1 hEA sE).mpr sY)]
+  congr 1
+  exact L0.chordAlen_congr ax hup hn cY
+
+include hup hn in
+/-- **A frame whose unit is at least L's and three given segments**: the longest of them
+(`le_cases`) laid off on L from a (`side_at`) as a new unit end. -/
+theorem big_frame (X1 Y1 X2 Y2 X3 Y3 : P) :
+    ∃ L1 : G.LFrame, G.Le L.A L.E L1.A L1.E ∧ G.Le X1 Y1 L1.A L1.E ∧ G.Le X2 Y2 L1.A L1.E ∧
+      G.Le X3 Y3 L1.A L1.E := by
+  have mx : ∀ U V U' V' : P, ∃ S T, G.Le U V S T ∧ G.Le U' V' S T := fun U V U' V' => by
+    rcases le_cases ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 U V U' V' with l | l
+    · exact ⟨U', V', l, le_refl ax.h1 ax.h2 ax.h3 ax.h4 _ _⟩
+    · exact ⟨U, V, le_refl ax.h1 ax.h2 ax.h3 ax.h4 _ _, l⟩
+  obtain ⟨S1, T1, a1, b1⟩ := mx L.A L.E X1 Y1
+  obtain ⟨S2, T2, a2, b2⟩ := mx S1 T1 X2 Y2
+  obtain ⟨S3, T3, a3, b3⟩ := mx S2 T2 X3 Y3
+  have lA : G.Le L.A L.E S3 T3 := le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 a1 (le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 a2 a3)
+  have l1 : G.Le X1 Y1 S3 T3 := le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 b1 (le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 a2 a3)
+  have l2 : G.Le X2 Y2 S3 T3 := le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 b2 a3
+  have hST : S3 ≠ T3 := fun e => by
+    rw [e] at lA
+    obtain ⟨y, by', cy⟩ := lA
+    have ey := ax.h6 _ _ by'
+    rw [← ey] at cy
+    exact L.hEA (ax.h3 _ _ _ cy).symm
+  obtain ⟨sX, cX⟩ := L.chordPt_spec ax hup hn S3 T3
+  have hXA : L.chordPt ax hup hn S3 T3 ≠ L.A := fun e => by
+    rw [e] at cX
+    exact hST (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 cX))
+  have c' := cong_symm ax.h1 ax.h2 cX
+  exact ⟨L.withUnit _ sX.1 hXA, le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 lA (cong_refl ax.h1 ax.h2 _ _) c',
+    le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 l1 (cong_refl ax.h1 ax.h2 _ _) c', le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 l2 (cong_refl ax.h1 ax.h2 _ _) c',
+    le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 b3 (cong_refl ax.h1 ax.h2 _ _) c'⟩
+
+include hup hn in
+/-- **Every segment ac is the radius of a circle on F** (§21): a perpendicular am to ac at a
+(`l10_15`), the parallel cp to am (`par_exists3`) and the point e of F on the line am
+(`corr_exists`).  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem circ_exists {A C : P} (hAC : A ≠ C) : ∃ M E, G.CircFig A M C E := by
+  obtain ⟨Z, nZ⟩ := not_col_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hAC
+  obtain ⟨Q, pQ, oQ⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nZ
+  have hQA : Q ≠ A := fun e => by
+    obtain ⟨_, -, t⟩ := oQ
+    exact t.1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  have pM : G.Per Q A C := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pQ
+  have nC : ¬ G.Col A Q C := fun k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pM (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim hQA (fun e => hAC e.symm)
+  obtain ⟨Pc, pC⟩ := par_exists3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn nC
+  obtain ⟨R, S, hRS, hAr, hQr, hCr⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A Q C
+  obtain ⟨E, W, cE, hE⟩ := corr_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn (par_symm3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hRS hAr hQr hCr pC)
+  exact ⟨Q, E, pM, nC, cE, Pc, pC, Or.inr ⟨W, hE⟩⟩
+
+include hup hn in
+/-- **○ depends only on the radius** (Bolyai's tacit step in §25–§26), for one centre and one
+point: two circles about a through c, with axes am₁, am₂ perpendicular to ac, have congruent
+L-radii.  The rotation about ac taking the ray am₁ onto am₂ (`axis_rotation_bij`, a bijection,
+so it keeps parallels: `bij_par`) takes the first figure onto one about am₂; its parallel at c is
+cp₂ (`omega_unique`), and F of cp₂ meets the line am₂ only once (§11, `bolyai_11`).
+Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem circ_rot {A M1 M2 C E1 E2 : P} (f1 : G.CircFig A M1 C E1) (f2 : G.CircFig A M2 C E2) :
+    G.Cong E1 C E2 C := by
+  obtain ⟨p1, n1, c1, Pc1, q1, s1⟩ := f1
+  obtain ⟨p2, -, c2, Pc2, q2, s2⟩ := f2
+  have hCA : C ≠ A := fun e => n1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  have hM1A : M1 ≠ A := fun e => n1 (by rw [e]; exact Or.inr (Or.inr (bet_trivial ax.h3 ax.h4 _ _)))
+  have hM2A : M2 ≠ A := fun e => q2.1 (by rw [e]; exact Or.inr (Or.inr (bet_trivial ax.h3 ax.h4 _ _)))
+  obtain ⟨ρ, iρ, ρA, ρC, oρ, g, gρ, ρg⟩ := axis_rotation_bij ax hup hn (Ne.symm hCA)
+    (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p1) (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p2) hM1A hM2A
+  have par : G.BolyaiPar C (ρ Pc1) A M2 := by
+    have b := bij_par ax iρ.1 gρ ρg q1
+    rw [ρC, ρA] at b
+    exact bolyai_par_tgt_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 b oρ
+  have oP : G.Out C Pc2 (ρ Pc1) := omega_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn q2 par
+  have f1' : G.FSurf C Pc2 (ρ E1) := by
+    have f := iso_fsurf iρ s1
+    rw [ρC] at f
+    rcases f with e | ⟨N, c⟩
+    · exact Or.inl e
+    · exact Or.inr ⟨N, corr_out ax c (out_symm oP)⟩
+  have col1 : G.Col A M2 (ρ E1) := by
+    have k := iso_col ax iρ c1
+    rw [ρA] at k
+    exact col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm oρ.1) (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+      (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oρ) k
+  obtain ⟨Q, R, hQR, hAq, hMq, hCq⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A M2 C
+  have e := (bolyai_11 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn (par_symm3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hQR hAq hMq hCq q2)).2 _ _ c2 col1 s2 f1'
+  have k := iρ.1 E1 C
+  rw [ρC, ← e] at k
+  exact k
+
+include hup hn in
+/-- **§25 for any right triangle and any circles** ("In quovis rectilineo Δlo …", the right
+angle at b): for abc right at b and circles about a and b through c, with any axes
+perpendicular to ac and bc (`CircFig`), ○bc : ○ac — the L-radii dc : ec — is leg : hypotenuse of
+every right L-triangle with angle cab: ○ac : ○bc = 1 : sin cab.  The normal am to the plane abc
+(`Normal3`) and the parallels bn, cp give Bolyai's figure (`bolyai_25_ratio`); its circles have
+the same L-radii (`circ_rot`).  Footprint: A1–A8, A11, `Upper3`, `Normal3`, S and arc continuity. -/
+theorem bolyai_25_circ (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (L0 : G.LFrame) {A B C M1 N1 E D A' M' P0' Q0' P1' V1' C' D' Y' Z' : P}
+    (rB : G.Per A B C) (hAB : A ≠ B) (hCB : C ≠ B) (fA : G.CircFig A M1 C E)
+    (fB : G.CircFig B N1 C D) (t' : G.RightL A' M' P0' Q0' P1' V1' C' D' Y' Z')
+    (ang : G.CongA C A B Y' A' Z') (uE : G.Le E C L0.A L0.E) (uD : G.Le D C L0.A L0.E)
+    (u1' : G.Le A' C' L0.A L0.E) (u2' : G.Le D' C' L0.A L0.E) :
+    L0.chordAlen ax hup hn D' C' * L0.chordAlen ax hup hn E C =
+      L0.chordAlen ax hup hn D C * L0.chordAlen ax hup hn A' C' := by
+  have hCA : C ≠ A := fun e => by
+    rw [e] at rB
+    exact hAB (per_self ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 rB)
+  obtain ⟨M, hMA, pBM, pCM⟩ := hn A B C
+  have pMB := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pBM
+  have pMC := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pCM
+  have nB : ¬ G.Col A M B := fun k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pMB (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim hMA (fun e => hAB e.symm)
+  have nC : ¬ G.Col A M C := fun k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pMC (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim hMA hCA
+  obtain ⟨N, pB⟩ := par_exists3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn nB
+  obtain ⟨Pc, pC⟩ := par_exists3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn nC
+  obtain ⟨P0, Q0, hPQ, hA0, hM0, hB0⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A M B
+  obtain ⟨D0, E0, fA0, fB0, rat⟩ := bolyai_25_ratio ax hup hn hS hArc L0 hPQ hA0 hM0 hB0 rB hAB
+    hCB pMB pMC hMA pB pC
+  have eE := circ_rot ax hup hn fA fA0
+  have eD := circ_rot ax hup hn fB fB0
+  rw [L0.chordAlen_congr ax hup hn eE, L0.chordAlen_congr ax hup hn eD]
+  exact rat t' ang (le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 uE eE (cong_refl ax.h1 ax.h2 _ _))
+    (le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 uD eD (cong_refl ax.h1 ax.h2 _ _)) u1' u2'
+
+include hup hn in
+/-- **Bolyai, Appendix §26** ("In quovis sphaerico Δlo sunt sinus laterum, uti sinus ∠lorum
+oppositorum"; Fig. 11), the right spherical triangle: on the sphere about o, let abc be right at
+b, e the foot of c on the radius oa and d its foot on ob, so ce ⊥ oa, cd ⊥ ob and the angle
+cde is right (cde = R = cba); the angle ced is the spherical angle at a.  Then
+sin bc = sin ac · sin a: with sin read as leg : hypotenuse of right L-triangles t₁, t₂, t₃ with
+the angles coa (the side ac), cob (the side bc) and ced, `d₂/h₂ = (d₁/h₁)(d₃/h₃)`.  Bolyai's
+proof: §25 in the triangles ceo, cdo, ced gives ○ec : ○oc = sin coe, ○dc : ○oc = sin cod and
+○dc : ○ec = sin ced (`bolyai_25_circ`), each ○ one fixed circle (`circ_exists`) measured in one
+frame long enough for all (`big_frame`, `chordAlen_scale`).  The spherical trigonometry so
+obtained is independent of Axiom XI.  Footprint: A1–A8, A11, `Upper3`, `Normal3`, S and arc
+continuity. -/
+theorem bolyai_26 (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (L0 : G.LFrame) {O A B C E D : P} (oE : G.Out O E A) (oD : G.Out O D B) (pE : G.Per O E C)
+    (pD : G.Per O D C) (pR : G.Per E D C) (hCE : C ≠ E) (hCD : C ≠ D) (hED : E ≠ D)
+    {A₁ M₁ R₁ S₁ U₁ W₁ C₁ D₁ Y₁ Z₁ A₂ M₂ R₂ S₂ U₂ W₂ C₂ D₂ Y₂ Z₂
+      A₃ M₃ R₃ S₃ U₃ W₃ C₃ D₃ Y₃ Z₃ : P}
+    (t₁ : G.RightL A₁ M₁ R₁ S₁ U₁ W₁ C₁ D₁ Y₁ Z₁) (t₂ : G.RightL A₂ M₂ R₂ S₂ U₂ W₂ C₂ D₂ Y₂ Z₂)
+    (t₃ : G.RightL A₃ M₃ R₃ S₃ U₃ W₃ C₃ D₃ Y₃ Z₃)
+    (g₁ : G.CongA C O A Y₁ A₁ Z₁) (g₂ : G.CongA C O B Y₂ A₂ Z₂) (g₃ : G.CongA C E D Y₃ A₃ Z₃)
+    (u₁ : G.Le A₁ C₁ L0.A L0.E) (v₁ : G.Le D₁ C₁ L0.A L0.E)
+    (u₂ : G.Le A₂ C₂ L0.A L0.E) (v₂ : G.Le D₂ C₂ L0.A L0.E)
+    (u₃ : G.Le A₃ C₃ L0.A L0.E) (v₃ : G.Le D₃ C₃ L0.A L0.E) :
+    L0.chordAlen ax hup hn D₂ C₂ * L0.chordAlen ax hup hn A₁ C₁ * L0.chordAlen ax hup hn A₃ C₃ =
+      L0.chordAlen ax hup hn D₁ C₁ * L0.chordAlen ax hup hn D₃ C₃ *
+        L0.chordAlen ax hup hn A₂ C₂ := by
+  have hCO : C ≠ O := fun e => by
+    rw [e] at pE
+    exact oE.1 (per_self ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pE).symm
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hY₁, hZ₁, -⟩ := id t₁
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hY₂, hZ₂, -⟩ := id t₂
+  have a₁ : G.CongA C O E Y₁ A₁ Z₁ := conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 g₁ (out_refl ax.h3 ax.h4 hCO) oE
+    (out_refl ax.h3 ax.h4 hY₁) (out_refl ax.h3 ax.h4 hZ₁)
+  have a₂ : G.CongA C O D Y₂ A₂ Z₂ := conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 g₂ (out_refl ax.h3 ax.h4 hCO) oD
+    (out_refl ax.h3 ax.h4 hY₂) (out_refl ax.h3 ax.h4 hZ₂)
+  -- the three circles ○oc, ○ec, ○dc
+  obtain ⟨Mo, Eo, fo⟩ := circ_exists ax hup hn (Ne.symm hCO)
+  obtain ⟨Me, Ee, fe⟩ := circ_exists ax hup hn (Ne.symm hCE)
+  obtain ⟨Md, Dd, fd⟩ := circ_exists ax hup hn (Ne.symm hCD)
+  have pos : ∀ {A M X : P} (L1 : G.LFrame), G.CircFig A M C X → 0 < L1.chordAlen ax hup hn X C :=
+    fun L1 f => L1.chordAlen_pos ax hup hn (hArc L1) (fun e => by
+      have k := f.2.2.1
+      rw [e] at k
+      exact f.2.1 k)
+  -- one frame long enough for everything
+  obtain ⟨L1, l0, lo, le, ld⟩ := L0.big_frame ax hup hn Eo C Ee C Dd C
+  have up : ∀ {X Y : P}, G.Le X Y L0.A L0.E → G.Le X Y L1.A L1.E := fun h => le_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h l0
+  have r₁ := bolyai_25_circ ax hup hn hS hArc L1 pE (Ne.symm oE.1) hCE fo fe t₁ a₁ lo le
+    (up u₁) (up v₁)
+  have r₂ := bolyai_25_circ ax hup hn hS hArc L1 pD (Ne.symm oD.1) hCD fo fd t₂ a₂ lo ld
+    (up u₂) (up v₂)
+  have r₃ := bolyai_25_circ ax hup hn hS hArc L1 pR hED hCD fe fd t₃ g₃ le ld (up u₃) (up v₃)
+  rw [L1.chordAlen_scale ax hup hn L0 l0 v₁, L1.chordAlen_scale ax hup hn L0 l0 u₁] at r₁
+  rw [L1.chordAlen_scale ax hup hn L0 l0 v₂, L1.chordAlen_scale ax hup hn L0 l0 u₂] at r₂
+  rw [L1.chordAlen_scale ax hup hn L0 l0 v₃, L1.chordAlen_scale ax hup hn L0 l0 u₃] at r₃
+  have hk := L1.chordAlen_pos ax hup hn (hArc L1) (Ne.symm L0.hEA)
+  have hx := pos L1 fo
+  have hy := pos L1 fe
+  set k := L1.chordAlen ax hup hn L0.A L0.E
+  set x := L1.chordAlen ax hup hn Eo C
+  set y := L1.chordAlen ax hup hn Ee C
+  set z := L1.chordAlen ax hup hn Dd C
+  set d₁ := L0.chordAlen ax hup hn D₁ C₁
+  set d₂ := L0.chordAlen ax hup hn D₂ C₂
+  set d₃ := L0.chordAlen ax hup hn D₃ C₃
+  set h₁ := L0.chordAlen ax hup hn A₁ C₁
+  set h₂ := L0.chordAlen ax hup hn A₂ C₂
+  set h₃ := L0.chordAlen ax hup hn A₃ C₃
+  have e₁ : d₁ * x = y * h₁ := mul_left_cancel₀ hk.ne' (by linear_combination r₁)
+  have e₂ : d₂ * x = z * h₂ := mul_left_cancel₀ hk.ne' (by linear_combination r₂)
+  have e₃ : d₃ * y = z * h₃ := mul_left_cancel₀ hk.ne' (by linear_combination r₃)
+  exact mul_right_cancel₀ (mul_pos hx hy).ne'
+    (by linear_combination (h₁ * h₃ * y) * e₂ - (d₃ * y * h₂) * e₁ - (y * h₁ * h₂) * e₃)
 
 end LFrame
 
@@ -7568,6 +7825,9 @@ end LFrame
 #print axioms LFrame.isIso_psym
 #print axioms LFrame.sin_welldef
 #print axioms LFrame.bolyai_25_ratio
+#print axioms LFrame.circ_rot
+#print axioms LFrame.bolyai_25_circ
+#print axioms LFrame.bolyai_26
 
 end Tarski
 end Bolyai.Absolute
