@@ -3,7 +3,7 @@ import Bolyai.Absolute
 /-!
 # Measure: real lengths from Tarski's axioms and Dedekind's axiom
 
-STATUS: compiles through §24 complete (2026-12-15); §25 stage B (sin as a geometric ratio), round H1 (§25 for any circles: ○ depends only on the radius; §26, the right spherical triangle) — awaiting compile.
+STATUS: compiles through §24 complete (2026-12-15); §25 stage B (sin as a geometric ratio), round R5 (rectification: ○ed = κ·○ab; §27, cd · ○ab = ab · ○ed) — awaiting compile.
 
 The synthetic theory (`Bolyai/Absolute.lean`) compares segments (`Le`) but never assigns them
 numbers.  Bolyai's later sections (§23–§43) speak of ratios, circumferences and sines, so they
@@ -7760,6 +7760,1227 @@ theorem bolyai_26 (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
   exact mul_right_cancel₀ (mul_pos hx hy).ne'
     (by linear_combination (h₁ * h₃ * y) * e₂ - (d₃ * y * h₂) * e₁ - (y * h₁ * h₂) * e₃)
 
+
+/-! ### Rectification, stage 1: Saccheri quadrilaterals in space and the summit function
+
+Bolyai's §27 compares the path of c (the curve equidistant from ab) with ab itself; §27–§32
+need lengths of curves.  A curve is measured by inscribed chains; for the equidistant curve
+the chords are summits of Saccheri quadrilaterals on the line ab, so the summit, as a function
+of the base, is the first thing to measure. -/
+
+/-- A point on a ray at a given distance (segment construction from the reflection of q). -/
+theorem ray_pt {O Q U V : P} (hQO : Q ≠ O) (hUV : U ≠ V) :
+    ∃ X, G.Out O X Q ∧ G.Cong O X U V := by
+  obtain ⟨Q2, m⟩ := reflect_exists ax.h1 ax.h2 ax.h4 O Q
+  obtain ⟨X, bX, eX⟩ := ax.h4 Q2 O U V
+  have hX : X ≠ O := fun e => by
+    rw [e] at eX
+    exact hUV (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 eX))
+  have hQ2 : Q2 ≠ O := fun e => by
+    have c := m.2
+    rw [e] at c
+    exact hQO (ax.h3 _ _ _ c)
+  exact ⟨X, out_of_bet_bet ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hX hQO hQ2 (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bX) m.1, eX⟩
+
+include hup hn in
+/-- **The triangle inequality in space**, for lengths: len ac ≤ len ab + len bc (`tri_ineq` in
+a plane through a, b, c, `plane_axioms`).  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem len_tri (F : G.Frame) (A B C : P) :
+    F.len ax A C ≤ F.len ax A B + F.len ax B C := by
+  obtain ⟨D, bD, eD⟩ := ax.h4 A B B C
+  have le : G.Le A C A D := by
+    by_cases hAB : A = B
+    · rw [← hAB] at eD
+      exact le_cong ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (le_refl ax.h1 ax.h2 ax.h3 ax.h4 A C) (cong_refl ax.h1 ax.h2 _ _)
+        (cong_symm ax.h1 ax.h2 eD)
+    · obtain ⟨W, nW, hW⟩ : ∃ W, ¬ G.Col A B W ∧ (G.Col A B C ∨ W = C) := by
+        by_cases k : G.Col A B C
+        · obtain ⟨Z, nZ⟩ := not_col_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hAB
+          exact ⟨Z, nZ, Or.inl k⟩
+        · exact ⟨C, k, Or.inr rfl⟩
+      obtain ⟨P0, Q0, hPQ, hA, hB, hW0⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A B W
+      have hC : G.Cong C P0 C Q0 := by
+        rcases hW with k | e
+        · exact plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 k hAB hA hB
+        · rw [← e]
+          exact hW0
+      have hD : G.Cong D P0 D Q0 := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl bD) hAB hA hB
+      obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := plane_axioms ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hPQ hA hB hW0 nW
+      exact le_of_T (tri_ineq a1 a2 a3 a4 a5 a6 a7 a8 a9 (A := ⟨A, hA⟩) (B := ⟨B, hB⟩)
+        (C := ⟨C, hC⟩) (D := ⟨D, hD⟩) bD eD)
+  calc F.len ax A C ≤ F.len ax A D := F.len_le_of_le ax le
+    _ = F.len ax A B + F.len ax B D := F.len_add ax bD
+    _ = F.len ax A B + F.len ax B C := by rw [F.len_cong ax eD]
+
+include hup hn in
+/-- **One perpendicular on a side at a given length**: two points x, x′ with bx, bx′ ⊥ ab, on
+one side of ab and equally far from b, coincide — both lie in the plane of a, b, x and in the
+plane normal to ab at b, so on one line through b (`plane_meet_col`), on one ray.
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem perp_side_unique {A B X X' : P} (hAB : A ≠ B) (pX : G.Per A B X) (pX' : G.Per A B X')
+    (e : G.Cong B X B X') (os : G.OS A B X X') : X = X' := by
+  obtain ⟨_, t1, t2⟩ := id os
+  have hXB : X ≠ B := fun k => t1.1 (by rw [k]; exact Or.inl (bet_trivial ax.h3 ax.h4 A B))
+  have hX'B : X' ≠ B := fun k => t2.1 (by rw [k]; exact Or.inl (bet_trivial ax.h3 ax.h4 A B))
+  obtain ⟨P0, Q0, hPQ, hA, hB, hX0⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A B X
+  have hX'0 := os_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hAB hA hB hX0 (os_symm os)
+  obtain ⟨A2, mA2⟩ := reflect_exists ax.h1 ax.h2 ax.h4 B A
+  have inN : ∀ {U : P}, G.Per A B U → G.Cong U A U A2 := fun p => by
+    obtain ⟨A3, mA3, c⟩ := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p
+    rw [reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 mA3 mA2] at c
+    exact c
+  have hAA2 : A ≠ A2 := fun k => by
+    have b := mA2.1
+    rw [← k] at b
+    exact hAB (ax.h6 _ _ b)
+  have pB : G.Per A B B := ⟨B, ⟨bet_trivial ax.h3 ax.h4 B B, cong_refl ax.h1 ax.h2 B B⟩,
+    cong_refl ax.h1 ax.h2 A B⟩
+  have nA : ¬ G.Cong A A A A2 := fun c => hAA2 (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 c))
+  have k : G.Col B X X' := plane_meet_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hPQ (inN pB) (inN pX) (inN pX')
+    hB hX0 hX'0 hA nA
+  rcases bet_or_out ax.h3 ax.h4 ax.h6 ax.h7 hXB hX'B (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k) with b | o
+  · exact absurd os (l9_9 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ⟨t1.1, t2.1, B, Or.inl (bet_trivial ax.h3 ax.h4 A B), b⟩)
+  · exact out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 o e
+
+include hup hn in
+/-- **The summit of a Saccheri quadrilateral is fixed by its base and legs** (in space): a motion
+takes a to a′, the ray ab onto a′b′ (`point_move`, `ray_rotation`) and, turning about a′b′, the
+ray ad onto a′d′ (`axis_rotation`); then b, d go to b′, d′, and c to c′ (`perp_side_unique`).
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem sacc_summit_cong {A B C D A' B' C' D' : P} (s : G.Saccheri A B C D)
+    (s' : G.Saccheri A' B' C' D') (eb : G.Cong A B A' B') (el : G.Cong A D A' D') :
+    G.Cong D C D' C' := by
+  obtain ⟨pD, pC, eL, os⟩ := s
+  obtain ⟨pD', pC', eL', os'⟩ := s'
+  obtain ⟨_, t1, t2⟩ := id os
+  obtain ⟨_, t1', t2'⟩ := id os'
+  have hAB : A ≠ B := ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 t1.1
+  have hAB' : A' ≠ B' := ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 t1'.1
+  have hDA' : D' ≠ A' := fun k => t2'.1 (by rw [k]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  have hDA : D ≠ A := fun k => t2.1 (by rw [k]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  -- a to a′, the ray ab onto a′b′
+  obtain ⟨φ1, i1, e1⟩ := point_move ax A A'
+  have hB1 : φ1 B ≠ A' := by rw [← e1]; exact iso_ne ax i1 (Ne.symm hAB)
+  obtain ⟨φ2, i2, e2, o2⟩ := ray_rotation ax hup hn hB1 (Ne.symm hAB')
+  have iψ : G.IsIso (fun X => φ2 (φ1 X)) := isIso_comp ax i1 i2
+  have eψ : φ2 (φ1 A) = A' := by rw [e1, e2]
+  have eB : φ2 (φ1 B) = B' := by
+    have c := iψ.1 A B
+    have c' : G.Cong A B A' (φ2 (φ1 B)) := by rw [← eψ]; exact c
+    exact out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 o2 (cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 c') eb)
+  -- turning about a′b′, the ray of d onto a′d′
+  have pψ : G.Per B' A' (φ2 (φ1 D)) := by
+    have q := per_cong3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 pD ⟨iψ.1 D A, iψ.1 D B, iψ.1 A B⟩
+    have q' : G.Per (φ2 (φ1 D)) (φ2 (φ1 A)) (φ2 (φ1 B)) := q
+    rw [eψ, eB] at q'
+    exact per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 q'
+  have hD1 : φ2 (φ1 D) ≠ A' := by rw [← eψ]; exact iso_ne ax iψ hDA
+  obtain ⟨φ3, i3, e3A, e3B, o3⟩ := axis_rotation ax hup hn hAB' pψ (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pD') hD1 hDA'
+  have iχ : G.IsIso (fun X => φ3 (φ2 (φ1 X))) := isIso_comp ax iψ i3
+  have eA : φ3 (φ2 (φ1 A)) = A' := by rw [eψ, e3A]
+  have eB' : φ3 (φ2 (φ1 B)) = B' := by rw [eB, e3B]
+  have eD : φ3 (φ2 (φ1 D)) = D' := by
+    have c := iχ.1 A D
+    have c' : G.Cong A D A' (φ3 (φ2 (φ1 D))) := by rw [← eA]; exact c
+    exact out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 o3 (cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 c') el)
+  -- and c onto c′
+  have eC : φ3 (φ2 (φ1 C)) = C' := by
+    have pχ : G.Per A' B' (φ3 (φ2 (φ1 C))) := by
+      have q := per_cong3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 pC ⟨iχ.1 A B, iχ.1 A C, iχ.1 B C⟩
+      have q' : G.Per (φ3 (φ2 (φ1 A))) (φ3 (φ2 (φ1 B))) (φ3 (φ2 (φ1 C))) := q
+      rw [eA, eB'] at q'
+      exact q'
+    have cχ : G.Cong B' (φ3 (φ2 (φ1 C))) B' C' := by
+      have c := iχ.1 B C
+      have c' : G.Cong B C B' (φ3 (φ2 (φ1 C))) := by rw [← eB']; exact c
+      exact cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 c')
+        (cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 eL) (cong_trans ax.h1 ax.h2 el eL'))
+    have oχ : G.OS A' B' (φ3 (φ2 (φ1 C))) C' := by
+      have o := iχ.2.2 A B C D os
+      have o' : G.OS (φ3 (φ2 (φ1 A))) (φ3 (φ2 (φ1 B))) (φ3 (φ2 (φ1 C))) (φ3 (φ2 (φ1 D))) := o
+      rw [eA, eB', eD] at o'
+      exact os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 o' (os_symm os')
+    exact perp_side_unique ax hup hn hAB' pχ pC' cχ oχ
+  have c := iχ.1 D C
+  have c' : G.Cong D C (φ3 (φ2 (φ1 D))) (φ3 (φ2 (φ1 C))) := c
+  rw [eD, eC] at c'
+  exact c'
+
+/-- **Saccheri quadrilaterals exist** on any base ab, with legs of any length, on the side of
+any point z off ab: the perpendiculars at a and b toward z (`l10_15`), cut at the leg length.
+Footprint: A1–A8. -/
+theorem sacc_exists {A B Z U V : P} (nZ : ¬ G.Col A B Z) (hUV : U ≠ V) :
+    ∃ C D, G.Saccheri A B C D ∧ G.Cong A D U V ∧ G.OS A B Z D := by
+  obtain ⟨Q, pQ, oQ⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nZ
+  have hQA : Q ≠ A := fun e => by
+    obtain ⟨_, -, t⟩ := oQ
+    exact t.1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  have nZ' : ¬ G.Col B A Z := fun k => nZ (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)
+  obtain ⟨Q', pQ', oQ'⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nZ'
+  have hQ'B : Q' ≠ B := fun e => by
+    obtain ⟨_, -, t⟩ := oQ'
+    exact t.1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  obtain ⟨D, oD, eD⟩ := ray_pt ax hQA hUV
+  obtain ⟨C, oC, eC⟩ := ray_pt ax hQ'B hUV
+  have pD : G.Per D A B := per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pQ) hQA
+    (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oD))))
+  have pC : G.Per A B C := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pQ') hQ'B
+    (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oC)))))
+  have osD : G.OS A B Z D := os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oQ (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+    (out_symm oD)
+  have osC : G.OS A B Z C := os_swapline ax (os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oQ'
+    (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))) (out_symm oC))
+  exact ⟨C, D, ⟨pD, pC, cong_trans ax.h1 ax.h2 eD (cong_symm ax.h1 ax.h2 eC),
+    os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_symm osC) osD⟩, eD, osD⟩
+
+include hup hn in
+/-- **The summit is never shorter than the base**, in space (`sacc_summit_ge` in the plane of
+the quadrilateral, `plane_absolute`).  Footprint: A1–A8, A11, `Upper3` and `Normal3`. -/
+theorem sacc_summit_ge3 {A B C D : P} (s : G.Saccheri A B C D) : G.Le A B D C := by
+  obtain ⟨pD, pC, eL, os⟩ := s
+  obtain ⟨_, t1, t2⟩ := id os
+  have hAB : A ≠ B := ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 t1.1
+  obtain ⟨P0, Q0, hPQ, hA, hB, hD⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A B D
+  have hC := os_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hAB hA hB hD os
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a11⟩ :=
+    plane_absolute ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hPQ hA hB hD t2.1
+  have sT : (G.planeG P0 Q0).Saccheri ⟨A, hA⟩ ⟨B, hB⟩ ⟨C, hC⟩ ⟨D, hD⟩ :=
+    ⟨per_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (a := ⟨D, hD⟩) (b := ⟨A, hA⟩) (c := ⟨B, hB⟩) pD,
+      per_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (a := ⟨A, hA⟩) (b := ⟨B, hB⟩) (c := ⟨C, hC⟩) pC, eL,
+      os_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (u := ⟨A, hA⟩) (v := ⟨B, hB⟩) (x := ⟨C, hC⟩) (y := ⟨D, hD⟩) hAB os⟩
+  exact le_of_T (sacc_summit_ge a1 a2 a3 a4 a5 a6 a7 a8 a9 a11 sT)
+
+open Classical in
+/-- **The summit as a function of the base** (legs ≡ uv), in the unit of the frame F: the summit
+of any Saccheri quadrilateral with base of length t and legs ≡ uv (`summitLen_spec`), 0 if there
+is none. -/
+noncomputable def summitLen (F : G.Frame) (U V : P) (t : ℝ) : ℝ :=
+  if h : ∃ s : ℝ, ∃ A B C D, G.Saccheri A B C D ∧ G.Cong A D U V ∧ F.len ax A B = t ∧
+      F.len ax D C = s then Classical.choose h else 0
+
+include hup hn in
+/-- The summit of every Saccheri quadrilateral is `summitLen` of its base (`sacc_summit_cong`).
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem summitLen_spec (F : G.Frame) {U V A B C D : P} (sq : G.Saccheri A B C D)
+    (e : G.Cong A D U V) : F.len ax D C = summitLen ax F U V (F.len ax A B) := by
+  have h : ∃ s : ℝ, ∃ A' B' C' D', G.Saccheri A' B' C' D' ∧ G.Cong A' D' U V ∧
+      F.len ax A' B' = F.len ax A B ∧ F.len ax D' C' = s := ⟨_, A, B, C, D, sq, e, rfl, rfl⟩
+  unfold summitLen
+  split
+  · rename_i h'
+    obtain ⟨A', B', C', D', sq', e', hb, hs⟩ := Classical.choose_spec h'
+    rw [← hs]
+    exact F.len_cong ax (sacc_summit_cong ax hup hn sq sq' ((F.cong_iff_len_eq ax).mpr hb.symm)
+      (cong_trans ax.h1 ax.h2 e (cong_symm ax.h1 ax.h2 e')))
+  · exact absurd h ‹_›
+
+
+/-! ### Rectification, stage 2: the equidistant curve and its path
+
+A canonical equidistant curve for a frame F: feet x(t) on the ray oe at length t, and over each
+the point y(t) on the perpendicular toward a fixed point z off oe, at the height uv.  Any two
+feet and their points make a Saccheri quadrilateral, so the chord y(s)y(t) is the summit
+`summitLen (t − s)`.  The path over a base of length T is measured by the inscribed dyadic chains:
+2ⁿ chords over the 2ⁿ equal parts, a nondecreasing sequence (subadditivity of the summit); the
+path is its supremum, in [0, ∞] until it is shown finite. -/
+
+open Classical in
+/-- The point of the ray oe at length t from o (o itself for t < 0). -/
+noncomputable def eqFoot (F : G.Frame) (t : ℝ) : P :=
+  if h : 0 ≤ t then Classical.choose (F.len_surj ax h) else F.O
+
+theorem eqFoot_spec (F : G.Frame) {t : ℝ} (ht : 0 ≤ t) :
+    G.Bet F.Q F.O (eqFoot ax F t) ∧ F.len ax F.O (eqFoot ax F t) = t := by
+  unfold eqFoot
+  split
+  · rename_i h
+    exact Classical.choose_spec (F.len_surj ax h)
+  · exact absurd ht ‹_›
+
+theorem eqFoot_col (F : G.Frame) (t : ℝ) : G.Col F.O F.E (eqFoot ax F t) := by
+  unfold eqFoot
+  split
+  · rename_i h
+    have b := (Classical.choose_spec (F.len_surj ax h)).1
+    exact col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 F.hQO (Or.inl (bet_trivial ax.h3 ax.h4 _ _)) (Or.inl F.bQ) (Or.inl b)
+  · exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+
+/-- Lengths along the ray: the feet at s ≤ t are t − s apart. -/
+theorem eqFoot_len (F : G.Frame) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
+    F.len ax (eqFoot ax F s) (eqFoot ax F t) = t - s := by
+  obtain ⟨bs, ls⟩ := eqFoot_spec ax F hs
+  obtain ⟨bt, lt⟩ := eqFoot_spec ax F (_root_.le_trans hs hst)
+  rcases eq_or_lt_of_le hst with e | l
+  · rw [e, F.len_self ax]
+    ring
+  · have b := F.ray_bet_of_len_lt ax bs bt (by rw [ls, lt]; exact l)
+    have a := F.len_add ax b
+    rw [ls, lt] at a
+    linarith
+
+/-- A point off the line oe. -/
+noncomputable def eqZ (F : G.Frame) : P := Classical.choose (not_col_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 F.hOE)
+
+theorem eqZ_spec (F : G.Frame) : ¬ G.Col F.O F.E (eqZ ax F) :=
+  Classical.choose_spec (not_col_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 F.hOE)
+
+/-- Over every point x of the line oe, a point y with xy ⊥ oe, xy ≡ uv, on z's side. -/
+theorem eqHeight_exists (F : G.Frame) {U V X : P} (hUV : U ≠ V) (cX : G.Col F.O F.E X) :
+    ∃ Y, (∀ W, G.Col F.O F.E W → G.Per W X Y) ∧ G.Cong X Y U V ∧ G.OS F.O F.E (eqZ ax F) Y := by
+  have nZ := eqZ_spec ax F
+  obtain ⟨W, hXW, cW⟩ : ∃ W, X ≠ W ∧ G.Col F.O F.E W := by
+    by_cases e : X = F.O
+    · exact ⟨F.E, by rw [e]; exact F.hOE, Or.inl (bet_trivial ax.h3 ax.h4 _ _)⟩
+    · exact ⟨F.O, e, Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))⟩
+  have cO : G.Col F.O F.E F.O := Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+  have cE : G.Col F.O F.E F.E := Or.inl (bet_trivial ax.h3 ax.h4 _ _)
+  have line : ∀ {U' : P}, G.Col F.O F.E U' → G.Col X W U' := fun k => col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 F.hOE cX cW k
+  have nXW : ¬ G.Col X W (eqZ ax F) := fun k =>
+    nZ (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hXW (line cO) (line cE) k)
+  obtain ⟨Q, pQ, oQ⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nXW
+  have hQX : Q ≠ X := fun e => by
+    obtain ⟨_, -, t⟩ := oQ
+    exact t.1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  obtain ⟨Y, oY, eY⟩ := ray_pt ax hQX hUV
+  have pY : G.Per W X Y := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pQ) hQX
+    (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oY)))))
+  refine ⟨Y, fun U' k => per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pY (Ne.symm hXW) (line k), eY, ?_⟩
+  exact os_sameline ax hXW F.hOE (line cO) (line cE)
+    (os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oQ (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))) (out_symm oY))
+
+/-- The point of the equidistant curve (height uv) over the foot at t. -/
+noncomputable def eqPt (F : G.Frame) {U V : P} (hUV : U ≠ V) (t : ℝ) : P :=
+  Classical.choose (eqHeight_exists ax F hUV (eqFoot_col ax F t))
+
+theorem eqPt_spec (F : G.Frame) {U V : P} (hUV : U ≠ V) (t : ℝ) :
+    (∀ W, G.Col F.O F.E W → G.Per W (eqFoot ax F t) (eqPt ax F hUV t)) ∧
+      G.Cong (eqFoot ax F t) (eqPt ax F hUV t) U V ∧ G.OS F.O F.E (eqZ ax F) (eqPt ax F hUV t) :=
+  Classical.choose_spec (eqHeight_exists ax F hUV (eqFoot_col ax F t))
+
+/-- Two feet and their points make a Saccheri quadrilateral. -/
+theorem eq_sacc (F : G.Frame) {U V : P} (hUV : U ≠ V) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
+    (hst : s ≠ t) :
+    G.Saccheri (eqFoot ax F s) (eqFoot ax F t) (eqPt ax F hUV t) (eqPt ax F hUV s) := by
+  obtain ⟨ps, cs, os⟩ := eqPt_spec ax F hUV s
+  obtain ⟨pt, ct, ot⟩ := eqPt_spec ax F hUV t
+  have hne : eqFoot ax F s ≠ eqFoot ax F t := fun e => by
+    have l1 := (eqFoot_spec ax F hs).2
+    have l2 := (eqFoot_spec ax F ht).2
+    rw [e] at l1
+    exact hst (l1.symm.trans l2)
+  refine ⟨per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (ps _ (eqFoot_col ax F t)), pt _ (eqFoot_col ax F s),
+    cong_trans ax.h1 ax.h2 cs (cong_symm ax.h1 ax.h2 ct), ?_⟩
+  exact os_sameline ax F.hOE hne (eqFoot_col ax F s) (eqFoot_col ax F t)
+    (os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_symm ot) os)
+
+/-- No Saccheri quadrilateral has a null base, so the summit of a null base is 0. -/
+theorem summitLen_zero (F : G.Frame) (U V : P) : summitLen ax F U V 0 = 0 := by
+  unfold summitLen
+  split
+  · rename_i h
+    exfalso
+    obtain ⟨A, B, C, D, sq, -, hb, -⟩ := Classical.choose_spec h
+    obtain ⟨_, t1, -⟩ := sq.2.2.2
+    exact ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 t1.1 ((F.len_eq_zero_iff ax).mp hb)
+  · rfl
+
+include hup hn in
+/-- **The summit is subadditive** in the base: the chords y(0)y(a+b) ≤ y(0)y(a) + y(a)y(a+b)
+(`len_tri`).  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem summitLen_add (F : G.Frame) {U V : P} (hUV : U ≠ V) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    summitLen ax F U V (a + b) ≤ summitLen ax F U V a + summitLen ax F U V b := by
+  have h0 : (0 : ℝ) ≤ 0 := le_rfl
+  have s02 := eq_sacc ax F hUV h0 (by linarith [hb]) (ne_of_lt (by linarith [hb] : (0 : ℝ) < a + b))
+  have s01 := eq_sacc ax F hUV h0 ha.le ha.ne
+  have s12 := eq_sacc ax F hUV ha.le (by linarith [hb]) (ne_of_lt (by linarith [hb] : a < a + b))
+  have c0 := (eqPt_spec ax F hUV 0).2.1
+  have ca := (eqPt_spec ax F hUV a).2.1
+  have e02 := summitLen_spec ax hup hn F s02 c0
+  have e01 := summitLen_spec ax hup hn F s01 c0
+  have e12 := summitLen_spec ax hup hn F s12 ca
+  rw [eqFoot_len ax F h0 (show (0 : ℝ) ≤ a + b by linarith [hb])] at e02
+  rw [eqFoot_len ax F h0 ha.le] at e01
+  rw [eqFoot_len ax F ha.le (show a ≤ a + b by linarith [hb])] at e12
+  have tri := len_tri ax hup hn F (eqPt ax F hUV 0) (eqPt ax F hUV a) (eqPt ax F hUV (a + b))
+  rw [e02, e01, e12] at tri
+  have r1 : a + b - 0 = a + b := by ring
+  have r2 : a - 0 = a := by ring
+  have r3 : a + b - a = b := by ring
+  rw [r1, r2, r3] at tri
+  exact tri
+
+include hup hn in
+/-- **The summit is at least the base** (`sacc_summit_ge3`). -/
+theorem summitLen_ge (F : G.Frame) {U V : P} (hUV : U ≠ V) {t : ℝ} (ht : 0 < t) :
+    t ≤ summitLen ax F U V t := by
+  have h0 : (0 : ℝ) ≤ 0 := le_rfl
+  have sq := eq_sacc ax F hUV h0 ht.le ht.ne
+  have e := summitLen_spec ax hup hn F sq (eqPt_spec ax F hUV 0).2.1
+  have l := F.len_le_of_le ax (sacc_summit_ge3 ax hup hn sq)
+  rw [e, eqFoot_len ax F h0 ht.le] at l
+  have r : t - 0 = t := by ring
+  rw [r] at l
+  exact l
+
+/-- **The inscribed dyadic chain** over a base of length T: 2ⁿ summits over T/2ⁿ. -/
+noncomputable def pathSum (F : G.Frame) (U V : P) (T : ℝ) (n : ℕ) : ℝ :=
+  2 ^ n * summitLen ax F U V (T / 2 ^ n)
+
+include hup hn in
+/-- Halving the steps never shortens the chain (subadditivity). -/
+theorem pathSum_mono (F : G.Frame) {U V : P} (hUV : U ≠ V) {T : ℝ} (hT : 0 < T) :
+    Monotone (pathSum ax F U V T) := by
+  refine monotone_nat_of_le_succ (fun n => ?_)
+  unfold pathSum
+  have ht : 0 < T / 2 ^ (n + 1) := div_pos hT (by positivity)
+  have e : T / 2 ^ n = T / 2 ^ (n + 1) + T / 2 ^ (n + 1) := by rw [pow_succ]; ring
+  rw [e]
+  have h := summitLen_add ax hup hn F hUV ht ht
+  have p : (0 : ℝ) ≤ 2 ^ n := by positivity
+  calc (2 : ℝ) ^ n * summitLen ax F U V (T / 2 ^ (n + 1) + T / 2 ^ (n + 1))
+      ≤ 2 ^ n * (summitLen ax F U V (T / 2 ^ (n + 1)) + summitLen ax F U V (T / 2 ^ (n + 1))) :=
+        mul_le_mul_of_nonneg_left h p
+    _ = 2 ^ (n + 1) * summitLen ax F U V (T / 2 ^ (n + 1)) := by rw [pow_succ]; ring
+
+include hup hn in
+/-- Every inscribed chain is at least the base. -/
+theorem pathSum_ge (F : G.Frame) {U V : P} (hUV : U ≠ V) {T : ℝ} (hT : 0 < T) (n : ℕ) :
+    T ≤ pathSum ax F U V T n := by
+  unfold pathSum
+  have ht : 0 < T / 2 ^ n := div_pos hT (by positivity)
+  have h := summitLen_ge ax hup hn F hUV ht
+  have p : (0 : ℝ) < 2 ^ n := by positivity
+  calc T = 2 ^ n * (T / 2 ^ n) := by field_simp
+    _ ≤ 2 ^ n * summitLen ax F U V (T / 2 ^ n) := mul_le_mul_of_nonneg_left h p.le
+
+/-- **The path of the equidistant curve** over a base of length T (Bolyai's "via puncti c"),
+the supremum of the inscribed dyadic chains — in [0, ∞] until it is shown finite. -/
+noncomputable def equiPath (F : G.Frame) (U V : P) (T : ℝ) : ENNReal :=
+  ⨆ n, ENNReal.ofReal (pathSum ax F U V T n)
+
+include hup hn in
+/-- The path is at least its base. -/
+theorem equiPath_ge (F : G.Frame) {U V : P} (hUV : U ≠ V) {T : ℝ} (hT : 0 < T) :
+    ENNReal.ofReal T ≤ equiPath ax F U V T := by
+  unfold equiPath
+  exact le_iSup_of_le 0 (ENNReal.ofReal_le_ofReal (pathSum_ge ax hup hn F hUV hT 0))
+
+
+/-! ### Rectification, stage 3: circles as limits of regular polygons
+
+A circle of radius uv is measured by inscribed regular polygons with 4·2ⁿ sides.  Their central
+angles come from one fixed sequence: a right angle e o w₀ and its successive halvings e o wₙ
+(`angW`, by the midpoint of e wₙ).  A side is the base of an isosceles triangle with legs ≡ uv
+and that apex angle (`isoBase`: by SAS it depends only on the legs and the angle).  Halving
+never shortens the perimeter (the triangle inequality), and ○ is the supremum of the perimeters,
+in [0, ∞] until it is shown finite. -/
+
+open Classical in
+/-- The point of the bisector of the angle x o y (through the midpoint of xy) at distance ox. -/
+noncomputable def halfPt (O X Y : P) : P :=
+  if h : ∃ W, (∃ M, G.Midpoint M X Y ∧ G.Out O W M) ∧ G.Cong O W O X then Classical.choose h
+  else O
+
+theorem halfPt_spec {O X Y M : P} (m : G.Midpoint M X Y) (hM : M ≠ O) (hOX : O ≠ X) :
+    G.Out O (halfPt (G := G) O X Y) M ∧ G.Cong O (halfPt (G := G) O X Y) O X := by
+  have h : ∃ W, (∃ M', G.Midpoint M' X Y ∧ G.Out O W M') ∧ G.Cong O W O X := by
+    obtain ⟨W, o, c⟩ := ray_pt ax hM hOX
+    exact ⟨W, ⟨M, m, o⟩, c⟩
+  unfold halfPt
+  split
+  · rename_i h'
+    obtain ⟨⟨M', m', o⟩, c⟩ := Classical.choose_spec h'
+    rw [l7_17 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 m' m] at o
+    exact ⟨o, c⟩
+  · exact absurd h ‹_›
+
+theorem eqFoot_zero (F : G.Frame) : eqFoot ax F 0 = F.O :=
+  ((F.len_eq_zero_iff ax).mp (eqFoot_spec ax F le_rfl).2).symm
+
+/-- **The halvings of a right angle**: w₀ ⊥ oe at o, and wₙ₊₁ on the bisector of e o wₙ, all at
+distance oe from o. -/
+noncomputable def angW (F : G.Frame) : ℕ → P
+  | 0 => eqPt ax F F.hOE 0
+  | n + 1 => halfPt (G := G) F.O F.E (angW F n)
+
+/-- The step of the halving: the midpoint of e wₙ is off o, and wₙ₊₁ is on z's side. -/
+theorem angW_mid_aux (F : G.Frame) (n : ℕ)
+    (ih : G.Cong F.O (angW ax F n) F.O F.E ∧ G.OS F.O F.E (eqZ ax F) (angW ax F n)) :
+    ∃ M, G.Midpoint M F.E (angW ax F n) ∧ M ≠ F.O ∧ G.OS F.O F.E (eqZ ax F) (angW ax F (n + 1)) := by
+  obtain ⟨-, os⟩ := ih
+  obtain ⟨_, -, t2⟩ := id os
+  have hWE : angW ax F n ≠ F.E := fun e => t2.1 (by rw [e]; exact Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+  obtain ⟨M, m⟩ := midpoint_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 F.E (angW ax F n)
+  have hME : M ≠ F.E := fun e => by
+    rw [e] at m
+    exact hWE (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 m.2)).symm
+  have hMO : M ≠ F.O := fun e => by
+    rw [e] at m
+    exact t2.1 (Or.inr (Or.inr (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 m.1)))
+  have oM : G.OS F.O F.E (eqZ ax F) M :=
+    os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 os (Or.inl (bet_trivial ax.h3 ax.h4 _ _)) ⟨hWE, hME, Or.inr m.1⟩
+  obtain ⟨o, -⟩ := halfPt_spec ax m hMO F.hOE
+  refine ⟨M, m, hMO, ?_⟩
+  show G.OS F.O F.E (eqZ ax F) (halfPt (G := G) F.O F.E (angW ax F n))
+  exact os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oM (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))) (out_symm o)
+
+/-- Every wₙ is at distance oe from o, on the side of z. -/
+theorem angW_inv (F : G.Frame) (n : ℕ) :
+    G.Cong F.O (angW ax F n) F.O F.E ∧ G.OS F.O F.E (eqZ ax F) (angW ax F n) := by
+  induction n with
+  | zero =>
+    obtain ⟨-, c, os⟩ := eqPt_spec ax F F.hOE 0
+    rw [eqFoot_zero] at c
+    exact ⟨c, os⟩
+  | succ n ih =>
+    obtain ⟨M, m, hMO, o⟩ := angW_mid_aux ax F n ih
+    exact ⟨(halfPt_spec ax m hMO F.hOE).2, o⟩
+
+/-- The midpoint of e wₙ is off o, on z's side, and wₙ₊₁ is on the ray toward it. -/
+theorem angW_mid (F : G.Frame) (n : ℕ) :
+    ∃ M, G.Midpoint M F.E (angW ax F n) ∧ M ≠ F.O ∧ G.Out F.O (angW ax F (n + 1)) M := by
+  obtain ⟨M, m, hMO, -⟩ := angW_mid_aux ax F n (angW_inv ax F n)
+  exact ⟨M, m, hMO, (halfPt_spec ax m hMO F.hOE).1⟩
+
+theorem angW_ne (F : G.Frame) (n : ℕ) : angW ax F n ≠ F.O := fun e => by
+  have c := (angW_inv ax F n).1
+  rw [e] at c
+  exact F.hOE (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 c))
+
+/-- The two halves: e wₙ₊₁ ≡ wₙ wₙ₊₁ (wₙ₊₁ is on the perpendicular bisector of e wₙ). -/
+theorem angW_half (F : G.Frame) (n : ℕ) :
+    G.Cong F.E (angW ax F (n + 1)) (angW ax F n) (angW ax F (n + 1)) := by
+  obtain ⟨M, m, hMO, o⟩ := angW_mid ax F n
+  have pM : G.Per F.O M F.E := ⟨angW ax F n, m, cong_symm ax.h1 ax.h2 (angW_inv ax F n).1⟩
+  obtain ⟨E', m', c⟩ := per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pM (Ne.symm hMO) (col_rot (col_rot (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 o)))
+  rw [reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 m' m] at c
+  exact cong_comm ax.h1 ax.h2 c
+
+/-- The halves are equal angles: e o wₙ₊₁ ≡ wₙ₊₁ o wₙ. -/
+theorem angW_conga (F : G.Frame) (n : ℕ) :
+    G.CongA (angW ax F (n + 1)) F.O (angW ax F n) F.E F.O (angW ax F (n + 1)) := by
+  have hE : F.E ≠ F.O := Ne.symm F.hOE
+  have h1 := angW_ne ax F (n + 1)
+  have h0 := angW_ne ax F n
+  have s : G.CongA F.E F.O (angW ax F (n + 1)) (angW ax F n) F.O (angW ax F (n + 1)) :=
+    l11_3_bis ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (out_refl ax.h3 ax.h4 hE) (out_refl ax.h3 ax.h4 h1) (out_refl ax.h3 ax.h4 h0)
+      (out_refl ax.h3 ax.h4 h1)
+      (cong_symm ax.h1 ax.h2 (angW_inv ax F n).1)
+      (cong_refl ax.h1 ax.h2 _ _) (angW_half ax F n)
+  exact conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_symm ax.h1 ax.h2 (conga_comm ax.h1 ax.h2 s))
+    (conga_pseudo_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h1 hE)
+
+open Classical in
+/-- **The base of an isosceles triangle** with legs ≡ uv and apex angle ≡ x y z, in the unit of
+F (`isoBase_spec`), 0 if there is none. -/
+noncomputable def isoBase (F : G.Frame) (U V X Y Z : P) : ℝ :=
+  if h : ∃ s : ℝ, ∃ A B C, G.CongA B A C X Y Z ∧ G.Cong A B U V ∧ G.Cong A C U V ∧
+      F.len ax B C = s then Classical.choose h else 0
+
+/-- By SAS (the definition of `CongA`), the base is fixed by the legs and the apex angle. -/
+theorem isoBase_spec (F : G.Frame) {U V X Y Z A B C : P} (g : G.CongA B A C X Y Z)
+    (eB : G.Cong A B U V) (eC : G.Cong A C U V) : F.len ax B C = isoBase ax F U V X Y Z := by
+  have h : ∃ s : ℝ, ∃ A' B' C', G.CongA B' A' C' X Y Z ∧ G.Cong A' B' U V ∧ G.Cong A' C' U V ∧
+      F.len ax B' C' = s := ⟨_, A, B, C, g, eB, eC, rfl⟩
+  unfold isoBase
+  split
+  · rename_i h'
+    obtain ⟨A', B', C', g', eB', eC', hs⟩ := Classical.choose_spec h'
+    rw [← hs]
+    obtain ⟨hB, hC, hB', hC', k⟩ := conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 g (conga_symm ax.h1 ax.h2 g')
+    exact F.len_cong ax (k B C B' C' (out_refl ax.h3 ax.h4 hB) (out_refl ax.h3 ax.h4 hC)
+      (out_refl ax.h3 ax.h4 hB') (out_refl ax.h3 ax.h4 hC')
+      (cong_trans ax.h1 ax.h2 eB (cong_symm ax.h1 ax.h2 eB'))
+      (cong_trans ax.h1 ax.h2 eC (cong_symm ax.h1 ax.h2 eC')))
+  · exact absurd h ‹_›
+
+/-- The side of the regular 4·2ⁿ-gon inscribed in the circle of radius uv. -/
+noncomputable def circChord (F : G.Frame) (U V : P) (n : ℕ) : ℝ :=
+  isoBase ax F U V F.E F.O (angW ax F n)
+
+/-- The perimeter of the regular 4·2ⁿ-gon inscribed in the circle of radius uv. -/
+noncomputable def circPer (F : G.Frame) (U V : P) (n : ℕ) : ℝ :=
+  4 * 2 ^ n * circChord ax F U V n
+
+include hup hn in
+/-- **Halving the angle never shortens the polygon**: a side is at most two sides of the next
+polygon (`len_tri`, `angW_conga`).  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem circChord_le (F : G.Frame) {U V : P} (hUV : U ≠ V) (n : ℕ) :
+    circChord ax F U V n ≤ 2 * circChord ax F U V (n + 1) := by
+  have hE : F.E ≠ F.O := Ne.symm F.hOE
+  have h1 := angW_ne ax F (n + 1)
+  have h0 := angW_ne ax F n
+  obtain ⟨P0, o0, c0⟩ := ray_pt ax hE hUV
+  obtain ⟨Pn, on, cn⟩ := ray_pt ax h0 hUV
+  obtain ⟨P1, o1, c1⟩ := ray_pt ax h1 hUV
+  have g0n : G.CongA P0 F.O Pn F.E F.O (angW ax F n) :=
+    conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hE h0) o0 on (out_refl ax.h3 ax.h4 hE) (out_refl ax.h3 ax.h4 h0)
+  have g01 : G.CongA P0 F.O P1 F.E F.O (angW ax F (n + 1)) :=
+    conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hE h1) o0 o1 (out_refl ax.h3 ax.h4 hE) (out_refl ax.h3 ax.h4 h1)
+  have g1n : G.CongA P1 F.O Pn F.E F.O (angW ax F (n + 1)) :=
+    conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (angW_conga ax F n) o1 on (out_refl ax.h3 ax.h4 hE) (out_refl ax.h3 ax.h4 h1)
+  have e0n := isoBase_spec ax F g0n c0 cn
+  have e01 := isoBase_spec ax F g01 c0 c1
+  have e1n := isoBase_spec ax F g1n c1 cn
+  have tri := len_tri ax hup hn F P0 P1 Pn
+  rw [e0n, e01, e1n] at tri
+  unfold circChord
+  linarith [tri]
+
+include hup hn in
+/-- The inscribed perimeters increase. -/
+theorem circPer_mono (F : G.Frame) {U V : P} (hUV : U ≠ V) : Monotone (circPer ax F U V) := by
+  refine monotone_nat_of_le_succ (fun n => ?_)
+  unfold circPer
+  have h := circChord_le ax hup hn F hUV n
+  have p : (0 : ℝ) ≤ 4 * 2 ^ n := by positivity
+  calc 4 * (2 : ℝ) ^ n * circChord ax F U V n ≤ 4 * 2 ^ n * (2 * circChord ax F U V (n + 1)) :=
+        mul_le_mul_of_nonneg_left h p
+    _ = 4 * 2 ^ (n + 1) * circChord ax F U V (n + 1) := by rw [pow_succ]; ring
+
+/-- **The circumference ○ of the circle of radius uv**: the supremum of the inscribed regular
+polygons — in [0, ∞] until it is shown finite. -/
+noncomputable def circ (F : G.Frame) (U V : P) : ENNReal :=
+  ⨆ n, ENNReal.ofReal (circPer ax F U V n)
+
+
+/-! ### Rectification, stage 3b: Bolyai's revolution (§27, "revoluto bacd circa ac")
+
+Turning the figure about the axis am, a point b with ab ⊥ am describes the circle about a in the
+plane π normal to am at a, and a point d with bd ⊥ ab (in the plane of am and b, on m's side)
+describes the circle about the foot e of d on am.  For two positions b₁, b₂ (b₂ the turn of b₁)
+the four points b₁ b₂ d₂ d₁ form a Saccheri quadrilateral (both bᵢdᵢ are normal to π), and
+the angle d₁ e d₂ is the angle b₁ a b₂ (`dihedral_move`). -/
+
+include hup hn in
+/-- One side of a line in a plane π, off π, is one side of π. -/
+theorem os_osp {P0 Q0 U V X Y : P} (hUV : U ≠ V) (hU : G.Cong U P0 U Q0)
+    (hV : G.Cong V P0 V Q0) (nX : ¬ G.Cong X P0 X Q0) (os : G.OS U V X Y) : G.OSP P0 Q0 X Y := by
+  obtain ⟨T, t1, t2⟩ := os
+  obtain ⟨R, S, hRS, hUs, hVs, hXs⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn U V X
+  have hTs : G.Cong T R T S := by
+    obtain ⟨nX', -, T', cT', bT'⟩ := id t1
+    have hT's : G.Cong T' R T' S := plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 cT' hUV hUs hVs
+    have hXT' : X ≠ T' := fun e => nX' (by rw [e]; exact cT')
+    exact plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Or.inl bT') hXT' hXs hT's
+  have hYs : G.Cong Y R Y S := os_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hUV hUs hVs hXs ⟨T, t2, t1⟩
+  have off : ∀ {W : P}, G.Cong W R W S → ¬ G.Col U V W → ¬ G.Cong W P0 W Q0 := fun hW n k =>
+    n (plane_meet_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hRS hU hV k hUs hVs hW hXs nX)
+  have tsp : ∀ {W : P}, G.Cong W R W S → G.TS U V W T → G.TSP P0 Q0 W T := fun hW t => by
+    obtain ⟨nW, nT, T', cT', bT'⟩ := t
+    exact ⟨off hW nW, off hTs nT, T', plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 cT' hUV hU hV, bT'⟩
+  exact ⟨T, tsp hXs t1, tsp hYs t2⟩
+
+include hup hn in
+/-- **A perpendicular to ab in the plane of am, b is normal to π** (the plane normal to am at
+a; a line in one of two perpendicular planes, perpendicular to their common line, is
+perpendicular to the other: `plane_perp_foot`).  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem perp_lift {A M M2 B V0 D : P} (hAM : A ≠ M) (mM : G.Midpoint A M M2)
+    (pB : G.Per M A B) (hBA : B ≠ A) (pV : G.Per M A V0) (nV : ¬ G.Col B A V0)
+    (pD : G.Per A B D) (oD : G.OS A B M D) : ∀ W, G.Cong W M W M2 → G.Per D B W := by
+  have inN : ∀ {U : P}, G.Per M A U → G.Cong U M U M2 := fun p => by
+    obtain ⟨M3, mM3, c⟩ := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p
+    rw [reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 mM3 mM] at c
+    exact c
+  have hMM2 : M ≠ M2 := fun e => by
+    have b := mM.1
+    rw [← e] at b
+    exact hAM (ax.h6 _ _ b).symm
+  have pAA : G.Per M A A := ⟨A, ⟨bet_trivial ax.h3 ax.h4 A A, cong_refl ax.h1 ax.h2 A A⟩,
+    cong_refl ax.h1 ax.h2 M A⟩
+  have nM : ¬ G.Cong M M M M2 := fun c => hMM2 (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 c))
+  have hAB : A ≠ B := Ne.symm hBA
+  obtain ⟨R, S, hRS, hAs, hBs, hMs⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A B M
+  have hDs := os_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hAB hAs hBs hMs (os_symm oD)
+  obtain ⟨_, -, tD⟩ := id oD
+  have nD : ¬ G.Cong D M D M2 := fun k =>
+    tD.1 (plane_meet_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hRS (inN pAA) (inN pB) k hAs hBs hDs hMs nM)
+  have pp : G.PlanePerp R S M M2 :=
+    ⟨M, A, B, V0, hMs, hAs, inN pAA, inN pB, inN pV, Ne.symm hAM, nV, pB, pV⟩
+  obtain ⟨A', cA', fA'⟩ := plane_perp_foot ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn hMM2 hRS pp (inN pAA) (inN pB) hAs hBs
+    hAB hDs nD
+  have q1 : G.Per D A' B := fA' B (inN pB)
+  have q2 : G.Per D B A' := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pD hAB (col_swap ax.h3 ax.h4 ax.h6 ax.h7 cA'))
+  have e := per_per_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 q1 q2
+  intro W hW
+  rw [← e]
+  exact fA' W hW
+
+include hup hn in
+/-- **The revolution step** (§27): turning b₁ to b₂ about am, the perpendicular b₁d₁ goes to
+b₂d₂, b₁ b₂ d₂ d₁ is a Saccheri quadrilateral, ed₁ ≡ ed₂ for the foot e of d₁ on am, and the
+angle d₁ e d₂ is b₁ a b₂.  Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem revol_pair {A M B1 B2 D1 E : P} (hAM : A ≠ M) (pB1 : G.Per M A B1) (pB2 : G.Per M A B2)
+    (hB1 : B1 ≠ A) (hB2 : B2 ≠ A) (eB : G.Cong A B1 A B2) (nB : ¬ G.Col B1 A B2)
+    (pD1 : G.Per A B1 D1) (oD1 : G.OS A B1 M D1) (cE : G.Col A M E)
+    (fE : ∀ U, G.Col A M U → G.Per U E D1) :
+    ∃ D2, G.Saccheri B1 B2 D2 D1 ∧ G.Cong E D1 E D2 ∧ G.CongA B1 A B2 D1 E D2 := by
+  obtain ⟨M2, mM2⟩ := reflect_exists ax.h1 ax.h2 ax.h4 A M
+  have inN : ∀ {U : P}, G.Per M A U → G.Cong U M U M2 := fun p => by
+    obtain ⟨M3, mM3, c⟩ := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p
+    rw [reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 mM3 mM2] at c
+    exact c
+  have hMM2 : M ≠ M2 := fun e => by
+    have b := mM2.1
+    rw [← e] at b
+    exact hAM (ax.h6 _ _ b).symm
+  have pAA : G.Per M A A := ⟨A, ⟨bet_trivial ax.h3 ax.h4 A A, cong_refl ax.h1 ax.h2 A A⟩,
+    cong_refl ax.h1 ax.h2 M A⟩
+  have nM : ¬ G.Cong M M M M2 := fun c => hMM2 (ax.h3 _ _ _ (cong_symm ax.h1 ax.h2 c))
+  have cAA : G.Col A M A := Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+  -- the turn about am taking b₁ to b₂
+  obtain ⟨ρ, iρ, ρA, ρM, oρ, -⟩ := axis_rotation_bij ax hup hn hAM pB1 pB2 hB1 hB2
+  have eρB : ρ B1 = B2 := by
+    have c := iρ.1 A B1
+    rw [ρA] at c
+    exact out_cong_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oρ (cong_trans ax.h1 ax.h2 (cong_symm ax.h1 ax.h2 c) eB)
+  have fix : ∀ {U : P}, G.Col A M U → ρ U = U := fun {U} k => by
+    have c1 := iρ.1 A U
+    have c2 := iρ.1 M U
+    rw [ρA] at c1
+    rw [ρM] at c2
+    exact (l4_18 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hAM k c1 c2).symm
+  have pD2 : G.Per A B2 (ρ D1) := by
+    have q := per_cong3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 pD1 ⟨iρ.1 A B1, iρ.1 A D1, iρ.1 B1 D1⟩
+    rw [ρA, eρB] at q
+    exact q
+  have oD2 : G.OS A B2 M (ρ D1) := by
+    have o := iρ.2.2 A B1 M D1 oD1
+    rw [ρA, eρB, ρM] at o
+    exact o
+  have eL : G.Cong B1 D1 B2 (ρ D1) := by
+    have c := iρ.1 B1 D1
+    rw [eρB] at c
+    exact c
+  have eE : G.Cong E D1 E (ρ D1) := by
+    have c := iρ.1 E D1
+    rw [fix cE] at c
+    exact c
+  have fE2 : ∀ U, G.Col A M U → G.Per U E (ρ D1) := fun U k => by
+    have q := per_cong3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 (fE U k) ⟨iρ.1 U E, iρ.1 U D1, iρ.1 E D1⟩
+    rw [fix k, fix cE] at q
+    exact q
+  -- d₁ is off the axis and on b₁'s side of it
+  obtain ⟨_, -, tD⟩ := id oD1
+  have hD1B1 : D1 ≠ B1 := fun e => tD.1 (by rw [e]; exact Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+  have offAxis : ¬ G.Col A M D1 := fun k =>
+    hB1 (per_per_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pB1 (Ne.symm hAM) k) (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pD1)).symm
+  have hD1E : D1 ≠ E := fun e => offAxis (by rw [e]; exact cE)
+  have hD2E : ρ D1 ≠ E := fun e => by
+    rw [e] at eE
+    exact hD1E (ax.h3 _ _ _ eE).symm
+  have nB1 : ¬ G.Col A M B1 := fun k =>
+    (per_col_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pB1 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)).elim (fun e => hAM e.symm) hB1
+  obtain ⟨R, S, hRS, hAs, hMs, hB1s⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn A M B1
+  have hD1s := os_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Ne.symm hB1) hAs hB1s hMs (os_symm oD1)
+  have sY : G.OS A M B1 D1 := by
+    rcases ts_or_os3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hRS hAs hMs hB1s hD1s nB1 offAxis with t | o
+    · exfalso
+      obtain ⟨-, -, T, cT, bT⟩ := t
+      have q1 : G.Per T A B1 := per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pB1 (Ne.symm hAM) cT
+      have q2 : G.Per T B1 A := per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pD1) hD1B1
+        (Or.inr (Or.inl (bet_symm ax.h3 ax.h4 ax.h6 ax.h7 bT)))
+      exact hB1 (per_per_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 q1 q2).symm
+    · exact o
+  have sZ : G.OS A M B2 (ρ D1) := by
+    have o := iρ.2.2 A M B1 D1 sY
+    rw [ρA, ρM, eρB] at o
+    exact o
+  have ang : G.CongA B1 A B2 D1 E (ρ D1) :=
+    dihedral_move ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn hAM cAA cE (fun U k => per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pB1 (Ne.symm hAM) k)
+      (fun U k => per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pB2 (Ne.symm hAM) k) fE fE2 hB1 hB2 hD1E hD2E sY sZ
+  -- the Saccheri quadrilateral b₁ b₂ d₂ d₁
+  have nB' : ¬ G.Col B2 A B1 := fun k => nB (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot k))
+  have n1 := perp_lift ax hup hn hAM mM2 pB1 hB1 pB2 nB pD1 oD1
+  have n2 := perp_lift ax hup hn hAM mM2 pB2 hB2 pB1 nB' pD2 oD2
+  have hB12 : B1 ≠ B2 := fun e => nB (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  have nAB12 : ¬ G.Col A B1 B2 := fun k => nB (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)
+  have nD1π : ¬ G.Cong D1 M D1 M2 := fun k =>
+    tD.1 (plane_meet_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hRS (inN pAA) (inN pB1) k hAs hB1s hD1s hMs nM)
+  have hD2B2 : ρ D1 ≠ B2 := fun e => by
+    rw [e] at eL
+    exact hD1B1 (ax.h3 _ _ _ eL).symm
+  have nB12D1 : ¬ G.Col B2 B1 D1 := fun k =>
+    nD1π (plane_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 k (Ne.symm hB12) (inN pB2) (inN pB1))
+  obtain ⟨Q, pQ, oQ⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nB12D1
+  obtain ⟨R2, S2, hRS2, hB1σ, hB2σ, hD1σ⟩ := plane_through ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 hn B1 B2 D1
+  have hQσ := os_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (Ne.symm hB12) hB2σ hB1σ hD1σ (os_symm oQ)
+  obtain ⟨_, -, tQ⟩ := id oQ
+  have hQB2 : Q ≠ B2 := fun e => tQ.1 (by rw [e]; exact Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+  have nQπ : ¬ G.Cong Q M Q M2 := fun k =>
+    tQ.1 (plane_meet_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hRS2 (inN pB2) (inN pB1) k hB2σ hB1σ hQσ hD1σ nD1π)
+  have pp : G.PlanePerp R2 S2 M M2 :=
+    ⟨D1, B1, A, B2, hD1σ, hB1σ, inN pB1, inN pAA, inN pB2, hD1B1, nAB12,
+      per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pD1, n1 B2 (inN pB2)⟩
+  obtain ⟨A'', cA'', fA''⟩ := plane_perp_foot ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn hMM2 hRS2 pp (inN pB1) (inN pB2) hB1σ hB2σ
+    hB12 hQσ nQπ
+  have eA'' : A'' = B2 := per_per_eq ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (fA'' B2 (inN pB2))
+    (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pQ hB12 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 cA'')))
+  have nQ : ∀ W, G.Cong W M W M2 → G.Per Q B2 W := fun W hW => by
+    rw [← eA'']
+    exact fA'' W hW
+  have cQ := normal_unique ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup (inN pAA) (inN pB2) (inN pB1) nAB12 nQ n2 hQB2 hD2B2
+  have os : G.OS B1 B2 (ρ D1) D1 := by
+    rcases bet_or_out ax.h3 ax.h4 ax.h6 ax.h7 hQB2 hD2B2 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 cQ) with b | o
+    · exfalso
+      have s1 := os_osp ax hup hn (Ne.symm hB12) (inN pB2) (inN pB1) nQπ (os_symm oQ)
+      have s2 := os_osp ax hup hn (Ne.symm hB1) (inN pAA) (inN pB1) nD1π (os_symm oD1)
+      have s3 := os_osp ax hup hn (Ne.symm hB2) (inN pAA) (inN pB2) nM oD2
+      have s := osp_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn hMM2 (inN pAA) (inN pB1) (inN pB2) nAB12
+        (osp_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn hMM2 (inN pAA) (inN pB1) (inN pB2) nAB12 s1 s2) s3
+      obtain ⟨_, -, tz⟩ := id s3
+      exact osp_not_tsp ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hn hMM2 (inN pAA) (inN pB1) (inN pB2) nAB12 s
+        ⟨nQπ, tz.1, B2, inN pB2, b⟩
+    · exact os_symm (os_swapline ax (os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 oQ
+        (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))) o))
+  exact ⟨ρ D1, ⟨n1 B2 (inN pB2), per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (n2 B1 (inN pB1)), eL, os⟩, eE, ang⟩
+
+
+include hup hn in
+/-- **Laying an angle into the plane normal to am at a**, at the ray ab₁: for any proper angle
+x y z there is b₂ in that plane with ab₂ ≡ ab₁ and b₁ a b₂ ≡ x y z (`point_move`,
+`ray_rotation`, then a turn about ab₁ into the plane, `axis_rotation`).
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem angle_in_plane {A M M2 B1 X Y Z : P} (mM : G.Midpoint A M M2)
+    (pB1 : G.Per M A B1) (hB1 : B1 ≠ A) (nXYZ : ¬ G.Col X Y Z) :
+    ∃ B2, G.Per M A B2 ∧ G.Cong A B2 A B1 ∧ G.CongA B1 A B2 X Y Z ∧ ¬ G.Col B1 A B2 := by
+  have inN : ∀ {U : P}, G.Per M A U → G.Cong U M U M2 := fun p => by
+    obtain ⟨M3, mM3, c⟩ := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p
+    rw [reflect_unique ax.h1 ax.h2 ax.h3 ax.h5 mM3 mM] at c
+    exact c
+  have pAA : G.Per M A A := ⟨A, ⟨bet_trivial ax.h3 ax.h4 A A, cong_refl ax.h1 ax.h2 A A⟩,
+    cong_refl ax.h1 ax.h2 M A⟩
+  have hXY : X ≠ Y := ne_of_not_col ax.h3 ax.h4 ax.h6 ax.h7 nXYZ
+  have hZY : Z ≠ Y := fun e => nXYZ (by rw [e]; exact Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+  have hAB : A ≠ B1 := Ne.symm hB1
+  have cAA : G.Col A B1 A := Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+  -- y to a, the ray yx onto ab₁
+  obtain ⟨φ1, i1, e1⟩ := point_move ax Y A
+  have hX1 : φ1 X ≠ A := by rw [← e1]; exact iso_ne ax i1 hXY
+  obtain ⟨φ2, i2, e2, o2⟩ := ray_rotation ax hup hn hX1 hB1
+  have iψ : G.IsIso (fun U => φ2 (φ1 U)) := isIso_comp ax i1 i2
+  have eψ : φ2 (φ1 Y) = A := by rw [e1, e2]
+  have cX : G.Col A B1 (φ2 (φ1 X)) := col_swap ax.h3 ax.h4 ax.h6 ax.h7 (col_rot (col_rot (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 o2)))
+  have nW : ¬ G.Col A B1 (φ2 (φ1 Z)) := fun k => by
+    have k' : G.Col (φ2 (φ1 Y)) (φ2 (φ1 X)) (φ2 (φ1 Z)) := by
+      rw [eψ]
+      exact col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hAB cAA cX k
+    exact nXYZ (col_swap ax.h3 ax.h4 ax.h6 ax.h7 (iso_col_rev ax iψ k'))
+  -- turning about ab₁ into the plane
+  obtain ⟨V0, hV0, pB1V, pMV⟩ := hn A B1 M
+  obtain ⟨Q, pQ, oQ⟩ := l10_15 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 nW
+  obtain ⟨_, -, tQ⟩ := id oQ
+  have hQA : Q ≠ A := fun e => tQ.1 (by rw [e]; exact cAA)
+  obtain ⟨ρ, iρ, ρA, ρB, oρ⟩ := axis_rotation ax hup hn hAB pQ pB1V hQA hV0
+  have oW : G.OS A B1 (ρ (φ2 (φ1 Z))) V0 := by
+    have o := iρ.2.2 A B1 (φ2 (φ1 Z)) Q oQ
+    rw [ρA, ρB] at o
+    exact os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 o cAA oρ
+  have hWπ := os_in_plane ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hAB (inN pAA) (inN pB1) (inN pMV) oW
+  obtain ⟨_, tW, -⟩ := id oW
+  have hWA : ρ (φ2 (φ1 Z)) ≠ A := fun e => tW.1 (by rw [e]; exact cAA)
+  obtain ⟨B2, oB2, eB2⟩ := ray_pt ax hWA hAB
+  have hB2π := in_of_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 oB2 (inN pAA) hWπ
+  have pB2 : G.Per M A B2 := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ⟨M2, mM, hB2π⟩
+  -- the angle
+  have fixX : ρ (φ2 (φ1 X)) = φ2 (φ1 X) := by
+    have c1 := iρ.1 A (φ2 (φ1 X))
+    have c2 := iρ.1 B1 (φ2 (φ1 X))
+    rw [ρA] at c1
+    rw [ρB] at c2
+    exact (l4_18 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 hAB cX c1 c2).symm
+  have iχ : G.IsIso (fun U => ρ (φ2 (φ1 U))) := isIso_comp ax iψ iρ
+  have g : G.CongA X Y Z (ρ (φ2 (φ1 X))) (ρ (φ2 (φ1 Y))) (ρ (φ2 (φ1 Z))) :=
+    dm_conga ax iχ.1 hXY hZY
+  rw [fixX, eψ, ρA] at g
+  have g' := conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_symm ax.h1 ax.h2 g) (out_symm o2) oB2 (out_refl ax.h3 ax.h4 hXY)
+    (out_refl ax.h3 ax.h4 hZY)
+  have nB : ¬ G.Col B1 A B2 := fun k => by
+    have o := os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_symm oW) cAA (out_symm oB2)
+    obtain ⟨_, -, t⟩ := o
+    exact t.1 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)
+  exact ⟨B2, pB2, eB2, g', nB⟩
+
+include hup hn in
+/-- **Bolyai's revolution, measured** (§27): with b₁, d₁, e as in `revol_pair`, every side of
+the regular 4·2ⁿ-gon on the circle about e of radius ed₁ is the Saccheri summit (legs ≡ b₁d₁)
+over the corresponding side on the circle about a of radius ab₁.
+Footprint: A1–A8, `Upper3` and `Normal3`. -/
+theorem circ_revol (F : G.Frame) {A M B1 D1 E : P} (hAM : A ≠ M) (pB1 : G.Per M A B1)
+    (hB1 : B1 ≠ A) (pD1 : G.Per A B1 D1) (oD1 : G.OS A B1 M D1) (cE : G.Col A M E)
+    (fE : ∀ U, G.Col A M U → G.Per U E D1) (n : ℕ) :
+    circChord ax F E D1 n = summitLen ax F B1 D1 (circChord ax F A B1 n) := by
+  obtain ⟨M2, mM2⟩ := reflect_exists ax.h1 ax.h2 ax.h4 A M
+  have nC : ¬ G.Col F.E F.O (angW ax F n) := fun k => by
+    obtain ⟨_, -, t⟩ := (angW_inv ax F n).2
+    exact t.1 (col_swap ax.h3 ax.h4 ax.h6 ax.h7 k)
+  obtain ⟨B2, pB2, eB2, gB, nB⟩ := angle_in_plane ax hup hn mM2 pB1 hB1 nC
+  have hB2 : B2 ≠ A := gB.2.1
+  obtain ⟨D2, sq, eD, gD⟩ := revol_pair ax hup hn hAM pB1 pB2 hB1 hB2 (cong_symm ax.h1 ax.h2 eB2)
+    nB pD1 oD1 cE fE
+  have e1 := isoBase_spec ax F gB (cong_refl ax.h1 ax.h2 A B1) eB2
+  have e2 := isoBase_spec ax F (conga_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_symm ax.h1 ax.h2 gD) gB)
+    (cong_refl ax.h1 ax.h2 E D1) (cong_symm ax.h1 ax.h2 eD)
+  have e3 := summitLen_spec ax hup hn F sq (cong_refl ax.h1 ax.h2 B1 D1)
+  unfold circChord
+  rw [← e2, e3, e1]
+
+
+/-! ### Rectification, stage 4: the limit of the summit ratio, and the path
+
+With the summit bound S(t) ≤ K·t near 0 as an explicit hypothesis (`SummitBound`, the analogue
+of `ArcCont`), subadditivity gives the limit κ = lim S(t)/t (= sup S(t)/t), and the path of the
+equidistant curve over a base T is κ·T. -/
+
+omit ax in
+/-- A subadditive function: f(m u) ≤ m f(u). -/
+theorem subadd_mul {f : ℝ → ℝ} (hadd : ∀ a b, 0 < a → 0 < b → f (a + b) ≤ f a + f b)
+    {u : ℝ} (hu : 0 < u) (m : ℕ) (hm : 1 ≤ m) : f (m * u) ≤ m * f u := by
+  induction m with
+  | zero => exact absurd hm (by norm_num)
+  | succ k ih =>
+    rcases Nat.eq_zero_or_pos k with hk | hk
+    · subst hk
+      simp
+    · have h1 := ih hk
+      have hk' : (0 : ℝ) < k * u := mul_pos (Nat.cast_pos.mpr hk) hu
+      have e : ((k + 1 : ℕ) : ℝ) * u = k * u + u := by push_cast; ring
+      rw [e]
+      have h2 := hadd _ _ hk' hu
+      have e2 : ((k + 1 : ℕ) : ℝ) * f u = k * f u + f u := by push_cast; ring
+      rw [e2]
+      linarith [h1, h2]
+
+omit ax in
+/-- **The limit of a subadditive ratio** (real analysis): if f > 0 is subadditive, satisfies
+f(t) ≤ f(a) + f(a − t) for t < a, and f(t) ≤ K t near 0, then κ = sup f(t)/t is finite and
+f(s)/s → κ as s → 0. -/
+theorem kappa_limit {f : ℝ → ℝ} (hpos : ∀ t, 0 < t → 0 < f t)
+    (hadd : ∀ a b, 0 < a → 0 < b → f (a + b) ≤ f a + f b)
+    (hsub : ∀ t a, 0 < t → t < a → f t ≤ f a + f (a - t))
+    (hb : ∃ K δ, 0 < δ ∧ ∀ t, 0 < t → t ≤ δ → f t ≤ K * t) :
+    BddAbove {r : ℝ | ∃ t, 0 < t ∧ r = f t / t} ∧
+      ∀ ε, 0 < ε → ∃ η, 0 < η ∧ ∀ s, 0 < s → s < η →
+        sSup {r : ℝ | ∃ t, 0 < t ∧ r = f t / t} - ε < f s / s := by
+  obtain ⟨K, δ, hδ, hK⟩ := hb
+  have hKpos : 0 < K := by
+    by_contra h
+    have h1 := mul_le_mul_of_nonneg_right (not_lt.mp h) hδ.le
+    linarith [hK δ hδ le_rfl, hpos δ hδ]
+  have glob : ∀ t, 0 < t → f t ≤ K * t := by
+    intro t ht
+    obtain ⟨n, hn⟩ := exists_nat_gt (t / δ)
+    have hn0 : (0 : ℝ) < n := lt_of_le_of_lt (div_nonneg ht.le hδ.le) hn
+    have hn0' : (n : ℝ) ≠ 0 := hn0.ne'
+    have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr (fun h => by rw [h] at hn0; simp at hn0)
+    have h3 : t < n * δ := (div_lt_iff₀ hδ).mp hn
+    have hu0 : 0 < t / n := div_pos ht hn0
+    have hud : t / n ≤ δ := by
+      rw [div_le_iff₀ hn0]
+      linarith
+    have e : (n : ℝ) * (t / n) = t := by field_simp
+    have h1 := subadd_mul hadd hu0 n hn1
+    rw [e] at h1
+    have h2 := hK _ hu0 hud
+    calc f t ≤ n * f (t / n) := h1
+      _ ≤ n * (K * (t / n)) := mul_le_mul_of_nonneg_left h2 hn0.le
+      _ = K * (n * (t / n)) := by ring
+      _ = K * t := by rw [e]
+  have bdd : BddAbove {r : ℝ | ∃ t, 0 < t ∧ r = f t / t} := by
+    refine ⟨K, ?_⟩
+    rintro r ⟨t, ht, rfl⟩
+    rw [div_le_iff₀ ht]
+    exact glob t ht
+  have ne : ({r : ℝ | ∃ t, 0 < t ∧ r = f t / t}).Nonempty := ⟨f 1 / 1, 1, one_pos, rfl⟩
+  refine ⟨bdd, fun ε hε => ?_⟩
+  obtain ⟨r, ⟨t0, ht0, rfl⟩, hr⟩ := exists_lt_of_lt_csSup ne
+    (by linarith : sSup {r : ℝ | ∃ t, 0 < t ∧ r = f t / t} - ε / 2 <
+      sSup {r : ℝ | ∃ t, 0 < t ∧ r = f t / t})
+  have hη3 : 0 < ε * t0 / (4 * K) := div_pos (mul_pos hε ht0) (by linarith)
+  refine ⟨min δ (min t0 (ε * t0 / (4 * K))), lt_min hδ (lt_min ht0 hη3), fun s hs hsη => ?_⟩
+  have hsδ : s < δ := lt_of_lt_of_le hsη (min_le_left _ _)
+  have hsε : s < ε * t0 / (4 * K) :=
+    lt_of_lt_of_le hsη (_root_.le_trans (min_le_right _ _) (min_le_right _ _))
+  have hfs := hpos s hs
+  have hKs := hK s hs hsδ.le
+  -- k s just covers t0
+  have hk1 : t0 / s ≤ (⌈t0 / s⌉₊ : ℝ) := Nat.le_ceil _
+  have hk2 : (⌈t0 / s⌉₊ : ℝ) < t0 / s + 1 := Nat.ceil_lt_add_one (div_nonneg ht0.le hs.le)
+  have hk0 : 1 ≤ ⌈t0 / s⌉₊ := Nat.one_le_iff_ne_zero.mpr (fun h => by
+    rw [h, Nat.cast_zero] at hk1
+    linarith [div_pos ht0 hs])
+  have hks : t0 ≤ ⌈t0 / s⌉₊ * s := (div_le_iff₀ hs).mp hk1
+  have hks2 : (⌈t0 / s⌉₊ : ℝ) * s - s < t0 := by
+    have := (lt_div_iff₀ hs).mp (show (⌈t0 / s⌉₊ : ℝ) - 1 < t0 / s by linarith)
+    nlinarith
+  have hmul := subadd_mul hadd hs _ hk0
+  have A1 : f t0 ≤ ⌈t0 / s⌉₊ * f s + K * s := by
+    rcases eq_or_lt_of_le hks with e | l
+    · have e' : f t0 = f (⌈t0 / s⌉₊ * s) := by rw [← e]
+      linarith [hmul, mul_pos hKpos hs]
+    · have h1 := hsub t0 _ ht0 l
+      have h2 := hK (⌈t0 / s⌉₊ * s - t0) (by linarith [l]) (by linarith [hks2, hsδ])
+      have h3 : K * (⌈t0 / s⌉₊ * s - t0) ≤ K * s := mul_le_mul_of_nonneg_left (by linarith)
+        hKpos.le
+      linarith [h1, h2, h3, hmul]
+  have A2 : (⌈t0 / s⌉₊ : ℝ) * f s ≤ (t0 / s + 1) * f s :=
+    mul_le_mul_of_nonneg_right hk2.le hfs.le
+  have A3 : (t0 / s + 1) * f s = t0 * (f s / s) + f s := by
+    rw [add_mul, one_mul, div_mul_eq_mul_div, mul_div_assoc]
+  have A5 : f t0 ≤ t0 * (f s / s) + 2 * K * s := by linarith [A1, A2, A3, hKs]
+  have A6 : f t0 / t0 ≤ f s / s + 2 * K * s / t0 := by
+    rw [div_le_iff₀ ht0]
+    have : (f s / s + 2 * K * s / t0) * t0 = t0 * (f s / s) + 2 * K * s := by
+      rw [add_mul, div_mul_cancel₀ (2 * K * s) ht0.ne']
+      ring
+    linarith [this, A5]
+  have A7 : 2 * K * s / t0 < ε / 2 := by
+    rw [div_lt_iff₀ ht0]
+    have := (lt_div_iff₀ (by linarith : (0 : ℝ) < 4 * K)).mp hsε
+    linarith [this]
+  linarith [hr, A6, A7]
+
+/-- **The summit bound**, an explicit hypothesis (like `ArcCont`): near 0 the summit of a
+Saccheri quadrilateral with legs ≡ uv grows at most linearly with the base. -/
+def SummitBound (F : G.Frame) (U V : P) : Prop :=
+  ∃ K δ, 0 < δ ∧ ∀ t, 0 < t → t ≤ δ → summitLen ax F U V t ≤ K * t
+
+/-- **κ**, the ratio of the equidistant curve (height uv) to its base: sup S(t)/t. -/
+noncomputable def kappa (F : G.Frame) (U V : P) : ℝ :=
+  sSup {r : ℝ | ∃ t, 0 < t ∧ r = summitLen ax F U V t / t}
+
+include hup hn in
+/-- f(t) ≤ f(a) + f(a − t) for t < a (the chord of the curve over t, through the point over a). -/
+theorem summitLen_sub (F : G.Frame) {U V : P} (hUV : U ≠ V) {t a : ℝ} (ht : 0 < t) (hta : t < a) :
+    summitLen ax F U V t ≤ summitLen ax F U V a + summitLen ax F U V (a - t) := by
+  have h0 : (0 : ℝ) ≤ 0 := le_rfl
+  have s0t := eq_sacc ax F hUV h0 ht.le ht.ne
+  have s0a := eq_sacc ax F hUV h0 (by linarith) (ne_of_lt (by linarith : (0 : ℝ) < a))
+  have sta := eq_sacc ax F hUV ht.le (by linarith) hta.ne
+  have c0 := (eqPt_spec ax F hUV 0).2.1
+  have ct := (eqPt_spec ax F hUV t).2.1
+  have e0t := summitLen_spec ax hup hn F s0t c0
+  have e0a := summitLen_spec ax hup hn F s0a c0
+  have eta := summitLen_spec ax hup hn F sta ct
+  rw [eqFoot_len ax F h0 ht.le] at e0t
+  rw [eqFoot_len ax F h0 (show (0 : ℝ) ≤ a by linarith)] at e0a
+  rw [eqFoot_len ax F ht.le hta.le] at eta
+  have tri := len_tri ax hup hn F (eqPt ax F hUV 0) (eqPt ax F hUV a) (eqPt ax F hUV t)
+  rw [e0t, e0a, F.len_comm ax, eta] at tri
+  have r1 : t - 0 = t := by ring
+  have r2 : a - 0 = a := by ring
+  rw [r1, r2] at tri
+  exact tri
+
+include hup hn in
+/-- **S(t)/t → κ** as t → 0, under the summit bound. -/
+theorem kappa_spec (F : G.Frame) {U V : P} (hUV : U ≠ V) (hb : SummitBound ax F U V) :
+    (∀ t, 0 < t → summitLen ax F U V t / t ≤ kappa ax F U V) ∧
+      ∀ ε, 0 < ε → ∃ η, 0 < η ∧ ∀ s, 0 < s → s < η → kappa ax F U V - ε < summitLen ax F U V s / s := by
+  have hpos : ∀ t, 0 < t → 0 < summitLen ax F U V t := fun t ht =>
+    lt_of_lt_of_le ht (summitLen_ge ax hup hn F hUV ht)
+  obtain ⟨bdd, lim⟩ := kappa_limit hpos (fun a b ha hb' => summitLen_add ax hup hn F hUV ha hb')
+    (fun t a ht hta => summitLen_sub ax hup hn F hUV ht hta) hb
+  exact ⟨fun t ht => le_csSup bdd ⟨t, ht, rfl⟩, lim⟩
+
+include hup hn in
+/-- **The path of the equidistant curve is κ times its base** (under the summit bound). -/
+theorem equiPath_eq (F : G.Frame) {U V : P} (hUV : U ≠ V) (hb : SummitBound ax F U V) {T : ℝ}
+    (hT : 0 < T) : equiPath ax F U V T = ENNReal.ofReal (kappa ax F U V * T) := by
+  obtain ⟨up, lim⟩ := kappa_spec ax hup hn F hUV hb
+  have form : ∀ n : ℕ, pathSum ax F U V T n =
+      T * (summitLen ax F U V (T / 2 ^ n) / (T / 2 ^ n)) := fun n => by
+    unfold pathSum
+    have h2 : (2 : ℝ) ^ n ≠ 0 := by positivity
+    have hT' : T ≠ 0 := hT.ne'
+    field_simp [h2, hT']
+  unfold equiPath
+  refine _root_.le_antisymm (iSup_le fun n => ENNReal.ofReal_le_ofReal ?_) ?_
+  · rw [form n]
+    have hs : 0 < T / 2 ^ n := div_pos hT (by positivity)
+    have := up _ hs
+    nlinarith [this, hT]
+  · refine ENNReal.le_of_forall_pos_le_add (fun ε hε _ => ?_)
+    have hε' : (0 : ℝ) < ε := by exact_mod_cast hε
+    obtain ⟨η, hη, hlim⟩ := lim (ε / T) (div_pos hε' hT)
+    obtain ⟨n, hn2⟩ := pow_unbounded_of_one_lt (T / η) (by norm_num : (1 : ℝ) < 2)
+    have hs : 0 < T / 2 ^ n := div_pos hT (by positivity)
+    have hsη : T / 2 ^ n < η := by
+      rw [div_lt_iff₀ (by positivity)]
+      have := (div_lt_iff₀ hη).mp hn2
+      linarith
+    have h := hlim _ hs hsη
+    have hp : kappa ax F U V * T - ε < pathSum ax F U V T n := by
+      rw [form n]
+      have e : (kappa ax F U V - ε / T) * T = kappa ax F U V * T - ε := by
+        rw [sub_mul, div_mul_cancel₀ (ε : ℝ) hT.ne']
+      nlinarith [h, hT, e]
+    have hp0 : 0 ≤ pathSum ax F U V T n := by
+      rw [form n]
+      have := (lt_of_lt_of_le hs (summitLen_ge ax hup hn F hUV hs))
+      exact mul_nonneg hT.le (div_nonneg this.le hs.le)
+    calc ENNReal.ofReal (kappa ax F U V * T) ≤ ENNReal.ofReal (pathSum ax F U V T n + ε) :=
+          ENNReal.ofReal_le_ofReal (by linarith [hp])
+      _ = ENNReal.ofReal (pathSum ax F U V T n) + ε := by
+          rw [ENNReal.ofReal_add hp0 hε'.le, ENNReal.ofReal_coe_nnreal]
+      _ ≤ (⨆ n, ENNReal.ofReal (pathSum ax F U V T n)) + ε :=
+          add_le_add (le_iSup (fun n => ENNReal.ofReal (pathSum ax F U V T n)) n) le_rfl
+
+
+/-! ### Rectification, stage 5: ○ed = κ·○ab, and Bolyai §27
+
+The sides of the polygons on ○ab shrink to 0 when ○ab is finite, so the polygons on ○ed —
+whose sides are the summits over them (`circ_revol`) — have perimeters 4·2ⁿ·cₙ·(S(cₙ)/cₙ)
+→ ○ab·κ.  When ○ab is infinite, so is ○ed (S(t) ≥ t).  With the path cd = κ·ab
+(`equiPath_eq`) this is §27: cd : ab = ○ed : ○ab. -/
+
+/-- The sides of the inscribed polygons are not null. -/
+theorem circChord_pos (F : G.Frame) {U V : P} (hUV : U ≠ V) (n : ℕ) :
+    0 < circChord ax F U V n := by
+  have hE : F.E ≠ F.O := Ne.symm F.hOE
+  have h0 := angW_ne ax F n
+  obtain ⟨P0, o0, c0⟩ := ray_pt ax hE hUV
+  obtain ⟨Pn, on, cn⟩ := ray_pt ax h0 hUV
+  have g0n : G.CongA P0 F.O Pn F.E F.O (angW ax F n) :=
+    conga_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (conga_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hE h0) o0 on (out_refl ax.h3 ax.h4 hE) (out_refl ax.h3 ax.h4 h0)
+  have e := isoBase_spec ax F g0n c0 cn
+  have hne : P0 ≠ Pn := fun k => by
+    obtain ⟨_, -, t⟩ := (angW_inv ax F n).2
+    rw [← k] at on
+    exact t.1 (col3 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (Ne.symm o0.1) (Or.inr (Or.inl (bet_trivial ax.h3 ax.h4 _ _)))
+      (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 o0) (col_of_out ax.h3 ax.h4 ax.h6 ax.h7 on))
+  unfold circChord
+  rw [← e]
+  exact F.len_pos ax hne
+
+include hup hn in
+/-- κ ≥ 1 (the summit is at least the base). -/
+theorem one_le_kappa (F : G.Frame) {U V : P} (hUV : U ≠ V) (hb : SummitBound ax F U V) :
+    1 ≤ kappa ax F U V := by
+  have h := (kappa_spec ax hup hn F hUV hb).1 1 one_pos
+  have g := summitLen_ge ax hup hn F hUV one_pos
+  rw [div_one] at h
+  linarith [h, g]
+
+include hup hn in
+/-- **○ed = κ·○ab** (Bolyai's revolution with the limit, §27), with κ that of the summit with
+legs ≡ bd.  Footprint: A1–A8, A11, `Upper3`, `Normal3` and the summit bound. -/
+theorem circ_kappa (F : G.Frame) {A M B1 D1 E : P} (hAM : A ≠ M) (pB1 : G.Per M A B1)
+    (hB1 : B1 ≠ A) (pD1 : G.Per A B1 D1) (oD1 : G.OS A B1 M D1) (cE : G.Col A M E)
+    (fE : ∀ U, G.Col A M U → G.Per U E D1) (hb : SummitBound ax F B1 D1) :
+    circ ax F E D1 = ENNReal.ofReal (kappa ax F B1 D1) * circ ax F A B1 := by
+  obtain ⟨_, -, tD⟩ := id oD1
+  have hBD : B1 ≠ D1 := fun e => tD.1 (by rw [← e]; exact Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+  have hAB : A ≠ B1 := Ne.symm hB1
+  have rev := circ_revol ax hup hn F hAM pB1 hB1 pD1 oD1 cE fE
+  obtain ⟨up, lim⟩ := kappa_spec ax hup hn F hBD hb
+  have k1 := one_le_kappa ax hup hn F hBD hb
+  have cpos := circChord_pos ax F hAB
+  set c := circChord ax F A B1
+  set S := summitLen ax F B1 D1
+  set κ := kappa ax F B1 D1
+  have hS : ∀ t, 0 < t → t ≤ S t := fun t ht => summitLen_ge ax hup hn F hBD ht
+  have perEd : ∀ n, circPer ax F E D1 n = 4 * 2 ^ n * S (c n) := fun n => by
+    unfold circPer
+    rw [rev n]
+  have perAb : ∀ n, circPer ax F A B1 n = 4 * 2 ^ n * c n := fun n => rfl
+  have ge : ∀ n, circPer ax F A B1 n ≤ circPer ax F E D1 n := fun n => by
+    rw [perEd, perAb]
+    have p : (0 : ℝ) ≤ 4 * 2 ^ n := by positivity
+    exact mul_le_mul_of_nonneg_left (hS _ (cpos n)) p
+  unfold circ
+  by_cases hfin : (⨆ n, ENNReal.ofReal (circPer ax F A B1 n)) = ⊤
+  · -- both infinite
+    rw [hfin, ENNReal.mul_top (ne_of_gt (ENNReal.ofReal_pos.mpr (by linarith [k1])))]
+    exact top_le_iff.mp (hfin.symm.trans_le (iSup_mono (fun n => ENNReal.ofReal_le_ofReal (ge n))))
+  · -- ○ab finite: the perimeters converge to C and the sides to 0
+    have bdd : BddAbove (Set.range (circPer ax F A B1)) := by
+      refine ⟨(⨆ n, ENNReal.ofReal (circPer ax F A B1 n)).toReal, ?_⟩
+      rintro x ⟨n, rfl⟩
+      exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp
+        (le_iSup (fun n => ENNReal.ofReal (circPer ax F A B1 n)) n)
+    have mono := circPer_mono ax hup hn F hAB
+    set C := ⨆ n, circPer ax F A B1 n
+    have tp : Filter.Tendsto (circPer ax F A B1) Filter.atTop (nhds C) :=
+      tendsto_atTop_ciSup mono bdd
+    have leC : ∀ n, circPer ax F A B1 n ≤ C := fun n => le_ciSup bdd n
+    have abEq : (⨆ n, ENNReal.ofReal (circPer ax F A B1 n)) = ENNReal.ofReal C := by
+      refine _root_.le_antisymm (iSup_le fun n => ENNReal.ofReal_le_ofReal (leC n)) ?_
+      exact le_of_tendsto (ENNReal.tendsto_ofReal tp)
+        (Filter.Eventually.of_forall fun n =>
+          le_iSup (fun n => ENNReal.ofReal (circPer ax F A B1 n)) n)
+    -- the sides tend to 0
+    have cle : ∀ n, c n ≤ C / 4 * (1 / 2) ^ n := fun n => by
+      have h := leC n
+      rw [perAb] at h
+      have p : (0 : ℝ) < 4 * 2 ^ n := by positivity
+      rw [one_div, inv_pow, ← div_eq_mul_inv, div_div]
+      rw [le_div_iff₀ p]
+      linarith [h]
+    have tc : Filter.Tendsto c Filter.atTop (nhds 0) := by
+      have t2 : Filter.Tendsto (fun n : ℕ => C / 4 * (1 / 2 : ℝ) ^ n) Filter.atTop
+          (nhds (C / 4 * 0)) :=
+        (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).const_mul _
+      rw [mul_zero] at t2
+      exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds t2
+        (fun n => (cpos n).le) cle
+    -- the ratios tend to κ
+    have tr : Filter.Tendsto (fun n => S (c n) / c n) Filter.atTop (nhds κ) := by
+      rw [Metric.tendsto_atTop]
+      intro ε hε
+      obtain ⟨η, hη, hl⟩ := lim ε hε
+      obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp ((tendsto_order.1 tc).2 η hη)
+      refine ⟨N, fun n hn => ?_⟩
+      have a1 := up _ (cpos n)
+      have a2 := hl _ (cpos n) (hN n hn)
+      rw [Real.dist_eq, abs_sub_lt_iff]
+      constructor <;> linarith [a1, a2, hε]
+    have tq : Filter.Tendsto (fun n => circPer ax F A B1 n * (S (c n) / c n)) Filter.atTop
+        (nhds (C * κ)) := tp.mul tr
+    have qEq : ∀ n, circPer ax F E D1 n = circPer ax F A B1 n * (S (c n) / c n) := fun n => by
+      rw [perEd, perAb]
+      have := (cpos n).ne'
+      field_simp
+    rw [abEq, ← ENNReal.ofReal_mul (by linarith [k1]), mul_comm κ C]
+    refine _root_.le_antisymm (iSup_le fun n => ENNReal.ofReal_le_ofReal ?_) ?_
+    · rw [qEq n]
+      have r1 := up _ (cpos n)
+      have r0 : 0 ≤ S (c n) / c n := div_nonneg (by linarith [hS _ (cpos n), cpos n]) (cpos n).le
+      have p0 : 0 ≤ circPer ax F A B1 n := by
+        rw [perAb]
+        exact mul_nonneg (by positivity) (cpos n).le
+      calc circPer ax F A B1 n * (S (c n) / c n) ≤ C * (S (c n) / c n) :=
+            mul_le_mul_of_nonneg_right (leC n) r0
+        _ ≤ C * κ := mul_le_mul_of_nonneg_left r1 (_root_.le_trans p0 (leC n))
+    · have tq' : Filter.Tendsto (circPer ax F E D1) Filter.atTop (nhds (C * κ)) := by
+        have e : circPer ax F E D1 = fun n => circPer ax F A B1 n * (S (c n) / c n) :=
+          funext qEq
+        rw [e]
+        exact tq
+      exact le_of_tendsto (ENNReal.tendsto_ofReal tq')
+        (Filter.Eventually.of_forall fun n =>
+          le_iSup (fun n => ENNReal.ofReal (circPer ax F E D1 n)) n)
+
+include hup hn in
+/-- **Bolyai, Appendix §27** ("Si ac, bd sint ⊥ ab, et feratur cab juxta ab; erit (via puncti c
+dicta heic cd) : ab = sin u : sin v"), its measured core: with ac, bd ⊥ ab (d on the side of
+the axis point m of ac), de ⊥ ac, the path cd of c along ab — the equidistant curve of height
+bd over ab — compares with ab as ○ed with ○ab:  cd · ○ab = ab · ○ed.  (Rotating bacd about ac,
+b describes ○ab and d describes ○ed; `circ_kappa`, `equiPath_eq`.)  The step to sin u : sin v
+is §25 in the triangles ade, adb, once ○ is linked to the L-radius.
+Footprint: A1–A8, A11, `Upper3`, `Normal3` and the summit bound. -/
+theorem bolyai_27 (F : G.Frame) {A M B1 D1 E : P} (hAM : A ≠ M) (pB1 : G.Per M A B1)
+    (hB1 : B1 ≠ A) (pD1 : G.Per A B1 D1) (oD1 : G.OS A B1 M D1) (cE : G.Col A M E)
+    (fE : ∀ U, G.Col A M U → G.Per U E D1) (hb : SummitBound ax F B1 D1) :
+    equiPath ax F B1 D1 (F.len ax A B1) * circ ax F A B1 =
+      ENNReal.ofReal (F.len ax A B1) * circ ax F E D1 := by
+  obtain ⟨_, -, tD⟩ := id oD1
+  have hBD : B1 ≠ D1 := fun e => tD.1 (by rw [← e]; exact Or.inl (bet_trivial ax.h3 ax.h4 _ _))
+  have hT := F.len_pos ax (Ne.symm hB1)
+  rw [equiPath_eq ax hup hn F hBD hb hT, circ_kappa ax hup hn F hAM pB1 hB1 pD1 oD1 cE fE hb,
+    ENNReal.ofReal_mul (_root_.le_trans zero_le_one (one_le_kappa ax hup hn F hBD hb)),
+    ← mul_assoc, mul_comm (ENNReal.ofReal (F.len ax A B1))]
+
 end LFrame
 
 /-! ## Axiom audit -/
@@ -7828,6 +9049,17 @@ end LFrame
 #print axioms LFrame.circ_rot
 #print axioms LFrame.bolyai_25_circ
 #print axioms LFrame.bolyai_26
+#print axioms LFrame.sacc_summit_cong
+#print axioms LFrame.summitLen_spec
+#print axioms LFrame.len_tri
+#print axioms LFrame.summitLen_add
+#print axioms LFrame.pathSum_mono
+#print axioms LFrame.circPer_mono
+#print axioms LFrame.revol_pair
+#print axioms LFrame.circ_revol
+#print axioms LFrame.equiPath_eq
+#print axioms LFrame.circ_kappa
+#print axioms LFrame.bolyai_27
 
 end Tarski
 end Bolyai.Absolute
