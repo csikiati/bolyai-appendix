@@ -845,6 +845,34 @@ Build `Space.lean` and `Surface.lean` first (`lake build Bolyai.Space Bolyai.Sur
 Build `Conic.lean` and `Space.lean` first (`lake build Bolyai.Conic Bolyai.Space`), then
 `lake env lean Corollaries.lean`.
 
+## Sigma.lean — "num Σ": every space Σ is ℝ³, and an absolute space is one of exactly two
+
+`Quodnam.lean` proves that every space S is the hyperboloid. `Sigma.lean` (on top of it) proves the other half:
+
+* `space_Sigma_model`: every space Σ is, point by point, ℝ³, with the same "between" and the same "equally far". Three
+  perpendicular units give the coordinates; Pythagoras and Stewart's theorem give the square of every length as a sum of
+  three squares (`gap_zero`);
+* `space_two`: a space with the axioms that Bolyai assumes is ℝ³ or the hyperboloid, and not both. Axiom XI alone says
+  which: two such spaces are the same exactly if it holds in both or in neither.
+
+So "num Σ, aut aliquod (et quodnam) S sit" has just one open choice, and in S the length of i ("in concreto").
+
+Build `Quodnam.lean` first (`lake build Bolyai.Quodnam`), then `lake env lean Sigma.lean`.
+
+## ByLimit.lean — §31, II, by Bolyai's own limit
+
+`Measure.lean` proves cos α : sin β = ½(A + A⁻¹) by a half-turn. `ByLimit.lean` takes Bolyai's way: "Remoto ac a bd in
+infinitum, manet cd : ab, adeoque etiam sin u : sin v constans; u vero → R (§1.), et si dm ||| bn sit, v → z":
+
+* `cos_far`: as a goes away along the leg, the cosine of its angle tends to 1;
+* `kappa_sin_limit`: the ray ba turns into the parallel bn, so the constant ratio of §27 is 1 : sin u. The proof uses
+  §§23–30 and nothing of §31;
+* `bolyai_31_II_limit`: cos α : sin β = 1 : sin u, by this limit, and then = ½(e^a + e^{−a}).
+
+The last step, 1 : sin u = ½(A + A⁻¹), is read off from the earlier theorem of §31, not from §29 as in the text.
+
+Run `lake env lean ByLimit.lean` (it needs `Sine.lean`: `lake build Bolyai.Sine`).
+
 ## What is not proved yet
 
 Every claim of the Latin text that we know of has a theorem now, or is refuted, or is named in [`OPEN.md`](OPEN.md):

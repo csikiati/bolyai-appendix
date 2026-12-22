@@ -9,6 +9,7 @@ Sections that are not named here have no open claim that we know of.
   the negation of S, and the last sentence of the Appendix holds in space.
 * **"Et quodnam S"** is closed by `Quodnam.lean` (22 December 2026): all spaces S are the same, point by point
   (`spaces_S_same`), so only the length of i, compared with a given thing, is left to ask.
+* **"Num Σ"** is closed by `Sigma.lean`: every space Σ is ℝ³, so an absolute space is one of exactly two (`space_two`).
 
 ## 2. Claims of the text without a theorem
 
@@ -21,7 +22,9 @@ proved in `Corollaries.lean`.
 
 ## 4. Proved in another way than Bolyai's
 
-* §31 II, not by the limit; §37, not by Fig. 7; the unit area in §43, not by the strips of §32; tang² z as a ratio of two
+* §31 II: the limit of §27 is now proved in Bolyai's way (`ByLimit.lean`), only its last step, 1 : sin u = ½(A + A⁻¹), is
+  taken from the other proof, not from §29.
+* §37, not by Fig. 7; the unit area in §43, not by the strips of §32; tang² z as a ratio of two
   uniform lines in §43 (`bolyai_43_tan`), not by §37; the squared circle, not
   by §36–§38.
 

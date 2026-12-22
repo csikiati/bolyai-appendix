@@ -6235,9 +6235,16 @@
      [
       "spaces_S_same"
      ]
+    ],
+    [
+     "Sigma",
+     [
+      "space_Sigma_model",
+      "space_two"
+     ]
     ]
    ],
-   "note": "a definition: Σ and S each have a model, in the plane and in space, so neither can be proved from the absolute axioms; all spaces S are the same"
+   "note": "a definition: Σ and S each have a model, in the plane and in space, so neither can be proved from the absolute axioms; every space Σ is ℝ³, every space S is the hyperboloid"
   },
   "16": {
    "state": "proved",
@@ -6540,9 +6547,15 @@
       "elimination",
       "bolyai_31_all"
      ]
+    ],
+    [
+     "ByLimit",
+     [
+      "bolyai_31_II_limit"
+     ]
     ]
    ],
-   "note": "II is proved another way, not by Bolyai's limit"
+   "note": "II is proved by a half-turn, and by Bolyai's own limit"
   },
   "32": {
    "state": "proved",
