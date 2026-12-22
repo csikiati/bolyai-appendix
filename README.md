@@ -788,9 +788,33 @@ Weierstrass (`primitive`).
 
 Build `Uniform.lean` first (`lake build Bolyai.Uniform`), then `lake env lean Surface.lean`.
 
+## Conic.lean — the circle, the straight line and the conic sections, §32.III
+
+Bolyai: "Aequatione e. g. circuli (ex §31, III), rectae (ex §31, II), sectionis coni (per praec) expressis; poterunt
+areae quoque his lineis clausae exprimi". `Conic.lean` (on top of `Excess.lean` and `Surface.lean`) gives the equations
+and the areas (`bolyai_32_conic`). x and y are the abscissa and the ordinate on a line ab, in units of i:
+
+* **the circle** about a with the radius r: cosh²y · cosh²x = cosh²r, and the equation for any other centre;
+* **the straight line**: P cosh y cosh x + Q cosh y sinh x + R sinh y = 0 for every line; through a, at the angle α
+  with ab: tang α · sinh x = tanh y;
+* **the conic section**: the vertex of the cone stands at the height h over a, its axis makes the angle ψ with the
+  perpendicular, and φ < R is the angle of the generating line with the axis. With k = sin ψ sinh x + cos ψ sinh h cosh x
+  the section is k > 0, cosh²y (cos²φ cosh²h cosh²x − k²) = cos²φ;
+* **the areas**: all three have the form cosh²y · Q(x) = κ², and the area between the curve and ab is the integral of
+  √(κ²/Q − 1), times i². It can always be found, and no other area lies under the curve;
+* **for the circle and the line the integral is written out**. For the circle it gives ⊙r of §32.IV, for the line the
+  area of the right triangle.
+
+For the conic sections in general the integral is not written out: its existence is proved, not a formula for it.
+
+Build `Excess.lean` and `Surface.lean` first (`lake build Bolyai.Excess Bolyai.Surface`), then
+`lake env lean Conic.lean`.
+
 ## What is not proved yet
 
-[`OPEN.md`](OPEN.md) lists every claim of the Latin text that has no theorem yet.
+Every claim of the Latin text that we know of has a theorem now, or is refuted, or is named in [`OPEN.md`](OPEN.md):
+there are the small consequences that are not stated, the proofs that differ from Bolyai's, and what is not true or
+beyond the tools.
 
 ## Rebuilding the graph
 

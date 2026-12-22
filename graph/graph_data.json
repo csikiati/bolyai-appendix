@@ -6514,7 +6514,7 @@
    "note": "II is proved another way, not by Bolyai's limit"
   },
   "32": {
-   "state": "in part",
+   "state": "proved",
    "files": [
     [
      "Tangent",
@@ -6582,6 +6582,12 @@
      "Surface",
      [
       "bolyai_32_surface"
+     ]
+    ],
+    [
+     "Conic",
+     [
+      "bolyai_32_conic"
      ]
     ],
     [

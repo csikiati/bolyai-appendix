@@ -12,9 +12,7 @@ Sections that are not named here have no open claim that we know of.
 
 ## 2. Claims of the text without a theorem
 
-| Where | Claim | What there is |
-|---|---|---|
-| §32 III | the equations of the circle, the straight line and the conic sections in S, and the areas that they enclose | the area of the circle, of figures under a line at a constant distance, and under any curve y = f(x) |
+None that we know of (22 December 2026). The last one, the equations and areas of §32 III, is closed by `Conic.lean`.
 
 ## 3. Small consequences that are not stated
 
@@ -22,7 +20,6 @@ Sections that are not named here have no open claim that we know of.
 * §24: in S the ratio X takes every value above 1, so an arc cdf can be equal to any part of abe.
 * §27: cd : ab = 1 : sin z, with z the angle of parallelism (used in §29 and §31, not stated by itself).
 * §31: the equations that follow from the three "per eliminationem", collected in one theorem.
-
 * §32 III: that the sphere and the tube, measured by the general definition of area (`IsPatch`), have the areas found by
   bands in VI and VII.
 
