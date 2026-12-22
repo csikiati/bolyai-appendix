@@ -49,7 +49,8 @@ and routes that avoid a chosen axiom.
   horosphere, the other Euclidean axioms on it are taken for granted. That F really is a
   Euclidean plane is now machine-checked in the hyperboloid model (below).
 * **One unstated case**: §25 (the absolute sine law) uses §18, an S-only result, for the
-  Euclidean case too. In Σ the step is trivial — and this is now machine-checked (below).
+  Euclidean case too. In Σ the step is trivial — and this is now machine-checked (below), and §25 is proved from the
+  axioms in both cases (`Sine.lean`).
 * **Squaring the circle, machine-checked**: in S (i = 1) Bolyai's figure of eight triangles with
   angles R, ½R, ¼R has area π, and so has the disc of radius 2·log((1+√5)/2) — the golden ratio
   appears as the radius of the circle that can be squared.
@@ -60,8 +61,9 @@ and routes that avoid a chosen axiom.
 ## The text
 
 [`text/latin.md`](text/latin.md) follows the 1832 print page by page. Bolyai's 26 Errata
-entries are listed at the end and noted in square brackets where they apply. Misprints the
-Errata missed are marked as well, for example:
+entries are listed at the end and applied in the text. Where a correction changes the sense, the
+printed reading is given in square brackets. Misprints the Errata missed are marked as well, for
+example:
 
 * p. 9 — "○hh" for ○ha;
 * p. 17 — the volume of §32.III is printed with coefficient ½; the correct value is ⅛
@@ -444,7 +446,35 @@ volumes exist, and they are determined by these properties (`band_unique`, `ring
 used. The rule for thin rings is separate from the column volume of `Solid.lean`; that the two volumes
 agree on a common solid is not proved.
 
-Not covered in §32: the general remarks of I–II and the equation of L.
+The equation of L (II) is in `Sine.lean`.
+
+## Sine.lean — the law of sines absolutely, circles in Σ and on F, the equation of L
+
+`Sine.lean` (on top of `Round.lean`) proves from the axioms:
+
+* **§25 as Bolyai states it** (`bolyai_25_abs`), whether Σ or S holds: in every triangle the
+  circumferences with the sides as radii are as the sines of the opposite angles. ○ is the limit of the
+  inscribed regular polygons and the sine is the real sine of the measured angle. The case of Σ, which
+  Bolyai's proof leaves out, is proved here from the axioms;
+* **§21, the end** (`bolyai_21_circle`): on F, ○r = 2πr and ⊙r = πr², for r measured along an L-line;
+* **§32, the end: the equations of Σ** (`bolyai_32_sigma`): ○r = 2πr, sin α = a : c, α + β = R,
+  c² = a² + b², ⊙r = πr²;
+* **§32.II: the equation of L** (`bolyai_32_line`): Y = X + √(X² − 1), the arc z = i√(X² − 1) = i·cot cbn,
+  and the converse, that a point satisfying the equation is on L;
+* **§31**: the second equation for a, b, c, and cot α · cot β = ½(e^(c/i) + e^(−c/i)) (same theorem).
+
+In §32 the general remarks of I–II on tangents, arcs and areas of an arbitrary curve are still not covered.
+
+Build `Round.lean` first (`lake build Bolyai.Round`), then `lake env lean Sine.lean`.
+
+## Sphere.lean — spherical trigonometry in absolute space, §26
+
+`Sphere.lean` (on top of `Sine.lean`) proves §26 for every spherical triangle, whether Σ or S holds
+(`bolyai_26_abs`): the sines of the sides are as the sines of the opposite angles. Bolyai proves the case
+of a right angle at b, which is `bolyai_26_right`. The feet of the perpendiculars, which `bolyai_26` of
+`Measure.lean` took as given, are constructed (`plane_foot`, `edge_height`).
+
+Build `Sine.lean` first (`lake build Bolyai.Sine`), then `lake env lean Sphere.lean`.
 
 ## Rebuilding the graph
 
