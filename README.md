@@ -388,8 +388,26 @@ nearly a prism. Such a volume exists (`vol_exists`) and has only this value. The
 taken in the same way (`IsSurf`, `surf_exists`). Both sides of the formulas add, so they hold for every
 figure made of triangles. No integral is used: thin layers are added up (`layers`).
 
-Not covered: the general remarks of §32.I–II, the equation of L, the solid over a figure in F (V), and
-the sphere and the solids of revolution (VI, VII).
+The solid under a figure in F (V) is in `SolidF.lean`.
+
+### The solid under a figure of F: §32, V
+
+[`Bolyai/SolidF.lean`](Bolyai/SolidF.lean) (on top of `Solid.lean`) proves the end of §32.V from the axioms, in S (`bolyai_32_F`):
+the solid under a figure of F. Over a triangle of area p on the surface F of a ray am:
+
+* the parallel surface at the depth x, cut out by the axes, has the area e^(−2x/i) p (`surfF_eq`);
+* the solid that the axes fill down to the depth q has the volume ½pi(1 − e^(−2q/i)) (`volF_eq`);
+* as q grows this tends to ½pi, the space between p and its axes.
+
+Volume is taken by its properties, as for the columns on a plane (`IsVolF`), and such a volume exists
+(`volF_exists`). Small distances on F are measured by chords.
+
+F is Euclid's plane (§21), so this needs the area of Σ, which is new here: half of side times height is
+an area (`sigma_isArea`), and any two areas are proportional (`sigma_factor`). With `arc_chord` (the arc
+of an L-line is 2i sinh of half its chord) and `F_arc_add` this gives the area on F (`F_area`).
+
+Not covered: the general remarks of §32.I–II, the equation of L, and the sphere and the solids of
+revolution (VI, VII).
 
 ## Rebuilding the graph
 
