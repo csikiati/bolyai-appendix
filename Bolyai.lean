@@ -20,6 +20,7 @@ import Bolyai.Rings
 import Bolyai.Unit
 import Bolyai.Gauss
 import Bolyai.Regular
+import Bolyai.Only
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel

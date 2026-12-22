@@ -620,9 +620,27 @@ exists, and its angles are 4/9 R = 40°; but no such triangle can be constructed
 * `cos_forty`: cos 40° is not given by square roots; 2 cos 40° solves y³ − 3y + 1 = 0, which no square root helps
   to solve (`noRoot_adjoin`).
 
-Not formalized: that the circle can be squared only in the cases of `Gauss.lean` ("et nonnisi pro talibus").
+That the circle can be squared only in the cases of `Gauss.lean` ("et nonnisi pro talibus") is in `Only.lean`.
 
 Build `Gauss.lean` first (`lake build Bolyai.Gauss`), then `lake env lean Regular.lean`.
+
+## Only.lean — "et nonnisi", §43: the circle is squared only in Gauss's cases
+
+Bolyai says that the circle can be squared for Gauss's values of tang² z "et nonnisi pro talibus", because the
+section of 2R that it needs "ut ostendi potest" can be made only then. `Only.lean` (on top of `Regular.lean`)
+proves this for every rational tang² z = m/n in its lowest terms (`bolyai_43_only`). Let the circle of radius uv
+have the area (m/n) □. Then ruler and compass give, from u and v, a rectilinear figure of the same area **if and
+only if** n is of Gauss's form.
+
+* `gauss_only`: the converse of Gauss's theorem. If the n-th roots of unity are given by square roots, they lie in
+  a field whose degree is a power of 2 (`pow2_cnum`), so φ(n) is a power of 2, and n is of Gauss's form;
+* `defect_cis_sum`: the angles of a constructed figure are given by square roots, so a figure equal to the circle
+  would give the angle 4R : n.
+
+The figure is a finite number of triangles whose areas add up to that of the circle, and it is constructed from
+the radius of the circle alone. Not formalized: whether an irrational tang² z can occur.
+
+Build `Regular.lean` first (`lake build Bolyai.Regular`), then `lake env lean Only.lean`.
 
 ## Rebuilding the graph
 

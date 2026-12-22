@@ -45,5 +45,5 @@ LEAN = {
  40: ("proved", [("Midline", "bolyai_40 bolyai_40_iff")], ""),
  41: ("proved", [("Midline", "bolyai_41 bolyai_41_S"), ("Area", "bolyai_42_iff")], ""),
  42: ("proved", [("Area", "bolyai_42 bolyai_42_iff"), ("Excess", "bolyai_42_sphere"), ("Rings", "bolyai_42_rings")], "for the triangles on the sphere in absolute space"),
- 43: ("in part", [("Area", "bolyai_43 bolyai_43_circle"), ("Free", "bolyai_43_S bolyai_43_circle_S bolyai_quadrature_S"), ("Gauss", "bolyai_43_gauss gauss_root"), ("Regular", "bolyai_43_regular")], "the area, the circle, its quadrature, and Gauss's polygons; that the circle can be squared only in Gauss's cases is not formalized; the last sentence, on regular polygons equal to any figure, is refuted for n = 3"),
+ 43: ("in part", [("Area", "bolyai_43 bolyai_43_circle"), ("Free", "bolyai_43_S bolyai_43_circle_S bolyai_quadrature_S"), ("Gauss", "bolyai_43_gauss gauss_root"), ("Regular", "bolyai_43_regular"), ("Only", "bolyai_43_only gauss_only")], "the area, the circle, its quadrature, and Gauss's polygons; for a rational tang² z the circle can be squared only in Gauss's cases (an irrational tang² z is not treated); the last sentence, on regular polygons equal to any figure, is refuted for n = 3"),
 }
