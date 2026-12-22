@@ -660,9 +660,29 @@ lets the points run together (`bolyai_32_curvature`):
 
 In the coordinates of `Uniform.lean` the uniform lines are the plane sections (`plane_kind`, `curved_plane`), so
 k is read from the plane through the three points (`bend`), and its limit from the second differences
-(`second_diff`, by Rolle's theorem). Not formalized: evolutes and involutes, which Bolyai only names.
+(`second_diff`, by Rolle's theorem). Evolutes and evolvents are in `Evolute.lean`.
 
 Build `Uniform.lean` first (`lake build Bolyai.Uniform`), then `lake env lean Curvature.lean`.
+
+## Evolute.lean — evolutes and evolvents, §32.III
+
+Bolyai only names them: "curvaturae, evolutae, evolventesque linearum qualiumvis". `Evolute.lean` (on top of
+`Curvature.lean`) proves for a curve with three derivatives and κ > 1, one that is curved like circles
+(`bolyai_32_evolute`):
+
+* the centres of the circles through three points of the curve tend to a point E(x), at the distance ρ(x) with
+  coth(ρ/i) = κ;
+* E(x) lies on the normal of the curve;
+* where the slope of ρ is not 0, the normal touches the evolute at E(x);
+* while ρ grows, or while it falls, the arc of the evolute is the difference of the two radii.
+
+So the curve is unwound from its evolute like the end of a thread: it is an evolvent of it. Where κ ≤ 1, as on the
+L-line, there is no centre of curvature.
+
+In the coordinates of `Uniform.lean` the centre is perpendicular to the first two derivatives of the curve. Hence
+it can move only along the normal, and just as fast as the radius changes (`centre_deriv`).
+
+Build `Curvature.lean` first (`lake build Bolyai.Curvature`), then `lake env lean Evolute.lean`.
 
 ## Rebuilding the graph
 

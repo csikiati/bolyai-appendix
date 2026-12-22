@@ -22,6 +22,7 @@ import Bolyai.Gauss
 import Bolyai.Regular
 import Bolyai.Only
 import Bolyai.Curvature
+import Bolyai.Evolute
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel
