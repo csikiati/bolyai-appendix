@@ -926,6 +926,28 @@ In `bolyai_43_strips` the two limits are computed with the trigonometry of §31;
 
 Build `OwnWay.lean` and `Ratio.lean` first, then `lake env lean Ending.lean`.
 
+## Polygon.lean — regular polygons equal to a figure, §43: for which n
+
+"Et potest quaevis figura rectilinea in polygonum regulare n laterum geometrice converti, siquidem n sub formam GAUSSianam
+cadat." `Regular.lean` refutes this for n = 3. `Polygon.lean` (on top of `Only.lean`) gives the whole answer: the sentence is
+true for n = 2ᵐ, and for no other n.
+
+The figure is any finite number of triangles with constructed corners; z is the sum of their complements 2R − (angle sum). A
+regular polygon has its corners on a circle, and neighbours are seen from the centre under the angle 4R : n; its sides and its
+angles are proved equal. For n ≥ 3 (`LFrame.bolyai_43_polygon`):
+
+* a regular polygon of n corners with the area of the figure exists exactly if z < 2(n − 2)R;
+* if n is of Gauss's form, ruler and compass construct it exactly if they also construct the n-th part of the angle z;
+* if n is a power of 2, this is always so, because an angle can be halved again and again;
+* if n is not a power of 2, there is a right triangle with two equal angles that is not converted: with a prime q > 2 in n
+  its complement z is 2R : q if q is a prime of Gauss, and ½R if not. The angle of the polygon would then need a circle
+  divided into a number of parts that is not of Gauss's form.
+
+`LFrame.bolyai_43_which` puts this in one line: every figure whose area a regular polygon of n corners can have is converted
+into one, if and only if n = 2ᵐ.
+
+Build `Only.lean` first (`lake build Bolyai.Only`), then `lake env lean Polygon.lean`.
+
 ## What is not proved yet
 
 Every claim of the Latin text that we know of has a theorem now, or is refuted, or is named in [`OPEN.md`](OPEN.md):

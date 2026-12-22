@@ -6877,6 +6877,13 @@
      ]
     ],
     [
+     "Polygon",
+     [
+      "bolyai_43_polygon",
+      "bolyai_43_which"
+     ]
+    ],
+    [
      "Only",
      [
       "bolyai_43_only",
@@ -6903,7 +6910,7 @@
      ]
     ]
    ],
-   "note": "the area, the circle, its quadrature, tang² z as a ratio of two uniform lines, all three also by Bolyai's own routes (§32, §37, §36–§38), the figures between parallels, Fig. 23, and Gauss's polygons; for a rational tang² z the circle can be squared only in Gauss's cases (an irrational tang² z is not treated); the last sentence, on regular polygons equal to any figure, is refuted for n = 3"
+   "note": "the area, the circle, its quadrature, tang² z as a ratio of two uniform lines, all three also by Bolyai's own routes (§32, §37, §36–§38), the figures between parallels, Fig. 23, and Gauss's polygons; for a rational tang² z the circle can be squared only in Gauss's cases (an irrational tang² z is not treated); the last sentence, on regular polygons equal to any figure, is true for n = 2ᵐ and refuted for every other n"
   }
  },
  "uncited": [

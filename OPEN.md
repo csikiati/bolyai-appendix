@@ -30,8 +30,9 @@ None that we know of (22 December 2026).
 
 ## 5. Not true, or beyond the tools
 
-* §43, last sentence on figures: "quaevis figura rectilinea in polygonum regulare n laterum" is refuted for n = 3
-  (`bolyai_43_regular`). For which n and which figures it holds is open here.
+* §43, last sentence on figures: "quaevis figura rectilinea in polygonum regulare n laterum" is true for n = 2ᵐ and false for
+  every other n, also for those of Gauss's form (`bolyai_43_which`, in `Polygon.lean`; the case n = 3 is also in
+  `bolyai_43_regular`). For Gauss's n a figure is converted exactly if the n-th part of its angle z can be constructed.
 * §43, "et nonnisi": proved for rational tang² z (`bolyai_43_only`). For irrational algebraic values it needs the theorem of
   Gelfond and Schneider (1934).
 * §32 III: the coefficient ½ printed for the solid is wrong; ⅛ is proved.
