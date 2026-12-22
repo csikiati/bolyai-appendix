@@ -5,17 +5,10 @@ Sections that are not named here have no open claim that we know of.
 
 ## 1. The foundation
 
-* **Space S has no checked model.** §9 and almost everything from §11 on use the axioms of space (A1–A8, A11,
-  `Normal3`, `Upper3`). They are checked in Euclidean space ℝ³ (`euclid3_absolute3`), and the plane S is checked in
-  the hyperboloid (`hyper_absolute`, `hyper_not_a10`), but hyperbolic space is not. So
-  * Lean does not yet show that a space S satisfies the axioms at all, and the theorems "in S" need one to be about
-    something;
-  * the last sentence of the Appendix ("impossibilitatem … decidendi, num Σ, aut aliquod … S sit") is proved for the
-    plane (`axiomXI_not_provable`, `axiomXI_not_refutable`), not yet for space.
-* **S and "Axiom XI fails".** The theorems take S as Bolyai's §14 does: the angles at two parallels make less than 2R
-  (`SPar`). That Axiom XI holds if this does not is proved (`a10_of_sigma`); that it fails if this does is not stated.
-* **"Et quodnam S"**: that spaces S differ only by the unit of length, so that no experiment without a unit can tell
-  which one it is, is not stated.
+* Closed by `Space.lean` (22 December 2026): hyperbolic space is a checked model of the space S, Axiom XI in space is
+  the negation of S, and the last sentence of the Appendix holds in space.
+* **"Et quodnam S"** is proved for the planes (`plane_S_iso`): the planes of all spaces S are the same. That the spaces
+  as a whole are the same is not stated.
 
 ## 2. Claims of the text without a theorem
 

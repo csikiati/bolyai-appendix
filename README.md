@@ -684,6 +684,21 @@ it can move only along the normal, and just as fast as the radius changes (`cent
 
 Build `Curvature.lean` first (`lake build Bolyai.Curvature`), then `lake env lean Evolute.lean`.
 
+## Space.lean — a space S, and Bolyai's last sentence
+
+The theorems from §9 on are about space. `Space.lean` (on top of `Uniform.lean`) shows that a space S exists, and with
+it the last sentence of the Appendix ("impossibilitatem … decidendi, num Σ, aut aliquod (et quodnam) S sit") in space.
+
+* `hyper3_absolute3`: hyperbolic space, the upper sheet of −t² + x² + y² + z² = −1 in ℝ⁴, satisfies the axioms of
+  absolute space (A1–A8, A11, `Normal3`, `Upper3`); `hyper3_S`: it is an S;
+* `axiomXI_iff`: in space Axiom XI holds exactly if S does not;
+* `sigma_or_S_undecidable`: from the axioms of absolute space neither S nor its negation follows, and neither Axiom XI
+  nor its negation;
+* `plane_S_iso`: every plane of every space S is, point by point, the plane of the hyperboloid model. So the planes of
+  two spaces S cannot be told apart by "between" and "equally far" ("quodnam S").
+
+Build `Uniform.lean` first (`lake build Bolyai.Uniform`), then `lake env lean Space.lean`.
+
 ## What is not proved yet
 
 [`OPEN.md`](OPEN.md) lists every claim of the Latin text that has no theorem yet.

@@ -6220,9 +6220,18 @@
       "axiomXI_not_provable",
       "axiomXI_not_refutable"
      ]
+    ],
+    [
+     "Space",
+     [
+      "hyper3_S",
+      "axiomXI_iff",
+      "sigma_or_S_undecidable",
+      "plane_S_iso"
+     ]
     ]
    ],
-   "note": "a definition: in the plane Σ and S each have a model; in space only Σ is checked so far (see OPEN.md)"
+   "note": "a definition: Σ and S each have a model, in the plane and in space, so neither can be proved from the absolute axioms"
   },
   "16": {
    "state": "proved",
