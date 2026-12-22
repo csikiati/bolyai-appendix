@@ -48,6 +48,7 @@ theorem pow2_sqrt {K : IntermediateField ℚ ℂ} (h : Pow2 K) {w : ℂ} (hw : w
       have := natDegree_le_natDegree (minpoly.min K w mo ev)
       rwa [natDegree_X_pow_sub_C] at this
     have pos := minpoly.natDegree_pos int
+    have : Module.Free K K⟮w⟯ := Module.Free.of_divisionRing K K⟮w⟯
     have e : Module.finrank ℚ K * Module.finrank K K⟮w⟯ = Module.finrank ℚ K⟮w⟯ := Module.finrank_mul_finrank ℚ K _
     rw [hk, adjoin.finrank int] at e
     have g : Module.finrank ℚ ((K⟮w⟯).restrictScalars ℚ) = Module.finrank ℚ K⟮w⟯ := rfl
