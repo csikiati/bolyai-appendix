@@ -406,8 +406,7 @@ F is Euclid's plane (§21), so this needs the area of Σ, which is new here: hal
 an area (`sigma_isArea`), and any two areas are proportional (`sigma_factor`). With `arc_chord` (the arc
 of an L-line is 2i sinh of half its chord) and `F_arc_add` this gives the area on F (`F_area`).
 
-Not covered: the general remarks of §32.I–II, the equation of L, and the sphere and the solids of
-revolution (VI, VII).
+The sphere and the solids of revolution (VI, VII) are in `Round.lean`.
 
 ### Equal triangles on one side: §39–§41
 
@@ -423,6 +422,29 @@ through c to mn, the line at equal distance from it (§27; `OnPar`).
 
 `mid_area` extends the midline argument of `Area.lean` from triangles on their longest side to all
 triangles. `sigma_sum`: in Σ the angle sum is 2R.
+
+### The sphere and the solids of revolution: §32, VI–VII
+
+[`Bolyai/Round.lean`](Bolyai/Round.lean) (on top of `Midline.lean`) proves §32.VI–VII from the axioms, in S (`bolyai_32_round`). With
+○r the circumference of the circle of radius r:
+
+* ○r = πi(e^(r/i) − e^(−r/i)), as the limit of the inscribed regular polygons (`circ_value`);
+* **VI** a segment of the sphere of radius x, up to the angle u from its pole, has the area
+  (1 − cos u)·p² : 2π with p = ○x. This is π·fc², where fc is the arc of the L-line from the pole f to
+  the edge, Bolyai's "z = ⊙fc in F". The whole sphere has the area p² : π;
+* **VII** the ball has the volume ½πi³(e^(2x/i) − e^(−2x/i)) − 2πi²x;
+* the line at the distance q from ab = p describes about ab the area ½πip(e^(2q/i) − e^(−2q/i)), and the
+  figure between them the volume ¼πi²p(e^(q/i) − e^(−q/i))². This is the formula of Bolyai's Errata; the
+  text of 1832 prints ½πi²p(Q² + Q⁻²).
+
+Area and volume are taken by their properties. A surface of revolution is cut into bands (`IsBand`): bands
+add up, and a narrow band is nearly its width times the circle it runs along. A solid is cut into rings
+(`IsRing`): rings add up, and a thin ring is nearly its cross-section times its circle. Such areas and
+volumes exist, and they are determined by these properties (`band_unique`, `ring_unique`). No integral is
+used. The rule for thin rings is separate from the column volume of `Solid.lean`; that the two volumes
+agree on a common solid is not proved.
+
+Not covered in §32: the general remarks of I–II and the equation of L.
 
 ## Rebuilding the graph
 

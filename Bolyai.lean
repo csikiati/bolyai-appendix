@@ -9,6 +9,7 @@ import Bolyai.Curves
 import Bolyai.Solid
 import Bolyai.SolidF
 import Bolyai.Midline
+import Bolyai.Round
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel
