@@ -255,7 +255,7 @@ the same hypotheses:
   circuli geometrica".
 
 What is proved is the equality of the areas; the ruler-and-compass construction of the two figures
-(§35–§38) is not formalized yet; §34 is below. `Sec43Area.lean` checks the same formulas in the hyperboloid model.
+(§36–§38) is not formalized yet; §34 and §35 are below. `Sec43Area.lean` checks the same formulas in the hyperboloid model.
 
 ### Ruler and compass
 
@@ -270,6 +270,14 @@ line, ac ⊥ ab, de ⊥ ac, and the circle about a with radius de cuts bd in o; 
 angle of the parallel at d. He shows this by §25 and §27; here by §31: sinh ed = cosh db · sinh ab and
 sinh ab = sin aob · sinh ao, so ao = ed gives sin aob · cosh db = 1 (`fig12`, `par_of_sin`). In Σ the
 parallel is the perpendicular at d. The hypotheses of §31 are needed only if space is S.
+
+**§35** (`bolyai_35`): in S, from an acute angle nbq, ruler and compass give a point h of bq and a
+line ho ⊥ bq with ho ∥ bn. The figure is Bolyai's Fig. 18: on both sides of a line am take b and c at
+equal small distances, draw bn ∥ am and cp ∥ am (§34), lay the given angle at bn and at cp; the two
+rays meet in d; take dg = dc on bd; the perpendicular in the middle h of bg is the line. The proof
+(`fig18`): the image g of b in the line sought has g ≏ b, and c ≏ b, so g ≏ c by §10, and this puts
+the point of bg equally far from g and c on the ray cd. The smallness Bolyai asks for is reached by
+halving a segment finitely often. Hypotheses as in §31.
 
 ## Rebuilding the graph
 
