@@ -873,6 +873,23 @@ The last step, 1 : sin u = ½(A + A⁻¹), is read off from the earlier theorem 
 
 Run `lake env lean ByLimit.lean` (it needs `Sine.lean`: `lake build Bolyai.Sine`).
 
+## FigSeven.lean — §37 by Bolyai's own Fig. 7
+
+`OnF.lean` proves §37 with the mirror of the incenter. `FigSeven.lean` (on top of `Excess.lean` and `Sigma.lean`) takes
+Bolyai's way. Let am ∥ bn, t outside their plane, gt ∥ bn, bg ⊥ gt, gc = gb, cp ∥ gt; let the half-plane tgd make with tgb
+the angle that pca makes with pcb; let dq be the line of the planes tgd and nba, and ba ⊥ dq:
+
+* `F_mid_cong`: on the surface F of bn, which is Euclid's plane, the midlines cut off an equal triangle ("ob Δlorum
+  Llineorum in F … similitudinem");
+* `F_dih`: equal triangles on F have equal angles between their axial planes;
+* `bolyai_37_fig7`: such a half-plane tgd exists, and for each one the mirror image a of b in dq is on am, with am ≏ bn
+  ("manifesto db = da, et am ≏ bn"). It holds in Σ and in S;
+* `bolyai_37_fig7_rc`: once d is constructed, a is constructed with ruler and compass, by §36.
+
+That the angle can be laid off at gt with ruler and compass is assumed here, not proved: d is given as a constructed point.
+
+Build `Excess.lean` and `Sigma.lean` first (`lake build Bolyai.Excess Bolyai.Sigma`), then `lake env lean FigSeven.lean`.
+
 ## What is not proved yet
 
 Every claim of the Latin text that we know of has a theorem now, or is refuted, or is named in [`OPEN.md`](OPEN.md):

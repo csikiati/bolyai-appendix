@@ -39,7 +39,7 @@ LEAN = {
  34: ("proved", [("Construct", "bolyai_34"), ("Free", "bolyai_34_abs")], "with ruler and compass, in absolute space"),
  35: ("proved", [("Construct", "bolyai_35"), ("Free", "bolyai_35_S")], "with ruler and compass"),
  36: ("proved", [("OnF", "bolyai_36_line bolyai_36_meets bolyai_36_planes")], ""),
- 37: ("proved", [("OnF", "bolyai_37")], "every ruler-and-compass construction on F; Bolyai's own Fig. 7 is not formalized"),
+ 37: ("proved", [("OnF", "bolyai_37"), ("FigSeven", "bolyai_37_fig7 bolyai_37_fig7_rc")], "every ruler-and-compass construction on F; the first part also by Bolyai's own Fig. 7"),
  38: ("proved", [("OnF", "bolyai_38 bolyai_38_two"), ("Unit", "bolyai_38_unit")], "with the closing remark: i as nearly as we please, by halving angles"),
  39: ("proved", [("Absolute", "bolyai_39"), ("Midline", "bolyai_39_area")], ""),
  40: ("proved", [("Midline", "bolyai_40 bolyai_40_iff")], ""),

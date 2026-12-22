@@ -24,7 +24,9 @@ proved in `Corollaries.lean`.
 
 * §31 II: the limit of §27 is now proved in Bolyai's way (`ByLimit.lean`), only its last step, 1 : sin u = ½(A + A⁻¹), is
   taken from the other proof, not from §29.
-* §37, not by Fig. 7; the unit area in §43, not by the strips of §32; tang² z as a ratio of two
+* §37: Fig. 7 is now proved in Bolyai's way (`FigSeven.lean`). Only that the angle at gt can be laid off with ruler and
+  compass is assumed there; `bolyai_37` (`OnF.lean`) proves the whole construction in another way.
+* The unit area in §43, not by the strips of §32; tang² z as a ratio of two
   uniform lines in §43 (`bolyai_43_tan`), not by §37; the squared circle, not
   by §36–§38.
 

@@ -33,6 +33,7 @@ import Bolyai.Quodnam
 import Bolyai.Corollaries
 import Bolyai.Sigma
 import Bolyai.ByLimit
+import Bolyai.FigSeven
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel
