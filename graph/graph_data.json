@@ -6264,6 +6264,12 @@
       "bolyai_17_turn",
       "bolyai_17_slide"
      ]
+    ],
+    [
+     "Corollaries",
+     [
+      "bolyai_17_axis"
+     ]
     ]
    ],
    "note": ""
@@ -6368,6 +6374,12 @@
      [
       "bolyai_24_abs"
      ]
+    ],
+    [
+     "Corollaries",
+     [
+      "bolyai_24_every"
+     ]
     ]
    ],
    "note": ""
@@ -6430,6 +6442,12 @@
      [
       "bolyai_27_abs",
       "bolyai_27_sin_S"
+     ]
+    ],
+    [
+     "Corollaries",
+     [
+      "bolyai_27_sin_z"
      ]
     ]
    ],
@@ -6515,6 +6533,13 @@
      [
       "bolyai_32_line"
      ]
+    ],
+    [
+     "Corollaries",
+     [
+      "elimination",
+      "bolyai_31_all"
+     ]
     ]
    ],
    "note": "II is proved another way, not by Bolyai's limit"
@@ -6594,6 +6619,12 @@
      "Conic",
      [
       "bolyai_32_conic"
+     ]
+    ],
+    [
+     "Corollaries",
+     [
+      "bolyai_32_round_patch"
      ]
     ],
     [

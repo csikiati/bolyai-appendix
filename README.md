@@ -825,11 +825,30 @@ long i is, compared with a given thing ("in concreto", §33.III).
 Build `Space.lean` and `Surface.lean` first (`lake build Bolyai.Space Bolyai.Surface`), then
 `lake env lean Quodnam.lean`.
 
+## Corollaries.lean — five statements that follow from earlier theorems
+
+`Corollaries.lean` (on top of `Conic.lean` and `Space.lean`) states five things that Bolyai says in passing:
+
+* **§17** (`bolyai_17_axis`): in S a plane perpendicular to one axis of F, as the plane of a circle on F, is
+  perpendicular to no other axis;
+* **§24** (`bolyai_24_every`): in S the ratio X takes every value above 1. If eb is an arc longer than e′b′, any
+  multiple of it, say, then the axes of e and b cut off, at the distance i · log(eb : e′b′), an arc cd as long as
+  e′b′, with an equal chord. So a part of the wider strip is congruent to the narrower strip, "quod singulare quidem
+  est";
+* **§27** (`bolyai_27_sin_z`): cd : ab = 1 : sin z, where z is the angle of parallelism for bd;
+* **§31** (`elimination`, `bolyai_31_all`): Bolyai's three equations of the right triangle, and the other seven, one
+  for any three of the five parts, got from them by algebra alone;
+* **§32, VI and VII** (`bolyai_32_round_patch`): the sphere and the tube are given by two parameters, every point once
+  (but for the poles). Their areas by the general definition of `Surface.lean` are ○x²/π and
+  ½πip(e^{2q/i} − e^{−2q/i}), the same as those found by bands in `Round.lean`.
+
+Build `Conic.lean` and `Space.lean` first (`lake build Bolyai.Conic Bolyai.Space`), then
+`lake env lean Corollaries.lean`.
+
 ## What is not proved yet
 
 Every claim of the Latin text that we know of has a theorem now, or is refuted, or is named in [`OPEN.md`](OPEN.md):
-there are the small consequences that are not stated, the proofs that differ from Bolyai's, and what is not true or
-beyond the tools.
+there are the proofs that differ from Bolyai's, and what is not true or beyond the tools.
 
 ## Rebuilding the graph
 

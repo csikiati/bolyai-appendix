@@ -16,12 +16,8 @@ None that we know of (22 December 2026). The last one, the equations and areas o
 
 ## 3. Small consequences that are not stated
 
-* §17: the plane of a circle on F is perpendicular to no other axis.
-* §24: in S the ratio X takes every value above 1, so an arc cdf can be equal to any part of abe.
-* §27: cd : ab = 1 : sin z, with z the angle of parallelism (used in §29 and §31, not stated by itself).
-* §31: the equations that follow from the three "per eliminationem", collected in one theorem.
-* §32 III: that the sphere and the tube, measured by the general definition of area (`IsPatch`), have the areas found by
-  bands in VI and VII.
+None that we know of (22 December 2026). The five that were listed here, in §17, §24, §27, §31 and §32 VI and VII, are
+proved in `Corollaries.lean`.
 
 ## 4. Proved in another way than Bolyai's
 
