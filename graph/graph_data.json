@@ -6556,9 +6556,17 @@
      [
       "bolyai_32_uniform"
      ]
+    ],
+    [
+     "Limit",
+     [
+      "bolyai_32_absolute",
+      "bolyai_32_limits",
+      "bolyai_32_sigma_values"
+     ]
     ]
    ],
-   "note": "I–VII and the uniform lines; the closing remarks on curvature and evolutes, and on Σ as the limit of S, are not formalized"
+   "note": "I–VII, the uniform lines, and Σ as the limit of S; the remarks on curvature and evolutes are not formalized"
   },
   "33": {
    "state": "no theorem",

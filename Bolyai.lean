@@ -15,6 +15,7 @@ import Bolyai.Sphere
 import Bolyai.Tangent
 import Bolyai.Uniform
 import Bolyai.Excess
+import Bolyai.Limit
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel

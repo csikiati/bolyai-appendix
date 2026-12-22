@@ -536,6 +536,28 @@ The text writes z for e in the last formula, "est = zp²/4π²"; the excess e is
 
 Build `Uniform.lean` first (`lake build Bolyai.Uniform`), then `lake env lean Excess.lean`.
 
+## Limit.lean — the formulas of S hold absolutely, the end of §32
+
+`Limit.lean` (on top of `Excess.lean`) makes the end of §32 precise. Bolyai says how a formula with the
+letter i is to be read: if S is real, i is the length for which I = e; if Σ is real, the limit for i → ∞
+takes the place of the expression ("hoc sensu absolute valent, etsi prorsus ignotum sit, num Σ sit, aut non
+sit"). This reading is the definition `HocSensu`.
+
+* `bolyai_32_absolute`: without assuming Σ or S, in this sense the formulas hold for ○x, for the right
+  triangle (I, II, the second equation of III, and that for α, β, c), for ⊙x, for the area, the surface and the
+  solid of III, for the ball, and for the surface and the solid that a line at a constant distance describes.
+  The theorems at the end of VI, the segment (1 − cos u)p² : 2π and the sphere p² : π, hold with no i at all.
+* `bolyai_32_limits`: the limits themselves. The first equation of III "fit identica": both sides tend to 2.
+  The solid of III tends to pq with the coefficient ⅛; with the ½ printed in 1832 it would tend to 5/2 pq.
+* `bolyai_32_sigma_values`: the values in Σ, proved there directly from the same definitions as in S: area
+  and solid of III = pq, ⊙x = πx², the ball 4/3 πx³, and so on.
+* `sigma_unit`: in Σ too the rule for small plots (½ab, nearly) fixes the unit: every right triangle is ½ab.
+
+"Omnis expressio" is proved for the expressions of this list, not as a statement about all formulas. The strip
+between two L-lines (V) has its limit, ri(1 − e^(−x/i)) → rx, but is not compared with a figure of Σ.
+
+Build `Excess.lean` first (`lake build Bolyai.Excess`), then `lake env lean Limit.lean`.
+
 ## Rebuilding the graph
 
 ```
