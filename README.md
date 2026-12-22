@@ -409,6 +409,21 @@ of an L-line is 2i sinh of half its chord) and `F_arc_add` this gives the area o
 Not covered: the general remarks of §32.I–II, the equation of L, and the sphere and the solids of
 revolution (VI, VII).
 
+### Equal triangles on one side: §39–§41
+
+[`Bolyai/Midline.lean`](Bolyai/Midline.lean) (on top of `SolidF.lean`) proves §39–§41 as Bolyai states them, in the plane, in Σ and in
+S, for every area. Let m, n be the midpoints of the sides ac, bc of a triangle, and pq the parallel
+through c to mn, the line at equal distance from it (§27; `OnPar`).
+
+* **§39** (`bolyai_39_area`): if d is on pq, then abc and abd have equal areas.
+* **§40** (`bolyai_40`): if abc and abd, on one side of ab, have equal areas, then d is on pq, and the
+  two triangles have equal angle sums. `bolyai_40_iff` states both directions together.
+* **§41** (`bolyai_41`): triangles with equal areas have equal angle sums; in S the converse holds too
+  (`bolyai_41_S`).
+
+`mid_area` extends the midline argument of `Area.lean` from triangles on their longest side to all
+triangles. `sigma_sum`: in Σ the angle sum is 2R.
+
 ## Rebuilding the graph
 
 ```
