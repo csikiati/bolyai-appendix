@@ -890,6 +890,42 @@ That the angle can be laid off at gt with ruler and compass is assumed here, not
 
 Build `Excess.lean` and `Sigma.lean` first (`lake build Bolyai.Excess Bolyai.Sigma`), then `lake env lean FigSeven.lean`.
 
+## OwnWay.lean — §31 II and Fig. 7 of §37, entirely in Bolyai's way
+
+`ByLimit.lean` and `FigSeven.lean` each left one step open. `OwnWay.lean` (on top of both) closes them.
+
+* `F_rect`: from n in a right angle acg let fall the perpendiculars nh, nk on its sides; the lines through c, h, k at right
+  angles to the plane, and the parallels to them, cut out a rectangle on F;
+* `rho_pyth`: so ○cn² = ○hn² + ○kn², that is sin² + cos² = 1, read on F, where Euclid's geometry holds;
+* `sin_par`: with §30 this gives sin u · ½(A + A⁻¹) = 1, "ex §29";
+* `LFrame.bolyai_31_II`: cos α : sin β = 1 : sin u = ½(e^a + e^{−a}). Its proof uses no equation of §31;
+* `rc3_dih`: an angle of two half-planes is laid off at another edge with ruler and compass (Euclid I.23, in space);
+* `bolyai_37_fig7_all`: every step of Fig. 7 is constructed, from a, m, b, n and one point t outside the plane.
+
+Build `FigSeven.lean` and `ByLimit.lean` first, then `lake env lean OwnWay.lean`.
+
+## Ending.lean — the end of the Appendix by Bolyai's own constructions
+
+`Construct.lean` and `Ratio.lean` square the circle by another route. `Ending.lean` (on top of `OwnWay.lean` and
+`Ratio.lean`) follows the text of §43. All constructions are made in space, from c, d, a third point of the plane and one
+point outside it.
+
+* `LFrame.tan_sq_37`: with cn ≏ db (§34), ca ⊥ db and cm ⊥ ca, the angle z = mcn is carried to the surface F (§37); on one
+  L-line of F there are e, f, t with arc ft : arc ef = tang² z, by the third proportional;
+* `root_angle`: on F ruler and compass give an angle with the sine s, where s + 1/s = 2√(2 + √2) ("per meras radices
+  quadraticas");
+* `LFrame.F_sinOf`, `LFrame.x_on_F`: this angle is read between the planes of space, and §38 turns it into the length x with
+  X = 1 : s;
+* `LFrame.bolyai_43_end`: x is the side bc of the triangle with abc = R, bac = ½R, acb = ¼R. Eight such triangles are
+  □ = πi², and the circle of radius cd is (arc ft : arc ef) · □;
+* `LFrame.bolyai_43_strips`: the unit of area by the strips of §32. Any area is κ(2R − angle sum), by §42. In Fig. 15 the
+  triangles cab′ tend to bacn = κz, and the strip bdcn is κ tang z, so bdcn : bacn = tang z : z. Thin strips are r · dx
+  ("du/dx → y") exactly if κ = i²; then bdcn = ri and Δ = zi². Thin strips and small triangles fix the same unit.
+
+In `bolyai_43_strips` the two limits are computed with the trigonometry of §31; Bolyai calls them evident.
+
+Build `OwnWay.lean` and `Ratio.lean` first, then `lake env lean Ending.lean`.
+
 ## What is not proved yet
 
 Every claim of the Latin text that we know of has a theorem now, or is refuted, or is named in [`OPEN.md`](OPEN.md):

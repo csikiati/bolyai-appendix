@@ -22,13 +22,11 @@ proved in `Corollaries.lean`.
 
 ## 4. Proved in another way than Bolyai's
 
-* §31 II: the limit of §27 is now proved in Bolyai's way (`ByLimit.lean`), only its last step, 1 : sin u = ½(A + A⁻¹), is
-  taken from the other proof, not from §29.
-* §37: Fig. 7 is now proved in Bolyai's way (`FigSeven.lean`). Only that the angle at gt can be laid off with ruler and
-  compass is assumed there; `bolyai_37` (`OnF.lean`) proves the whole construction in another way.
-* The unit area in §43, not by the strips of §32; tang² z as a ratio of two
-  uniform lines in §43 (`bolyai_43_tan`), not by §37; the squared circle, not
-  by §36–§38.
+None that we know of (22 December 2026).
+
+* §31 II and Fig. 7 of §37 are now proved in Bolyai's way in every step (`OwnWay.lean`).
+* The three routes of §43 are in `Ending.lean`: the unit area by the strips of §32, tang² z by §37, the squared circle by
+  §36–§38. The two limits in the first of them, evident for Bolyai, are computed with the trigonometry of §31.
 
 ## 5. Not true, or beyond the tools
 
