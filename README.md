@@ -367,8 +367,29 @@ without, as for the circle: the area is the one number between the inscribed and
 figures. For the curve these are quadrilaterals with three right angles (`lamb_area`); for the strip,
 pieces between two axes, cut off by half chords and tangents (`strip_quad`, `tan_len`).
 
-Not covered: the general remarks of §32.I–II, the equation of L, and all solids and curved surfaces of
-§32 (III, VI, VII). `Sec32Solid.lean` checks the factor ⅛ by integration only.
+The solid of §32.III is in `Solid.lean`.
+
+### The solid with the factor ⅛: §32, III
+
+[`Bolyai/Solid.lean`](Bolyai/Solid.lean) (on top of `Curves.lean`) proves the solid of §32.III from the axioms, in S
+(`bolyai_32_solid`). Over a triangle of area p:
+
+* the surface at the distance x from the plane has the area t with
+  t : p = ¼(e^(x/i) + e^(−x/i))² : 1 (`surf_eq`);
+* the solid between p, this surface at the distance q, and the perpendiculars between them has the
+  volume ⅛pi(e^(2q/i) − e^(−2q/i)) + ½pq (`vol_eq`).
+
+The text of 1832 prints ½pi in place of ⅛pi; the same theorem shows that ½ is wrong for every triangle
+and every q > 0.
+
+Volume is taken by its properties, for columns only (`IsVol`): equal layers over congruent triangles are
+equal, volumes add over the base and over the height, and a thin layer over a small right triangle is
+nearly a prism. Such a volume exists (`vol_exists`) and has only this value. The area of the surface is
+taken in the same way (`IsSurf`, `surf_exists`). Both sides of the formulas add, so they hold for every
+figure made of triangles. No integral is used: thin layers are added up (`layers`).
+
+Not covered: the general remarks of §32.I–II, the equation of L, the solid over a figure in F (V), and
+the sphere and the solids of revolution (VI, VII).
 
 ## Rebuilding the graph
 
