@@ -197,6 +197,7 @@ for n in sorted(cls):
     print(f"§{n:2d} {cls[n]:10s} {hyp_status_n(n):13s}")
 
 # ======================= Layer 1b: Latin text and uncited references ===================
+from appendix_lean import LEAN
 from appendix_text import UNCITED, load_latin
 _here = os.path.dirname(os.path.abspath(__file__))
 _latin_path = os.path.join(_here, "..", "text", "latin.md")
@@ -219,6 +220,8 @@ for n, p, k, r in UNCITED:
 con.commit(); con.close()
 graph["latin"] = {str(n): t for n, t in latin.items()}
 graph["errata"] = errata_lines
+graph["lean"] = {str(n): {"state": s, "files": [[f, t.split()] for f, t in fs], "note": k}
+                 for n, (s, fs, k) in LEAN.items()}
 graph["uncited"] = [{"num": n, "phrase": p, "kind": k, "note": r} for n, p, k, r in UNCITED]
 with open(os.path.join(OUT, "graph_data.json"), "w", encoding="utf-8") as f:
     json.dump(graph, f, ensure_ascii=False, indent=1)

@@ -2556,7 +2556,7 @@
     {
      "g": "I.s",
      "how": "stated",
-     "ev": "amp, bnd secant se invicem … atque F secat eorundem sectionem — the planes are said to meet by §9, but §9 as stated needs one of them perpendicular to the plane mabn of the axes (map ⊥ mab); for two arbitrary L-lines the reduction to that case is not given. MACHINE-CHECKED for interior angles that are not obtuse: Bolyai/Absolute.lean proves bolyai_9_gen (§9 for any two parallels: par_start3, dihedral_move, perp_plane_char), bolyai_21_right (one angle right) and bolyai_21_acute (both acute: the plane of a's L-line separates b from the point c of the right case) — A1–A8, A11, Upper3, Normal3; an obtuse angle needs L-triangles with angle sum 2R, i.e. F already Euclidean"
+     "ev": "amp, bnd secant se invicem … atque F secat eorundem sectionem — the planes are said to meet by §9, but §9 as stated needs one of them perpendicular to the plane mabn of the axes (map ⊥ mab); for two arbitrary L-lines the reduction to that case is not given. MACHINE-CHECKED, first for interior angles that are not obtuse: Bolyai/Absolute.lean proves bolyai_9_gen (§9 for any two parallels: par_start3, dihedral_move, perp_plane_char), bolyai_21_right (one angle right) and bolyai_21_acute (both acute: the plane of a's L-line separates b from the point c of the right case) — A1–A8, A11, Upper3, Normal3. The obtuse case comes with the next step, once F is known to be Euclid's plane (bolyai_21_F, Bolyai/EuclidF.lean)"
     },
     {
      "g": "II",
@@ -2566,7 +2566,7 @@
     {
      "g": "III",
      "how": "implicit",
-     "ev": "omnia, quae in Geometria Trigonometriaque (plana) asseruntur, absolute constare in F — F with L-lines must satisfy all plane axioms (a MODEL argument). Axiom XI on F is proved here; the other axioms on F are not checked (1977 commentary agrees: not gone into in detail). MACHINE-CHECKED in the hyperboloid model: Bolyai/Sec21Horosphere.lean proves F with its induced metric is the Euclidean plane"
+     "ev": "omnia, quae in Geometria Trigonometriaque (plana) asseruntur, absolute constare in F — F with L-lines must satisfy all plane axioms (a MODEL argument). Bolyai proves Axiom XI on F and leaves the other axioms unmentioned (1977 commentary agrees: not gone into in detail). MACHINE-CHECKED: Bolyai/EuclidF.lean proves that F, with its L-lines, satisfies all of Tarski's axioms of the plane, Axiom XI included (bolyai_21_F), from A1–A8, A11, Upper3 and Normal3. Before that, Bolyai/Sec21Horosphere.lean checked it in the hyperboloid model"
     },
     {
      "g": "AN",
@@ -2590,7 +2590,7 @@
     {
      "g": "V.1",
      "how": "stated",
-     "ev": "si … ac al = n.cd, erit quoque ae = n.ef — the equal steps (ab = be ⇒ cd = df) are MACHINE-CHECKED: Bolyai/Absolute.lean proves bolyai_23 (the half-turn about bn takes a to e and c to f; the chord fixes the angle, corr_angle_eq); the ratio of L-arcs needs arc length and is not formalized"
+     "ev": "si … ac al = n.cd, erit quoque ae = n.ef — the equal steps (ab = be ⇒ cd = df) are MACHINE-CHECKED: Bolyai/Absolute.lean proves bolyai_23 (the half-turn about bn takes a to e and c to f; the chord fixes the angle, corr_angle_eq); the ratio of any two arcs is bolyai_23_ratio in Bolyai/Measure.lean"
     },
     {
      "g": "V.2",
@@ -2629,7 +2629,7 @@
     {
      "g": "AN",
      "how": "stated",
-     "ev": "○ac : ○bc = 1 : sin cab — sine as a function, circumference as a length"
+     "ev": "○ac : ○bc = 1 : sin cab — sine as a function, circumference as a length — MACHINE-CHECKED for every triangle, in Σ and in S: bolyai_25_abs in Bolyai/Sine.lean"
     }
    ],
    "26": [
@@ -2672,7 +2672,7 @@
     {
      "g": "¬IV",
      "how": "stated",
-     "ev": "erit in S, Y = cot ½u — MACHINE-CHECKED in the hyperboloid model: Bolyai/Sec29Parallel.lean proves cot(u/2) = e^y (i = 1)"
+     "ev": "erit in S, Y = cot ½u — MACHINE-CHECKED from the axioms, by Bolyai's Fig. 14: bolyai_29 in Bolyai/Measure.lean, bolyai_29_S in Bolyai/Free.lean; and in the hyperboloid model (Bolyai/Sec29Parallel.lean)"
     },
     {
      "g": "AN",
@@ -2701,7 +2701,7 @@
     {
      "g": "¬IV",
      "how": "stated",
-     "ev": "omnium Δlorum rectangulorum … resolutionem … in S — MACHINE-CHECKED in the hyperboloid model: Bolyai/Sec31RightTriangle.lean proves I, II, III and cot α cot β = cosh c (i = 1)"
+     "ev": "omnium Δlorum rectangulorum … resolutionem … in S — MACHINE-CHECKED from the axioms: I, II, III are bolyai_31 in Bolyai/Measure.lean and bolyai_31_S in Bolyai/Free.lean, cot α cot β = cosh(c/i) is in bolyai_32_line (Bolyai/Sine.lean); and in the hyperboloid model (Bolyai/Sec31RightTriangle.lean)"
     },
     {
      "g": "AN",
@@ -2801,7 +2801,7 @@
     {
      "g": "III",
      "how": "stated",
-     "ev": "Δdec ≡ Δbea … aequalitas eorum (uti apud Euclidem) — Δdec ≡ Δbea and ec = ea are MACHINE-CHECKED: Bolyai/Absolute.lean proves bolyai_39 (A1–A8); the equality of areas is not formalized"
+     "ev": "Δdec ≡ Δbea … aequalitas eorum (uti apud Euclidem) — Δdec ≡ Δbea and ec = ea are MACHINE-CHECKED: Bolyai/Absolute.lean proves bolyai_39 (A1–A8); the equality of the areas is bolyai_39_area in Bolyai/Midline.lean"
     }
    ],
    "40": [
@@ -2849,7 +2849,7 @@
     {
      "g": "¬IV",
      "how": "stated",
-     "ev": "area Δli rectilinei in S — MACHINE-CHECKED in the hyperboloid model: Bolyai/Sec43Area.lean proves area = defect for right triangles (i = 1), the circle area of §32.IV, and that the disc of radius 2·log((1+√5)/2) and Bolyai's figure of eight triangles (R, ½R, ¼R) both have area π"
+     "ev": "area Δli rectilinei in S — MACHINE-CHECKED from the axioms: Bolyai/Area.lean proves area = i² · defect for every triangle (bolyai_43), the circle area of §32.IV and that eight triangles (R, ½R, ¼R) are as large as a circle, both πi² (bolyai_43_circle); the construction is bolyai_quadrature_S in Bolyai/Free.lean. Also in the hyperboloid model (Bolyai/Sec43Area.lean)"
     },
     {
      "g": "AN",
@@ -5940,7 +5940,7 @@
    },
    "gaps": {
     "20": "First claim ('Per quaevis 2 puncta in F linea L determinatur', citing §11 and §18) is argued only for S; in Σ, F is a plane (§16) and it is trivial. The second claim does cite both cases (§16 for Σ, §19 for S).",
-    "25": "Uses §18 (plane sections of F are circles — an S statement) for ○ec : ○dc = ○ac : ○bc; in Σ, F is a plane and the step is trivial (X = 1, ordinary sine law), but it is not said. The 1977 commentary sees no hidden assumption here. MACHINE-CHECKED (Lean 4 + Mathlib, Bolyai/Sec25Sigma.lean): in Σ the feet e, d of F are a, b, and §25 reduces to the Euclidean sine law."
+    "25": "Uses §18 (plane sections of F are circles — an S statement) for ○ec : ○dc = ○ac : ○bc; in Σ, F is a plane and the step is trivial (X = 1, ordinary sine law), but it is not said. The 1977 commentary sees no hidden assumption here. MACHINE-CHECKED (Lean 4 + Mathlib, Bolyai/Sec25Sigma.lean): in Σ the feet e, d of F are a, b, and §25 reduces to the Euclidean sine law. From the axioms, for Σ and S together: bolyai_25_abs in Bolyai/Sine.lean."
    },
    "gap_severity": {
     "20": "trivial-unstated",
@@ -6026,6 +6026,699 @@
   "Pag. 20. l. 15. lege beri pro bere: linea 3. a calce, lege (§. 25.); linea 2. lege = aob;",
   "Pag. 21. l. 2. post unum, dele punctum; et l. 3 a calce pro sesctio, lege sectio."
  ],
+ "lean": {
+  "1": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "BolyaiPar",
+      "bolyai_par_os",
+      "bolyai_par_exists",
+      "bolyai_par_unique"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "2": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_2a",
+      "bolyai_2b"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "3": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_3"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "4": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_4_step",
+      "bolyai_4",
+      "angle_cont"
+     ]
+    ]
+   ],
+   "note": "the sliding angle is derived from Dedekind's axiom"
+  },
+  "5": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_5"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "6": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_6"
+     ]
+    ]
+   ],
+   "note": "needs no continuity"
+  },
+  "7": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_7",
+      "bolyai_7_space"
+     ]
+    ]
+   ],
+   "note": "in the plane and in space"
+  },
+  "8": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_8"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "9": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_9",
+      "bolyai_9_gen"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "10": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_10",
+      "bisectMeetRight_holds"
+     ]
+    ]
+   ],
+   "note": "with the right-angle case that §9 does not reach"
+  },
+  "11": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "FSurf",
+      "LCurve",
+      "bolyai_11"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "12": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_12",
+      "bolyai_12_L"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "13": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_13",
+      "bolyai_13_space"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "14": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_14",
+      "bolyai_14_space"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "15": {
+   "state": "models",
+   "files": [
+    [
+     "Absolute",
+     [
+      "euclid_isSigma",
+      "hyper_isS",
+      "axiomXI_not_provable",
+      "axiomXI_not_refutable"
+     ]
+    ]
+   ],
+   "note": "a definition: Σ and S each have a model"
+  },
+  "16": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_16_sigma",
+      "bolyai_16_S",
+      "bolyai_16_S3"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "17": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_17",
+      "bolyai_17_conv",
+      "bolyai_17_turn",
+      "bolyai_17_slide"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "18": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_18"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "19": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_19",
+      "bolyai_19_F",
+      "bolyai_19_S"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "20": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_20"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "21": {
+   "state": "proved",
+   "files": [
+    [
+     "EuclidF",
+     [
+      "bolyai_21_F"
+     ]
+    ],
+    [
+     "Sine",
+     [
+      "bolyai_21_circle"
+     ]
+    ]
+   ],
+   "note": "F satisfies every axiom of the Euclidean plane; on F ○r = 2πr and ⊙r = πr²"
+  },
+  "22": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_22"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "23": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_23"
+     ]
+    ],
+    [
+     "Measure",
+     [
+      "bolyai_23_ratio"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "24": {
+   "state": "proved",
+   "files": [
+    [
+     "Measure",
+     [
+      "bolyai_24"
+     ]
+    ],
+    [
+     "Free",
+     [
+      "bolyai_24_abs"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "25": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_25"
+     ]
+    ],
+    [
+     "Measure",
+     [
+      "bolyai_25_circ"
+     ]
+    ],
+    [
+     "Sine",
+     [
+      "bolyai_25_abs"
+     ]
+    ]
+   ],
+   "note": "in absolute space, so the unstated case Σ too"
+  },
+  "26": {
+   "state": "proved",
+   "files": [
+    [
+     "Measure",
+     [
+      "bolyai_26"
+     ]
+    ],
+    [
+     "Sphere",
+     [
+      "bolyai_26_abs",
+      "bolyai_26_right"
+     ]
+    ]
+   ],
+   "note": "for every spherical triangle, in absolute space"
+  },
+  "27": {
+   "state": "proved",
+   "files": [
+    [
+     "Measure",
+     [
+      "bolyai_27",
+      "bolyai_27_sin"
+     ]
+    ],
+    [
+     "Free",
+     [
+      "bolyai_27_abs",
+      "bolyai_27_sin_S"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "28": {
+   "state": "proved",
+   "files": [
+    [
+     "Measure",
+     [
+      "bolyai_28"
+     ]
+    ],
+    [
+     "Free",
+     [
+      "bolyai_28_S"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "29": {
+   "state": "proved",
+   "files": [
+    [
+     "Measure",
+     [
+      "bolyai_29"
+     ]
+    ],
+    [
+     "Free",
+     [
+      "bolyai_29_S"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "30": {
+   "state": "proved",
+   "files": [
+    [
+     "Measure",
+     [
+      "bolyai_30"
+     ]
+    ],
+    [
+     "Free",
+     [
+      "bolyai_30_S"
+     ]
+    ],
+    [
+     "Round",
+     [
+      "circ_value"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "31": {
+   "state": "proved",
+   "files": [
+    [
+     "Measure",
+     [
+      "bolyai_31"
+     ]
+    ],
+    [
+     "Free",
+     [
+      "bolyai_31_S"
+     ]
+    ],
+    [
+     "Sine",
+     [
+      "bolyai_32_line"
+     ]
+    ]
+   ],
+   "note": "II is proved another way, not by Bolyai's limit"
+  },
+  "32": {
+   "state": "in part",
+   "files": [
+    [
+     "Tangent",
+     [
+      "bolyai_32_curve",
+      "bolyai_32_L"
+     ]
+    ],
+    [
+     "Sine",
+     [
+      "bolyai_32_line",
+      "bolyai_32_sigma"
+     ]
+    ],
+    [
+     "Curves",
+     [
+      "bolyai_32_areas"
+     ]
+    ],
+    [
+     "Area",
+     [
+      "bolyai_43_circle"
+     ]
+    ],
+    [
+     "Solid",
+     [
+      "bolyai_32_solid"
+     ]
+    ],
+    [
+     "SolidF",
+     [
+      "bolyai_32_F"
+     ]
+    ],
+    [
+     "Round",
+     [
+      "bolyai_32_round"
+     ]
+    ]
+   ],
+   "note": "I–VII; still open: the remark that there are no other uniform lines"
+  },
+  "33": {
+   "state": "no theorem",
+   "files": [],
+   "note": "a remark on what the theory means"
+  },
+  "34": {
+   "state": "proved",
+   "files": [
+    [
+     "Construct",
+     [
+      "bolyai_34"
+     ]
+    ],
+    [
+     "Free",
+     [
+      "bolyai_34_abs"
+     ]
+    ]
+   ],
+   "note": "with ruler and compass, in absolute space"
+  },
+  "35": {
+   "state": "proved",
+   "files": [
+    [
+     "Construct",
+     [
+      "bolyai_35"
+     ]
+    ],
+    [
+     "Free",
+     [
+      "bolyai_35_S"
+     ]
+    ]
+   ],
+   "note": "with ruler and compass"
+  },
+  "36": {
+   "state": "proved",
+   "files": [
+    [
+     "OnF",
+     [
+      "bolyai_36_line",
+      "bolyai_36_meets",
+      "bolyai_36_planes"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "37": {
+   "state": "proved",
+   "files": [
+    [
+     "OnF",
+     [
+      "bolyai_37"
+     ]
+    ]
+   ],
+   "note": "every ruler-and-compass construction on F; Bolyai's own Fig. 7 is not formalized"
+  },
+  "38": {
+   "state": "proved",
+   "files": [
+    [
+     "OnF",
+     [
+      "bolyai_38",
+      "bolyai_38_two"
+     ]
+    ]
+   ],
+   "note": "without the closing remark that i can be approximated"
+  },
+  "39": {
+   "state": "proved",
+   "files": [
+    [
+     "Absolute",
+     [
+      "bolyai_39"
+     ]
+    ],
+    [
+     "Midline",
+     [
+      "bolyai_39_area"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "40": {
+   "state": "proved",
+   "files": [
+    [
+     "Midline",
+     [
+      "bolyai_40",
+      "bolyai_40_iff"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "41": {
+   "state": "proved",
+   "files": [
+    [
+     "Midline",
+     [
+      "bolyai_41",
+      "bolyai_41_S"
+     ]
+    ],
+    [
+     "Area",
+     [
+      "bolyai_42_iff"
+     ]
+    ]
+   ],
+   "note": ""
+  },
+  "42": {
+   "state": "in part",
+   "files": [
+    [
+     "Area",
+     [
+      "bolyai_42",
+      "bolyai_42_iff"
+     ]
+    ]
+   ],
+   "note": "the comparison with spherical triangles is not formalized"
+  },
+  "43": {
+   "state": "in part",
+   "files": [
+    [
+     "Area",
+     [
+      "bolyai_43",
+      "bolyai_43_circle"
+     ]
+    ],
+    [
+     "Free",
+     [
+      "bolyai_43_S",
+      "bolyai_43_circle_S",
+      "bolyai_quadrature_S"
+     ]
+    ]
+   ],
+   "note": "the area, the circle and its quadrature; the remarks on Gauss's regular polygons are not formalized"
+  }
+ },
  "uncited": [
   {
    "num": 6,
