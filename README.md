@@ -642,6 +642,28 @@ the radius of the circle alone. Not formalized: whether an irrational tang² z c
 
 Build `Regular.lean` first (`lake build Bolyai.Regular`), then `lake env lean Only.lean`.
 
+## Curvature.lean — the curvature of any curve, §32.III
+
+Bolyai says that in S the curvature "aut ipsius L est, aut per radium circuli, aut distantiam curvae ad rectam
+||lae ab hac recta, determinatur", because there are no other uniform lines. He gives neither a definition nor a
+proof. `Curvature.lean` (on top of `Uniform.lean`) takes the uniform line through three points of the curve and
+lets the points run together (`bolyai_32_curvature`):
+
+* through three different points of the plane there is just one uniform line, and it has one number k:
+  coth(r/i) for the circle of radius r, 1 for L, tanh(q/i) for the line at the distance q from a straight line,
+  0 for the straight line itself;
+* for a curve y = f(x) with a continuous second derivative k tends to
+  κ = |sh (2f′² + bh²) − i bh f″| : (f′² + bh²)^{3/2}, with bh = ½(e^{y/i} + e^{−y/i}), sh = ½(e^{y/i} − e^{−y/i});
+* if κ > 1, the curve is curved like a circle, and the radius tends to the ρ with coth(ρ/i) = κ;
+* if κ < 1, it is curved like a line at the distance q from a straight line, with tanh(q/i) = κ;
+* Bolyai's equation of the L-line (§32.II) gives κ = 1 everywhere.
+
+In the coordinates of `Uniform.lean` the uniform lines are the plane sections (`plane_kind`, `curved_plane`), so
+k is read from the plane through the three points (`bend`), and its limit from the second differences
+(`second_diff`, by Rolle's theorem). Not formalized: evolutes and involutes, which Bolyai only names.
+
+Build `Uniform.lean` first (`lake build Bolyai.Uniform`), then `lake env lean Curvature.lean`.
+
 ## Rebuilding the graph
 
 ```

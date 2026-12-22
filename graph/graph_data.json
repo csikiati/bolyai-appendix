@@ -6558,6 +6558,12 @@
      ]
     ],
     [
+     "Curvature",
+     [
+      "bolyai_32_curvature"
+     ]
+    ],
+    [
      "Limit",
      [
       "bolyai_32_absolute",
@@ -6566,7 +6572,7 @@
      ]
     ]
    ],
-   "note": "I–VII, the uniform lines, and Σ as the limit of S; the remarks on curvature and evolutes are not formalized"
+   "note": "I–VII, the uniform lines, the curvature of any curve, and Σ as the limit of S; evolutes and involutes, which Bolyai only names, are not formalized"
   },
   "33": {
    "state": "no theorem",
