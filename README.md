@@ -684,6 +684,10 @@ it can move only along the normal, and just as fast as the radius changes (`cent
 
 Build `Curvature.lean` first (`lake build Bolyai.Curvature`), then `lake env lean Evolute.lean`.
 
+## What is not proved yet
+
+[`OPEN.md`](OPEN.md) lists every claim of the Latin text that has no theorem yet.
+
 ## Rebuilding the graph
 
 ```

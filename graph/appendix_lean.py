@@ -16,7 +16,7 @@ LEAN = {
  12: ("proved", [("Absolute", "bolyai_12 bolyai_12_L")], ""),
  13: ("proved", [("Absolute", "bolyai_13 bolyai_13_space")], ""),
  14: ("proved", [("Absolute", "bolyai_14 bolyai_14_space")], ""),
- 15: ("models", [("Absolute", "euclid_isSigma hyper_isS axiomXI_not_provable axiomXI_not_refutable")], "a definition: Σ and S each have a model"),
+ 15: ("models", [("Absolute", "euclid_isSigma hyper_isS axiomXI_not_provable axiomXI_not_refutable")], "a definition: in the plane Σ and S each have a model; in space only Σ is checked so far (see OPEN.md)"),
  16: ("proved", [("Absolute", "bolyai_16_sigma bolyai_16_S bolyai_16_S3")], ""),
  17: ("proved", [("Absolute", "bolyai_17 bolyai_17_conv bolyai_17_turn bolyai_17_slide")], ""),
  18: ("proved", [("Absolute", "bolyai_18")], ""),
