@@ -558,6 +558,23 @@ between two L-lines (V) has its limit, ri(1 − e^(−x/i)) → rx, but is not c
 
 Build `Excess.lean` first (`lake build Bolyai.Excess`), then `lake env lean Limit.lean`.
 
+## Rings.lean — the sphere by triangles and by rings, §42 and §32.VI
+
+`Excess.lean` had to assume that the whole sphere has the area p² : π. `Rings.lean` (on top of `Limit.lean`)
+removes the assumption. The unit of area is fixed by small plots, as in the plane: small right triangles
+on the sphere, with the chords d, d′ as legs, have nearly the area ½dd′ (`FlatSphere`). Then, in absolute
+space (`bolyai_42_rings`):
+
+* such an area exists, and it is ep² : 4π² for every triangle with the excess e, p the great circle;
+* the eight triangles of three great circles make p² : π, the area of the sphere by the rings of §32.VI;
+* for every segment of the sphere, of the angle u < π from its pole, n equal triangles around the pole have
+  together an area that tends, as n grows, to the area of the segment by rings, (1 − cos u)p² : 2π.
+
+The main step is the excess by two sides and the angle between them (`excess_half`), which follows from
+the law of cosines on the sphere: tan ½e = sin a sin b sin γ : (1 + cos a + cos b + cos c).
+
+Build `Limit.lean` first (`lake build Bolyai.Limit`), then `lake env lean Rings.lean`.
+
 ## Rebuilding the graph
 
 ```
