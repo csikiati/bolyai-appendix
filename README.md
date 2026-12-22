@@ -638,7 +638,7 @@ only if** n is of Gauss's form.
   would give the angle 4R : n.
 
 The figure is a finite number of triangles whose areas add up to that of the circle, and it is constructed from
-the radius of the circle alone. Not formalized: whether an irrational tang² z can occur.
+the radius of the circle alone. An irrational tang² z is treated in `Nonnisi.lean`.
 
 Build `Regular.lean` first (`lake build Bolyai.Regular`), then `lake env lean Only.lean`.
 
@@ -947,6 +947,25 @@ angles are proved equal. For n ≥ 3 (`LFrame.bolyai_43_polygon`):
 into one, if and only if n = 2ᵐ.
 
 Build `Only.lean` first (`lake build Bolyai.Only`), then `lake env lean Polygon.lean`.
+
+## Nonnisi.lean — "et nonnisi", §43, for an irrational tang² z
+
+`Only.lean` proves "et nonnisi pro talibus valoribus" for a rational tang² z. `Nonnisi.lean` (on top of `Only.lean` and
+`Ratio.lean`) treats the irrational values. The figure is again constructed from the radius uv of the circle alone, and
+T = tang² z, so that the circle is T · □.
+
+* `LFrame.bolyai_43_algebraic`: if T is algebraic, the circle can be squared if and only if T = m : n with an n of Gauss's
+  form. This rests on the theorem of Gelfond and Schneider (1934), which is a named hypothesis, `GelfondSchneider`, and is
+  not proved here: a squared circle would make (−1)ᵀ algebraic, so T must be rational;
+* `LFrame.bolyai_43_seven`: **for all z the claim is false**, and this needs no hypothesis. There is a circle that is equal
+  to seven right triangles with both legs equal to its radius, and its T is irrational. T is the solution of
+  tang (πT : 14) = T : (4 + T) between 0 and 1, about 0.4417; the radius is about 0.653 i. By Gelfond and Schneider this T
+  is transcendental.
+
+The seven triangles are greater than a small circle, because 7 : 2 > π, and smaller than a large one; for one radius between
+them they are equal. Bolyai argues that the squaring needs a section of 2R; here the triangles give the section themselves.
+
+Build `Only.lean` and `Ratio.lean` first (`lake build Bolyai.Only Bolyai.Ratio`), then `lake env lean Nonnisi.lean`.
 
 ## What is not proved yet
 

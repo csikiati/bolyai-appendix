@@ -37,6 +37,7 @@ import Bolyai.FigSeven
 import Bolyai.OwnWay
 import Bolyai.Ending
 import Bolyai.Polygon
+import Bolyai.Nonnisi
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel

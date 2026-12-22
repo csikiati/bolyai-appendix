@@ -33,6 +33,8 @@ None that we know of (22 December 2026).
 * §43, last sentence on figures: "quaevis figura rectilinea in polygonum regulare n laterum" is true for n = 2ᵐ and false for
   every other n, also for those of Gauss's form (`bolyai_43_which`, in `Polygon.lean`; the case n = 3 is also in
   `bolyai_43_regular`). For Gauss's n a figure is converted exactly if the n-th part of its angle z can be constructed.
-* §43, "et nonnisi": proved for rational tang² z (`bolyai_43_only`). For irrational algebraic values it needs the theorem of
-  Gelfond and Schneider (1934).
+* §43, "et nonnisi": true for rational tang² z (`bolyai_43_only`), and not true for every z: seven right triangles whose legs
+  are the radius are equal to one circle with an irrational tang² z (`bolyai_43_seven`, in `Nonnisi.lean`).
+* For irrational algebraic tang² z "et nonnisi" follows from the theorem of Gelfond and Schneider (1934), which is a named
+  hypothesis (`bolyai_43_algebraic`). That theorem is not proved here. It is the only hypothesis of this kind.
 * §32 III: the coefficient ½ printed for the solid is wrong; ⅛ is proved.
