@@ -1,13 +1,13 @@
 import Bolyai.Area
 
 /-!
-# Constructions with ruler and compass (Bolyai §34–§38)
+# Constructions with ruler and compass (Bolyai §34, §35, §43)
 
 **What is allowed** (`RC`): from given points, the common point of two lines, of a line and a
 circle, of two circles; the lines pass through two constructed points, the circles have a
 constructed centre and the distance of two constructed points as radius.
 
-**Status.**  §34, §35.
+**Status.**  §34, §35, and the circle squared (end of §43).
 * `apex`, `rc_mid`, `rc_perp`, `rc_foot` (Euclid I.1, I.10, I.11, I.12) in absolute geometry; that
   the circles meet comes from Dedekind's axiom.
 * `par_of_sin`: db ⊥ bn, and the ray dm at the angle z with sin z · cosh (db/i) = 1 is parallel
@@ -17,6 +17,8 @@ constructed centre and the distance of two constructed points as radius.
 * `rc_copy` (Euclid I.23, for acute angles); `fig18`, the heart of Fig. 18: the point g with
   dg ≡ dc is the image of b in the line sought.
 * `LFrame.bolyai_35`: in S, ruler and compass draw ho ⊥ bq, ho ∥ bn for an acute angle nbq.
+* `rc_triangle`: the triangle with the angles R, ½R, ¼R; `rc_radius`: a length s with sinh ½s = ½.
+* `LFrame.bolyai_quadrature`: eight of these triangles are equal to the circle of radius s.
 -/
 
 set_option linter.style.longLine false
@@ -775,7 +777,8 @@ theorem plane35 (hS : G.SPar)
     (h10 : ∀ {A M B N C Q : P}, G.Corr B N A M → G.Corr C Q A M → ¬ G.Col B N C → G.Corr B N C Q)
     {B0 N0 Q0 : P} (n : ¬ G.Col B0 Q0 N0) (ac : G.Acute N0 B0 Q0) :
     ∃ H O, RC G {B0, N0, Q0} H ∧ RC G {B0, N0, Q0} O ∧ G.Out B0 H Q0 ∧ G.Per B0 H O ∧ O ≠ H ∧
-      G.BolyaiPar H O B0 N0 := by
+      G.BolyaiPar H O B0 N0 ∧
+      Real.cosh (l B0 H / i) * Real.sin (Real.pi / 2 * ang ax Φ N0 B0 Q0) = 1 := by
   have pi0 := Real.pi_pos
   have rB : RC G {B0, N0, Q0} B0 := .given (by simp)
   have rN : RC G {B0, N0, Q0} N0 := .given (by simp)
@@ -938,7 +941,9 @@ theorem plane35 (hS : G.SPar)
   have par := par_of_sin ax h9 Φ t hS (fun k => nO (by cp ax k)) pO
     (os_swap ax.h3 ax.h4 ax.h6 ax.h7 osO) (by rw [← aH, ← aX]; exact θ1)
     (by rw [← aH, ← aX, lH]; exact ex')
-  exact ⟨H, O, rH, rO, oH, pO, oO.1, bolyai_par_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 ax.h11 par⟩
+  exact ⟨H, O, rH, rO, oH, pO, oO.1,
+    bolyai_par_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 ax.h11 par,
+    by rw [← aX, lH]; exact ex'⟩
 
 end Perp35
 
@@ -946,6 +951,16 @@ namespace LFrame
 
 variable (ax : G.Abs) (hup : G.Upper3) (hn : G.Normal3) (L : G.LFrame)
 include ax
+
+include hup hn in
+/-- §10 in a plane of space: points corresponding to a third one correspond to each other. -/
+theorem plane_corr {P0 Q0 : P} (hPQ : P0 ≠ Q0) {a m b n c q : {X : P // G.Cong X P0 X Q0}}
+    (h : (G.planeG P0 Q0).Corr b n a m) (h' : (G.planeG P0 Q0).Corr c q a m)
+    (k : ¬ (G.planeG P0 Q0).Col b n c) : (G.planeG P0 Q0).Corr b n c q := by
+  have up : ∀ {A M B N : {X : P // G.Cong X P0 X Q0}}, (G.planeG P0 Q0).Corr B N A M →
+      G.Corr B.1 N.1 A.1 M.1 := fun h => ⟨par_of_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hPQ h.1, (conga_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7).1 h.2⟩
+  have r := bolyai_10 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn (up h) (up h') k
+  exact ⟨par_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 r.1, (conga_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7).2 r.2⟩
 
 /-- **Bolyai, Appendix §35**: in S, "ducetur recta ad ∠li acuti crus unum ⊥ris, quae ad alterum |||
 sit".  In every plane of S, from b, n, q with the angle nbq acute, ruler and compass give a point h
@@ -961,12 +976,362 @@ theorem bolyai_35 (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
   obtain ⟨axT, h9⟩ := plane_abs ax hup hPQ nb
   obtain ⟨Φ⟩ := aframe_exists axT
   obtain ⟨i, hi, -, h31⟩ := L.bolyai_31 ax hup hn hS hArc hcb hsb
-  refine plane35 axT h9 Φ (L.plane_trig ax hup hn axT h9 Φ hi h31) (plane_S ax hup hn hS hPQ nb)
-    (fun {A M B N C Q} h h' k => ?_) nb ac
-  have up : ∀ {A M B N : {X : P // G.Cong X P0 X Q0}}, (G.planeG P0 Q0).Corr B N A M →
-      G.Corr B.1 N.1 A.1 M.1 := fun h => ⟨par_of_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 hup hPQ h.1, (conga_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7).1 h.2⟩
-  have r := bolyai_10 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 ax.h11 hup hn (up h) (up h') k
-  exact ⟨par_to_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 r.1, (conga_T ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7).2 r.2⟩
+  obtain ⟨h, o, r1, r2, r3, r4, r5, r6, -⟩ := plane35 axT h9 Φ
+    (L.plane_trig ax hup hn axT h9 Φ hi h31) (plane_S ax hup hn hS hPQ nb)
+    (fun h h' k => plane_corr ax hup hn hPQ h h' k) nb ac
+  exact ⟨h, o, r1, r2, r3, r4, r5, r6⟩
+
+end LFrame
+
+/-! ### The circle squared with ruler and compass -/
+
+section Quad
+
+/-- What is constructed from constructed points is constructed. -/
+theorem rc_trans {S S' : Set P} (h : ∀ Y ∈ S', RC G S Y) {X : P} (r : RC G S' X) : RC G S X := by
+  induction r with
+  | given k => exact h _ k
+  | ll _ _ _ _ n1 n2 n3 c1 c2 a b c d => exact .ll a b c d n1 n2 n3 c1 c2
+  | lc _ _ _ _ _ n1 c1 e a b c d f => exact .lc a b c d f n1 c1 e
+  | cc _ _ _ _ _ _ n1 e1 e2 a b c d f g => exact .cc a b c d f g n1 e1 e2
+
+variable (ax : G.Abs) (h9 : G.A9) (Φ : G.AFrame) {l : P → P → ℝ} {i : ℝ}
+  (t : Trig G (ang ax Φ) (fun X Y => l X Y / i)) {S : Set P}
+include ax
+
+/-- A constructed length, laid off on a constructed ray. -/
+theorem rc_ray {O A U V : P} (o : RC G S O) (a : RC G S A) (u : RC G S U) (v : RC G S V)
+    (hOA : O ≠ A) (hUV : U ≠ V) : ∃ X, RC G S X ∧ G.Out O X A ∧ G.Cong O X U V := by
+  obtain ⟨X, oX, eX⟩ := LFrame.ray_pt ax hOA.symm hUV
+  have cX := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oX
+  exact ⟨X, .lc o a o u v hOA (by cp ax cX) eX, oX, eX⟩
+
+include h9
+
+/-- **Euclid I.9**: the bisector of the angle eow, oe ≡ ow, with the right triangle ome. -/
+theorem rc_half (hS : G.SPar) {O E W : P} (e : RC G S E) (w : RC G S W) (n : ¬ G.Col E O W)
+    (c : G.Cong O E O W) : ∃ M, RC G S M ∧ ¬ G.Col O M E ∧ G.Per O M E ∧
+      ang ax Φ E O W = 2 * ang ax Φ E O M := by
+  obtain ⟨M, mM⟩ := midpoint_exists ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 E W
+  have hEW := (ncne ax n).2.1
+  have hME : M ≠ E := fun e => hEW (by rw [e] at mM; exact ax.h3 _ _ _ (by cg ax (mM.2)))
+  have nM : ¬ G.Col O M E := fun k => n (c3 ax hME.symm (cll ax _ _) (by cp ax k) (by cb ax mM.1))
+  obtain ⟨-, a, -⟩ := iso_of_right ax h9 Φ (defect_isArea ax h9 Φ hS) nM mM c
+  exact ⟨M, rc_mid ax h9 e w mM, nM, ⟨W, mM, c⟩, a⟩
+
+include t in
+/-- §35 as a construction of lengths: from a right triangle with the angle θ at y, a length u with
+cosh u · sin θ = 1. -/
+theorem rc_par_len (hS : G.SPar)
+    (h10 : ∀ {A M B N C Q : P}, G.Corr B N A M → G.Corr C Q A M → ¬ G.Col B N C → G.Corr B N C Q)
+    {X Y F : P} (x : RC G S X) (y : RC G S Y) (f : RC G S F) (n : ¬ G.Col Y F X)
+    (p : G.Per Y F X) : ∃ U V, RC G S U ∧ RC G S V ∧ U ≠ V ∧
+      Real.cosh (l U V / i) * Real.sin (Real.pi / 2 * ang ax Φ X Y F) = 1 := by
+  have rr := right_range ax h9 Φ hS n p
+  have ac := acute_of_ang ax Φ h9 (A := X) (B := Y) (C := F) (fun k => n (by cp ax k))
+    (by linarith [rr.2.1, rr.2.2])
+  obtain ⟨H0, O, rH, -, oH, -, -, -, e⟩ := plane35 ax h9 Φ t hS h10 n ac
+  refine ⟨Y, H0, y, rc_trans (fun Z hZ => ?_) rH, oH.1.symm, e⟩
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hZ
+  rcases hZ with k | k | k
+  · rw [k]; exact y
+  · rw [k]; exact x
+  · rw [k]; exact f
+
+include t in
+/-- A right triangle from its leg pq and its hypotenuse uv. -/
+theorem rc_hyp_leg {O E U V X Y : P} (o : RC G S O) (e : RC G S E) (u : RC G S U) (v : RC G S V)
+    (x : RC G S X) (y : RC G S Y) (hOE : O ≠ E) (hXY : X ≠ Y)
+    (h : l X Y / i < l U V / i) : ∃ K Z, RC G S K ∧ RC G S Z ∧ ¬ G.Col K O Z ∧ G.Per K O Z ∧
+      G.Cong O K X Y ∧ G.Cong K Z U V := by
+  obtain ⟨K, k, oK, eK⟩ := rc_ray ax o e x y hOE hXY
+  obtain ⟨W, w, nW, pW⟩ := rc_perp ax h9 o k oK.1.symm
+  have hOW := (ncne ax nW).2.1
+  obtain ⟨Q, bQ, hQ⟩ := extend_distinct ax.h1 ax.h2 ax.h3 ax.h4 ax.h6 ax.h7 ax.h8 W O
+  let F : G.Frame := ⟨Q, O, W, bs ax bQ, hQ.symm, hOW⟩
+  have pK := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pW
+  have lt := trig_len_lt ax Φ t F h
+  have e1 : F.len ax K O = F.len ax X Y := F.len_cong ax (by cg ax eK)
+  obtain ⟨r, hr, er⟩ := foot_at ax h9 F (A := K) (fun U k => per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pK hOW.symm k)
+    (R := F.len ax U V) (_root_.le_refl 0) (by
+      rw [V_zero]; change F.len ax K O ≤ _; linarith [lt, e1])
+  set Z := LFrame.eqFoot ax F r
+  have cZ : G.Col O W Z := LFrame.eqFoot_col ax F r
+  have eZ : G.Cong K Z U V := (F.cong_iff_len_eq ax).2 er
+  have hZ : Z ≠ O := fun k => by
+    rw [k] at er; linarith [lt, e1, er]
+  refine ⟨K, Z, k, .lc o w k u v hOW cZ eZ, fun k => nW ?_, ?_, eK, eZ⟩
+  · exact c3 ax hZ.symm (cll ax _ _) (by cp ax k) (by cp ax cZ)
+  · exact per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pK hOW.symm cZ)
+
+/-- The angles R, ½R and ¼R, each in a right triangle, from two points. -/
+theorem rc_angles (hS : G.SPar) {O E : P} (o : RC G S O) (e : RC G S E) (hOE : O ≠ E) :
+    ∃ W M1 M2, RC G S W ∧ RC G S M1 ∧ RC G S M2 ∧ ¬ G.Col O E W ∧ G.Per E O W ∧
+      (¬ G.Col O M1 E ∧ G.Per O M1 E ∧ ang ax Φ E O M1 = 1 / 2) ∧
+      ¬ G.Col O M2 E ∧ G.Per O M2 E ∧ ang ax Φ E O M2 = 1 / 4 := by
+  obtain ⟨X, x, nX, pX⟩ := rc_perp ax h9 o e hOE
+  have hOX := (ncne ax nX).2.1
+  obtain ⟨W, w, oW, eW⟩ := rc_ray ax o x o e hOX hOE
+  have cW := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oW
+  have nW : ¬ G.Col E O W := fun k => nX (by
+    have k' := c3 ax oW.1.symm (by cp ax k : G.Col O W E) (cll ax _ _) cW
+    cp ax k')
+  have pW : G.Per E O W := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pX) hOX.symm (by cp ax cW))
+  obtain ⟨M1, m1, n1, p1, a1⟩ := rc_half ax h9 Φ hS e w nW (by cg ax eW)
+  have a0 := ang_right ax h9 Φ pW hOE.symm oW.1
+  have a1' : ang ax Φ E O M1 = 1 / 2 := by linarith [a1, a0]
+  have hOM := (ncne ax n1).1
+  obtain ⟨E2, e2, oE, eE⟩ := rc_ray ax o m1 o e hOM hOE
+  have cE := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oE
+  have nE : ¬ G.Col E O E2 := fun k => n1 (c3 ax oE.1.symm (cll ax _ _) cE (by cp ax k))
+  obtain ⟨M2, m2, n2, p2, a2⟩ := rc_half ax h9 Φ hS e e2 nE (by cg ax eE)
+  have a3 := ang_out ax Φ (X := E) (Y := O) (Z := M1) (X' := E) (Z' := E2) (fun k => n1 (by cp ax k))
+    (orefl ax hOE.symm) oE
+  exact ⟨W, M1, M2, w, m1, m2, fun k => nW (by cp ax k), pW, ⟨n1, p1, a1'⟩, n2, p2,
+    by linarith [a1', a2, a3]⟩
+
+include t in
+/-- **The triangle with the angles R, ½R, ¼R**, by ruler and compass.  §35 gives u for the angle ¼R
+and v for ½R; the right triangle with the hypotenuse u and the leg v has the other leg a with
+cosh a = cosh u : cosh v = cos ½R : sin ¼R, and this is the side between R and ¼R (§31, II). -/
+theorem rc_triangle (hS : G.SPar)
+    (h10 : ∀ {A M B N C Q : P}, G.Corr B N A M → G.Corr C Q A M → ¬ G.Col B N C → G.Corr B N C Q)
+    {O E : P} (o : RC G S O) (e : RC G S E) (hOE : O ≠ E) :
+    ∃ A B C, RC G S A ∧ RC G S B ∧ RC G S C ∧ ¬ G.Col A C B ∧ G.Per A C B ∧
+      ang ax Φ B A C = 1 / 2 ∧ ang ax Φ A B C = 1 / 4 := by
+  have pi0 := Real.pi_pos
+  obtain ⟨-, M1, M2, -, m1, m2, -, -, ⟨n1, p1, a1⟩, n2, p2, a2⟩ := rc_angles ax h9 Φ hS o e hOE
+  obtain ⟨X, Y, x, y, hXY, ev⟩ := rc_par_len ax h9 Φ t hS h10 e o m1 n1 p1
+  obtain ⟨U, V, u, v, hUV, eu⟩ := rc_par_len ax h9 Φ t hS h10 e o m2 n2 p2
+  rw [a1] at ev
+  rw [a2] at eu
+  have s4 := Real.sin_pos_of_mem_Ioo (x := Real.pi / 2 * (1 / 4)) ⟨by linarith [pi0], by linarith [pi0]⟩
+  have s24 := Real.strictMonoOn_sin (a := Real.pi / 2 * (1 / 4)) (b := Real.pi / 2 * (1 / 2))
+    ⟨by linarith [pi0], by linarith [pi0]⟩ ⟨by linarith [pi0], by linarith [pi0]⟩ (by linarith [pi0])
+  have cX := Real.cosh_pos (l X Y / i)
+  have lt : l X Y / i < l U V / i := by
+    by_contra hc
+    have k := LFrame.cosh_mono_pos (t.pos hUV).le (not_lt.1 hc)
+    have k1 := mul_le_mul_of_nonneg_right k s4.le
+    have k2 := mul_lt_mul_of_pos_left s24 cX
+    linarith [k1, k2, ev, eu]
+  obtain ⟨K, Z, k, z, nK, pK, eK, eZ⟩ := rc_hyp_leg ax h9 Φ t o e u v x y hOE hXY lt
+  -- cosh (oz) sin ¼R = cos ½R
+  have py := t.pyth nK pK
+  have l1 : l K Z / i = l U V / i := t.cong eZ
+  have l2 : l K O / i = l X Y / i := t.cong (by cg ax eK)
+  simp only [l1, l2] at py
+  have side : Real.cosh (l Z O / i) * Real.sin (Real.pi / 2 * (1 / 4)) =
+      Real.sin (Real.pi / 2 * (1 / 2)) := by
+    apply mul_left_cancel₀ cX.ne'
+    rw [ev]
+    rw [py] at eu
+    linarith [eu]
+  -- the triangle exists, and its side is oz
+  obtain ⟨A0, B0, C0, n0, p0, ea, eg⟩ := right_angles ax h9 Φ t hS
+    (show 0 < Real.pi / 4 by linarith [pi0]) (show Real.pi / 4 < 3 * Real.pi / 8 by linarith [pi0])
+    (by linarith [pi0])
+  obtain ⟨-, -, -, b4, -, -⟩ := sector ax h9 Φ t hS n0 p0 ea.symm eg.symm
+  have h2 := (half_pos pi0).ne'
+  have aA : ang ax Φ B0 A0 C0 = 1 / 2 := mul_left_cancel₀ h2 (by linarith [ea])
+  have aB : ang ax Φ A0 B0 C0 = 1 / 4 := mul_left_cancel₀ h2 (by linarith [b4])
+  have nB0 : ¬ G.Col B0 C0 A0 := fun k => n0 (by cp ax k)
+  have pB0 := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 p0
+  have i1 := trig_cos ax h9 Φ t hS n0 p0
+  have i2 := trig_sin ax h9 Φ t hS nB0 pB0
+  rw [aA] at i1
+  rw [aB] at i2
+  have l3 : l B0 A0 / i = l A0 B0 / i := t.cong (ax.h1 _ _)
+  simp only [l3] at i2
+  have sc := (trig_sinh_pos ax Φ t (ncne ax n0).2.1).ne'
+  have side0 : Real.cosh (l B0 C0 / i) * Real.sin (Real.pi / 2 * (1 / 4)) =
+      Real.sin (Real.pi / 2 * (1 / 2)) := by
+    apply mul_right_cancel₀ sc
+    rw [mul_assoc, ← i2, ← i1, ← Real.sin_pi_div_two_sub]
+    congr 2; ring
+  have hZO := (ncne ax nK).2.2.symm
+  have eq : l Z O / i = l B0 C0 / i := cosh_inj (t.pos hZO) (t.pos (ncne ax n0).2.2.symm)
+    (mul_right_cancel₀ s4.ne' (side.trans side0.symm))
+  have cZ : G.Cong Z O B0 C0 := t.eq eq
+  -- the angle ¼R at z, and a where its side meets the perpendicular
+  obtain ⟨M, m, oM, aM⟩ := rc_copy ax h9 Φ e o m2 n2 p2 z o (N := K) (fun k => nK (by cp ax k))
+  have hOK := (ncne ax nK).1.symm
+  obtain ⟨A, oA, eA⟩ := LFrame.ray_pt ax hOK.symm (ncne ax n0).1.symm
+  have cA := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oA
+  have nA : ¬ G.Col A O Z := fun k => nK (c3 ax oA.1.symm cA (cll ax _ _) (by cp ax k))
+  have pA : G.Per A O Z := per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pK hOK.symm (by cp ax cA)
+  have eAZ := l10_12 ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 pA p0 (by cg ax eA) (by cg ax cZ)
+  have a3 := ang_cong ax Φ (X := A) (Y := Z) (Z := O) (X' := A0) (Y' := B0) (Z' := C0)
+    (fun k => nA (by cp ax k)) (by cg ax eAZ) cZ (by cg ax eA)
+  have a4 := ang_cong ax Φ (X := Z) (Y := A) (Z := O) (X' := B0) (Y' := A0) (Z' := C0)
+    (fun k => nA (by cp ax k)) eAZ (by cg ax eA) cZ
+  have oAK : G.OS Z O K A := os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_refl ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (fun k => nK (by cp ax k))) (crr ax _ _)
+    (out_symm oA)
+  have os1 : G.OS Z O A M := os_trans ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 (os_symm oAK) (os_symm oM)
+  have nM : ¬ G.Col Z O M := by obtain ⟨_, u, -⟩ := oM; exact u.1
+  have oo := conga_os_out ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 ((Φ.conga_iff_ameas_eq ax h9 (fun k => nA (by cp ax k)) nM).2 (by
+    have e1 := ang_comm ax Φ (X := O) (Y := Z) (Z := A) (fun k => nA (by cp ax k))
+    have e2 := ang_comm ax Φ (X := O) (Y := Z) (Z := M) nM
+    simp only [ang] at *
+    linarith [e1, e2, a3, aM, a2, aB])) os1
+  have rA : RC G S A := .ll z m o k (ncne ax nM).2.1 hOK (fun k => nM (by have := k.1; cp ax this))
+    (by have := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oo; cp ax this) (by cp ax cA)
+  exact ⟨A, Z, O, rA, z, o, nA, pA, a4.trans aA, a3.trans aB⟩
+
+include t in
+/-- **The radius of the circle**, by ruler and compass: a length s with sinh ½s = ½.  With v for the
+angle ½R (§35) sinh v = 1; the right triangle with two legs v has a hypotenuse w with cosh w = 2, so
+the parallel of §34 at the distance w makes the angle ⅓R; and in the right triangle with the
+hypotenuse v and the angle ⅓R the opposite leg is ½s. -/
+theorem rc_radius (hS : G.SPar)
+    (h10 : ∀ {A M B N C Q : P}, G.Corr B N A M → G.Corr C Q A M → ¬ G.Col B N C → G.Corr B N C Q)
+    {O E : P} (o : RC G S O) (e : RC G S E) (hOE : O ≠ E) :
+    ∃ U V, RC G S U ∧ RC G S V ∧ U ≠ V ∧ Real.sinh (l U V / i / 2) = 1 / 2 := by
+  obtain ⟨W, M1, -, w, m1, -, nW, pW, ⟨n1, p1, a1⟩, -, -, -⟩ := rc_angles ax h9 Φ hS o e hOE
+  obtain ⟨X, Y, x, y, hXY, ev⟩ := rc_par_len ax h9 Φ t hS h10 e o m1 n1 p1
+  rw [a1] at ev
+  have cv : Real.cosh (l X Y / i) ^ 2 = 2 := by
+    have q := Real.sin_sq_add_cos_sq (Real.pi / 2 * (1 / 2))
+    rw [← Real.sin_pi_div_two_sub,
+      show Real.pi / 2 - Real.pi / 2 * (1 / 2) = Real.pi / 2 * (1 / 2) by ring] at q
+    have q2 : Real.sin (Real.pi / 2 * (1 / 2)) ^ 2 = 1 / 2 := by linarith [q]
+    have q3 : Real.cosh (l X Y / i) ^ 2 * Real.sin (Real.pi / 2 * (1 / 2)) ^ 2 = 1 := by
+      rw [← mul_pow, ev, one_pow]
+    rw [q2] at q3; linarith [q3]
+  have pv := t.pos hXY
+  have sv : Real.sinh (l X Y / i) = 1 := by
+    have q := Real.cosh_sq (l X Y / i)
+    have p := LFrame.sinh_pos_of_pos pv
+    have : (Real.sinh (l X Y / i) - 1) * (Real.sinh (l X Y / i) + 1) = 0 := by linarith [q, cv]
+    rcases mul_eq_zero.1 this with k | k <;> linarith [k, p]
+  -- the right triangle with legs v
+  have hOW := (ncne ax nW).2.1
+  obtain ⟨K, k, oK, eK⟩ := rc_ray ax o e x y hOE hXY
+  obtain ⟨Z, z, oZ, eZ⟩ := rc_ray ax o w x y hOW hXY
+  have cK := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oK
+  have cZ := col_of_out ax.h3 ax.h4 ax.h6 ax.h7 oZ
+  have nK1 : ¬ G.Col O K W := fun k => nW (c3 ax oK.1.symm (cll ax _ _) cK k)
+  have nK : ¬ G.Col K O Z := fun k => nK1 (by
+    have k' := c3 ax oZ.1.symm (by cp ax k : G.Col O Z K) (cll ax _ _) cZ
+    cp ax k')
+  have pK1 : G.Per K O W := per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pW hOE.symm (by cp ax cK)
+  have pK : G.Per K O Z := per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_col ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pK1) hOW.symm (by cp ax cZ))
+  have py := t.pyth nK pK
+  have l1 : l Z O / i = l X Y / i := t.cong (by cg ax eZ)
+  have l2 : l K O / i = l X Y / i := t.cong (by cg ax eK)
+  simp only [l1, l2] at py
+  -- the parallel at the distance w
+  have hKZ := (ncne ax nK).2.1
+  obtain ⟨A, a, nA, pA⟩ := rc_perp ax h9 z k hKZ.symm
+  obtain ⟨M, m, par, acM, eM⟩ := core34 ax h9 Φ t hS a z k (N := A) (fun k => nA (by cp ax k))
+    (per_symm ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 pA) (ncne ax nA).2.1 (cll ax _ _)
+  obtain ⟨nM, -⟩ := bolyai_par_os ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 par
+  have s6 : Real.sin (Real.pi / 2 * ang ax Φ M K Z) = 1 / 2 := by
+    rw [py, ← pow_two, cv] at eM; linarith [eM]
+  -- the right triangle with the hypotenuse v and that angle
+  have hKM := (ncne ax nM).2.2
+  obtain ⟨B, b, oB, eB⟩ := rc_ray ax k m x y hKM hXY
+  have ac := acute_of_ang ax Φ h9 (A := M) (B := K) (C := Z) (fun k => nM (by cp ax k)) acM
+  obtain ⟨F, oF, cF, pF, nB⟩ := ray_foot ax.h1 ax.h2 ax.h3 ax.h4 ax.h5 ax.h6 ax.h7 ax.h8 h9 (fun k => nM (by cp ax k)) ac oB
+  have f := rc_foot ax h9 k z hKZ b cF pF
+  have nF : ¬ G.Col K F B := fun k => nB (c3 ax oF.1.symm (cll ax _ _) (by cp ax cF) k)
+  have pF' := pF K (cll ax _ _)
+  have aF := ang_out ax Φ (X := M) (Y := K) (Z := Z) (X' := B) (Z' := F) (fun k => nM (by cp ax k)) oB oF
+  have s := trig_sin ax h9 Φ t hS nF pF'
+  have l3 : l K B / i = l X Y / i := t.cong eB
+  rw [← aF, s6] at s
+  simp only [l3, sv] at s
+  obtain ⟨B', mB⟩ := reflect_exists ax.h1 ax.h2 ax.h4 F B
+  have hBF := (ncne ax nF).2.2
+  have hBB : B ≠ B' := fun k => hBF (by rw [← k] at mB; exact (ax.h6 _ _ mB.1).symm)
+  refine ⟨B, B', b, rc_reflect ax b f mB, hBB, ?_⟩
+  have u1 : l B B' / i = l B F / i + l F B' / i := t.add mB.1
+  have u2 : l B F / i = l F B' / i := t.cong mB.2
+  rw [show l B B' / i / 2 = l B F / i by linarith [u1, u2], s]
+  norm_num
+
+end Quad
+
+namespace LFrame
+
+variable (ax : G.Abs) (hup : G.Upper3) (hn : G.Normal3) (L : G.LFrame)
+
+/-- sinh ½s = ½ says s = 2 log ½(1 + √5). -/
+theorem golden {y : ℝ} (hy : 0 < y) (h : Real.sinh (y / 2) = 1 / 2) :
+    y = 2 * Real.log ((1 + Real.sqrt 5) / 2) := by
+  have s5 := Real.sq_sqrt (show (0:ℝ) ≤ 5 by norm_num)
+  have s0 := Real.sqrt_nonneg 5
+  have s1 : 1 < (1 + Real.sqrt 5) / 2 := by nlinarith [s5, s0]
+  have f0 : 0 < (1 + Real.sqrt 5) / 2 := by linarith [s1]
+  have g : Real.sinh (Real.log ((1 + Real.sqrt 5) / 2)) = 1 / 2 := by
+    rw [Real.sinh_eq, Real.exp_neg, Real.exp_log f0]
+    have k : ((1 + Real.sqrt 5) / 2)⁻¹ = (Real.sqrt 5 - 1) / 2 := by
+      rw [inv_eq_of_mul_eq_one_right]
+      linear_combination s5 / 4
+    rw [k]; ring
+  have hl := Real.log_pos s1
+  rcases lt_trichotomy (y / 2) (Real.log ((1 + Real.sqrt 5) / 2)) with k | k | k
+  · have := sinh_lt (half_pos hy) k
+    rw [h, g] at this; exact absurd this (lt_irrefl _)
+  · linarith [k]
+  · have := sinh_lt hl k
+    rw [h, g] at this; exact absurd this (lt_irrefl _)
+
+include ax hup hn
+
+/-- **The end of the Appendix: the circle squared with ruler and compass** ("circulus planus …
+geometrice quadratus").  In every plane of S, from any two points o ≠ e, ruler and compass give
+* a triangle abc with the angles acb = R, bac = ½R, abc = ¼R, and
+* two points u, v,
+such that eight triangles abc have together the area of the circle of radius uv: both are πi², i the
+length of §30.  This holds for every area in which small right triangles are flat (§43), the area of
+the circle being the number between its inscribed and circumscribed polygons (§32.IV).
+The tools are §34 and §35; the way is not that of §36–§38.  Hypotheses as in §31. -/
+theorem bolyai_quadrature (hS : G.SPar) (hArc : ∀ L' : G.LFrame, L'.ArcCont ax hup hn)
+    (hcb : ∀ L' : G.LFrame, L'.ChordBound ax hup hn)
+    (hsb : ∀ U V : P, SummitBound ax (L.amFrame ax) U V) :
+    ∃ i : ℝ, 0 < i ∧
+      (∀ (Lg : G.LFrame) {C : P} (bC : G.Bet Lg.A C Lg.M) (_ : C ≠ Lg.A) (hCM : C ≠ Lg.M),
+        Lg.bigX ax hup hn C bC hCM = Real.exp ((L.amFrame ax).len ax Lg.A C / i)) ∧
+      ∀ {P0 Q0 : P} (_ : P0 ≠ Q0) (axT : (G.planeG P0 Q0).Abs) (Φ : (G.planeG P0 Q0).AFrame)
+        {o e : {X : P // G.Cong X P0 X Q0}}, o ≠ e →
+        ∃ a b c u v, (RC (G.planeG P0 Q0) {o, e} a ∧ RC (G.planeG P0 Q0) {o, e} b ∧
+            RC (G.planeG P0 Q0) {o, e} c ∧ RC (G.planeG P0 Q0) {o, e} u ∧
+            RC (G.planeG P0 Q0) {o, e} v) ∧
+          (¬ (G.planeG P0 Q0).Col a c b ∧ Φ.ameas axT a c b = 1 ∧ Φ.ameas axT b a c = 1 / 2 ∧
+            Φ.ameas axT a b c = 1 / 4) ∧ u ≠ v ∧
+          ∀ {μ : {X : P // G.Cong X P0 X Q0} → {X : P // G.Cong X P0 X Q0} →
+              {X : P // G.Cong X P0 X Q0} → ℝ}, IsArea (G.planeG P0 Q0) μ →
+            FlatSmall (G.planeG P0 Q0) μ (fun X Y => (L.amFrame ax).len ax X.1 Y.1) →
+            8 * μ a c b = Real.pi * i ^ 2 ∧
+            DiscArea (G.planeG P0 Q0) (Φ.ameas axT) μ (fun X Y => (L.amFrame ax).len ax X.1 Y.1)
+              ((L.amFrame ax).len ax u.1 v.1) (8 * μ a c b) := by
+  obtain ⟨i, hi, hX, h31⟩ := L.bolyai_31 ax hup hn hS hArc hcb hsb
+  refine ⟨i, hi, hX, fun {P0 Q0} hPQ axT Φ {o e} hoe => ?_⟩
+  obtain ⟨-, h9⟩ := plane_abs ax hup hPQ Φ.nE
+  have hT := plane_S ax hup hn hS hPQ Φ.nE
+  have t := L.plane_trig ax hup hn axT h9 Φ hi h31
+  have h10 : ∀ {A M B N C Q : {X : P // G.Cong X P0 X Q0}}, (G.planeG P0 Q0).Corr B N A M →
+      (G.planeG P0 Q0).Corr C Q A M → ¬ (G.planeG P0 Q0).Col B N C →
+      (G.planeG P0 Q0).Corr B N C Q := fun h h' k => plane_corr ax hup hn hPQ h h' k
+  have ro : RC (G.planeG P0 Q0) {o, e} o := .given (by simp)
+  have re : RC (G.planeG P0 Q0) {o, e} e := .given (by simp)
+  obtain ⟨a, b, c, ra, rb, rc, n, p, aA, aB⟩ := rc_triangle axT h9 Φ t hT h10 ro re hoe
+  obtain ⟨u, v, ru, rv, huv, s⟩ := rc_radius axT h9 Φ t hT h10 ro re hoe
+  refine ⟨a, b, c, u, v, ⟨ra, rb, rc, ru, rv⟩,
+    ⟨n, ang_right axT h9 Φ p (ncne axT n).1 (ncne axT n).2.2.symm, aA, aB⟩, huv, fun {μ} m hf => ?_⟩
+  have ar := area_unit axT h9 Φ hi t hT m hf
+  have D := (defect_right axT h9 Φ hT n p).1
+  have cm := ang_comm axT Φ (X := c) (Y := a) (Z := b) n
+  have eight : 8 * μ a c b = Real.pi * i ^ 2 := by
+    rw [ar a c b, show defect axT Φ a c b = 1 / 4 by linarith [D, cm, aA, aB]]; ring
+  have rad : (L.amFrame ax).len ax u.1 v.1 = 2 * i * Real.log ((1 + Real.sqrt 5) / 2) := by
+    have := golden (t.pos huv) s
+    rw [div_eq_iff hi.ne'] at this
+    rw [this]; ring
+  refine ⟨eight, ?_⟩
+  rw [eight, rad]
+  exact (circle_squared axT h9 Φ hi t ar hT).2
 
 end LFrame
 
@@ -991,3 +1356,7 @@ open Bolyai.Absolute.Tarski in
 #print axioms fig18
 open Bolyai.Absolute.Tarski in
 #print axioms LFrame.bolyai_35
+open Bolyai.Absolute.Tarski in
+#print axioms rc_triangle
+open Bolyai.Absolute.Tarski in
+#print axioms LFrame.bolyai_quadrature

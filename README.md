@@ -254,8 +254,7 @@ the same hypotheses:
   2i·log ½(1 + √5) has the same area: "habeturque aut Axioma XI Euclidis verum, aut quadratura
   circuli geometrica".
 
-What is proved is the equality of the areas; the ruler-and-compass construction of the two figures
-(§36–§38) is not formalized yet; §34 and §35 are below. `Sec43Area.lean` checks the same formulas in the hyperboloid model.
+The construction of both figures with ruler and compass is below (`bolyai_quadrature`). `Sec43Area.lean` checks the same formulas in the hyperboloid model.
 
 ### Ruler and compass
 
@@ -278,6 +277,20 @@ rays meet in d; take dg = dc on bd; the perpendicular in the middle h of bg is t
 (`fig18`): the image g of b in the line sought has g ≏ b, and c ≏ b, so g ≏ c by §10, and this puts
 the point of bg equally far from g and c on the ray cd. The smallness Bolyai asks for is reached by
 halving a segment finitely often. Hypotheses as in §31.
+
+**The circle squared** (`bolyai_quadrature`): in S, from any two points, ruler and compass give a
+triangle with the angles R, ½R, ¼R and a segment s, such that eight of the triangles have together
+the area of the circle of radius s (both are πi²). With 1/sin written as cosh by §35:
+
+* triangle: §35 gives u with cosh u = 1 : sin ¼R and v with cosh v = 1 : sin ½R; the right triangle
+  with hypotenuse u and leg v has the other leg a with cosh a = cos ½R : sin ¼R, and by §31, II, a is
+  the side between R and ¼R (`rc_triangle`);
+* radius: sinh v = 1; the right triangle with two legs v has a hypotenuse w with cosh w = 2, so the
+  parallel of §34 at the distance w makes the angle ⅓R; in the right triangle with hypotenuse v and
+  angle ⅓R the leg opposite to it has sinh = ½, and s is its double (`rc_radius`).
+
+This is a shorter way than Bolyai's, who carries Euclid's constructions over to F (§36–§38) and takes
+s from the figure of §43. Hypotheses as in §31.
 
 ## Rebuilding the graph
 
