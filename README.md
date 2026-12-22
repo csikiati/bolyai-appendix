@@ -810,6 +810,21 @@ For the conic sections in general the integral is not written out: its existence
 Build `Excess.lean` and `Surface.lean` first (`lake build Bolyai.Excess Bolyai.Surface`), then
 `lake env lean Conic.lean`.
 
+## Quodnam.lean — "et quodnam S": all spaces S are the same
+
+The last sentence of the Appendix speaks of the "impossibilitatem … decidendi, num Σ, aut aliquod (et quodnam) S sit".
+`Quodnam.lean` (on top of `Space.lean` and `Surface.lean`) proves the second half for whole spaces:
+
+* `LFrame.space_S_iso`: every space S is, point by point, the hyperboloid −t² + x² + y² + z² = −1, t > 0, in ℝ⁴. The
+  map keeps "equally far" and "between", and turns the length d into cosh(d/i), with the i of §30;
+* `spaces_S_same`: between any two spaces S there is a one-to-one map that keeps "equally far" and "between".
+
+So what is said in terms of "between" and "equally far" holds in all spaces S or in none. Which S it is can only mean how
+long i is, compared with a given thing ("in concreto", §33.III).
+
+Build `Space.lean` and `Surface.lean` first (`lake build Bolyai.Space Bolyai.Surface`), then
+`lake env lean Quodnam.lean`.
+
 ## What is not proved yet
 
 Every claim of the Latin text that we know of has a theorem now, or is refuted, or is named in [`OPEN.md`](OPEN.md):

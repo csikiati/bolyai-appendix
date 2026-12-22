@@ -29,6 +29,7 @@ import Bolyai.Ratio
 import Bolyai.Unknown
 import Bolyai.Surface
 import Bolyai.Conic
+import Bolyai.Quodnam
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel

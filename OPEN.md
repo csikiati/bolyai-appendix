@@ -7,8 +7,8 @@ Sections that are not named here have no open claim that we know of.
 
 * Closed by `Space.lean` (22 December 2026): hyperbolic space is a checked model of the space S, Axiom XI in space is
   the negation of S, and the last sentence of the Appendix holds in space.
-* **"Et quodnam S"** is proved for the planes (`plane_S_iso`): the planes of all spaces S are the same. That the spaces
-  as a whole are the same is not stated.
+* **"Et quodnam S"** is closed by `Quodnam.lean` (22 December 2026): all spaces S are the same, point by point
+  (`spaces_S_same`), so only the length of i, compared with a given thing, is left to ask.
 
 ## 2. Claims of the text without a theorem
 
