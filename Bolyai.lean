@@ -12,6 +12,7 @@ import Bolyai.Midline
 import Bolyai.Round
 import Bolyai.Sine
 import Bolyai.Sphere
+import Bolyai.Tangent
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel

@@ -463,7 +463,7 @@ The equation of L (II) is in `Sine.lean`.
   and the converse, that a point satisfying the equation is on L;
 * **§31**: the second equation for a, b, c, and cot α · cot β = ½(e^(c/i) + e^(−c/i)) (same theorem).
 
-In §32 the general remarks of I–II on tangents, arcs and areas of an arbitrary curve are still not covered.
+The general remarks of §32.I–III on any curve are in `Tangent.lean`.
 
 Build `Round.lean` first (`lake build Bolyai.Round`), then `lake env lean Sine.lean`.
 
@@ -475,6 +475,25 @@ of a right angle at b, which is `bolyai_26_right`. The feet of the perpendicular
 `Measure.lean` took as given, are constructed (`plane_foot`, `edge_height`).
 
 Build `Sine.lean` first (`lake build Bolyai.Sine`), then `lake env lean Sphere.lean`.
+
+## Tangent.lean — any curve y = f(x): tangent, length and area, §32.I–III
+
+`Tangent.lean` (on top of `Sphere.lean`) proves Bolyai's general remarks in S (`bolyai_32_curve`), for a
+curve y = f(x) over an axis, with f > 0 and a limit of dy/dx at every x. Here
+bh = ½(e^(y/i) + e^(−y/i))·dx is the arc on the line at the distance y from the axis:
+
+* **I** the chord from a point b of the curve tends to the tangent bg, and tang hbg = lim dy/bh;
+* **II** dz² : (dy² + bh²) → 1, for the chord dz and, where the slope is continuous, for the arc dz;
+  "inde z integratione reperitur": a function with this slope gives the length by its increments;
+* **III** du/dx → ½i(e^(y/i) − e^(−y/i)), "unde u integrando prodit": likewise for the area u;
+* his example, the L-line (`bolyai_32_L`): dy/dx → X/√(X² − 1), dz/dx → X²/√(X² − 1), as the Errata have
+  it, and the length z = i√(X² − 1), which agrees with the arc of §30.
+
+The length is the least upper bound of the inscribed polygons (`ArcOf`), and the area is taken by its
+properties (`AreaUnder`). No integral is used: `creep` passes from what holds near every point to the whole
+interval. On the way the file proves the law of cosines of S (`law_cos`).
+
+Build `Sphere.lean` first (`lake build Bolyai.Sphere`), then `lake env lean Tangent.lean`.
 
 ## Rebuilding the graph
 
