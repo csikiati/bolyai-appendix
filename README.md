@@ -255,7 +255,21 @@ the same hypotheses:
   circuli geometrica".
 
 What is proved is the equality of the areas; the ruler-and-compass construction of the two figures
-(§34–§38) is not formalized. `Sec43Area.lean` checks the same formulas in the hyperboloid model.
+(§35–§38) is not formalized yet; §34 is below. `Sec43Area.lean` checks the same formulas in the hyperboloid model.
+
+### Ruler and compass
+
+[`Bolyai/Construct.lean`](Bolyai/Construct.lean) (on top of `Area.lean`) says what a construction
+is (`RC`): from given points, the common points of two lines, of a line and a circle, of two circles,
+the lines through constructed points, the circles about constructed points with the distance of two
+constructed points as radius. Euclid I.1, I.10, I.11 and I.12 follow in absolute geometry.
+
+**§34** (`bolyai_34`): from a, n and d, ruler and compass give a point m with dm ∥ an, in the sense
+of §1. It is not assumed whether space is Σ or S. In S it is Bolyai's figure: b the foot of d on the
+line, ac ⊥ ab, de ⊥ ac, and the circle about a with radius de cuts bd in o; the angle aob is the
+angle of the parallel at d. He shows this by §25 and §27; here by §31: sinh ed = cosh db · sinh ab and
+sinh ab = sin aob · sinh ao, so ao = ed gives sin aob · cosh db = 1 (`fig12`, `par_of_sin`). In Σ the
+parallel is the perpendicular at d. The hypotheses of §31 are needed only if space is S.
 
 ## Rebuilding the graph
 
