@@ -592,6 +592,38 @@ angle is to be computed; the halving is our choice.
 
 Build `Rings.lean` first (`lake build Bolyai.Rings`), then `lake env lean Unit.lean`.
 
+## Gauss.lean — the circle and Gauss's polygons, §43
+
+At the end of §43 Bolyai uses "theoriam polygonorum ill. GAUSS". `Gauss.lean` (on top of `Unit.lean`) proves what he
+says can be done, Gauss's theorem included. In S let □ = πi² be the limit of the areas of triangles, and let
+every prime factor of n be 2, or a prime 2ᵐ + 1 that occurs only once (`GaussForm`). From any two points of a
+plane ruler and compass give (`bolyai_43_gauss`):
+
+* every angle k · 4R : n;
+* a circle of the area (m/n) □, for every m, and a triangle such that 8m of them are equal to this circle.
+
+`gauss_root` is Gauss's theorem: for such n the n-th roots of unity are given by square roots; his periods are
+halved again and again (`gauss_prime`). `rang_of_cos` carries it over to S: every angle whose cosine is given by
+square roots can be constructed there. Sums, products and quotients of cosines are found with right triangles
+and the parallels of §34 and §35. This is not Bolyai's way, which goes through the surface F (§37).
+
+Build `Unit.lean` first (`lake build Bolyai.Unit`), then `lake env lean Gauss.lean`.
+
+## Regular.lean — regular polygons equal to a figure, §43: not for n = 3
+
+The last sentence of §43 on figures says that every rectilinear figure can be turned into a regular polygon of n
+sides, geometrically, if n is of Gauss's form. For n = 3 this is not so (`bolyai_43_regular`, on top of
+`Gauss.lean`). The triangle with the angles R, ⅙R, ⅙R has the area ⅓□. An equilateral triangle of the same area
+exists, and its angles are 4/9 R = 40°; but no such triangle can be constructed from the given one.
+
+* `rc_coord`: in the plane of S ruler and compass do not lead out of the coordinates given by square roots;
+* `cos_forty`: cos 40° is not given by square roots; 2 cos 40° solves y³ − 3y + 1 = 0, which no square root helps
+  to solve (`noRoot_adjoin`).
+
+Not formalized: that the circle can be squared only in the cases of `Gauss.lean` ("et nonnisi pro talibus").
+
+Build `Gauss.lean` first (`lake build Bolyai.Gauss`), then `lake env lean Regular.lean`.
+
 ## Rebuilding the graph
 
 ```
