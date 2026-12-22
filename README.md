@@ -699,6 +699,29 @@ it the last sentence of the Appendix ("impossibilitatem … decidendi, num Σ, a
 
 Build `Uniform.lean` first (`lake build Bolyai.Uniform`), then `lake env lean Space.lean`.
 
+## Figures.lean — the figures of §43
+
+`Figures.lean` (on top of `Uniform.lean`) proves what §43 says about the figures between parallels, the circle,
+Fig. 23 and the polygons (`bolyai_43_figures`). With the length i of §30 and □ = πi², in every plane of S and for
+every area that is flat in the small:
+
+* **§42 for polygons** ("facile ad quaelibet polygona extenso"): a convex polygon of N corners has the area
+  i²((N − 2)·2R − the sum of its angles), angles in radians;
+* **bacn = zi²**: cn ∥ ab, z = 2R − bac − acn. The triangles acx, x on ab, fill the figure; their areas stay below
+  zi² and tend to it when x runs away;
+* **bdcn : bacn = tang z : z** (Fig. 15): the arc cd of the L-line is r = i·tang z, and the strips on it tend to
+  ri = i²·tang z;
+* **three lines, parallel to each other in pairs, enclose □**: such lines exist, and πi² is the least number that no
+  triangle between them exceeds;
+* **⊙s = tang² z · □** for every circle, and it is πr², the circle of radius r on F ("⊙r in F");
+* **Fig. 23**: ruler and compass give, from any two points, a quadrilateral with equal sides and four angles ½R, and
+  its area is □.
+
+The figures that run to infinity have no area of their own here; "area" means the limit, or the least upper bound,
+of the triangles or strips inside.
+
+Build `Uniform.lean` first (`lake build Bolyai.Uniform`), then `lake env lean Figures.lean`.
+
 ## What is not proved yet
 
 [`OPEN.md`](OPEN.md) lists every claim of the Latin text that has no theorem yet.

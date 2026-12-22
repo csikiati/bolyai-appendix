@@ -24,6 +24,7 @@ import Bolyai.Only
 import Bolyai.Curvature
 import Bolyai.Evolute
 import Bolyai.Space
+import Bolyai.Figures
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel

@@ -17,11 +17,7 @@ Sections that are not named here have no open claim that we know of.
 | §32 III | the equations of the circle, the straight line and the conic sections in S, and the areas that they enclose | the area of the circle, of figures under a line at a constant distance, and under any curve y = f(x) |
 | §32 III | the surfaces of solids in general | plane figures, the sphere, the tube, F |
 | §33 III | without A for some length a, a triangle given by x, y and the angle between them cannot be solved | the equations that would show it |
-| §43 | the figures between parallels: bacn = zi², bdcn : bacn = tang z : z | bdcn = ri as a limit (§32 V) |
-| §43 | the area between three lines parallel to each other in pairs is □ = πi² | □ as the limit of the triangles |
-| §43 | ⊙s = tang² z · □ for every circle, and tang² z as the ratio of two uniform lines | the cases tang² z = m/n |
-| §43 | the regular quadrilateral equal to □ (Fig. 23) | the eight triangles R, ½R, ¼R that make it up |
-| §43 | §42 for all polygons ("facile ad quaelibet polygona extenso") | triangles |
+| §43 | tang² z as the ratio of two uniform lines, to be constructed for every circle | ⊙s = tang² z · □ for every circle (`bolyai_43_figures`); the construction where tang² z = m/n |
 
 ## 3. Small consequences that are not stated
 
