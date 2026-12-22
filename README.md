@@ -762,6 +762,32 @@ grows (`third_side`) uses the derivative.
 
 Build `Figures.lean` first (`lake build Bolyai.Figures`), then `lake env lean Unknown.lean`.
 
+## Surface.lean — the surfaces of solids in general, §32.III
+
+Bolyai: "Superficies quoque corporum in S determinari possunt". He gives no definition and no proof. `Surface.lean` (on
+top of `Uniform.lean`) defines the area of any smooth surface and finds it by two integrations (`bolyai_32_surface`).
+
+* **Three coordinates in space** ("pro coordinatis ⊥ribus"): z is the height over a plane, x and y are the abscissa and
+  the ordinate of the foot. Every point has them, every x, y, z belongs to one point, and the distance of two points is
+  given by them.
+* **The definition** (`IsPatch`): the surface is covered by two families of lines, σ(u, v), like a survey grid. Cells add
+  up, and a small cell is nearly a flat parallelogram, base times height: the error is as small as we please compared
+  with du dv.
+* **The theorem**: with C = cosh(z/i), D = cosh(y/i) and the slopes x₁, y₁, z₁ in u, x₂, y₂, z₂ in v, let
+  E = z₁² + C²(y₁² + D²x₁²), G = z₂² + C²(y₂² + D²x₂²), F = z₁z₂ + C²(y₁y₂ + D²x₁x₂) and J = √(EG − F²). Two integrations
+  of J, one in u and one in v, give the area. They can always be carried out, and no other area has the two properties.
+* **A surface over the plane, z = f(x, y)**: J = C√(f₁² + D²(f₂² + C²)).
+* **The surface at the distance q from the plane** has ¼(e^(q/i) + e^(−q/i))² times the area below it, Bolyai's formula,
+  now from the general definition.
+
+The slopes are taken to be continuous. A surface with edges is measured face by face. The sphere (§32.VI) and the tube
+(§32.VII) keep their own proofs, by bands; that they agree with this definition is not stated.
+
+The integrals of Mathlib are not used: that a continuous function is a slope is proved from the theorem of
+Weierstrass (`primitive`).
+
+Build `Uniform.lean` first (`lake build Bolyai.Uniform`), then `lake env lean Surface.lean`.
+
 ## What is not proved yet
 
 [`OPEN.md`](OPEN.md) lists every claim of the Latin text that has no theorem yet.

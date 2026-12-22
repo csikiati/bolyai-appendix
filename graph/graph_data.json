@@ -6579,6 +6579,12 @@
      ]
     ],
     [
+     "Surface",
+     [
+      "bolyai_32_surface"
+     ]
+    ],
+    [
      "Limit",
      [
       "bolyai_32_absolute",
