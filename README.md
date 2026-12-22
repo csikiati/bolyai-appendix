@@ -308,6 +308,31 @@ The results are then restated without the hypotheses. In S, from the axioms and 
 `bolyai_35_S`, `bolyai_43_S`, `bolyai_43_circle_S`, `bolyai_quadrature_S`. In absolute space, whether
 Σ or S holds: `bolyai_24_abs`, `bolyai_27_abs`, `bolyai_34_abs`.
 
+### Constructions in space and on F: §36, §37, §38
+
+[`Bolyai/OnF.lean`](Bolyai/OnF.lean) (on top of `Free.lean`) carries ruler and compass from the plane into space and onto F.
+`RC3` says what is constructible in space; a plane may be used only through three constructed points.
+
+**§36**: the common point of a line and a plane (`bolyai_36_line`) and the common line of two planes
+(`bolyai_36_planes`) are constructed, both with Bolyai's perpendiculars. `bolyai_36_meets` is his
+condition "si haec in bcq cadat": the ray cp meets the plane exactly if it runs inside the angle bcq.
+
+**§37**: on am ∥ bn the point f with fw ≏ bn is constructed (`corr37`). Bolyai does it with his Fig. 7
+and a plane outside; here the mirror line of §5 is constructed, inside the plane. Then
+`bolyai_37`, his "omnes constructiones geometricas, quae in Σ in plano fiunt, hoc modo in F … perfici
+posse": F is taken as a geometry (`geomF`: its lines are the L-lines, its distances the chords), and
+every point that ruler and compass construct on F is constructed in space, from a, m, the given points
+and two auxiliary points outside. Lines of F are cut as planes; a circle of F lies in the plane
+perpendicular to the axis of its centre. That `geomF` satisfies all axioms of Euclid's plane is not
+yet proved in one theorem; §21 has Axiom XI for L-lines (`bolyai_21_right`, `bolyai_21_acute`).
+
+**§38**: for an acute angle nbq, ho ⊥ bq with ho ∥ bn, and jw ≏ bn on the line ho, the distance
+x = jh has X = 1 : sin nbq (`bolyai_38`). With ⅓R ruler and compass give, from any two points, a
+distance with X = 2 (`bolyai_38_two`). His remark that i can be approximated in this way is not
+formalized.
+
+§36 and §37 hold whether space is Σ or S; §38 assumes S.
+
 ## Rebuilding the graph
 
 ```
