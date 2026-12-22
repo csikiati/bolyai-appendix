@@ -575,6 +575,23 @@ the law of cosines on the sphere: tan ½e = sin a sin b sin γ : (1 + cos a + co
 
 Build `Limit.lean` first (`lake build Bolyai.Limit`), then `lake env lean Rings.lean`.
 
+## Unit.lean — the unit i with ruler and compass, §38 and §33.III
+
+§38 says that the angle nbq can be so computed "ut ja ab i quovis dato minus discrepet, cum nonnisi
+sin nbq = 1/e esse debeat". `Unit.lean` (on top of `Rings.lean`) gives such a construction, by halving angles,
+and so keeps the promise of §33.III, "quomodo ad usum saltem quam exactissime construi possit". In S, from any
+two points of a plane, with ruler and compass alone (`bolyai_38_unit`; i is the length for which I = e):
+
+* nbq = ¼R, two halvings of a right angle, gives a length between 0.96 i and 0.961 i;
+* after n more halvings there are two constructed lengths jh ≤ i ≤ j′h′ with j′h′ − jh ≤ i : 2ⁿ;
+* so a length can be constructed that differs from i by less than any given segment.
+
+The angle with the sine 1/e lies between ⅛R and ¼R, and halving encloses it (`rc_enclose`). The relative error
+of the length is at most that of the angle, because w cos w ≤ sin w (`enclose`). Bolyai does not say how the
+angle is to be computed; the halving is our choice.
+
+Build `Rings.lean` first (`lake build Bolyai.Rings`), then `lake env lean Unit.lean`.
+
 ## Rebuilding the graph
 
 ```

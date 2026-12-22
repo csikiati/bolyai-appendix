@@ -6571,7 +6571,7 @@
   "33": {
    "state": "no theorem",
    "files": [],
-   "note": "a remark on what the theory means"
+   "note": "a remark on what the theory means; its promise to construct i as exactly as possible is kept by bolyai_38_unit"
   },
   "34": {
    "state": "proved",
@@ -6644,9 +6644,15 @@
       "bolyai_38",
       "bolyai_38_two"
      ]
+    ],
+    [
+     "Unit",
+     [
+      "bolyai_38_unit"
+     ]
     ]
    ],
-   "note": "without the closing remark that i can be approximated"
+   "note": "with the closing remark: i as nearly as we please, by halving angles"
   },
   "39": {
    "state": "proved",
