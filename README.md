@@ -323,8 +323,8 @@ and a plane outside; here the mirror line of §5 is constructed, inside the plan
 posse": F is taken as a geometry (`geomF`: its lines are the L-lines, its distances the chords), and
 every point that ruler and compass construct on F is constructed in space, from a, m, the given points
 and two auxiliary points outside. Lines of F are cut as planes; a circle of F lies in the plane
-perpendicular to the axis of its centre. That `geomF` satisfies all axioms of Euclid's plane is not
-yet proved in one theorem; §21 has Axiom XI for L-lines (`bolyai_21_right`, `bolyai_21_acute`).
+perpendicular to the axis of its centre. That F is itself a Euclidean plane is
+proved in `EuclidF.lean` (below).
 
 **§38**: for an acute angle nbq, ho ⊥ bq with ho ∥ bn, and jw ≏ bn on the line ho, the distance
 x = jh has X = 1 : sin nbq (`bolyai_38`). With ⅓R ruler and compass give, from any two points, a
@@ -332,6 +332,25 @@ distance with X = 2 (`bolyai_38_two`). His remark that i can be approximated in 
 formalized.
 
 §36 and §37 hold whether space is Σ or S; §38 assumes S.
+
+### F is Euclid's plane: §21
+
+[`Bolyai/EuclidF.lean`](Bolyai/EuclidF.lean) (on top of `OnF.lean`) proves what Bolyai concludes at the end of §21: "Patet exhinc
+Axioma XI. et omnia, quae in Geometria Trigonometriaque (plana) asseruntur, absolute constare in F,
+rectarum vices lineis L subeuntibus".
+
+`bolyai_21_F`: in absolute space, whether Σ or S holds, the surface F, with its L-lines as lines and
+its chords as distances (`geomF`), satisfies all of Tarski's axioms of the plane, Axiom XI included.
+Together with `bolyai_37`, every ruler-and-compass construction of Euclid's plane can be carried out
+on F with ordinary ruler and compass.
+
+* Order on F is the order in which the axes cross a chord (`cross`, `hit`); this carries Pasch's axiom
+  and Dedekind's from space to F.
+* Side–angle–side comes from an isometry of space that takes F to itself.
+* Axiom XI: if F were an S, it would have three points on no line and on no circle (`no_circle_S`).
+  But by §10 the planes bisecting two chords from a point always meet, so three points of F on no
+  L-line lie on a circle of F (`F_circle`). So F is a Σ, and in Σ Axiom XI holds in Tarski's form
+  (`a10_of_sigma`). Bolyai argues from §9 instead; that proof is `bolyai_21_right`, `bolyai_21_acute`.
 
 ## Rebuilding the graph
 
