@@ -6550,9 +6550,15 @@
      [
       "bolyai_32_round"
      ]
+    ],
+    [
+     "Uniform",
+     [
+      "bolyai_32_uniform"
+     ]
     ]
    ],
-   "note": "I–VII; still open: the remark that there are no other uniform lines"
+   "note": "I–VII and the uniform lines; the closing remarks on curvature and evolutes, and on Σ as the limit of S, are not formalized"
   },
   "33": {
    "state": "no theorem",

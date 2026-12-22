@@ -495,6 +495,24 @@ interval. On the way the file proves the law of cosines of S (`law_cos`).
 
 Build `Sphere.lean` first (`lake build Bolyai.Sphere`), then `lake env lean Tangent.lean`.
 
+## Uniform.lean — the uniform lines of the plane, §32.V
+
+`Uniform.lean` (on top of `Tangent.lean`) proves a remark for which Bolyai gives no proof ("facile ostendi
+possit"): "praeter L, lineas circulares, ac rectae ||las, nullas in plano alias lineas uniformes dari". A
+uniform line is one that can slide along itself (`Uniform`): a continuous γ(s), not a single point, for
+which the points γ(s + h) are placed like the points γ(s) for every h. In every plane of S
+(`bolyai_32_uniform`):
+
+* a uniform line lies on a circle, on a line at a constant distance from a straight line (the straight line
+  itself included), or on an L-line;
+* each of these is uniform: a point runs through the whole of it, and it slides along itself.
+
+The proof uses signed coordinates over an axis, in which cosh of the distance is aa′ − bb′ − cc′
+(`coord_dist`, `Model`). Four points in equal steps lie in one plane of these coordinates (`Slide.four`);
+halving the steps again and again, the whole line does (`Slide.plane`). The planes give the three kinds.
+
+Build `Tangent.lean` first (`lake build Bolyai.Tangent`), then `lake env lean Uniform.lean`.
+
 ## Rebuilding the graph
 
 ```
