@@ -292,6 +292,22 @@ the area of the circle of radius s (both are πi²). With 1/sin written as cosh 
 This is a shorter way than Bolyai's, who carries Euclid's constructions over to F (§36–§38) and takes
 s from the figure of §43. Hypotheses as in §31.
 
+### The three assumptions removed
+
+From §24 on, the theorems were first proved under up to three named hypotheses: arc continuity
+(`ArcCont`), the summit bound (`SummitBound`) and the chord bound (`ChordBound`). [`Bolyai/Free.lean`](Bolyai/Free.lean) proves
+them. One lemma does the work for all three (`fan_le`): a chain of equal chords, with a line through
+each point at angles of at most R with the chords, is not longer than the piece of the tangent at the
+first point that the last line cuts off. The perpendiculars at equal steps give the summit bound; the
+axes of L give `halving_le` (2ⁿ chords of the n-th halving are at most the tangent), and from it arc
+continuity (`arcCont_S`) and the chord bound (`chordBound_S`). In Σ the summit is as long as the base
+(`sigma_summit`), so `summitBound` holds in both systems.
+
+The results are then restated without the hypotheses. In S, from the axioms and S alone: `bolyai_25_*_S`,
+`bolyai_26_S`, `bolyai_27_sin_S`, `bolyai_28*_S`, `bolyai_29_S`, `bolyai_30_S`, `bolyai_31_S`,
+`bolyai_35_S`, `bolyai_43_S`, `bolyai_43_circle_S`, `bolyai_quadrature_S`. In absolute space, whether
+Σ or S holds: `bolyai_24_abs`, `bolyai_27_abs`, `bolyai_34_abs`.
+
 ## Rebuilding the graph
 
 ```
