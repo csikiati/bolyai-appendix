@@ -17,7 +17,6 @@ Sections that are not named here have no open claim that we know of.
 | §32 III | the equations of the circle, the straight line and the conic sections in S, and the areas that they enclose | the area of the circle, of figures under a line at a constant distance, and under any curve y = f(x) |
 | §32 III | the surfaces of solids in general | plane figures, the sphere, the tube, F |
 | §33 III | without A for some length a, a triangle given by x, y and the angle between them cannot be solved | the equations that would show it |
-| §43 | tang² z as the ratio of two uniform lines, to be constructed for every circle | ⊙s = tang² z · □ for every circle (`bolyai_43_figures`); the construction where tang² z = m/n |
 
 ## 3. Small consequences that are not stated
 
@@ -28,7 +27,8 @@ Sections that are not named here have no open claim that we know of.
 
 ## 4. Proved in another way than Bolyai's
 
-* §31 II, not by the limit; §37, not by Fig. 7; the unit area in §43, not by the strips of §32; the squared circle, not
+* §31 II, not by the limit; §37, not by Fig. 7; the unit area in §43, not by the strips of §32; tang² z as a ratio of two
+  uniform lines in §43 (`bolyai_43_tan`), not by §37; the squared circle, not
   by §36–§38.
 
 ## 5. Not true, or beyond the tools

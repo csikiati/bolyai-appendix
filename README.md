@@ -722,6 +722,25 @@ of the triangles or strips inside.
 
 Build `Uniform.lean` first (`lake build Bolyai.Uniform`), then `lake env lean Figures.lean`.
 
+## Ratio.lean — tang² z as the ratio of two uniform lines, §43
+
+Bolyai: "habebitur z; unde (per §37) tang z², radio Lformi ad lubitum pro unitate assumto, geometrice determinari
+potest, per duas lineas uniformes ejusdem curvaturae". `Ratio.lean` (on top of `Gauss.lean` and `Figures.lean`)
+proves this for every circle (`bolyai_43_tan`). In a plane of S let cd be the radius of the circle, and u, w any two
+points, the ends of the unit. From c, d, u, w ruler and compass give
+
+* cn ≏ db and the foot a of c on db, hence z = R − acn;
+* the axes of an L-line through u and w, and on the same L-line a point t, with its axis, such that
+  arc ut : arc uw = tang² z.
+
+So the circle is to □ = πi² as the arc ut is to the arc uw.
+
+The point t is not found as in §37, by similar triangles on F, but in the plane: the chord ut is given by
+2 sinh ½ut = (2 sinh ½cd)² · 2 sinh ½uw (unit i), and 1 : cosh ut is then a rational function of 1 : cosh cd and
+1 : cosh uw, which the arithmetic of angles of `Gauss.lean` constructs.
+
+Build `Gauss.lean` and `Figures.lean` first (`lake build Bolyai.Gauss Bolyai.Figures`), then `lake env lean Ratio.lean`.
+
 ## What is not proved yet
 
 [`OPEN.md`](OPEN.md) lists every claim of the Latin text that has no theorem yet.
