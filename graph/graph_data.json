@@ -6691,7 +6691,7 @@
    "note": ""
   },
   "42": {
-   "state": "in part",
+   "state": "proved",
    "files": [
     [
      "Area",
@@ -6699,9 +6699,15 @@
       "bolyai_42",
       "bolyai_42_iff"
      ]
+    ],
+    [
+     "Excess",
+     [
+      "bolyai_42_sphere"
+     ]
     ]
    ],
-   "note": "the comparison with spherical triangles is not formalized"
+   "note": "for the triangles on the sphere in absolute space"
   },
   "43": {
    "state": "in part",

@@ -44,6 +44,6 @@ LEAN = {
  39: ("proved", [("Absolute", "bolyai_39"), ("Midline", "bolyai_39_area")], ""),
  40: ("proved", [("Midline", "bolyai_40 bolyai_40_iff")], ""),
  41: ("proved", [("Midline", "bolyai_41 bolyai_41_S"), ("Area", "bolyai_42_iff")], ""),
- 42: ("in part", [("Area", "bolyai_42 bolyai_42_iff")], "the comparison with spherical triangles is not formalized"),
+ 42: ("proved", [("Area", "bolyai_42 bolyai_42_iff"), ("Excess", "bolyai_42_sphere")], "for the triangles on the sphere in absolute space"),
  43: ("in part", [("Area", "bolyai_43 bolyai_43_circle"), ("Free", "bolyai_43_S bolyai_43_circle_S bolyai_quadrature_S")], "the area, the circle and its quadrature; the remarks on Gauss's regular polygons are not formalized"),
 }

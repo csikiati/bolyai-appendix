@@ -513,6 +513,29 @@ halving the steps again and again, the whole line does (`Slide.plane`). The plan
 
 Build `Tangent.lean` first (`lake build Bolyai.Tangent`), then `lake env lean Uniform.lean`.
 
+## Excess.lean — triangles on the sphere, the end of §42
+
+`Excess.lean` (on top of `Uniform.lean`) proves the comparison at the end of §42, for which Bolyai says
+only "eodem modo demonstratur": the triangles on a sphere are as the excess of their angle sum over 2R.
+It holds in absolute space, whether Σ or S holds. An area of spherical triangles is given by its properties
+(`IsSphArea`): the order of the vertices does not matter, triangles with equal chords have equal areas,
+areas are positive, and an arc from a vertex to the opposite side cuts the area into two parts. With p the
+circumference of the great circle (`bolyai_42_sphere`):
+
+* any two triangles are as their excesses, and the excess is positive;
+* if the eight triangles into which three great circles cut the sphere together make the surface p² : π of
+  §32.VI, a triangle with the excess e has the area ep² : 4π²;
+* with two right angles and the third angle z it is (z/2π)·(p²/2π);
+* such an area exists, and these values determine it on every triangle.
+
+The proof goes by lunes: a side of a lune may be moved along its half circle (`lune_slide`), so the area
+of a lune is as its angle, the incommensurable case included (`lune_linear`), and the three lunes of a
+triangle give its area (`sph_excess`). That the excess is itself an area rests on the law of cosines on the
+sphere, cos a = cos b cos c + sin b sin c cos α (`sphere_cos`), proved here in absolute space.
+The text writes z for e in the last formula, "est = zp²/4π²"; the excess e is meant.
+
+Build `Uniform.lean` first (`lake build Bolyai.Uniform`), then `lake env lean Excess.lean`.
+
 ## Rebuilding the graph
 
 ```
