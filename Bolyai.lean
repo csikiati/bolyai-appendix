@@ -5,6 +5,7 @@ import Bolyai.Construct
 import Bolyai.Free
 import Bolyai.OnF
 import Bolyai.EuclidF
+import Bolyai.Curves
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel

@@ -352,6 +352,24 @@ on F with ordinary ruler and compass.
   L-line lie on a circle of F (`F_circle`). So F is a Σ, and in Σ Axiom XI holds in Tarski's form
   (`a10_of_sigma`). Bolyai argues from §9 instead; that proof is `bolyai_21_right`, `bolyai_21_acute`.
 
+### Areas bounded by curves: §32, III and V
+
+[`Bolyai/Curves.lean`](Bolyai/Curves.lean) (on top of `EuclidF.lean`) proves two of the areas of §32 from the axioms, in S
+(`bolyai_32_areas`), for every area that is flat in the small (§43):
+
+* **§32.III**: the figure over a segment ab = p, up to the curve at the distance q from it, has the
+  area s = ½pi(e^(q/i) − e^(−q/i)) (`equi_area`);
+* **§32.V**: the strip between an arc ab = r of an L-line and the next L-line at the distance x has the
+  area u = ri(1 − e^(−x/i)) (`strip_area`); as x grows, u → ri, Bolyai's *mabn* (`strip_limit`).
+
+Bolyai integrates, and says it can also be done without ("absque integratione"). Here it is done
+without, as for the circle: the area is the one number between the inscribed and the circumscribed
+figures. For the curve these are quadrilaterals with three right angles (`lamb_area`); for the strip,
+pieces between two axes, cut off by half chords and tangents (`strip_quad`, `tan_len`).
+
+Not covered: the general remarks of §32.I–II, the equation of L, and all solids and curved surfaces of
+§32 (III, VI, VII). `Sec32Solid.lean` checks the factor ⅛ by integration only.
+
 ## Rebuilding the graph
 
 ```
