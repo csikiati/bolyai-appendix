@@ -35,7 +35,7 @@ LEAN = {
  31: ("proved", [("Measure", "bolyai_31"), ("Free", "bolyai_31_S"), ("Sine", "bolyai_32_line")], "II is proved another way, not by Bolyai's limit"),
  32: ("in part", [("Tangent", "bolyai_32_curve bolyai_32_L"), ("Sine", "bolyai_32_line bolyai_32_sigma"), ("Curves", "bolyai_32_areas"), ("Area", "bolyai_43_circle"), ("Solid", "bolyai_32_solid"), ("SolidF", "bolyai_32_F"), ("Round", "bolyai_32_round"), ("Uniform", "bolyai_32_uniform"), ("Curvature", "bolyai_32_curvature"), ("Evolute", "bolyai_32_evolute"), ("Limit", "bolyai_32_absolute bolyai_32_limits bolyai_32_sigma_values")],
       "I–VII, the uniform lines, the curvature and the evolute of any curve, and Σ as the limit of S"),
- 33: ("no theorem", [], "a remark on what the theory means; its promise to construct i as exactly as possible is kept by bolyai_38_unit"),
+ 33: ("proved", [("Unknown", "bolyai_33 bolyai_33_sigma")], "III: in S two sides and the angle between them, as numbers, do not determine the triangle, unless A is known for one a; I and II are remarks on what the theory means; the promise to construct i as exactly as possible is kept by bolyai_38_unit"),
  34: ("proved", [("Construct", "bolyai_34"), ("Free", "bolyai_34_abs")], "with ruler and compass, in absolute space"),
  35: ("proved", [("Construct", "bolyai_35"), ("Free", "bolyai_35_S")], "with ruler and compass"),
  36: ("proved", [("OnF", "bolyai_36_line bolyai_36_meets bolyai_36_planes")], ""),

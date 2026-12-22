@@ -16,7 +16,6 @@ Sections that are not named here have no open claim that we know of.
 |---|---|---|
 | §32 III | the equations of the circle, the straight line and the conic sections in S, and the areas that they enclose | the area of the circle, of figures under a line at a constant distance, and under any curve y = f(x) |
 | §32 III | the surfaces of solids in general | plane figures, the sphere, the tube, F |
-| §33 III | without A for some length a, a triangle given by x, y and the angle between them cannot be solved | the equations that would show it |
 
 ## 3. Small consequences that are not stated
 

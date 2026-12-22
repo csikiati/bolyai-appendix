@@ -741,6 +741,27 @@ The point t is not found as in §37, by similar triangles on F, but in the plane
 
 Build `Gauss.lean` and `Figures.lean` first (`lake build Bolyai.Gauss Bolyai.Figures`), then `lake env lean Ratio.lean`.
 
+## Unknown.lean — what the numbers do not tell, §33.III
+
+Bolyai: if S holds, a triangle cannot be solved "a priori" from two sides x, y and the angle between them, "nisi X, Y
+determinentur, ad quod in concreto haberi aliquod a oporteret, cujus A notum esset". `Unknown.lean` (on top of
+`Figures.lean`) proves this (`bolyai_33`, `bolyai_33_sigma`). A triangle abc is given by numbers: uv is the unit,
+ab = x · uv, ac = y · uv, and θ is the angle at a.
+
+* **In Σ** the ratio bc : uv and the angles at b and c are the same for every unit ("nihil … amplius incognitum").
+* **In S the numbers are not enough**: whatever ratio or angles one names, there is a triangle with the same x, y, θ for
+  which they are wrong. When the unit grows, the ratio bc : uv grows, the sum of the angles at b and c falls, and both
+  angles become as small as one wants.
+* **One known case fixes the system** ("per unicum vero casum notum … totum systema figeretur", II): if the ratio, or
+  the sum of the angles, is equal for two units, the units are equal.
+* **If A is known for one a**, the triangle is solved. With S = A^(s/a) for every length s:
+  2(Z + Z⁻¹) = (X + X⁻¹)(Y + Y⁻¹) − (X − X⁻¹)(Y − Y⁻¹) cos α, and a like equation gives the other angles.
+
+"Impossible" is meant in this sense: the same numbers belong to triangles of different shape. The proof that the ratio
+grows (`third_side`) uses the derivative.
+
+Build `Figures.lean` first (`lake build Bolyai.Figures`), then `lake env lean Unknown.lean`.
+
 ## What is not proved yet
 
 [`OPEN.md`](OPEN.md) lists every claim of the Latin text that has no theorem yet.
