@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bolyai Appendix — dependency graph</title>
 <style>
- :root{--bg:#faf8f3;--ink:#2b2a27;--muted:#8a857a;--line:#cfc9bc;
-       --abs:#3f7d5c;--S:#b5452f;--branch:#c08a1e;--def:#4a5fa8;--meta:#8a857a;
-       --anc:#2f6fb5;--desc:#d07a1a;}
+ :root{color-scheme:dark;--bg:#1b1a19;--card:#242321;--soft:#2c2b28;--rule:#3b3935;--ink:#ebe7de;--muted:#a59f93;--line:#6b665c;
+       --abs:#2bb088;--S:#e0683f;--branch:#d39a2c;--def:#8194e6;--meta:#96907f;
+       --anc:#5aa5ee;--desc:#e8709a;--err:#b896e8;--off:#4d4a44;}
  body{margin:0;font:14px/1.45 Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink)}
  header{padding:18px 24px 6px} h1{font-size:22px;margin:0 0 2px;font-weight:normal;letter-spacing:.02em}
  header p{margin:0;color:var(--muted);font-style:italic}
@@ -12,62 +12,77 @@
  .legend span{display:inline-flex;align-items:center;gap:5px;margin-right:12px}
  .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
  label{cursor:pointer;user-select:none}
- #wrap{overflow-x:auto;padding:0 12px}
+ #graph{grid-area:graph;min-width:0} #wrap{overflow-x:auto}
+ #cap{margin:2px 0 6px;min-height:1.5em;text-align:center;font-style:italic;color:var(--muted)}
+ #info{grid-area:info;min-width:0;align-self:start} #findings{grid-area:find;min-width:0}
+ body.disc #wrap{position:sticky;top:8px;overflow:visible}
+ body.disc #g{display:block;width:100%;height:auto;max-height:calc(100vh - 60px)}
+ .node:focus{outline:none} .node:focus-visible .hit{stroke:var(--ink);stroke-width:2}
+ .bar .view{display:inline-flex} .bar .view button{font:inherit;padding:3px 10px;background:none;color:var(--muted);border:1px solid var(--off);cursor:pointer}
+ .bar .view button:first-child{border-radius:6px 0 0 6px} .bar .view button:last-child{border-radius:0 6px 6px 0;border-left:0}
+ .bar .view button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+ .card summary{cursor:pointer} .card a[href]{color:var(--anc)}
  svg text{font-family:Georgia,serif}
  .node{cursor:pointer}
  .arc{fill:none;stroke:var(--line);stroke-width:1.1}
- .arc.errata_corrected,.arc.errata_added{stroke:#7b4fa8;stroke-dasharray:5 3;stroke-width:1.6}
- .arc.uncertain{stroke:#7b4fa8;stroke-dasharray:1.5 3;stroke-width:1.8}
+ .arc.errata_corrected,.arc.errata_added{stroke:var(--err);stroke-dasharray:5 3;stroke-width:1.6}
+ .arc.uncertain{stroke:var(--err);stroke-dasharray:1.5 3;stroke-width:1.8}
  .arc.hl-anc{stroke:var(--anc);stroke-width:2}
  .arc.hl-desc{stroke:var(--desc);stroke-width:2}
  .arc.dim,.node.dim{opacity:.15}
- #panel{margin:8px 24px 24px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px}
- .card{background:#fff;border:1px solid #e6e1d6;border-radius:6px;padding:14px 18px}
+ #panel{margin:8px 24px 24px;display:grid;gap:24px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"graph graph" "info find"}
+ body.disc #panel{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"graph info" "find find"}
+ @media (max-width:900px){#panel,body.disc #panel{grid-template-columns:minmax(0,1fr);grid-template-areas:"graph" "info" "find"} body.disc #wrap{position:static}}
+ select{max-width:100%} #routeCard label{max-width:100%}
+ @media (max-width:600px){body.disc .num{font-size:27px} body.disc .key{display:none}}
+ .card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 18px}
+ .card{overflow-wrap:anywhere} #matrixCard{overflow-wrap:normal}
  .card h2{font-size:16px;margin:0 0 8px;font-weight:normal}
- .tag{display:inline-block;padding:1px 8px;border-radius:10px;color:#fff;font-size:12px;margin-left:6px}
+ .tag{display:inline-block;padding:1px 8px;border-radius:10px;color:#14130f;font-size:12px;margin-left:6px}
  .small{font-size:12.5px;color:var(--muted)}
  ul{margin:4px 0 0;padding-left:18px} li{margin:2px 0}
  a.sec{color:var(--anc);cursor:pointer;text-decoration:none;border-bottom:1px dotted}
- table{border-collapse:collapse;font-size:12.5px;width:100%} td,th{padding:3px 6px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+ table{border-collapse:collapse;font-size:12.5px;width:100%} td,th{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
  th{font-weight:normal;color:var(--muted)}
  #matrixCard{margin:0 24px 32px}
  #routeCard{margin:0 24px 24px}
  #routeCard select,#routeCard button{font:inherit;font-size:13px;padding:3px 6px}
  #routeCard .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:6px 0}
- .arc.route{stroke:#2b2a27;stroke-width:3}
+ .arc.route{stroke:var(--ink);stroke-width:3}
  .steps{counter-reset:st;list-style:none;padding-left:0} .steps li{margin:4px 0}
- .chip{display:inline-block;border:1px solid #d9d3c6;border-radius:10px;padding:0 7px;margin:1px 2px;font-size:12.5px;background:#fbfaf6}
- #matrix td,#matrix th{text-align:center;padding:2px 4px;border-bottom:1px solid #f0ece3}
+ .chip{display:inline-block;border:1px solid var(--off);border-radius:10px;padding:0 7px;margin:1px 2px;font-size:12.5px;background:var(--soft)}
+ #matrix td,#matrix th{text-align:center;padding:2px 4px;border-bottom:1px solid var(--rule)}
  #matrix td.lbl{text-align:left;white-space:nowrap}
- #matrix .own{color:#2b2a27;font-size:15px} #matrix .inh{color:#8f887a;font-size:15px}
- #matrix tr.sel{background:#eef3fa}
- .ev{font-style:italic;color:#5c574e}
- .latin{font-style:italic;line-height:1.6;background:#fbfaf6;border-left:3px solid #d9d3c6;padding:8px 12px;margin:8px 0;max-height:320px;overflow-y:auto;white-space:pre-line}
- .latin .err{font-style:normal;color:#7b4fa8;font-size:12px}
- .latin .pg{font-style:normal;color:#b9b2a3;font-size:11px}
+ #matrix .own{color:var(--ink);font-size:15px} #matrix .inh{color:var(--muted);font-size:15px}
+ #matrix tr.sel{background:#26364a}
+ .ev{font-style:italic;color:#c9c3b6}
+ .latin{font-style:italic;line-height:1.6;background:var(--soft);border-left:3px solid var(--off);padding:8px 12px;margin:8px 0;max-height:320px;overflow-y:auto;white-space:pre-line}
+ .latin .err{font-style:normal;color:var(--err);font-size:12px}
+ .latin .pg{font-style:normal;color:var(--muted);font-size:11px}
 </style></head>
-<body>
+<body class="disc">
 <header>
  <h1>APPENDIX · scientiam spatii absolute veram exhibens</h1>
- <p>Bolyai János, 1832 — the 43 sections as a citation graph. Arcs point from a section to the earlier sections it cites.</p>
+ <p>Bolyai János, 1832 — the 43 sections as a citation graph: every link joins a section to one it cites.</p>
 </header>
 <div class="bar">
+ <div class="view" role="group" aria-label="Layout"><button id="vDisc" aria-pressed="true">disc</button><button id="vLine" aria-pressed="false">line</button></div>
  <div class="legend">
   <span><i class="dot" style="background:var(--abs)"></i>absolute</span>
   <span><i class="dot" style="background:var(--S)"></i>S only</span>
   <span><i class="dot" style="background:var(--branch)"></i>Σ / S branch</span>
   <span><i class="dot" style="background:var(--def)"></i>definition</span>
   <span><i class="dot" style="background:var(--meta)"></i>commentary</span>
-  <span style="color:#7b4fa8">- - Errata / uncertain</span>
+  <span style="color:var(--err)">- - Errata / uncertain</span>
  </div>
  <label><input type="checkbox" id="useErrata" checked> apply Errata</label>
  <label><input type="checkbox" id="showConf"> mark unstated Σ cases</label>
  <label>colour by <select id="mode"></select></label>
 </div>
-<div id="wrap"><svg id="g"></svg></div>
 <div id="panel">
+ <div id="graph"><div id="wrap"><svg id="g" role="group" aria-label="The 43 sections and their citations"></svg><p id="cap" aria-live="polite"></p></div></div>
  <div class="card" id="info"><h2>Click a section</h2>
-  <p class="small">Blue = everything it rests on (ancestors). Orange = everything that rests on it. The footprint shows which S-only sections its proof chain passes through.</p></div>
+  <p class="small">Blue = everything it rests on (ancestors). Pink = everything that rests on it. The footprint shows which S-only sections its proof chain passes through.</p></div>
  <div class="card" id="findings"></div>
 </div>
 <div class="card" id="routeCard"><h2>Route between two results</h2>
@@ -88,9 +103,21 @@
 const D = /*DATA*/null;
 const W = 1500, PAD = 40, AX = 640, step = (W - 2*PAD) / 42;
 const svg = document.getElementById('g');
-svg.setAttribute('viewBox', `0 0 ${W} 750`); svg.setAttribute('width', W); svg.setAttribute('height', 750);
 const NS = 'http://www.w3.org/2000/svg';
 const X = n => PAD + (n-1)*step;
+// Disc view: the sections stand on the boundary circle of the disc model, and each
+// citation is the arc perpendicular to it, that is, a straight line of S.
+const CX = 500, CY = 430, RAD = 370, TURN = 2*Math.PI/44.5;   // 43 places and a gap of 1.5 at the top
+const ang = n => -Math.PI/2 + (n - 0.25)*TURN;
+const onDisc = (n, r) => [CX + r*Math.cos(ang(n)), CY + r*Math.sin(ang(n))];
+let view = 'disc', marks = [];
+const pos = n => view==='disc' ? onDisc(n, RAD) : [X(n), AX];
+function arcPath(a, b){
+  if (view==='line'){ const r=Math.abs(X(a)-X(b))/2; return `M${X(a)},${AX} A${r},${r*0.9} 0 0 ${b<a?0:1} ${X(b)},${AX}`; }
+  const [x1,y1]=onDisc(a,RAD), [x2,y2]=onDisc(b,RAD), d=ang(b)-ang(a), w=Math.min(Math.abs(d), 2*Math.PI-Math.abs(d));
+  const r=RAD*Math.tan(w/2), sweep=((d>0)===(Math.abs(d)<Math.PI)) ? 0 : 1;
+  return `M${x1.toFixed(2)},${y1.toFixed(2)} A${r.toFixed(2)},${r.toFixed(2)} 0 0 ${sweep} ${x2.toFixed(2)},${y2.toFixed(2)}`;
+}
 const colorOf = c => getComputedStyle(document.documentElement).getPropertyValue({absolute:'--abs',S:'--S',branch:'--branch',definition:'--def',meta:'--meta'}[c]);
 const byNum = Object.fromEntries(D.sections.map(s=>[s.num,s]));
 const conflictSet = new Set(D.conflicts.map(c=>c.num));
@@ -118,46 +145,79 @@ function deps(){const m={};for(const e of edges()){if(e.kind==='errata_added')co
 function closure(start, m){const seen=new Set(), st=[start];while(st.length){const n=st.pop();for(const d of (m[n]||[]))if(!seen.has(d)){seen.add(d);st.push(d);}}return seen;}
 function reverse(m){const r={};for(const a in m)for(const b of m[a])(r[b]??=new Set()).add(+a);return r;}
 
+function caption(n){
+  const g = GROUPS.find(g=>g.id===mode);
+  document.getElementById('cap').textContent = n ? `§${n}. ${byNum[n].title}`
+    : g ? `${g.name}: ● used in the section itself, ○ inherited through citations, small dot: not used`
+    : view==='disc' ? 'The links are straight lines of S.' : '';
+}
+function linkClass(e, n, anc, desc){
+  if(e.from===n || (anc.has(e.from)&&anc.has(e.to))) return ' hl-anc';
+  if(e.to===n || (desc.has(e.from)&&desc.has(e.to))) return ' hl-desc';
+  return ' dim';
+}
+function hover(n){   // a passing look; a click keeps it
+  if(selected||route) { caption(n); return; }
+  const M=deps(), anc=n&&closure(n,M), desc=n&&closure(n,reverse(M));
+  for(const m of marks){
+    if(m.e) m.p.setAttribute('class','arc '+m.e.kind+(n?linkClass(m.e,n,anc,desc):''));
+    else m.g.setAttribute('class','node'+(n&&m.n!==n&&!anc.has(m.n)&&!desc.has(m.n)?' dim':''));
+  }
+  caption(n);
+}
+function pick(n){ route=null; selected = selected===n?null:n; draw(); info(); }
+function setView(v){
+  view=v; document.body.classList.toggle('disc', v==='disc');
+  document.getElementById('vDisc').setAttribute('aria-pressed', v==='disc');
+  document.getElementById('vLine').setAttribute('aria-pressed', v==='line');
+  draw();
+}
+document.getElementById('vDisc').onclick=()=>setView('disc');
+document.getElementById('vLine').onclick=()=>setView('line');
+
 function draw(){
-  svg.innerHTML='';
+  svg.innerHTML=''; marks=[];
+  const disc = view==='disc', [w,h] = disc ? [1000,860] : [W,750];
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('width', w); svg.setAttribute('height', h);
   const E = edges(), M = deps(), R = reverse(M);
   const anc = selected? closure(selected,M):null, desc = selected? closure(selected,R):null;
-  el('line',{x1:PAD-10,x2:W-PAD+10,y1:AX,y2:AX,stroke:'#cfc9bc'});
+  if(disc) el('circle',{cx:CX,cy:CY,r:RAD,fill:'var(--card)',stroke:'var(--line)'});
+  else el('line',{x1:PAD-10,x2:W-PAD+10,y1:AX,y2:AX,stroke:'var(--line)'});
   for(const e of E){
-    const x1=X(e.from), x2=X(e.to), r=Math.abs(x1-x2)/2, up = e.to < e.from;
-    const d=`M${x1},${AX} A${r},${r*0.9} 0 0 ${up?0:1} ${x2},${AX}`;
+    const d=arcPath(e.from, e.to);
     let c='arc '+e.kind;
     if(route){ c += route.edges.has(e.from+'>'+e.to) ? ' route' : ' dim'; }
-    else if(selected){
-      if(e.from===selected || (anc.has(e.from)&&anc.has(e.to))) c+=' hl-anc';
-      else if(e.to===selected || (desc.has(e.from)&&(desc.has(e.to)||e.to===selected))) c+=' hl-desc';
-      else c+=' dim';
-    }
-    const p=el('path',{d,class:c}); const t=el('title',{},p); t.textContent=`§${e.from} → §${e.to} ${e.kind}${e.note?' — '+e.note:''}`;
+    else if(selected) c+=linkClass(e, selected, anc, desc);
+    const p=el('path',{d,class:c}); marks.push({e,p}); const t=el('title',{},p); t.textContent=`§${e.from} → §${e.to} ${e.kind}${e.note?' — '+e.note:''}`;
   }
   for(const s of D.sections){
     const dimmed = route ? !route.nodes.has(s.num) : (selected&&s.num!==selected&&!anc.has(s.num)&&!desc.has(s.num));
-    const x=X(s.num), g=el('g',{class:'node'+(dimmed?' dim':'')});
-    if(route && route.nodes.has(s.num)) el('circle',{cx:x,cy:AX,r:13,fill:'none',stroke:'#2b2a27','stroke-width':2},g);
+    const [x,y]=pos(s.num), g=el('g',{class:'node'+(dimmed?' dim':''),tabindex:0,role:'button','aria-label':`§${s.num}: ${s.title}`,'aria-pressed':selected===s.num});
+    marks.push({n:s.num,g});
+    const [lx,ly]=disc?onDisc(s.num,RAD+27):[x,y+22], [hx,hy]=disc?onDisc(s.num,RAD+12):[x,y+10];
+    el('circle',{class:'hit',cx:hx,cy:hy,r:disc?25:17,fill:'transparent'},g);
+    if(route && route.nodes.has(s.num)) el('circle',{cx:x,cy:y,r:13,fill:'none',stroke:'var(--ink)','stroke-width':2},g);
     const conf = document.getElementById('showConf').checked && useErrata && mismatch.has(s.num);
-    if(selected===s.num) el('circle',{cx:x,cy:AX,r:13,fill:'none',stroke:'#2b2a27','stroke-width':1.5},g);
-    else if(selected && anc.has(s.num)) el('circle',{cx:x,cy:AX,r:12,fill:'none',stroke:'var(--anc)','stroke-width':2},g);
-    else if(selected && desc.has(s.num)) el('circle',{cx:x,cy:AX,r:12,fill:'none',stroke:'var(--desc)','stroke-width':2},g);
-    if(conf) el('circle',{cx:x,cy:AX,r:12,fill:'none',stroke:'#7b4fa8','stroke-width':2,'stroke-dasharray':'3 2'},g);
-    if(mode==='class') el('circle',{cx:x,cy:AX,r:8,fill:colorOf(cls(s))},g);
+    if(selected===s.num) el('circle',{cx:x,cy:y,r:13,fill:'none',stroke:'var(--ink)','stroke-width':1.5},g);
+    else if(selected && anc.has(s.num)) el('circle',{cx:x,cy:y,r:12,fill:'none',stroke:'var(--anc)','stroke-width':2},g);
+    else if(selected && desc.has(s.num)) el('circle',{cx:x,cy:y,r:12,fill:'none',stroke:'var(--desc)','stroke-width':2},g);
+    if(conf) el('circle',{cx:x,cy:y,r:12,fill:'none',stroke:'var(--err)','stroke-width':2,'stroke-dasharray':'3 2'},g);
+    if(mode==='class') el('circle',{cx:x,cy:y,r:8,fill:colorOf(cls(s))},g);
     else { const f=(L2.foot[s.num]||{})[mode];
-      if(f && f.own) el('circle',{cx:x,cy:AX,r:8,fill:'#2b2a27'},g);
-      else if(f) el('circle',{cx:x,cy:AX,r:7,fill:'#fff',stroke:'#2b2a27','stroke-width':2},g);
-      else el('circle',{cx:x,cy:AX,r:6,fill:'#ddd8cc'},g); }
-    const t=el('text',{x:x,y:AX+26,'text-anchor':'middle','font-size':12,fill:'#2b2a27'},g); t.textContent='§'+s.num;
+      if(f && f.own) el('circle',{cx:x,cy:y,r:8,fill:'var(--ink)'},g);
+      else if(f) el('circle',{cx:x,cy:y,r:7,fill:'var(--bg)',stroke:'var(--ink)','stroke-width':2},g);
+      else el('circle',{cx:x,cy:y,r:6,fill:'var(--off)'},g); }
+    const t=el('text',{class:'num',x:lx,y:ly,'text-anchor':'middle','dominant-baseline':'central','font-size':disc?15:12,fill:'var(--ink)'},g); t.textContent=(disc?'':'§')+s.num;
     const tt=el('title',{},g); tt.textContent=`§${s.num}: ${s.title}`;
-    g.addEventListener('click',()=>{route=null; selected = selected===s.num?null:s.num; draw(); info();});
+    g.addEventListener('click',()=>pick(s.num));
+    g.addEventListener('mouseenter',()=>hover(s.num)); g.addEventListener('mouseleave',()=>hover(null));
+    g.addEventListener('keydown',ev=>{ if(ev.key!=='Enter'&&ev.key!==' ') return; ev.preventDefault(); pick(s.num); marks.find(m=>m.n===s.num).g.focus(); });
   }
-  if(mode!=='class'){const g=GROUPS.find(g=>g.id===mode);
-    const tx=el('text',{x:PAD,y:40,'font-size':13,fill:'#2b2a27'}); tx.textContent=`${g.name}: ● used in the section itself   ○ inherited through citations   · not used`;}
-  // vertical labels for key sections
+  caption(null);
+  // labels for key sections
   for(const [n,l] of [[11,'F, L defined'],[15,'Σ / S defined'],[21,'Euclid on F'],[25,'absolute sine law'],[29,'angle of parallelism'],[43,'squaring the circle']]){
-    const t=el('text',{x:X(n),y:AX+44,'text-anchor':'middle','font-size':11,fill:'#8a857a','font-style':'italic'}); t.textContent=l;
+    const [x,y]=disc?onDisc(n,RAD+45):[X(n),AX+44], c=Math.cos(ang(n));
+    const t=el('text',{class:'key',x,y,'text-anchor':!disc||Math.abs(c)<0.2?'middle':c>0?'start':'end','dominant-baseline':disc?'central':'auto','font-size':disc?14:11,fill:'var(--muted)','font-style':'italic'}); t.textContent=l;
   }
 }
 function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -168,7 +228,7 @@ function latinHtml(n){
   x = x.replace(/§§?\s?(\d+)/g, (m,k)=> (+k>=1 && +k<=43) ? `<a class="sec" onclick="selected=${k};route=null;draw();info()">${m}</a>` : m);
   return x;
 }
-function link(n){return `<a class="sec" onclick="selected=${n};draw();info()">§${n}</a>`;}
+function link(n){return `<a class="sec" onclick="selected=${n};route=null;draw();info()">§${n}</a>`;}
 const LEAN_URL='https://github.com/csikiati/bolyai-appendix/blob/main/Bolyai/';
 function leanHtml(n){
   const p=(D.lean||{})[n]; if(!p) return '';
@@ -178,7 +238,8 @@ function leanHtml(n){
 }
 function info(){
   const box=document.getElementById('info');
-  if(!selected){box.innerHTML='<h2>Click a section</h2><p class="small">Blue = everything it rests on. Orange = everything that rests on it.</p>';return;}
+  document.querySelectorAll('#matrix tr').forEach(r=>r.classList.toggle('sel', r.dataset.n==selected));
+  if(!selected){box.innerHTML='<h2>Click a section</h2><p class="small">Blue = everything it rests on. Pink = everything that rests on it.</p>';return;}
   const s=byNum[selected], M=deps(), anc=[...closure(selected,M)].sort((a,b)=>a-b), desc=[...closure(selected,reverse(M))].sort((a,b)=>a-b);
   const sAnc=anc.filter(a=>cls(byNum[a])==='S');
   const tag=`<span class="tag" style="background:${colorOf(cls(s))}">${cls(s)}</span>`+(s.errata&&useErrata?` <span class="small">(printed: ${s.printed})</span>`:'');
@@ -191,13 +252,12 @@ function info(){
    <p><b>S-only footprint:</b> ${sAnc.length?sAnc.map(link).join(' '):'none — the chain is absolute'}</p>
    ${leanHtml(s.num)}
    <b>Own assumptions</b><ul>${(L2.own[s.num]||[]).map(o=>`<li>${GROUPS.find(g=>g.id===o.g).short} <span class="small">(${o.how})</span> — <span class="ev">${o.ev}</span></li>`).join('')||'<li class="small">none beyond its citations</li>'}</ul>
-   <p><b>Hypothesis check:</b> ${L2.findings.status[s.num]}${mismatch.has(s.num)?' — <span style="color:#7b4fa8">stated absolutely; the Σ case is left unstated (trivial)</span>':''}</p>
+   <p><b>Hypothesis check:</b> ${L2.findings.status[s.num]}${mismatch.has(s.num)?' — <span style="color:var(--err)">stated absolutely; the Σ case is left unstated (trivial)</span>':''}</p>
    <details open><summary><b>Latin text</b> <span class="small">(1832 facsimile; brackets = Errata and transcription notes)</span></summary>
    <div class="latin">${latinHtml(s.num)}</div></details>
    ${(D.uncited||[]).filter(u=>u.num===s.num).length?`<p class="small"><b>Uncited references:</b> ${D.uncited.filter(u=>u.num===s.num).map(u=>`<i>${u.phrase}</i> → ${u.kind}: ${u.note}`).join('; ')}</p>`:''}
    ${L2.findings.gaps[s.num]?`<p class="small"><b>Unstated case:</b> ${L2.findings.gaps[s.num]}</p>`:''}
-   ${L2.findings.commentary[s.num]?`<p class="small" style="border-left:3px solid #c08a1e;padding-left:8px"><b>1977 commentary:</b> ${L2.findings.commentary[s.num]}</p>`:''}`;
-  document.querySelectorAll('#matrix tr').forEach(r=>r.classList.toggle('sel', r.dataset.n==selected));
+   ${L2.findings.commentary[s.num]?`<p class="small" style="border-left:3px solid var(--branch);padding-left:8px"><b>1977 commentary:</b> ${L2.findings.commentary[s.num]}</p>`:''}`;
 }
 function findings(){
   const st=D.stats;
@@ -232,7 +292,7 @@ function matrix(){
   let h='<tr><th></th>'+GROUPS.map(g=>`<th title="${g.name}">${g.short}</th>`).join('')+'<th>hypothesis</th></tr>';
   for(const s of D.sections){
     const f=L2.foot[s.num]||{}, own=L2.own[s.num]||[];
-    h+=`<tr data-n="${s.num}" style="cursor:pointer" onclick="selected=${s.num};draw();info()"><td class="lbl"><i class="dot" style="background:${colorOf(s.cls)}"></i> §${s.num}</td>`+
+    h+=`<tr data-n="${s.num}" style="cursor:pointer" onclick="selected=${s.num};route=null;draw();info()"><td class="lbl"><i class="dot" style="background:${colorOf(s.cls)}"></i> §${s.num}</td>`+
       cols.map(c=>{ if(!f[c]) return '<td></td>';
         if(f[c].own){const ev=own.filter(o=>o.g===c).map(o=>o.ev).join(' | ').replace(/"/g,'&quot;'); return `<td class="own" title="${ev}">●</td>`;}
         return `<td class="inh" title="from §${f[c].from.join(', §')}">·</td>`; }).join('')+

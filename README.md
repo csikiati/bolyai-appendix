@@ -31,6 +31,10 @@ Archimedes, continuity), plus the resources outside Hilbert's system that Bolyai
 phrase where it shows. The graph then computes what every section inherits through its
 citations.
 
+The 43 sections stand on a circle, and every citation is an arc perpendicular to it. In the disc
+model of hyperbolic geometry such arcs are the straight lines, so the graph of the *Appendix* is
+drawn with the straight lines of S. A switch puts the sections on a line instead, in reading order.
+
 The viewer lets you click any section to see what it rests on, what rests on it, its
 assumptions, its Latin text and the Lean theorems that prove it; colour the graph by any axiom group; and find
 **routes** between two sections or notions — the shortest derivation, the deepest chain,
