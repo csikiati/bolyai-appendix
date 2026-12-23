@@ -1,0 +1,30 @@
+\begin{tikzpicture}
+% redrawn after the plate of 1832
+\coordinate (m) at (0.000,0.000);
+\coordinate (f) at (1.785,0.126);
+\coordinate (c) at (2.625,0.179);
+\coordinate (a) at (3.623,0.284);
+\coordinate (b) at (2.510,3.392);
+\coordinate (h) at (1.502,3.339);
+\coordinate (g) at (1.470,4.022);
+\coordinate (n) at (0.347,1.607);
+\coordinate (y) at (1.187,4.095);
+\draw (m)--(f)--(c)--(a);
+\draw (c)--(b);
+\draw (f)--(h)--(g);
+\draw (b)--(n);
+\draw plot[smooth,tension=.85] coordinates {(1.187,4.095) (1.470,4.022) (2.510,3.392) (3.287,2.310) (3.602,1.208) (3.623,0.284)};
+\draw plot[smooth,tension=.85] coordinates {(1.502,3.339) (2.026,3.444) (2.510,3.392)};
+\p{m}{left}{m}
+\p{f}{below}{f}
+\p{c}{below}{c}
+\p{a}{right}{a}
+\p{b}{above right}{b}
+\p{h}{left}{h}
+\p{g}{above}{g}
+\p{n}{left}{n}
+\node[lab,quiet] at (2.310,1.523) {$y$};
+\node[lab,quiet] at (3.150,1.103) {$u$};
+\node[lab,quiet] at (3.108,0.452) {$x$};
+\node[lab,quiet] at (3.675,1.890) {$z$};
+\end{tikzpicture}%

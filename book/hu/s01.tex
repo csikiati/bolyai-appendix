@@ -1,0 +1,10 @@
+\Par{1}{A párhuzamos}
+\begin{latin}\input{latin/s01}\end{latin}
+(1.~ábra.) Ha az $\RY am$ félegyenest nem metszi ugyanannak a síknak $\RY bn$ félegyenese, de metszi minden ($abn$-beli) $\RY bp$, akkor ezt $bn\ppar am$ jelölje. Világos, hogy minden (az $\LN{am}$ egyenesen kívüli) $b$ pontból \emph{van} ilyen $\RY bn$, mégpedig \emph{egyetlenegy}, és hogy $bam+abn$ nem $>2\R$. Ha ugyanis $bc$-t $b$ körül addig forgatjuk, amíg $bam+abc=2\R$ nem lesz, akkor $\RY bc$ egyszer \emph{először} nem metszi $\RY am$-et, és ekkor $bc\ppar am$. Az is világos, hogy $bn\ppar em$, bárhol legyen is $e$ az $\LN{am}$ egyenesen (minden ilyen esetben feltéve, hogy $am>ae$). És ha a $c$ pont $\RY am$-en a végtelenbe távozik, és mindig $cd=cb$, akkor mindig $cdb=(cbd<nbc)$; de $nbc\to0$, tehát $adb\to0$ is.\par\bigskip
+\noindent\onefig{.40}{fig/f01}{\figcap{1.~ábra}{Bolyai táblája nyomán. Az \sect5-hoz is ez tartozik.}}\hfill\onefig{.52}{fig/s01-disc}{\figcap{A körmodellben}{Ugyanez méretarányosan a szögtartó körmodellben, ahol S egyenesei körívek. A $b$-ből induló félegyenesek közül szürkék azok, amelyek metszik $\RY am$-et, szaggatottak azok, amelyek nem; $\RY bn$ az első, amelyik nem metszi.}}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{Létezés.} Az egyenesen kívüli minden $b$ pontból van $\RY bn\ppar am$: \lean{Absolute}{bolyai_par_exists}. Bolyai „egyszer először” fordulata Dedekind axiómája.\\
+\textbf{Egyértelműség.} Csak egy van: \lean{Absolute}{bolyai_par_unique}. Ehhez nem kell folytonosság.\\
+\textbf{Az utolsó mondat}, $adb\to0$, a \sect4-ben van bizonyítva, ott van rá szükség.\\
+\textbf{Axiómák.} Tarski A1–A9, a létezéshez A11 is. A XI.~axiómáról semmit sem teszünk fel, ezért ez Σ-ban és S-ben is érvényes.
+\end{checked}

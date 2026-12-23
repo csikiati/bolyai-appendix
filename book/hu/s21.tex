@@ -1,0 +1,10 @@
+\Par{21}{$F$-en Euklidész geometriája érvényes}
+\begin{latin}\input{latin/s21}\end{latin}
+(6.~ábra.) Ha ugyanabban az $F$-ben két $L$-vonal, $\RY ap$ és $\RY bd$, egy harmadik, $ab$ $L$-vonallal olyan belső szögeket alkot, amelyeknek összege $<2\R$, akkor metszik egymást. ($\LN{ap}$ itt az $a$-n és $p$-n át $F$-ben húzott $L$-et jelenti, $\RY ap$ pedig ennek azt az $a$-ból induló felét, amelybe $p$ esik.) Ha ugyanis $am$ és $bn$ az $F$ tengelyei, akkor az $\HP{am}p$ és a $\HP{bn}d$ félsík metszi egymást (\sect9); $F$ pedig elmetszi a metszésvonalukat (\sect7 és 11); tehát $\RY ap$ és $\RY bd$ is metszi egymást.
+
+Ebből világos, hogy a XI.~axióma és mindaz, amit a (sík)geometria és a trigonometria állít, $F$-ben \emph{abszolút módon} fennáll, ha az egyenesek szerepét az $L$ vonalak veszik át. Ezért a trigonometriai függvényeket ezentúl ugyanabban az értelemben vesszük, mint Σ-ban; és $F$-ben annak a körnek a kerülete, amelynek $L$ alakú sugara $=r$, $=2\pi r$, ugyanígy $\odot r$ ($F$-ben) $=\pi r^2$ (ahol $\pi$ az $F$-beli $\tfrac12\bigcirc1$-et, vagyis az ismert $3{,}1415926\dots$-ot jelenti).\par\bigskip\noindent \onefig{0.42}{fig/f06}{\figcap{6.~ábra}{Bolyai táblája nyomán.}}\hfill \onefig{0.54}{fig/s21-half}{\figcap{A féltérmodellben}{Az $ap$ és a $bd$ fölötti függőleges síkok a \sect9 szerint egy függőlegesben metszik egymást; ahol az áthalad $F$-en, ott találkozik a két $L$-vonal.}}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{$F$ Euklidész síkja:} \lean{EuclidF}{bolyai_21_F}. Ha az $L$-vonalak az egyenesek, $F$ teljesíti Tarski \emph{összes} síkaxiómáját, a XI.~axiómát (A10) is. Bolyai „mindaz” szavát szó szerint kell venni: ami ezekből az axiómákból következik, az $F$-en mind érvényes.\\
+\textbf{A kör:} \lean{Sine}{bolyai_21_circle}, $F$-en $\bigcirc r=2\pi r$ és $\odot r=\pi r^2$; a kerület a beírt szabályos sokszögek határértéke.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma. Σ-ban és S-ben is érvényes.
+\end{checked}

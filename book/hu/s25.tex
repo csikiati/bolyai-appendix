@@ -1,0 +1,10 @@
+\Par{25}{A szinusztétel}
+\begin{latin}\input{latin/s25}\end{latin}
+(10.~ábra.) \emph{Minden egyenes vonalú háromszögben úgy aránylanak egymáshoz az oldalakkal mint sugarakkal rajzolt körök kerületei, mint a szemközti szögek szinuszai.}
+
+Legyen ugyanis $abc=\R$, $am\perp bac$, továbbá $bn$ és $cp\ppar am$. Ekkor $cab\perp ambn$, ezért (mivel $cb\perp ba$) $cb\perp ambn$, következésképpen $cpbn\perp ambn$. Messe $\RY cp$ $F$-je a $\LN{bn}$ és az $\LN{am}$ egyenest $d$-ben, illetve $e$-ben, a $cpbn$, $cpam$, $bnam$ sávot pedig a $cd$, $ce$, $de$ $L$-vonalban. Ekkor (\sect{20}) $cde$ az $ndc$ és az $nde$ szöge, tehát $=\R$; és ugyanígy $ced=cab$. De (\sect{21}) az $L$-vonalú $ced$ háromszögben (a sugarat itt mindig $=1$-nek véve) $ec:dc=1:\sin dec=1:\sin cab$. Másrészt (\sect{21}) $ec:dc=\bigcirc ec:\bigcirc dc$ ($F$-ben) $=\bigcirc ac:\bigcirc bc$ (\sect{18}); ezért $\bigcirc ac:\bigcirc bc=1:\sin cab$ is; ebből az állítás minden háromszögre világos.\par\bigskip\noindent \onefig{0.46}{fig/f10}{\figcap{10.~ábra}{Bolyai táblája nyomán. A csak a \sect{32}-ben használt betűket elhagytuk.}}\hfill \onefig{0.5}{fig/s25-half}{\figcap{A féltérmodellben}{Az $abc$ síkja az a félgömb, amelynek $a$ a teteje (csak az oldalak vannak megrajzolva). A függőlegesek az $abc$ háromszöget az $F$-beli $edc$ háromszögbe viszik le, ahol Euklidész trigonometriája érvényes.}}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{A tétel}, minden háromszögre, Σ-ban és S-ben: \lean{Sine}{bolyai_25_abs}. Itt $\bigcirc$ a beírt szabályos sokszögek határértéke, $\sin$ pedig a szokásos szinusz.\\
+\textbf{Bolyai ábrája:} \lean{Absolute}{bolyai_25}; a derékszögű háromszög: \lean{Measure}{bolyai_25_circ}.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma.
+\end{checked}

@@ -2,13 +2,14 @@
 
 János Bolyai's *Appendix scientiam spatii absolute veram exhibens* (1832) is the
 founding text of hyperbolic geometry: 26 pages, 43 numbered sections, in Latin.
-This repository takes it apart and puts it back together in three ways:
+This repository takes it apart and puts it back together in four ways:
 
 | Folder | What it is |
 |---|---|
+| [`book/`](book/) | The Appendix as a book, in [Hungarian](book/appendix-hu.pdf) and [English](book/appendix-en.pdf): the Latin, a new translation, drawings, and the theorem that proves each section |
 | [`text/`](text/) | A full transcription of the 1832 Latin, with the original Errata applied and the misprints marked |
 | [`graph/`](graph/), [`docs/`](docs/) | A dependency graph of the 43 sections: every citation, every concept, and the axioms each proof relies on — viewable in the browser |
-| [`Bolyai/`](Bolyai/) | Lean 4 + Mathlib proofs that machine-check selected steps of the text |
+| [`Bolyai/`](Bolyai/) | Lean 4 + Mathlib proofs of the whole text from Tarski's axioms: every claim that we know of is proved, corrected or refuted ([`OPEN.md`](OPEN.md)) |
 
 **[Open the interactive graph →](https://csikiati.github.io/bolyai-appendix/)**
 <!-- replace with your GitHub Pages address after enabling Pages (see below) -->
@@ -60,14 +61,26 @@ and routes that avoid a chosen axiom.
 
 ## The text
 
-[`text/latin.md`](text/latin.md) follows the 1832 print page by page. Bolyai's 26 Errata
-entries are listed at the end and applied in the text. Where a correction changes the sense, the
-printed reading is given in square brackets. Misprints the Errata missed are marked as well, for
-example:
+[`text/latin.md`](text/latin.md) is the 1832 text page by page. Bolyai's 26 Errata entries are listed at the end
+and applied in the text; the printed reading stands beside them in square brackets. Misprints the Errata missed
+are marked in the same way, for example:
 
 * p. 9 — "○hh" for ○ha;
-* p. 17 — the volume of §32.III is printed with coefficient ½; the correct value is ⅛
-  (machine-checked below).
+* p. 12 — "½v" for ½u in Z = 1 : sin ½u;
+* p. 23 — "h" for k in §40.
+
+One coefficient is left as printed, because it is more than a misprint of a letter: on p. 17 the volume of §32.III
+has ½, and the correct value is ⅛ (machine-checked below).
+
+The tildes follow the print: Bolyai writes the whole line, the ray, the plane and the half-plane differently, and so
+does the transcription. Every page was compared with the facsimile for the book.
+
+## The book
+
+[`book/`](book/) has the Appendix in Hungarian and in English, section by section: the Latin, a translation made from
+it for this edition, his figures redrawn and new ones true to scale, and a box that names the theorems that prove the
+section and the axioms they use. Three places where the text itself must be corrected are marked in red (§32.III and
+two sentences of §43). The PDFs are in the folder; `latexmk -xelatex appendix-en.tex` builds them.
 
 ## The Lean proofs
 
@@ -114,7 +127,7 @@ nor refuted from the absolute axioms. This is what Bolyai, in the last sentence 
 Machine-checked, no `sorry`.
 
 **The reformulation route**: the same file re-derives the geometry from
-the axioms alone, following Schwabhäuser–Szmielew–Tarski — chapters 2–11 so far (congruence,
+the axioms alone, following Schwabhäuser–Szmielew–Tarski — chapters 2–11 (congruence,
 betweenness, segment addition and uniqueness, the inner five-segment theorem, transfer of points,
 collinearity, and Gupta's theorem 5.1 — the linear order of points on a line, once an axiom,
 here derived from A1–A7; rays and lines, two lines meeting in at most one point; midpoints, point reflection as an
@@ -165,14 +178,14 @@ hypotenuse of a right L-triangle with that angle — is well defined (`sin_welld
 **§25** follows (`bolyai_25_ratio`): in the figure of `bolyai_25` the circles ○ac and ○bc lie on
 the F of cp as L-circles with L-radii ec and dc (§21), and dc : ec equals leg : hypotenuse of every
 right L-triangle with angle cab, so ○ac : ○bc = 1 : sin cab. ○ is read through the L-radius
-(Bolyai's step, §21); circumference itself is not formalized. Hypotheses: S, and `ArcCont` for
+(Bolyai's step, §21); the circumference itself, as the limit of the inscribed polygons, is in `Sine.lean` and `Round.lean`. Hypotheses: S, and `ArcCont` for
 every L-frame (one global hypothesis). The Σ case is in `Sec25Sigma.lean`. Bolyai's tacit step that ○ depends only on the radius is
 proved (`circ_rot`: two circles about a through c with different axes have congruent L-radii,
 by a rotation about ac that keeps parallels), so §25 holds for any right triangle and any circles
 (`bolyai_25_circ`), and arcs in different frames compare by one factor (`chordAlen_scale`).
 **§26** follows as Bolyai has it (`bolyai_26`): in the right spherical triangle, §25 in the
 triangles ceo, cdo, ced gives sin bc = sin ac · sin a — spherical trigonometry without Axiom XI.
-The feet e, d of Fig. 11 are taken as given (their existence is a planned addition).
+The feet e, d of Fig. 11 are taken as given here; `Sphere.lean` proves §26 for every spherical triangle, without them.
 
 **Rectification and §27.** Curves are measured by inscribed chains, in [0, ∞] until shown
 finite. The chords of the curve equidistant from ab are Saccheri summits; in space the summit is
@@ -330,8 +343,8 @@ proved in `EuclidF.lean` (below).
 
 **§38**: for an acute angle nbq, ho ⊥ bq with ho ∥ bn, and jw ≏ bn on the line ho, the distance
 x = jh has X = 1 : sin nbq (`bolyai_38`). With ⅓R ruler and compass give, from any two points, a
-distance with X = 2 (`bolyai_38_two`). His remark that i can be approximated in this way is not
-formalized.
+distance with X = 2 (`bolyai_38_two`). His remark that i can be approximated in this way is
+proved in `Unit.lean`.
 
 §36 and §37 hold whether space is Σ or S; §38 assumes S.
 
@@ -886,7 +899,7 @@ the angle that pca makes with pcb; let dq be the line of the planes tgd and nba,
   ("manifesto db = da, et am ≏ bn"). It holds in Σ and in S;
 * `bolyai_37_fig7_rc`: once d is constructed, a is constructed with ruler and compass, by §36.
 
-That the angle can be laid off at gt with ruler and compass is assumed here, not proved: d is given as a constructed point.
+That the angle can be laid off at gt with ruler and compass is assumed here: d is given as a constructed point. `OwnWay.lean` constructs it.
 
 Build `Excess.lean` and `Sigma.lean` first (`lake build Bolyai.Excess Bolyai.Sigma`), then `lake env lean FigSeven.lean`.
 
@@ -970,7 +983,7 @@ Build `Only.lean` and `Ratio.lean` first (`lake build Bolyai.Only Bolyai.Ratio`)
 ## What is not proved yet
 
 Every claim of the Latin text that we know of has a theorem now, or is refuted, or is named in [`OPEN.md`](OPEN.md):
-there are the proofs that differ from Bolyai's, and what is not true or beyond the tools.
+what is not true, and the one theorem that is used as a named hypothesis (Gelfond–Schneider).
 
 ## Rebuilding the graph
 
@@ -980,9 +993,9 @@ python3 build.py .        # rebuilds bolyai.db and graph_data.json
 python3 render_viewer.py  # rewrites ../docs/index.html
 ```
 
-The data lives in three Python files: `appendix_data.py` (sections, citations, concepts),
+The data lives in four Python files: `appendix_data.py` (sections, citations, concepts),
 `appendix_axioms.py` (axiom footprints with Latin evidence), `appendix_text.py`
-(uncited references). `bolyai.db` is a SQLite database of the same content.
+(uncited references), `appendix_lean.py` (the theorems that prove each section). `bolyai.db` is a SQLite database of the same content.
 
 ## Sources
 

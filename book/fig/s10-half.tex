@@ -1,0 +1,11 @@
+% the same theorem in the half-space model: parallels to am are the verticals, F is a horizontal plane
+\begin{tikzpicture}[x=0.92cm,y=0.92cm]
+\fill[paper] (-.5,-.5)--(4.0,-.5)--(5.2,.8)--(.7,.8)--cycle;\draw[quiet,line width=.4pt] (-.5,-.5)--(4.0,-.5)--(5.2,.8)--(.7,.8)--cycle;
+\foreach \x/\y in {.9/1.45,2.9/1.2,3.6/2.05} \draw[aux,hid] (\x,\y)--(\x,\y-1.35);
+\fill[sepia!10] (-.5,.95)--(4.0,.95)--(5.2,2.45)--(.7,2.45)--cycle;\draw[key] (-.5,.95)--(4.0,.95)--(5.2,2.45)--(.7,2.45)--cycle;
+\coordinate (b) at (.9,1.45);\coordinate (a) at (2.9,1.2);\coordinate (c) at (3.6,2.05);
+\draw (b)--+(0,3.4) (a)--+(0,3.4) (c)--+(0,2.9);\draw[aux] (a)--(b)--(c)--cycle;
+\node[dot] at (a){};\node[dot] at (b){};\node[dot] at (c){};
+\p{b}{below left}{b}\p{a}{below}{a}\p{c}{right}{c}\p{.9,4.85}{above}{n}\p{2.9,4.6}{above}{m}\p{3.6,4.95}{above}{p}
+\node[lab,sepia,right] at (4.75,1.65) {$F$};
+\end{tikzpicture}%

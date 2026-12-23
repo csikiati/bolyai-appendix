@@ -1,0 +1,53 @@
+\begin{tikzpicture}
+% redrawn after the plate of 1832
+\coordinate (p) at (0.000,3.097);
+\coordinate (c) at (1.715,3.802);
+\coordinate (f) at (5.027,3.655);
+\coordinate (q) at (5.733,3.459);
+\coordinate (l) at (1.499,2.744);
+\coordinate (o) at (4.655,2.724);
+\coordinate (m) at (0.049,1.617);
+\coordinate (g) at (1.254,1.676);
+\coordinate (h) at (2.695,1.793);
+\coordinate (e) at (4.283,1.970);
+\coordinate (n) at (5.655,2.068);
+\coordinate (s) at (1.009,0.960);
+\coordinate (t) at (2.911,1.127);
+\coordinate (k) at (4.008,1.254);
+\coordinate (d) at (3.891,0.911);
+\coordinate (a) at (0.882,0.000);
+\coordinate (b) at (3.557,0.147);
+\coordinate (z1) at (0.686,0.941);
+\coordinate (z2) at (5.047,1.333);
+\coordinate (l0) at (0.421,2.352);
+\coordinate (o2) at (5.145,2.607);
+\draw (m)--(g)--(h)--(e)--(n);
+\draw (z1)--(s)--(t)--(k)--(z2);
+\draw (a)--(s)--(g)--(l)--(c);
+\draw (c)--(h)--(t)--(b);
+\draw (a)--(b);
+\draw (a)--(d);
+\draw (a)--(o);
+\draw (a)--(f);
+\draw (b)--(k)--(o)--(f);
+\draw (l)--(b);
+\draw plot[smooth,tension=.85] coordinates {(0.000,3.097) (0.784,3.528) (1.715,3.802) (3.087,3.930) (4.165,3.851) (5.027,3.655) (5.733,3.459)};
+\draw plot[smooth,tension=.85] coordinates {(0.421,2.352) (1.499,2.744) (2.891,2.950) (3.773,2.901) (4.655,2.724) (5.145,2.607)};
+\p{p}{left}{p}
+\p{c}{above}{c}
+\p{f}{above}{f}
+\p{q}{right}{q}
+\p{l}{left}{l}
+\p{o}{right}{o}
+\p{m}{left}{m}
+\p{g}{above left}{g}
+\p{h}{above right}{h}
+\p{e}{above right}{e}
+\p{n}{right}{n}
+\p{s}{above left}{s}
+\p{t}{below}{t}
+\p{k}{above right}{k}
+\p{d}{right}{d}
+\p{a}{below left}{a}
+\p{b}{below right}{b}
+\end{tikzpicture}%

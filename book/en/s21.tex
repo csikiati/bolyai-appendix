@@ -1,0 +1,10 @@
+\Par{21}{Euclid's geometry holds on $F$}
+\begin{latin}\input{latin/s21}\end{latin}
+(Fig.~6.) Two $L$-lines $\RY ap$ and $\RY bd$ in the same $F$, which make with a third $L$-line $ab$ interior angles of sum $<2\R$, cut each other. (By $\LN{ap}$ in $F$ is meant the $L$ drawn through $a$ and $p$, but by $\RY ap$ that half of it, beginning at $a$, in which $p$ falls.) For if $am$ and $bn$ are axes of $F$, then the half-planes $\HP{am}p$ and $\HP{bn}d$ cut each other (\sect9); and $F$ cuts their section (by \sect7 and 11); therefore $\RY ap$ and $\RY bd$ also cut each other.
+
+From this it is clear that Axiom XI, and everything that is asserted in (plane) geometry and trigonometry, holds \emph{absolutely} in $F$, the lines $L$ taking the place of straight lines. Therefore the trigonometric functions will from here on be taken in the same sense as in Σ; and the circumference of a circle in $F$ whose $L$-form radius is $=r$ is $=2\pi r$, and likewise $\odot r$ (in $F$) $=\pi r^2$ (where $\pi$ means $\tfrac12\bigcirc1$ in $F$, or the well-known $3.1415926\dots$).\par\bigskip\noindent \onefig{0.42}{fig/f06}{\figcap{Fig.~6}{After Bolyai's plate.}}\hfill \onefig{0.54}{fig/s21-half}{\figcap{In the half-space}{The vertical planes over $ap$ and $bd$ meet in a vertical line, by \sect9; where it goes through $F$, the two $L$-lines meet.}}\par\bigskip
+\begin{checked}{Proved from the axioms}
+\textbf{$F$ is Euclid's plane:} \lean{EuclidF}{bolyai_21_F}. With the $L$-lines as lines, $F$ satisfies \emph{all} of Tarski's axioms of the plane, Axiom XI (A10) included. Bolyai's “everything” is meant literally: whatever follows from those axioms holds on $F$.\\
+\textbf{The circle:} \lean{Sine}{bolyai_21_circle}, $\bigcirc r=2\pi r$ and $\odot r=\pi r^2$ on $F$; the circumference is the limit of the inscribed regular polygons.\\
+\textbf{Axioms.} A1–A8, A11 and the two axioms of space. This holds in Σ and in S.
+\end{checked}

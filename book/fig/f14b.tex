@@ -1,0 +1,57 @@
+\begin{tikzpicture}
+% redrawn after the plate of 1832
+\coordinate (n) at (2.472,4.211);
+\coordinate (m) at (3.779,4.155);
+\coordinate (p) at (5.029,4.531);
+\coordinate (r) at (1.927,3.995);
+\coordinate (o) at (0.348,1.081);
+\coordinate (b) at (1.344,0.536);
+\coordinate (a) at (3.873,0.592);
+\coordinate (l) at (5.142,0.639);
+\coordinate (c) at (6.777,0.705);
+\coordinate (h) at (8.131,0.771);
+\coordinate (g) at (9.099,0.818);
+\coordinate (q) at (11.515,0.893);
+\coordinate (s) at (6.063,5.283);
+\coordinate (e) at (6.486,5.057);
+\coordinate (k) at (7.971,4.136);
+\coordinate (d) at (8.911,3.591);
+\coordinate (f) at (9.588,3.149);
+\coordinate (t) at (11.280,2.162);
+\coordinate (z1) at (0.000,0.442);
+\coordinate (j) at (3.882,0.000);
+\draw (z1)--(b)--(a)--(l)--(c)--(h)--(g)--(q);
+\draw (b)--(n);
+\draw (m)--(a)--(j);
+\draw (c)--(p);
+\draw (b)--(e);
+\draw (c)--(d);
+\draw (s)--(e)--(k)--(d)--(f)--(t);
+\draw (o)--(r);
+\draw plot[smooth,tension=.85] coordinates {(1.344,0.536) (2.397,0.141) (3.882,0.000) (5.405,0.188) (6.777,0.705) (8.178,1.504) (9.071,2.444) (9.588,3.149)};
+\draw plot[smooth,tension=.85] coordinates {(6.486,5.057) (5.687,3.760) (5.217,2.256) (5.142,0.639)};
+\draw plot[smooth,tension=.85] coordinates {(7.971,4.136) (7.285,2.914) (6.909,1.786) (6.777,0.705)};
+\draw plot[smooth,tension=.85] coordinates {(8.911,3.591) (8.432,2.538) (8.178,1.504) (8.131,0.771)};
+\draw plot[smooth,tension=.85] coordinates {(9.588,3.149) (9.259,2.256) (9.118,1.504) (9.099,0.818)};
+\p{n}{above}{n}
+\p{m}{above}{m}
+\p{p}{above}{p}
+\p{r}{above}{r}
+\p{o}{below left}{o}
+\p{b}{below left}{b}
+\p{a}{below right}{a}
+\p{l}{below}{l}
+\p{c}{below}{c}
+\p{h}{below}{h}
+\p{g}{below}{g}
+\p{q}{right}{q}
+\p{s}{left}{s}
+\p{e}{above right}{e}
+\p{k}{above right}{k}
+\p{d}{above right}{d}
+\p{f}{above right}{f}
+\p{t}{right}{t}
+\p{j}{below}{j}
+\node[lab,quiet] at (1.899,0.940) {$u$};
+\node[lab,quiet] at (6.420,1.034) {$u$};
+\end{tikzpicture}%

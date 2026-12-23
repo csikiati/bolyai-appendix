@@ -1,0 +1,10 @@
+\Par{41}{Egyenlő háromszögek, egyenlő szögösszegek}
+\begin{latin}\input{latin/s41}\end{latin}
+(21.~ábra.) \emph{Az egyenlő $abc$ és $def$ háromszögeknek egyenlő a szögösszegük.} Felezze ugyanis $mn$ az $ac$-t és a $bc$-t, $pq$ pedig a $df$-et és az $fe$-t; és legyen $rs\parallel mn$, $to\parallel pq$. Ekkor az $rs$-re állított $ag$ merőleges vagy $=$ a $to$-ra állított $dh$ merőlegessel, vagy az egyik, például $dh$, nagyobb. A $df$ sugarú, $a$ középpontú körnek mindkét esetben van $\RY gs$-sel közös $k$ pontja, és (\sect{39}) $\triangle abk=\triangle abc=\triangle def$. De az $akb$ háromszögnek \emph{ugyanakkora a szögösszege}, mint a $dfe$ háromszögnek (\sect{40}), és mint az $abc$ háromszögnek (\sect{39}). Ezért az $abc$ és a $def$ háromszög szögösszege is egyenlő.
+
+S-ben a tétel \emph{meg is fordítható}. Legyen ugyanis az $abc$ és a $def$ háromszög szögösszege egyenlő, és legyen $\triangle bal=\triangle def$. Ekkor (az előbbiek szerint) ennek a kettőnek is egyenlő a szögösszege, tehát $abc$-é és $abl$-é is; ebből nyilván $bcl+blc+cbl=2\R$. De (\sect{31}) S-ben minden háromszög szögösszege $<2\R$; ezért $l$ a $c$-be esik.\par\bigskip{\centering \onefig{0.8}{fig/f21}{\figcap{21.~ábra}{Bolyai táblája nyomán.}}\par}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{A tétel}, Σ-ban és S-ben: \lean{Midline}{bolyai_41}. \textbf{A megfordítás}, S-ben: \lean{Midline}{bolyai_41_S}; a kettő együtt: \lean{Area}{bolyai_42_iff}. Σ-ban a megfordítás hamis, mert ott minden szögösszeg egyenlő.\\
+\textbf{„Egyenlő”} itt azt jelenti: egyenlő területű, bármely olyan területmértékkel, amely egybevágó háromszögeken egyenlő, és összeadódik.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma.
+\end{checked}

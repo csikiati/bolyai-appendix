@@ -1,0 +1,10 @@
+\Par{42}{A terület úgy aránylik, mint a szögek kiegészítője}
+\begin{latin}\input{latin/s42}\end{latin}
+(22.~ábra.) Ha az $abc$ háromszög szögösszegének $2\R$-re való \emph{kiegészítője} $u$, a $def$ háromszögé pedig $v$, akkor $\triangle abc:\triangle def=u:v$. Legyen ugyanis az $acg$, $gch$, $hcb$, $dfk$, $kfe$ háromszögek mindegyike $=p$, és $\triangle abc=mp$, $\triangle def=np$; $s$ pedig legyen bármely olyan háromszög szögösszege, amely $=p$. Ekkor nyilvánvalóan $2\R-u=ms-(m-1)2\R=2\R-m(2\R-s)$, és $u=m(2\R-s)$, ugyanígy $v=n(2\R-s)$. Ezért $\triangle abc:\triangle def=m:n=u:v$. Könnyen látható, hogy ez arra az esetre is kiterjeszthető, amikor az $abc$ és a $def$ háromszög összemérhetetlen.
+
+Ugyanígy bizonyítható, hogy a gömbfelületen a háromszögek úgy aránylanak egymáshoz, mint szögösszegüknek $2\R$ feletti \emph{többletei}. Ha egy gömbháromszög két szöge derékszög, akkor a harmadik, $z$, ez a többlet; ez a háromszög viszont (a legnagyobb kör kerületét $p$-nek nevezve) nyilván $=\frac z{2\pi}\cdot\frac{p^2}{2\pi}$ (\sect{32}, VI). Következésképpen minden olyan háromszög, amelynek szögtöbblete $z$, $=\frac{zp^2}{4\pi^2}$.\par\bigskip{\centering \onefig{0.62}{fig/f22}{\figcap{22.~ábra}{Bolyai táblája nyomán.}}\par}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{S-ben:} \lean{Area}{bolyai_42}: minden területmérték a kiegészítő állandószorosa, összemérhetetlen háromszögekre is. Minden konvex sokszögre: \lean{Figures}{bolyai_43_figures}, 1.~rész.\\
+\textbf{A gömbön}, Σ-ban és S-ben: \lean{Excess}{bolyai_42_sphere}; hogy ez ugyanaz a felszín, mint a \sect{32} VI.~pontjában: \lean{Rings}{bolyai_42_rings}.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma.
+\end{checked}

@@ -1,0 +1,36 @@
+\begin{tikzpicture}
+% redrawn after the plate of 1832
+\coordinate (m) at (0.264,5.075);
+\coordinate (n) at (1.726,4.777);
+\coordinate (p) at (2.822,4.862);
+\coordinate (h) at (0.221,4.327);
+\coordinate (l) at (1.751,4.242);
+\coordinate (g) at (0.153,2.975);
+\coordinate (k) at (1.802,2.890);
+\coordinate (c) at (0.068,1.564);
+\coordinate (d) at (1.870,1.505);
+\coordinate (f) at (3.315,1.683);
+\coordinate (a) at (0.000,0.051);
+\coordinate (b) at (1.938,0.000);
+\coordinate (e) at (3.519,0.289);
+\draw (m)--(a);
+\draw (n)--(b);
+\draw (p)--(e);
+\draw plot[smooth,tension=.85] coordinates {(0.221,4.327) (1.003,4.233) (1.751,4.242)};
+\draw plot[smooth,tension=.85] coordinates {(0.153,2.975) (1.003,2.890) (1.802,2.890)};
+\draw plot[smooth,tension=.85] coordinates {(-0.459,1.658) (0.068,1.564) (1.003,1.479) (1.870,1.505) (2.618,1.547) (3.315,1.683) (4.233,1.938)};
+\draw plot[smooth,tension=.85] coordinates {(-0.527,0.128) (0.000,0.051) (1.003,-0.043) (1.938,0.000) (2.788,0.102) (3.519,0.289) (4.233,0.510)};
+\p{m}{above}{m}
+\p{n}{above}{n}
+\p{p}{above}{p}
+\p{h}{left}{h}
+\p{l}{right}{l}
+\p{g}{left}{g}
+\p{k}{right}{k}
+\p{c}{above left}{c}
+\p{d}{above right}{d}
+\p{f}{above right}{f}
+\p{a}{below}{a}
+\p{b}{below}{b}
+\p{e}{below right}{e}
+\end{tikzpicture}%

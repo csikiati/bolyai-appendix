@@ -1,0 +1,8 @@
+\Par{4}{The sliding angle}
+\begin{latin}\input{latin/s04}\end{latin}
+(Fig.~3.) If $man>mab$, then for every point $b$ of the ray $\RY ab$ \emph{there is} a point $c$ on $\RY am$ such that $bcm=nam$. For (by \sect1) there is a point $d$ with $bdm>nam$; make $mdp=man$, then $b$ falls in the strip $nadp$. So if the angle $nam$ is moved along $am$ until $\RY an$ comes to $\RY dp$, the ray $\RY an$ must at some moment have passed through $b$, and some $bcm$ must be $=nam$.\twofigs{\onefig{0.46}{fig/f03}{\figcap{Fig.~3}{After Bolyai's plate.}}}{\onefig{0.48}{fig/s04-disc}{\figcap{In the disc}{The angle $nam$ slides along $am$. Its side, dashed in two other places, passes through $b$ when the vertex is at $c$.}}}
+\begin{checked}{Proved from the axioms}
+\lean{Absolute}{bolyai_4}. Axioms A1–A9 and A11.\\
+\textbf{The point $d$} is found first: \lean{Absolute}{bolyai_4_step}. This is the last sentence of \sect1: the angle $adb$ becomes less than any given angle.\\
+\textbf{“At some moment must have passed through $b$”} is not taken on trust. That the sliding angle leaves out no value is a theorem, derived from Dedekind's axiom: \lean{Absolute}{angle_cont}.
+\end{checked}

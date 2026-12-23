@@ -1,0 +1,7 @@
+\Par{11}{The surface $F$ and the line $L$}
+\begin{latin}\input{latin/s11}\end{latin}
+Let $F$ denote the set of the point $a$ and of \emph{all} points $b$ such that, if $bn\ppar am$, then also $bn\cor am$; and let the section of $F$ with any plane that contains the line $am$ be called $L$. On every line that is $\ppar am$, $F$ has a point, and only one; and it is clear that $L$ is divided by $am$ into two congruent parts. Let $\RY am$ be called the \emph{axis} of $L$; it is also clear that in every plane containing $am$ there is only one $L$ for the \emph{axis} $\RY am$. Every such $L$ is called the $L$ \emph{of} $\RY am$ (in the plane in question). It is clear that $F$ is described by turning $L$ about $am$; let $\RY am$ be called its axis, and conversely let $F$ be \emph{attributed to the axis $\RY am$}.\twofigs{\onefig{0.48}{fig/s11-disc}{\figcap{In the disc}{$L$ with some of its axes. They all run to one end, and $L$ meets each of them at the same angle.}}}{\onefig{0.48}{fig/s11-ball}{\figcap{In the ball}{In space: $F$ in the ball model. Turning $L$ about $am$ describes it.}}}
+\begin{checked}{Proved from the axioms}
+On every line parallel to $am$ there is one point of $F$, and only one: \lean{Absolute}{bolyai_11}. Axioms A1–A8, A11 and the two axioms of space.\\
+\textbf{Names.} Today $L$ is called a horocycle and $F$ a horosphere. In Lean they are \texttt{LCurve} and \texttt{FSurf}, defined word for word as here.
+\end{checked}

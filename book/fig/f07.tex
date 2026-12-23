@@ -1,0 +1,10 @@
+% Fig. 7, redrawn after the plate of 1832
+\begin{tikzpicture}[x=0.95cm,y=0.95cm]
+\coordinate (b) at (0,0.9);\coordinate (a) at (2.5,0);\coordinate (c) at (5,1.05);\coordinate (d) at ($(a)!.5!(b)$);\coordinate (e) at ($(a)!.5!(c)$);\coordinate (g) at ($(b)!.5!(c)$);\coordinate (f) at (2.72,1.75);
+\coordinate (n) at (.36,4.5);\coordinate (m) at (2.5,3.75);\coordinate (p) at (4.68,4.62);\coordinate (q) at ($(m)!.5!(n)$);\coordinate (r) at ($(m)!.5!(p)$);\coordinate (t) at ($(n)!.5!(p)$);\coordinate (s) at (2.66,5.25);
+\draw (n)--(b)--(a)--(c)--(p) (a)--(m) (d)--(q) (e)--(r) (n)--(m)--(p)--(s)--cycle (q)--(s)--(r)--cycle;
+\draw[hid] (b)--(c) (b)--(f)--(c) (a)--(f) (d)--(f)--(e) (d)--(e) (f)--(g) (g)--(t) (n)--(p);
+\draw[key,hid] (f)--(s);
+\p{b}{left}{b}\p{a}{below}{a}\p{c}{right}{c}\p{d}{below left}{d}\p{e}{below right}{e}\p{g}{below left}{g}\p{f}{above right}{f}
+\p{n}{left}{n}\p{m}{below left}{m}\p{p}{right}{p}\p{q}{below left}{q}\p{r}{below right}{r}\p{t}{above left}{t}\p{s}{above}{s}
+\end{tikzpicture}%

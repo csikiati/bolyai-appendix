@@ -1,0 +1,8 @@
+\Par{15}{Σ és S}
+\begin{latin}\input{latin/s15}\end{latin}
+A \sect{13} és a \sect{14} mérlegelése után \emph{nevezzük a geometriának azt a rendszerét, amely Euklidész XI.~axiómájának igaz voltán alapul,} Σ\emph{-nak, az ellenkező feltevésre építettet pedig} S\emph{-nek. Mindaz, amiről nem mondjuk ki külön, hogy} Σ\emph{-ban vagy} S\emph{-ben áll, úgy értendő, hogy abszolút módon állítjuk, vagyis igaz, akár} Σ\emph{, akár} S \emph{a valóság.}\par\bigskip{\centering \onefig{.98}{fig/s15-two}{\figcap{A két rendszer}{Σ-ban egyetlen $b$-n átmenő egyenes nem metszi $am$-et. S-ben $b$-ből két félegyenes párhuzamos vele, mindkét oldalon egy, és a köztük, a színezett részben haladó egyenesek sem metszik.}}\par}\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{Nincs harmadik eset.} Minden párhuzamos párra $2\R$ vagy annál kevesebb az összeg, és a \sect{13} és a \sect{14} szerint minden párra ugyanaz a válasz: \lean{Absolute}{sum_le_2R}.\\
+\textbf{Eldönteni egyiket sem lehet.} Mindkét rendszernek van modellje, amelyben minden abszolút axióma teljesül. Ezért a XI.~axióma ezekből se nem bizonyítható, se nem cáfolható, sem a síkban (\lean{Absolute}{axiomXI_not_provable}, \lean{Absolute}{axiomXI_not_refutable}), sem a térben (\lean{Space}{sigma_or_S_undecidable}). Bolyai ezt a bizonyítást az Appendix utolsó mondatában ígéri meg.\\
+\textbf{És csak ez a kettő van.} Minden Σ tér a három koordináta tere, és minden S tér egy és ugyanaz, a hosszegységétől eltekintve: \lean{Sigma}{space_two}.
+\end{checked}

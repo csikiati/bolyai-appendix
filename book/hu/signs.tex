@@ -1,0 +1,25 @@
+\section*{Explicatio signorum — a jelek}\markright{Explicatio signorum — a jelek}\addcontentsline{toc}{section}{Explicatio signorum — a jelek}
+{\small\setlength\tabcolsep{4pt}\renewcommand\arraystretch{1.28}\noindent\begin{tabular}{@{}l>{\LA\raggedright\arraybackslash}p{.42\linewidth}>{\raggedright\arraybackslash}p{.44\linewidth}@{}}
+$\LN{ab}$ & \textcolor{quiet}{denotet complexum \emph{omnium} punctorum cum punctis $a$, $b$ in recta sitorum.} & mindazon pontok összessége, amelyek $a$-val és $b$-vel egy egyenesen vannak (az $ab$ egyenes)\\
+$\RY ab$ & \textcolor{quiet}{rectae $\LN{ab}$ in $a$ bifariam sectae dimidium illud, quod punctum $b$ complectitur.} & az $a$-ban kettévágott $\LN{ab}$ egyenesnek az a fele, amely $b$-t tartalmazza (az $ab$ félegyenes)\\
+$\PL abc$ & \textcolor{quiet}{complexum \emph{omnium} punctorum, quae cum punctis $a$, $b$, $c$ (non in eadem recta sitis) in eodem plano sunt.} & mindazon pontok összessége, amelyek a (nem egy egyenesen levő) $a$, $b$, $c$ pontokkal egy síkban vannak (az $abc$ sík)\\
+$\HP{ab}c$ & \textcolor{quiet}{plani $\PL abc$ per $\LN{ab}$ bifariam secti dimidium, punctum $c$ complectens.} & az $\LN{ab}$-vel kettévágott $\PL abc$ síknak a $c$-t tartalmazó fele (félsík)\\
+$abc$ & \textcolor{quiet}{portionum, in quas $\PL abc$ per complexum rectarum $\RY ba$, $\RY bc$ dividitur, \emph{minorem}; sive \emph{angulum}, cujus $\RY ba$, $\RY bc$ crura sunt.} & azok közül a részek közül, amelyekre a $\RY ba$ és a $\RY bc$ félegyenes az $\PL abc$ síkot osztja, a \emph{kisebbik}; vagyis az a \emph{szög}, amelynek $\RY ba$ és $\RY bc$ a szárai\\
+$abcd$ & \textcolor{quiet}{(si $d$ in $abc$ sit et $\LN{ba}$, $\LN{cd}$ se invicem non secent) portionem ipsius $abc$ inter $\RY ba$, $bc$, $\RY cd$ comprehensam; $bacd$ vero portionem plani $\PL abc$ inter $\LN{ab}$, $\LN{cd}$ sitam.} & (ha $d$ az $abc$-ben van, és a $\LN{ba}$, $\LN{cd}$ egyenes nem metszi egymást) $abc$-nek $\RY ba$, $bc$ és $\RY cd$ közé zárt része; $bacd$ viszont az $\PL abc$ síknak az $\LN{ab}$ és a $\LN{cd}$ egyenes között levő része (sáv)\\
+$\perp$ & \textcolor{quiet}{perpendiculare.} & merőleges\\
+$\ang$ & \textcolor{quiet}{angulum.} & szög\\
+$\R$ & \textcolor{quiet}{angulum rectum.} & derékszög\\
+$ab\cor cd$ & \textcolor{quiet}{$cab=acd$.} & $cab=acd$: $a$ és $c$ megfelelő pontok\\
+$\equiv$ & \textcolor{quiet}{congruens.} & egybevágó\\
+$x\to a$ & \textcolor{quiet}{$x$ tendere ad limitem $a$.} & $x$ az $a$ határértékhez tart\\
+$\bigcirc r$ & \textcolor{quiet}{peripheriam circuli radii $r$.} & az $r$ sugarú kör kerülete\\
+$\odot r$ & \textcolor{quiet}{aream circuli radii $r$.} & az $r$ sugarú kör területe\\
+\end{tabular}\par}\medskip
+{\small Az $\equiv$ jelhez Bolyai ezt fűzi: „Legyen szabad ezzel a jellel, amellyel a nagy geométer, \textsc{Gauss} a \emph{kongruens számokat} jelölte meg, a geometriai egybevágóságot is jelölni; kétértelműségtől nem kell tartani.” A párhuzamosság jelét ($\ppar$) a \sect1 magyarázza meg. A $\perp$ helyett kis derékszöget, az $\ang$ helyett nyitott szöget ír, és latin végződéseket fűz hozzájuk: „$\perp$riter” annyi mint \emph{perpendiculariter}, „$\ang$lum” annyi mint \emph{angulum}.\par}
+\bigskip
+\section*{Hogyan olvassuk ezt a könyvet?}\markright{Hogyan olvassuk ezt a könyvet?}\addcontentsline{toc}{section}{Hogyan olvassuk ezt a könyvet?}
+Minden paragrafus négy részből áll. Elöl áll \textbf{Bolyai latin szövege}, saját hibajegyzéke szerint kijavítva; a változtatások listája a könyv végén van. Utána következik \textbf{a fordítás}, amely ehhez a könyvhöz készült, a latinból. Aztán \textbf{az ábrák}: az övéi, az 1832-es tábla nyomán újrarajzolva, és ahol segít, mellettük egy-egy méretarányos ábra S-ről. Végül zöld keretben az, \textbf{ami bizonyítva van}, és hogy mely axiómákból, a Lean-könyvtárbeli tétel nevével; a PDF-ben a név hivatkozás. Ahol maga a szöveg szorul helyesbítésre, azt piros keret jelzi.
+
+\textbf{Az axiómák} Tarskiéi. A1–A3 azt mondja meg, mit jelent az „egyenlő távol”. A4 a szakasz felmérése, A5 a háromszögek egybevágósága, A6 és A7 a „között” viszonyról szól (A7 Pasch axiómája). A8 és A9 azt mondja, hogy a sík kétdimenziós. A11 Dedekind folytonossági axiómája. A10 Euklidész XI.~axiómája Tarski alakjában, és ezt \emph{a könyv egyetlen bizonyítása sem használja}, hacsak külön nem mondjuk. Térben A9 helyére két axióma lép: minden pontban van két egyenesnek közös merőlegese, és minden síkban érvényes A9.
+
+\textbf{A modellek.} A \emph{körmodellben} S egy egyenese olyan ív, amely merőlegesen éri el a peremet; maga a perem végtelen messze van, a szögek pedig valódi nagyságukban látszanak. A \emph{féltérmodellben} a padló van végtelen messze; a függőlegesek egyenesek, és mind párhuzamosak egymással. Ezek a képek nem Bolyaiéi. Egy nemzedékkel később születtek, és csak segítenek: egyetlen bizonyítás sem támaszkodik ábrára.

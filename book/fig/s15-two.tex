@@ -1,0 +1,5 @@
+\begin{tikzpicture}
+\begin{scope}\draw (0,0)--(3.4,0) (-.2,1.5)--(3.6,1.5);\node[dot] at (1.7,1.5){};\p{1.7,1.5}{above}{b}\p{3.4,0}{right}{m}\p{3.6,1.5}{right}{n}\node[sepia] at (1.7,-.65){Σ};\end{scope}
+\begin{scope}[shift={(5.6,0)}]\draw (-.3,0)--(3.7,0);\coordinate (b) at (1.7,1.5);\fill[sepia!12] (b)--(3.75,1.0)--(3.75,2.0)--cycle;\fill[sepia!12] (b)--(-.35,1.0)--(-.35,2.0)--cycle;
+\draw[key] (b)--(3.75,1.0) (b)--(-.35,1.0);\draw[aux,hid] (b)--(3.75,2.0) (b)--(-.35,2.0);\node[dot] at (b){};\p{b}{above}{b}\p{3.7,0}{right}{m}\p{3.75,1.0}{right}{n}\node[sepia] at (1.7,-.65){S};\end{scope}
+\end{tikzpicture}%

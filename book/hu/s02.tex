@@ -1,0 +1,7 @@
+\Par{2}{A párhuzamos az egyenes más pontjából}
+\begin{latin}\input{latin/s02}\end{latin}
+(2.~ábra.) Ha $bn\ppar am$, akkor $cn\ppar am$ is. Legyen ugyanis $d$ bárhol a $macn$ sávban. Ha $c$ az $\RY bn$ félegyenesen van, akkor $\RY bd$ metszi $\RY am$-et (mert $bn\ppar am$), tehát $\RY cd$ is metszi $\RY am$-et. Ha viszont $c$ a $\RY bp$ félegyenesen van, legyen $bq\ppar cd$: ekkor $\RY bq$ az $abn$ szögbe esik (\sect1), és metszi $\RY am$-et, tehát $\RY cd$ is metszi $\RY am$-et. Így mindkét esetben minden ($acn$-beli) $\RY cd$ metszi $\RY am$-et, maga $\RY cn$ pedig nem metszi. Ezért mindig $cn\ppar am$.\twofigs{\onefig{0.42}{fig/f02}{\figcap{2.~ábra}{Bolyai táblája nyomán. A $c$ betű mindkét esetet jelöli. Az ábra a \sect3-hoz is tartozik.}}}{\onefig{0.5}{fig/s02-disc}{\figcap{A körmodellben}{A $b$ kezdőpont előre is, hátra is elmozdulhat az egyenesén ($c$, illetve $c'$): az $am$ felé tartó félegyenesek továbbra is metszik $am$-et, maga az egyenes nem.}}}
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{Ha $c$ a $b$ előtt van:} \lean{Absolute}{bolyai_2a}. Axiómák: A1–A8; folytonosság nem kell.\\
+\textbf{Ha $c$ a $b$ mögött van:} \lean{Absolute}{bolyai_2b}. Bolyai itt meghúzza a $bq$ párhuzamost, ezért kell a \sect1, és vele Dedekind axiómája: A1–A9 és A11.
+\end{checked}

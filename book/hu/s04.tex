@@ -1,0 +1,8 @@
+\Par{4}{A csúszó szög}
+\begin{latin}\input{latin/s04}\end{latin}
+(3.~ábra.) Ha $man>mab$, akkor az $\RY ab$ félegyenes minden $b$ pontjához \emph{van} olyan $c$ pont $\RY am$-en, amelyre $bcm=nam$. Van ugyanis (\sect1) olyan $d$ pont, amelyre $bdm>nam$; legyen $mdp=man$, ekkor $b$ a $nadp$ sávba esik. Ha tehát a $nam$ szöget addig toljuk $am$ mentén, amíg $\RY an$ a $\RY dp$-re nem kerül, akkor $\RY an$-nek egyszer át kellett haladnia $b$-n, és valamelyik $bcm$ szögnek $=nam$ kell lennie.\twofigs{\onefig{0.46}{fig/f03}{\figcap{3.~ábra}{Bolyai táblája nyomán.}}}{\onefig{0.48}{fig/s04-disc}{\figcap{A körmodellben}{A $nam$ szög $am$ mentén csúszik. Szárát két másik helyzetben szaggatott vonal mutatja; $b$-n akkor halad át, amikor a csúcs $c$-ben van.}}}
+\begin{checked}{Az axiómákból bizonyítva}
+\lean{Absolute}{bolyai_4}. Axiómák: A1–A9 és A11.\\
+\textbf{Először a $d$ pont} van meg: \lean{Absolute}{bolyai_4_step}. Ez a \sect1 utolsó mondata: az $adb$ szög bármely adott szögnél kisebb lesz.\\
+\textbf{Az „egyszer át kellett haladnia $b$-n”} nem marad bizonyítatlanul. Hogy a csúszó szög egyetlen értéket sem ugrik át, az Dedekind axiómájából levezetett tétel: \lean{Absolute}{angle_cont}.
+\end{checked}

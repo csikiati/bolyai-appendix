@@ -1,0 +1,64 @@
+% One preamble for all languages. Compile with xelatex (or: latexmk -xelatex appendix-hu.tex).
+\documentclass[11pt,twoside]{article}
+\usepackage[paperwidth=170mm,paperheight=240mm,inner=21mm,outer=19mm,top=21mm,bottom=23mm,headsep=7mm]{geometry}
+\usepackage{amsmath,array,longtable}
+\usepackage{unicode-math}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,ItalicFont=*-italic,BoldFont=*-bold,BoldItalicFont=*-bolditalic,Numbers=OldStyle]
+\setmathfont{texgyrepagella-math.otf}[Path=fonts/]
+\setmonofont{lmmono10-regular.otf}[Scale=0.9]
+\usepackage{microtype,xcolor,graphicx,tikz,needspace,fancyhdr,titlesec}
+\usetikzlibrary{calc}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{1F2A37}\definecolor{sepia}{HTML}{8A3B12}\definecolor{proof}{HTML}{1E5A4A}
+\definecolor{paper}{HTML}{F7F3EA}\definecolor{quiet}{HTML}{6B7280}
+
+% hyphenation: every full TeX installation has the Latin and the Hungarian patterns
+\makeatletter
+\newcommand\LA{\@ifundefined{l@latin}{}{\language\l@latin\lefthyphenmin2\righthyphenmin2 }}
+\newcommand\HU{\@ifundefined{l@hungarian}{\@ifundefined{l@magyar}{}{\language\l@magyar}}{\language\l@hungarian}\lefthyphenmin2\righthyphenmin2 }
+\makeatother
+
+% Bolyai's signs (Explicatio signorum)
+\newcommand\LN[1]{\widetilde{#1}}                 % the whole line ab
+\newcommand\RY[2]{#1\mkern1mu\tilde{#2}}          % the half ab of the line, from a through b
+\newcommand\PL[3]{#1\mkern1mu\tilde{#2}\mkern1mu#3}% the plane abc
+\newcommand\ppar{\mathrel{|\mkern.5mu|\mkern.5mu|}}% parallel (asymptotic)
+\newcommand\cor{\mathrel{\bumpeq}}                % corresponding
+\newcommand\pc{\mathrel{|\mkern.5mu|\mkern.5mu|\mkern2mu\bumpeq}}
+\newcommand\sq{\mathord{\mdlgwhtsquare}}               % the limit of all triangles
+\newcommand\R{\mathrm{R}}
+\newcommand\perpr{$\perp$\hspace{0pt}}
+\newcommand\HP[2]{#1\mkern1mu\tilde{#2}}            % the half abc of the plane, from ab through c
+\newcommand\ang{\angle}
+\newcommand\twofigs[2]{\par\bigskip\noindent #1\hfill #2\par\bigskip}
+\newcommand\sect[1]{\S\,#1}
+\newcommand\tang{\mathop{\mathrm{tang}}}
+
+\titleformat*{\section}{\Large\itshape\color{sepia}}
+\makeatletter
+\renewcommand*\l@section[2]{\noindent{\small\linespread{.88}\selectfont\hyphenpenalty10000 #1\nobreak\leaders\hbox{\kern2pt.\kern2pt}\hfill\nobreak\hbox to 2em{\hfil #2}\par}}
+\newcommand\contents{\section*{\contentsname}\markright{\contentsname}\@starttoc{toc}}
+\makeatother
+\linespread{1.08}\setlength\parindent{1.3em}\setlength\parskip{0pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand\headrulewidth{0pt}
+\fancyhead[LE,RO]{\small\color{quiet}\thepage}\fancyhead[RE]{\small\itshape\color{quiet}\booktitle}\fancyhead[LO]{\small\itshape\color{quiet}\rightmark}
+\raggedbottom\widowpenalty10000\clubpenalty10000\emergencystretch1.5em
+
+% a new page only if less than #1 is left
+\newcommand\room[1]{\par\begingroup\dimen0=\pagegoal\advance\dimen0-\pagetotal\ifdim\pagegoal=\maxdimen\else\ifdim\dimen0<#1\relax\newpage\fi\fi\endgroup}
+\newcommand\Par[2]{\par\room{11\baselineskip}\vspace{1.6\bigskipamount}\phantomsection\markright{§ #1. #2}\addcontentsline{toc}{section}{§ #1. #2}%
+  \noindent{\Large\color{sepia}§ #1.}\quad{\large\itshape\color{ink}#2}\par\medskip}
+\newenvironment{latin}{\begin{tcolorbox}[enhanced,breakable,lines before break=5,frame hidden,colback=paper,boxrule=0pt,sharp corners,left=4mm,right=4mm,top=2.5mm,bottom=2.5mm,
+   borderline west={1.2pt}{0pt}{sepia!70}]\LA\small\linespread{1.05}\selectfont\parindent1.2em\noindent\ignorespaces}{\end{tcolorbox}\medskip}
+\newenvironment{checked}[1]{\begin{tcolorbox}[enhanced,breakable,lines before break=5,colframe=proof,colback=proof!3,boxrule=0.5pt,arc=1mm,left=3.5mm,right=3.5mm,top=2mm,bottom=2mm,
+   title={#1},coltitle=proof,colbacktitle=proof!3,fonttitle=\small\bfseries,titlerule=0pt,toptitle=1.5mm,bottomtitle=0mm]\small\raggedright\parindent0pt\parskip3pt}{\end{tcolorbox}\medskip}
+\newenvironment{correction}[1]{\begin{tcolorbox}[enhanced,breakable,lines before break=5,colframe=sepia,colback=sepia!4,boxrule=0.5pt,arc=1mm,left=3.5mm,right=3.5mm,top=2mm,bottom=2mm,
+   title={#1},coltitle=sepia,colbacktitle=sepia!4,fonttitle=\small\bfseries,titlerule=0pt,toptitle=1.5mm,bottomtitle=0mm]\small\raggedright\parindent0pt\parskip3pt}{\end{tcolorbox}\medskip}
+\newcommand\lean[2]{\href{https://github.com/csikiati/bolyai-appendix/blob/main/Bolyai/#1.lean}{\mbox{\texttt{\color{proof}\detokenize{#2}}}}}
+\newcommand\figcap[2]{{\noindent\raggedright\footnotesize\color{quiet}\textbf{\color{sepia}#1}\enspace #2\par}}
+\newcommand\onefig[3]{\begin{minipage}[t]{#1\linewidth}\centering\input{#2}\par\smallskip #3\end{minipage}}
+
+\tikzset{every picture/.style={line cap=round,line join=round,color=ink,line width=0.6pt},hid/.style={dash pattern=on 2pt off 1.8pt},
+  aux/.style={line width=0.4pt},key/.style={sepia,line width=1pt},lab/.style={font=\small\itshape,inner sep=1.4pt},dot/.style={fill,circle,inner sep=0.8pt}}
+\newcommand\p[3]{\node[lab,#2] at (#1) {$#3$};}

@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\coordinate (b) at (0,0);\coordinate (c) at (4.4,0);\coordinate (a) at (1.5,2.7);\coordinate (g) at (2.2,0);\coordinate (d) at (.75,1.35);
+\draw (b)--(c)--(a);\draw[line width=.9pt] (b)--(a);\draw[proof,line width=.9pt] (g)--(d);\draw[key] ($(d)!-1.15cm!90:(a)$)--($(d)!1.15cm!90:(a)$);
+\draw[aux] ($(d)!.16cm!(a)$)--($(d)!.16cm!(a)!.16cm!90:(a)$)--($(d)!.16cm!90:(a)$);
+\node[dot] at (a){};\p{a}{above}{a}
+\node[dot] at (b){};\p{b}{below left}{b}
+\node[dot] at (c){};\p{c}{below right}{c}
+\node[dot] at (g){};\p{g}{below}{g}
+\node[dot] at (d){};\p{d}{below left}{d}
+\p{$(d)!1.15cm!90:(a)$}{left}{q}
+\end{tikzpicture}%

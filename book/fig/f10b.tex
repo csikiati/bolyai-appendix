@@ -1,0 +1,45 @@
+\begin{tikzpicture}
+% redrawn after the plate of 1832
+\coordinate (m) at (2.631,3.965);
+\coordinate (a) at (2.631,2.070);
+\coordinate (e) at (2.613,0.948);
+\coordinate (g) at (0.000,1.941);
+\coordinate (f) at (5.235,2.171);
+\coordinate (b) at (4.361,2.144);
+\coordinate (c) at (4.471,3.892);
+\coordinate (d) at (4.600,1.592);
+\coordinate (n) at (3.763,3.708);
+\coordinate (p) at (3.551,4.278);
+\coordinate (s) at (3.901,4.674);
+\coordinate (q) at (4.361,4.720);
+\coordinate (r) at (4.775,4.646);
+\coordinate (z) at (4.204,0.000);
+\draw (c)--(s);
+\draw (c)--(q);
+\draw (c)--(r);
+\draw[hid] (m)--(a)--(e);
+\draw[hid] (g)--(a)--(b)--(f);
+\draw[hid] (a)--(c);
+\draw[hid] (c)--(b)--(z);
+\draw[hid] (n)--(b)--(d);
+\draw[hid] (p)--(c);
+\draw plot[smooth,tension=.85] coordinates {(0.000,1.941) (0.681,1.408) (1.601,1.040) (2.613,0.948) (3.625,1.132) (4.600,1.592) (5.005,1.914) (5.235,2.171)};
+\draw plot[smooth,tension=.85] coordinates {(4.471,3.892) (4.131,2.788) (3.441,1.684) (2.613,0.948)};
+\draw plot[smooth,tension=.85] coordinates {(4.471,3.892) (4.674,3.064) (4.701,2.236) (4.600,1.592)};
+\draw (a) circle (2.622);
+\p{m}{above}{m}
+\p{a}{above left}{a}
+\p{e}{below}{e}
+\p{g}{left}{g}
+\p{f}{right}{f}
+\p{b}{above left}{b}
+\p{c}{right}{c}
+\p{d}{below right}{d}
+\p{n}{above}{n}
+\p{p}{left}{p}
+\p{s}{above}{s}
+\p{q}{above}{q}
+\p{r}{above right}{r}
+\node[lab,quiet] at (3.238,2.346) {$u$};
+\node[lab,quiet] at (5.391,3.202) {$x$};
+\end{tikzpicture}%

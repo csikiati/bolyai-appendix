@@ -1,0 +1,11 @@
+\Par{13}{Egy pár dönt a többi helyett: két derékszöggel egyenlő}
+\begin{latin}\input{latin/s13}\end{latin}
+(8.~ábra.) Ha $bn\ppar am$, $cp\ppar dq$, és $bam+abn=2\R$, akkor $dcp+cdq=2\R$ is. Legyen ugyanis $ea=eb$ és $efm=dcp$ (\sect4). Ekkor (mivel $bam+abn=2\R=abn+abg$) $ebg=eaf$; ha tehát $bg=af$ is, akkor $\triangle ebg\equiv\triangle eaf$, $beg=aef$, és $g$ rajta van $\RY fe$-n. Továbbá $gfm+fgn=2\R$ (mert $egb=efa$). $gn\ppar fm$ is fennáll (\sect6); ha tehát $mfrs\equiv pcdq$, akkor $rs\ppar gn$ (\sect7), és $r$ vagy $fg$-be esik, vagy azon kívül (ha $cd$ nem $=fg$, mert akkor a dolog már világos).
+
+I. Az első esetben $frs$ nem $>(2\R-rfm=fgn)$, mert $rs\ppar fm$; de mivel $rs\ppar gn$, $frs$ nem is $<fgn$. Tehát $frs=fgn$, és $rfm+frs=gfm+fgn=2\R$. Ezért $dcp+cdq=2\R$ is.
+
+II. Ha $r$ az $fg$-n kívül van, akkor $ngr=mfr$; legyen $mfgn\equiv nghl\equiv lhko$ és így tovább, amíg $fk$ egyenlő nem lesz $fr$-rel, vagy először nagyobb nem lesz nála. Itt $ko\ppar hl\ppar fm$ (\sect7). Ha $k$ az $r$-be esik, akkor $ko$ az $rs$-re esik (\sect1), tehát $rfm+frs=kfm+fko=kfm+fgn=2\R$. Ha viszont $r$ a $hk$-ba esik, akkor (I. szerint) $rhl+hrs=2\R=rfm+frs=dcp+cdq$.\par\bigskip{\centering \onefig{0.98}{fig/f08}{\figcap{8.~ábra}{Bolyai táblája nyomán. Az $mabn$ sávot újra meg újra felrakjuk $fk$ mentén, amíg túl nem halad $r$-en; jobbra a $cp$, $dq$ pár.}}\par}\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+Síkban: \lean{Absolute}{bolyai_13}. Axiómák: A1–A9 és A11. Különböző síkokban levő két párra: \lean{Absolute}{bolyai_13_space}.\\
+\textbf{Az „és így tovább, amíg”} Arkhimédész axiómájára hivatkozik. A bizonyítás itt Dedekind axiómáját használja; Arkhimédészé következik belőle.
+\end{checked}

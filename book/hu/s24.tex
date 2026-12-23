@@ -1,0 +1,12 @@
+\Par{24}{$Y=X^{y/x}$}
+\begin{latin}\input{latin/s24}\end{latin}
+Bármi is $x$ és $y$, $Y=X^{\frac yx}$ (\sect{23}). Az egyik (például $y$) ugyanis vagy többszöröse a másiknak ($x$-nek), vagy nem.
+
+Ha $y=nx$, legyen $x=ac=cg=gh$ stb., amíg $ah=y$ nem lesz; legyen továbbá $cd\parallel gk\parallel hl$. Ekkor (\sect{23}) $X=ab:cd=cd:gk=gk:hl$; ezért $\frac{ab}{hl}=\bigl(\frac{ab}{cd}\bigr)^n$, vagyis $Y=X^n=X^{\frac yx}$. Ha $x$ és $y$ az $i$ többszörösei, mondjuk $x=mi$ és $y=ni$, akkor (az előbbiek szerint) $X=I^m$, $Y=I^n$, következésképpen $Y=X^{\frac nm}=X^{\frac yx}$. Ez könnyen kiterjeszthető arra az esetre, amikor $x$ és $y$ összemérhetetlen. Ha pedig $q=y-x$, akkor nyilvánvalóan $Q=Y:X$.
+
+Az is nyilvánvaló, hogy Σ-ban minden $x$-re $X=1$, S-ben viszont $X>1$; és hogy \emph{bármely} $ab$-hez és $abe$-hez van olyan $cdf\parallel abe$, amelyre $cdf=ab$. Ekkor $ambn\equiv amep$, még ha az utóbbi az előbbinek akárhányszorosa is. Ez különös ugyan, de nyilván nem bizonyítja, hogy S képtelenség.\par\bigskip{\centering \onefig{0.72}{fig/s24-half}{\figcap{A félsíkmodellben}{Egyenlő lépések a tengelyen: $ac=cg=gh$. Jobbra a négy ív valódi hossza: mindegyik $X$-szerese a következőnek.}}\par}\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{$Y=X^{y/x}$} minden távolságra, az összemérhetetlenekre is, Σ-ban és S-ben: \lean{Free}{bolyai_24_abs}.\\
+\textbf{Az utolsó bekezdés:} S-ben $X$ minden 1-nél nagyobb értéket fölvesz, és a sáv egybevágó akármilyen kicsiny részével: \lean{Corollaries}{bolyai_24_every}.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma.
+\end{checked}

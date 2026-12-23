@@ -1,0 +1,10 @@
+\Par{42}{The area is as the complement of the angles}
+\begin{latin}\input{latin/s42}\end{latin}
+(Fig.~22.) If the \emph{complement} of the sum of the angles of the triangle $abc$ to $2\R$ is $u$, and that of the triangle $def$ is $v$, then $\triangle abc:\triangle def=u:v$. For let each of the triangles $acg$, $gch$, $hcb$, $dfk$, $kfe$ be $=p$, and $\triangle abc=mp$, $\triangle def=np$; and let $s$ be the sum of the angles of any triangle that is $=p$. Then evidently $2\R-u=ms-(m-1)2\R=2\R-m(2\R-s)$, and $u=m(2\R-s)$, and likewise $v=n(2\R-s)$. Therefore $\triangle abc:\triangle def=m:n=u:v$. It is easily seen that this extends to the case that the triangles $abc$, $def$ are incommensurable.
+
+In the same way it is proved that triangles on the surface of a sphere are as the \emph{excesses} of the sums of their angles over $2\R$. If two angles of a spherical triangle are right, the third, $z$, is this excess; but this triangle (calling the great circle $p$) is evidently $=\frac z{2\pi}\cdot\frac{p^2}{2\pi}$ (\sect{32}, VI). Consequently every triangle whose angles have the excess $z$ is $=\frac{zp^2}{4\pi^2}$.\par\bigskip{\centering \onefig{0.62}{fig/f22}{\figcap{Fig.~22}{After Bolyai's plate.}}\par}\par\bigskip
+\begin{checked}{Proved from the axioms}
+\textbf{In S:} \lean{Area}{bolyai_42}: every measure of area is a fixed multiple of the complement, for incommensurable triangles too. For all convex polygons: \lean{Figures}{bolyai_43_figures}, part 1.\\
+\textbf{On the sphere}, in Σ and in S: \lean{Excess}{bolyai_42_sphere}; that this is the same area as in \sect{32}, VI: \lean{Rings}{bolyai_42_rings}.\\
+\textbf{Axioms.} A1–A8, A11 and the two axioms of space.
+\end{checked}

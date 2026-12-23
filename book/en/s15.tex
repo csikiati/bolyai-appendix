@@ -1,0 +1,8 @@
+\Par{15}{Σ and S}
+\begin{latin}\input{latin/s15}\end{latin}
+\S\S\,13 and 14 being weighed, \emph{let the system of geometry resting on the hypothesis that Euclid's Axiom XI is true be called} Σ, \emph{and let the one built on the contrary hypothesis be} S. \emph{All things that are not expressly said to be in} Σ \emph{or in} S \emph{are to be understood as asserted absolutely, that is, as true whether} Σ \emph{or} S \emph{is the reality.}\par\bigskip{\centering \onefig{.98}{fig/s15-two}{\figcap{The two systems}{In Σ one line through $b$ misses $am$. In S two rays from $b$ are parallel to it, one on each side, and all the lines between them, in the shaded space, miss it too.}}\par}\bigskip
+\begin{checked}{Proved from the axioms}
+\textbf{There is no third case.} For every pair of parallels the sum is $2\R$ or less, and by \S\S\,13 and 14 the answer is the same for all pairs: \lean{Absolute}{sum_le_2R}.\\
+\textbf{Neither can be decided.} Both systems have models that satisfy every absolute axiom. So Axiom XI can be neither proved nor refuted from them, in the plane (\lean{Absolute}{axiomXI_not_provable}, \lean{Absolute}{axiomXI_not_refutable}) and in space (\lean{Space}{sigma_or_S_undecidable}). Bolyai promises this proof in the last sentence of the Appendix.\\
+\textbf{And there are only these two.} Every space Σ is the space of three coordinates, and every space S is one and the same, up to its unit of length: \lean{Sigma}{space_two}.
+\end{checked}

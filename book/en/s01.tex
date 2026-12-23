@@ -1,0 +1,10 @@
+\Par{1}{The parallel}
+\begin{latin}\input{latin/s01}\end{latin}
+(Fig.~1.) If the ray $\RY am$ is not cut by the ray $\RY bn$ of the same plane, but is cut by every ray $\RY bp$ (in the angle $abn$), let this be denoted by $bn\ppar am$. It is clear that \emph{there is} such a ray $\RY bn$, and \emph{only one}, from every point $b$ (off the line $\LN{am}$), and that $bam+abn$ is not $>2\R$. For if $bc$ is turned about $b$ until $bam+abc=2\R$, the ray $\RY bc$ at some moment \emph{first} fails to cut $\RY am$, and then $bc\ppar am$. It is also clear that $bn\ppar em$, wherever $e$ is on the line $\LN{am}$ (supposing, in all such cases, $am>ae$). And if the point $c$ goes off to infinity on $\RY am$, and always $cd=cb$, then always $cdb=(cbd<nbc)$; but $nbc\to0$, and therefore also $adb\to0$.\par\bigskip
+\noindent\onefig{.40}{fig/f01}{\figcap{Fig.~1}{After Bolyai's plate. It also serves \sect5.}}\hfill\onefig{.52}{fig/s01-disc}{\figcap{In the disc}{The same, true to scale in the conformal disc, where the lines of S are arcs. The rays of $b$ that cut $\RY am$ are grey, those that miss it are dashed; $\RY bn$ is the first that misses it.}}\par\bigskip
+\begin{checked}{Proved from the axioms}
+\textbf{Existence.} From every point $b$ off the line there is a ray $\RY bn\ppar am$: \lean{Absolute}{bolyai_par_exists}. Bolyai's “at some moment first” is Dedekind's axiom.\\
+\textbf{Uniqueness.} There is only one: \lean{Absolute}{bolyai_par_unique}. This needs no continuity.\\
+\textbf{The last sentence}, $adb\to0$, is proved with \sect4, where it is used.\\
+\textbf{Axioms.} Tarski A1–A9, and A11 for the existence. Nothing is assumed about Axiom~XI, so this holds in Σ and in S.
+\end{checked}

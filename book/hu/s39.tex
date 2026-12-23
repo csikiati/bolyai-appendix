@@ -1,0 +1,8 @@
+\Par{39}{Háromszögek két párhuzamos között}
+\begin{latin}\input{latin/s39}\end{latin}
+(19.~ábra.) Ha (egy síkban) $pq$ és $st$ $\parallel$ az $mn$ egyenessel (\sect{27}), $ab$ és $cd$ pedig $mn$-re állított egyenlő merőleges, akkor nyilvánvalóan $\triangle dec\equiv\triangle bea$; ezért az (esetleg vegyes vonalú) $ecp$ és $eat$ szög egybevágó, és $ec=ea$. Ha továbbá $cf=ag$, akkor $\triangle acf\equiv\triangle cag$, és mindkettő fele az $fagc$ \emph{négyszögnek}. Ha $fagc$ és $hagk$ két ilyen négyszög $ag$-n, $pq$ és $st$ között, akkor világos (mint \emph{Euklidésznél}), hogy egyenlők, és az is, hogy egyenlő az ugyanazon az $ag$-n álló $agc$ és $agh$ háromszög, amelynek csúcsa $\LN{pq}$-n van. Továbbá $acf=cag$, $gcq=cga$, és $acf+acg+gcq=2\R$ (\sect{32}), tehát $cag+acg+cga=2\R$ is; így minden ilyen $acg$ háromszögben a három szög összege $=2\R$. De akár egybeesik az $ag$ \emph{egyenes} a ($mn$-nel $\parallel$) $ag$-vel, akár nem, nyilvánvaló, hogy az \emph{egyenes vonalú} $agc$ és $agh$ háromszögek \emph{egyenlők, éspedig ők maguk is, szögeik összege is.}\par\bigskip{\centering \onefig{0.62}{fig/f19}{\figcap{19.~ábra}{Bolyai táblája nyomán.}}\par}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{$\triangle dec\equiv\triangle bea$, $ec=ea$:} \lean{Absolute}{bolyai_39}, csak A1–A8 kell hozzá. \textbf{Egyenlő háromszögek:} \lean{Midline}{bolyai_39_area}: ha a csúcsok a felezőpontok egyenesével párhuzamos egyetlen vonalon vannak, a területek egyenlők, bármilyen területmértékkel; és a szögek összege is egyenlő, \lean{Midline}{bolyai_40_iff}, \lean{Midline}{bolyai_40}.\\
+\textbf{A görbe oldalú háromszögek} Bolyai útja ide; a bizonyítás csak az egyenes vonalúakat használja.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma.
+\end{checked}

@@ -1,0 +1,47 @@
+\begin{tikzpicture}
+% redrawn after the plate of 1832
+\coordinate (m1) at (0.107,5.469);
+\coordinate (m) at (1.771,5.469);
+\coordinate (n1) at (2.583,5.387);
+\coordinate (n) at (3.280,5.264);
+\coordinate (b) at (4.059,4.379);
+\coordinate (c1) at (0.000,1.968);
+\coordinate (c) at (1.845,1.837);
+\coordinate (a) at (4.026,1.714);
+\coordinate (d) at (4.002,0.943);
+\coordinate (d1) at (3.977,0.000);
+\coordinate (z1) at (4.059,5.264);
+\coordinate (z2) at (5.002,1.640);
+\draw (c1)--(m1);
+\draw (c)--(m);
+\draw (c1)--(n1);
+\draw (c)--(n);
+\draw (c1)--(b);
+\draw (c)--(b);
+\draw (z1)--(b)--(a)--(d)--(d1);
+\draw (c1)--(c)--(a)--(z2);
+\draw plot[smooth,tension=.85] coordinates {(1.845,1.837) (2.583,1.287) (3.239,1.041) (4.002,0.943)};
+\draw plot[smooth,tension=.85] coordinates {(0.000,1.968) (1.107,0.918) (2.337,0.262) (3.239,0.049) (3.977,0.000)};
+\p{m1}{above}{m'}
+\p{m}{above}{m}
+\p{n1}{above}{n'}
+\p{n}{above}{n}
+\p{b}{right}{b}
+\p{c1}{left}{c'}
+\p{c}{below left}{c}
+\p{a}{above right}{a}
+\p{d}{right}{d}
+\p{d1}{right}{d'}
+\node[lab,quiet] at (1.927,2.845) {$z$};
+\node[lab,quiet] at (2.624,2.763) {$w$};
+\node[lab,quiet] at (2.353,2.050) {$u$};
+\node[lab,quiet] at (0.221,2.681) {$z'$};
+\node[lab,quiet] at (0.574,3.050) {$w'$};
+\node[lab,quiet] at (0.861,2.173) {$u'$};
+\node[lab,quiet] at (3.854,3.911) {$v$};
+\node[lab,quiet] at (3.649,3.641) {$v'$};
+\node[lab,quiet] at (4.428,3.050) {$p$};
+\node[lab,quiet] at (3.075,1.558) {$y$};
+\node[lab,quiet] at (2.706,0.853) {$r$};
+\node[lab,quiet] at (2.173,0.139) {$r'$};
+\end{tikzpicture}%

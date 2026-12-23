@@ -1,0 +1,9 @@
+\Par{16}{Az $L$ vonal Σ-ban és S-ben}
+\begin{latin}\input{latin/s16}\end{latin}
+(5.~ábra.) Ha $am$ valamely $L$ tengelye, akkor Σ-ban ez az $L$ az $am$-re merőleges \emph{egyenes}. Legyen ugyanis $bn$ az $L$ tetszőleges $b$ pontjából induló tengely; ekkor Σ-ban $bam+abn=2bam=2\R$, tehát $bam=\R$. És ha $c$ az $\LN{ab}$ egyenes bármely pontja, és $cp\ppar am$, akkor (\sect{13}) $cp\cor am$, tehát $c$ rajta van $L$-en (\sect{11}).
+
+S-ben viszont $L$-nek vagy $F$-nek \emph{semelyik} három pontja, $a$, $b$, $c$, nincs egy egyenesen. Az $am$, $bn$, $cp$ tengelyek egyike (például $am$) ugyanis a másik kettő közé esik; és ekkor (\sect{14}) $bam$ is, $cam$ is $<\R$.\par\bigskip\noindent \onefig{0.4}{fig/f05}{\figcap{5.~ábra}{Bolyai táblája nyomán.}}\hfill \onefig{0.52}{fig/s16-disc}{\figcap{A körmodellben}{A $bc$ egyenes $a$ fölött halad el: a két megjelölt szög együtt kisebb $2\R$-nél, ezért $a$ nem lehet rajta.}}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{Σ-ban:} \lean{Absolute}{bolyai_16_sigma}. \textbf{S-ben:} \lean{Absolute}{bolyai_16_S}. Axiómák: A1–A9 és A11.\\
+\textbf{S-ben, az $F$ felületre:} \lean{Absolute}{bolyai_16_S3}. Axiómák: A1–A8, A11 és a két téraxióma.
+\end{checked}

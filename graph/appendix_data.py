@@ -64,10 +64,10 @@ SECTIONS = [
 # Concepts: primitives from "Explicatio signorum" (section 0) and notions defined in the text.
 CONCEPTS = [
  # id, symbol, latin, hu, en, defined_in (0 = Explicatio signorum)
- ("C01","ab~","recta","egyenes","straight line",0),
- ("C02","ab","dimidium rectae","félegyenes","ray / half-line",0),
- ("C03","abc~","planum","sík","plane",0),
- ("C04","abc~(half)","dimidium plani","félsík","half-plane",0),
+ ("C01","ab~~","recta","egyenes","straight line",0),
+ ("C02","ab~","dimidium rectae","félegyenes","ray / half-line",0),
+ ("C03","abc~~","planum","sík","plane",0),
+ ("C04","abc~","dimidium plani","félsík","half-plane",0),
  ("C05","abc","angulus","szög","angle",0),
  ("C06","abcd","portio plani","síktartomány","strip region between lines",0),
  ("C07","⊥","perpendiculare","merőleges","perpendicular",0),

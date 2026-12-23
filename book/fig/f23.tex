@@ -1,0 +1,22 @@
+\begin{tikzpicture}
+% redrawn after the plate of 1832
+\coordinate (x1) at (0.000,3.626);
+\coordinate (x2) at (1.784,3.675);
+\coordinate (c) at (3.646,3.744);
+\coordinate (y1) at (0.088,1.695);
+\coordinate (a) at (1.882,1.833);
+\coordinate (b) at (3.744,1.940);
+\coordinate (w1) at (0.157,0.000);
+\coordinate (w2) at (1.960,0.059);
+\coordinate (w3) at (3.802,0.118);
+\draw (x1)--(x2)--(c)--(b)--(w3)--(w2)--(w1)--(y1)--(x1);
+\draw (x2)--(a)--(w2);
+\draw (y1)--(a)--(b);
+\draw (a)--(c);
+\p{c}{above right}{c}
+\p{a}{below left}{a}
+\p{b}{right}{b}
+\node[lab,quiet] at (3.842,2.842) {$x$};
+\node[lab,quiet] at (2.568,2.136) {$½R$};
+\node[lab,quiet] at (3.332,2.989) {$¼R$};
+\end{tikzpicture}%

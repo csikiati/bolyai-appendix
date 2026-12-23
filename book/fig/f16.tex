@@ -1,0 +1,34 @@
+\begin{tikzpicture}
+% redrawn after the plate of 1832
+\coordinate (al) at (0.150,0.035);
+\coordinate (ga) at (2.526,0.018);
+\coordinate (be) at (2.438,1.258);
+\coordinate (de) at (0.062,1.267);
+\coordinate (m) at (4.022,1.126);
+\coordinate (n) at (3.890,0.000);
+\coordinate (a1) at (2.130,2.543);
+\coordinate (b1) at (4.039,3.414);
+\coordinate (g1) at (4.242,2.517);
+\coordinate (z) at (0.000,2.429);
+\draw (de)--(be)--(m);
+\draw (al)--(ga)--(n);
+\draw (al)--(be)--(ga);
+\draw (al)--(a1)--(b1)--(g1)--(ga);
+\draw (be)--(b1);
+\draw (z)--(de)--(al);
+\draw[hid] (a1)--(g1);
+\p{al}{left}{α}
+\p{ga}{below}{γ}
+\p{be}{above left}{β}
+\p{de}{left}{δ}
+\p{m}{right}{m}
+\p{n}{right}{n}
+\p{a1}{above left}{α'}
+\p{b1}{above}{β'}
+\p{g1}{right}{γ'}
+\node[lab,quiet] at (2.350,0.598) {$a$};
+\node[lab,quiet] at (1.382,-0.123) {$b$};
+\node[lab,quiet] at (1.443,0.801) {$c$};
+\node[lab,quiet] at (0.634,1.373) {$d$};
+\node[lab,quiet] at (2.675,0.950) {$u$};
+\end{tikzpicture}%

@@ -1,0 +1,44 @@
+\Par{43}{A háromszög területe és a kör négyszögesítése}
+\begin{latin}\input{latin/s43a}\end{latin}
+(15.~ábra.) Most az egyenes vonalú háromszög \emph{területét} S-ben a szögösszegével fejezzük ki. Ha $ab$ a végtelenbe nő, akkor (\sect{42}) $\triangle abc:(\R-u-v)$ állandó. De $\triangle abc\to bacn$ (\sect{32}, V), és $\R-u-v\to z$ (\sect1); ezért $bacn:z=\triangle abc:(\R-u-v)=bac'n':z'$. Továbbá nyilvánvalóan $bdcn:bd'c'n'=r:r'=\tang z:\tang z'$ (\sect{30}). Ha viszont $y'\to0$, akkor $\frac{bd'c'n'}{bac'n'}\to1$, és $\frac{\tang z'}{z'}\to1$ is; következésképpen $bdcn:bacn=\tang z:z$. De (\sect{32}) $bdcn=ri=i^2\tang z$; ezért $bacn=zi^2$. Ezentúl röviden $\triangle$-nek nevezzük az olyan háromszöget, amelynek szögösszegét $z$ egészíti ki $2\R$-re; így $\triangle=zi^2$.\par\bigskip{\centering \onefig{0.52}{fig/f15}{\figcap{15.~ábra}{Bolyai táblája nyomán.}}\par}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{$\triangle=zi^2$:} \lean{Free}{bolyai_43_S}. \textbf{Bolyai saját útján}, a $bacn$ és a $bdcn$ sávval: \lean{Ending}{bolyai_43_strips}; a $bacn$ és a $bdcn$ idom: \lean{Figures}{bolyai_43_figures}.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma.
+\end{checked}
+\par\room{8\baselineskip}\medskip
+\begin{latin}\input{latin/s43b}\end{latin}
+Ebből könnyen világos, hogy ha (14.~ábra) $or\ppar am$ és $ro\ppar ab$, akkor az $\LN{or}$, $\LN{st}$ és $\LN{bc}$ közé zárt \emph{terület} (amely nyilván abszolút határa a vég nélkül növekvő egyenes vonalú háromszögek területének, vagyis $\triangle$-nek, ha $z\to2\R$) $=\pi i^2=\odot i$ $F$-ben. Jelöljük ezt a határt $\sq$-tel. Ekkor továbbá (15.~ábra) (\sect{30}) $\pi r^2=\tang^2z\cdot\sq=\odot r$ $F$-ben (\sect{21}) $=\odot s$ (\sect{32}, VI), ha a $dc$ húrt $s$-nek nevezzük. Felezzük most merőlegesen a síkbeli kör adott $s$ sugarát (vagy az $F$-beli kör $L$ alakú sugarát), és szerkesszük meg (\sect{34}) a $db\pc cn$ egyeneseket; bocsássuk le a $ca$ merőlegest $db$-re, és emeljünk $ca$-ra $cm$ merőlegest. Ezzel megvan $z$; ebből pedig (\sect{37}), tetszőleges $L$ alakú sugarat véve egységnek, $\tang^2z$ \emph{geometriailag meghatározható két egyforma, ugyanolyan görbületű vonallal} (ezek, ha csak a végpontjaik adottak, a tengelyek megszerkesztése után nyilván úgy mérhetők össze, mint az egyenesek, és ebben a tekintetben az egyenesekkel egyenértékűnek tekinthetők).\par\bigskip{\centering \onefig{0.52}{fig/s43-three}{\figcap{A körmodellben}{Három egyenes, bármelyik kettő párhuzamos egymással; közöttük a terület $\sq=\pi i^2$. A zöld háromszögek ennek $22$, $65$ és $91$~százaléka; háromszög nem éri el.}}\par}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{$\sq=\pi i^2$} minden háromszög határa: \lean{Free}{bolyai_43_circle_S}; mint a három, egymással párhuzamos egyenes közötti terület, és $\odot s=\tang^2z\cdot\sq=\odot r$ $F$-ben: \lean{Figures}{bolyai_43_figures}.\\
+\textbf{$\tang^2z$ mint két egyforma vonal aránya}, körzővel és vonalzóval, minden körre: \lean{Ratio}{bolyai_43_tan}.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma.
+\end{checked}
+\par\room{8\baselineskip}\medskip
+\begin{latin}\input{latin/s43c}\end{latin}
+Továbbá (23.~ábra) $\sq$-tel egyenlő, például szabályos négyszöget a következőképpen szerkesztünk. Legyen $abc=\R$, $bac=\frac12\R$, $acb=\frac14\R$, és $bc=x$. Ekkor $X$ (\sect{31}, II) csupa négyzetgyökkel kifejezhető, és (\sect{37}) megszerkeszthető; ha pedig $X$ megvan, (a \sect{38}, vagy akár a 29 és 35 szerint) maga $x$ is meghatározható. Az $abc$ háromszög nyolcszorosa pedig nyilván $=\sq$, \emph{és ezzel az $s$ sugarú síkbeli kört egyenes vonalú idommal és (egymással való összehasonlításukat tekintve az egyenesekkel egyenértékű) ugyanolyan fajta egyforma vonalakkal geometriailag négyszögesítettük; az $F$-beli kört pedig ugyanígy síkba terítettük. Így vagy Euklidész} XI.~\emph{axiómája igaz, vagy megvan a kör geometriai négyszögesítése;} noha mindeddig eldöntetlen maradt, hogy a kettő közül valójában melyik áll fenn.\par\bigskip\noindent \onefig{0.44}{fig/f23}{\figcap{23.~ábra}{Bolyai táblája nyomán.}}\hfill \onefig{0.5}{fig/s43-quad}{\figcap{A körmodellben}{A szabályos négyszög méretarányosan. A szögei $45^\circ$-osak, a területe $\sq$. A zöld $abc$ háromszög a nyolcada, $x=1{,}224\,i$.}}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{A 23.~ábra}, körzővel és vonalzóval, bármely két pontból: \lean{Figures}{bolyai_43_figures}, 6.~rész.\\
+\textbf{A kör négyszögesítése minden sugárra, Bolyai útján}, a \sect{34} és a \sect{36}–\sect{38} segítségével: \lean{Ending}{bolyai_43_end}. Az eredmény nyolc háromszög és két egyforma vonal $\tang^2z$ aránya, ahogy ő mondja.\\
+\textbf{Olyan kör, amely egyetlen megszerkesztett egyenes vonalú idommal egyenlő:} \lean{Free}{bolyai_quadrature_S}.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma.
+\end{checked}
+\par\room{8\baselineskip}\medskip
+\begin{latin}\input{latin/s43d}\end{latin}
+Valahányszor $\tang^2z$ \emph{vagy} egész szám, \emph{vagy} olyan racionális tört, amelynek (legegyszerűbb alakjában) a nevezője \emph{vagy} $2^m+1$ alakú prímszám (ilyen a $2=2^0+1$ is), \emph{vagy} akárhány ilyen alakú prímszám szorzata, ahol mindegyik csak \emph{egyszer} fordul elő tényezőként (kivéve a 2-t, mert egyedül ez fordulhat elő akárhányszor), akkor a kiváló \textsc{Gauss} sokszögelmélete szerint (korunknak, sőt minden kornak ragyogó felfedezése ez) $\tang^2z\cdot\sq=\odot s$-sel egyenlő egyenes vonalú idom is szerkeszthető (és csak az ilyen $z$ értékekre). A $\sq$ \emph{osztása} ugyanis (mivel a \sect{42} tétele könnyen kiterjeszthető bármely sokszögre) nyilván a $2\R$ \emph{felosztását} kívánja, ez pedig (mint megmutatható) csak a mondott feltétellel végezhető el geometriailag. Minden ilyen esetben az előbbiek könnyen célhoz vezetnek. És bármely egyenes vonalú idom geometriailag $n$ oldalú szabályos sokszöggé alakítható, ha $n$ a \textsc{Gauss}-féle alakba esik.\par\bigskip{\centering \onefig{0.97}{fig/s43-seven}{\figcap{Számított ábra}{S egy köre és hét derékszögű háromszög, amelynek befogói a kör sugarával egyenlők, méretarányosan a szögtartó körmodellben. A területek pontosan egyenlők: $\tang^2z\approx0{,}4417$, a sugár körülbelül $0{,}653\,i$.}}\par}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{A négyszögesítés.} Gauss értékeire az idom körzővel és vonalzóval megszerkeszthető: \lean{Gauss}{bolyai_43_gauss}. Maga Gauss tétele is bizonyítva van: \lean{Gauss}{gauss_root}.\\
+\textbf{„Mint megmutatható”:} Gauss tételének megfordítása, \lean{Only}{gauss_only}. \textbf{„Csak az ilyen értékekre”}: ez minden racionális $\tang^2z$-re igaz: \lean{Only}{bolyai_43_only}; és minden algebraira is, ha Gelfond és Schneider tételét (1934) feltevésként elfogadjuk: \lean{Nonnisi}{bolyai_43_algebraic}.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma.
+\end{checked}
+\begin{correction}{Itt a szöveg helyesbítésre szorul}
+\textbf{„Csak az ilyen értékekre”}: ez nem igaz minden $z$-re. Van olyan sugár, amelyre hét, a sugárral egyenlő befogójú derékszögű háromszög együtt pontosan egyenlő a körrel, noha $\tang^2z$ irracionális: \lean{Nonnisi}{bolyai_43_seven}. A kis kör kisebb a hét háromszögnél, mert $7:2>\pi$, a nagy kör nagyobb; közben egy sugárra egyenlők.\\
+\textbf{„Bármely egyenes vonalú idom … szabályos sokszöggé”}: ez pontosan akkor igaz, ha $n$ a 2 hatványa: \lean{Polygon}{bolyai_43_which}. S-ben a sokszög szögét a területe megszabja, ezért egy szög $n$-ed részére van szükség. $n=3$-ra: az a derékszögű háromszög, amelynek két szöge $15^\circ$, $40^\circ$-os szögű egyenlő oldalú háromszöggel egyenlő, és az nem szerkeszthető meg, \lean{Regular}{bolyai_43_regular}. (És az idomnak minden $n$-re kisebbnek kell lennie $(n-2)\,\sq$-nél, különben nincs is ilyen sokszög: \lean{Polygon}{bolyai_43_polygon}.)
+\end{correction}
+\par\room{8\baselineskip}\medskip
+\begin{latin}\input{latin/s43e}\end{latin}
+Végül (hogy a dolog minden tekintetben teljes legyen) hátravolna annak bizonyítása, hogy lehetetlen (valamilyen feltevés nélkül) eldönteni, vajon Σ, vagy valamely (és melyik) S áll-e fenn; ezt azonban alkalmasabb időre tartjuk fenn.\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{Hogy Σ vagy S}, az abszolút axiómákból nem dönthető el, mert mindkettőnek van olyan modellje, amely mindet teljesíti: \lean{Space}{sigma_or_S_undecidable}; a síkban \lean{Absolute}{axiomXI_not_provable} és \lean{Absolute}{axiomXI_not_refutable}.\\
+\textbf{„És melyik”:} minden S tér pontról pontra ugyanaz, \lean{Quodnam}{spaces_S_same}. Így csak az marad kérdés, milyen hosszú $i$ egy adott dologhoz képest; ez pedig a mérésre tartozik.\\
+\textbf{Minden abszolút tér} pontosan kettő közül az egyik: \lean{Sigma}{space_two}.
+\end{checked}

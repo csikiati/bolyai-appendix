@@ -1,0 +1,17 @@
+\Par{31}{The trigonometry of S}
+\begin{latin}\input{latin/s31}\end{latin}
+(Fig.~16.) For the trigonometric solution of all right-angled rectilinear triangles in S (from which the solution of all triangles is at hand) three equations are enough. If $a$, $b$ denote the legs, $c$ the hypotenuse, and $\alpha$, $\beta$ the angles opposite the legs, they are the equations that express the relation, first, between $a$, $c$, $\alpha$; second, between $a$, $\alpha$, $\beta$; third, between $a$, $b$, $c$; for from these the \emph{remaining} three come by elimination.
+
+I. From \sect{25} and 30, $1:\sin\alpha=(C-C^{-1}):(A-A^{-1})=\bigl(e^{\frac ci}-e^{\frac{-c}i}\bigr):\bigl(e^{\frac ai}-e^{\frac{-a}i}\bigr)$ (the equation for $a$, $c$, $\alpha$).
+
+II. From \sect{27} it follows (if $\beta m\ppar\gamma n$) that $\cos\alpha:\sin\beta=1:\sin u$; but from \sect{29} $1:\sin u=\frac12(A+A^{-1})$; therefore $\cos\alpha:\sin\beta=\frac12(A+A^{-1})=\frac12\bigl(e^{\frac ai}+e^{\frac{-a}i}\bigr)$ (the equation for $\alpha$, $\beta$, $a$).
+
+III. If $\alpha\alpha'\perp\beta\alpha\gamma$, and $\beta\beta'$ and $\gamma\gamma'$ are $\parallel\alpha\alpha'$ (\sect{27}), and $\beta'\alpha'\gamma'\perp\alpha\alpha'$, then evidently (as in \sect{27}) $\frac{\beta\beta'}{\gamma\gamma'}=\frac1{\sin u}=\frac12(A+A^{-1})$, $\frac{\gamma\gamma'}{\alpha\alpha'}=\frac12(B+B^{-1})$, and $\frac{\beta\beta'}{\alpha\alpha'}=\frac12(C+C^{-1})$; consequently $\frac12(C+C^{-1})=\frac12(A+A^{-1})\cdot\frac12(B+B^{-1})$, or $\bigl(e^{\frac ci}+e^{\frac{-c}i}\bigr)=\frac12\bigl(e^{\frac ai}+e^{\frac{-a}i}\bigr)\bigl(e^{\frac bi}+e^{\frac{-b}i}\bigr)$ (the equation for $a$, $b$, $c$).
+
+If $\gamma\alpha\delta=\R$ and $\beta\delta\perp\alpha\delta$, then $\bigcirc c:\bigcirc a=1:\sin\alpha$ and $\bigcirc c:\bigcirc(d=\beta\delta)=1:\cos\alpha$; and so ($\bigcirc x^2$ denoting for every $x$ the product $\bigcirc x\cdot\bigcirc x$) evidently $\bigcirc a^2+\bigcirc d^2=\bigcirc c^2$. But (by \sect{27} and II) $\bigcirc d=\bigcirc b\cdot\frac12(A+A^{-1})$; consequently $\bigl(e^{\frac ci}-e^{\frac{-c}i}\bigr)^2=\frac14\bigl[e^{\frac ai}+e^{\frac{-a}i}\bigr]^2\cdot\bigl[e^{\frac bi}-e^{\frac{-b}i}\bigr]^2+\bigl[e^{\frac ai}-e^{\frac{-a}i}\bigr]^2$, \emph{another} equation for $a$, $b$, $c$ (whose second member is easily brought to a \emph{symmetric} or \emph{invariable} form). Lastly, from $\frac{\cos\alpha}{\sin\beta}=\frac12(A+A^{-1})$ and $\frac{\cos\beta}{\sin\alpha}=\frac12(B+B^{-1})$ comes (by III) $\cot\alpha\cdot\cot\beta=\frac12\bigl(e^{\frac ci}+e^{\frac{-c}i}\bigr)$ (the equation for $\alpha$, $\beta$, $c$).\par\bigskip\noindent \onefig{0.48}{fig/f16}{\figcap{Fig.~16}{After Bolyai's plate.}}\hfill \onefig{0.48}{fig/s31-disc}{\figcap{In the disc}{The right triangle with the legs $1$ and $1.4$ (in units of $i$). In S $c=1.869$, $\alpha=21.8^\circ$, $\beta=37.0^\circ$; in Σ $c$ would be $1.720$, and the angles $35.5^\circ$ and $54.5^\circ$.}}\par\bigskip
+\begin{checked}{Proved from the axioms}
+\textbf{I, II, III and the equation for $\alpha$, $\beta$, $c$}, in S: \lean{Free}{bolyai_31_S}. \textbf{The other equation for $a$, $b$, $c$:} \lean{Sine}{bolyai_32_line}, part 3.\\
+\textbf{“The remaining three come by elimination”:} \lean{Corollaries}{bolyai_31_all} gives an equation for any three of the five parts, and it uses nothing but the first three.\\
+\textbf{II in Bolyai's own way}, from \sect{27} and \sect{29}: \lean{OwnWay}{bolyai_31_II}.\\
+\textbf{Axioms.} A1–A8, A11 and the two axioms of space.
+\end{checked}

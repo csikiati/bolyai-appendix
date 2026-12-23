@@ -1,0 +1,10 @@
+\Par{27}{Az egyenestől egyenlő távolságra levő vonal}
+\begin{latin}\input{latin/s27}\end{latin}
+(12.~ábra.) Ha $ac$ és $bd$ $\perp ab$, és $cab$-t $\LN{ab}$ mentén visszük, akkor (a $c$ pont útját itt $cd$-nek nevezve) $cd:ab=\sin u:\sin v$. Legyen ugyanis $de\perp ca$; ekkor az $ade$ és az $adb$ háromszögben (\sect{25}) $\bigcirc ed:\bigcirc ad:\bigcirc ab=\sin u:1:\sin v$. Ha $bacd$-t $ac$ körül megforgatjuk, $b$ a $\bigcirc ab$-t, $d$ a $\bigcirc ed$-t írja le; amit pedig a $cd$ vonal ír le, azt jelölje itt $\odot cd$. Írjunk továbbá $\bigcirc ab$-be egy tetszőleges $bfg\dots$ sokszöget. A $bf$, $fg$ stb. oldalakon átmenő, $\odot ab$-re merőleges síkok $\odot cd$-ben is ugyanannyi oldalú sokszögvonalat hoznak létre; és a \sect{23} mintájára bebizonyítható, hogy $cd:ab=dh:bf=hk:fg$ stb., tehát $(dh+hk+\dots):(bf+fg+\dots)=cd:ab$. Ha a $bf$, $fg\dots$ oldalak mindegyike a $0$ határértékhez tart, nyilvánvalóan $bf+fg+\dots\to\bigcirc ab$ és $dh+hk+\dots\to\bigcirc ed$. Ezért $\bigcirc ed:\bigcirc ab=cd:ab$ is. De $\bigcirc ed:\bigcirc ab=\sin u:\sin v$ volt. Következésképpen $cd:ab=\sin u:\sin v$.
+
+Ha $ac$-t $bd$-től a végtelenbe távolítjuk, $cd:ab$ változatlan marad, tehát $\sin u:\sin v$ is \emph{állandó}; de $u\to\R$ (\sect1), és ha $dm\ppar bn$, akkor $v\to z$; ebből $cd:ab=1:\sin z$. Az említett $cd$ utat $cd\parallel ab$ fogja jelölni.\par\bigskip\noindent \onefig{0.52}{fig/f12}{\figcap{12.~ábra}{Bolyai táblája nyomán. A csak a \sect{32}-ben használt betűket elhagytuk.}}\hfill \onefig{0.44}{fig/s27-disc}{\figcap{A körmodellben}{A $cd$ út (vörös) mindenütt egyenlő távolságra van az $ab$ egyenestől. Nem egyenes, és hosszabb $ab$-nél.}}\par\bigskip
+\begin{checked}{Az axiómákból bizonyítva}
+\textbf{$cd:ab=\bigcirc ed:\bigcirc ab$}, Σ-ban és S-ben: \lean{Free}{bolyai_27_abs}. A $cd$ út hossza a beírt sokszögvonalak határértéke. \textbf{$=\sin u:\sin v$}, S-ben: \lean{Free}{bolyai_27_sin_S}.\\
+\textbf{A második bekezdés:} $cd:ab=1:\sin z$, és a \sect{30} $i$-jével $cd=ab\cdot\frac12(e^{bd/i}+e^{-bd/i})$ is: \lean{Corollaries}{bolyai_27_sin_z}.\\
+\textbf{Axiómák.} A1–A8, A11 és a két téraxióma.
+\end{checked}

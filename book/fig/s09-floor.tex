@@ -1,0 +1,6 @@
+\begin{tikzpicture}
+\coordinate (a) at (0,0);\coordinate (b) at (3.1,0);\coordinate (x) at (0,2.35);
+\draw (a)--(b);\draw[line width=.9pt] (a)--(0,3.1);\draw[key] (b)--($(b)!1.28!(x)$);\draw[aux] (.2,0)|-(0,.2);
+\draw[sepia,line width=.6pt] ($(b)+(-.55,0)$) arc[start angle=180,end angle=142.8,radius=.55];
+\node[dot] at (a){};\node[dot] at (b){};\node[dot] at (x){};\p{a}{below}{\RY am}\p{b}{below}{\RY bn}\p{0,3.1}{above}{map}\p{$(b)!1.28!(x)$}{left}{nbd}\p{1.55,0}{below}{mabn}
+\end{tikzpicture}%
