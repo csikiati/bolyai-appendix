@@ -10,6 +10,7 @@ This repository takes it apart and puts it back together in four ways:
 | [`text/`](text/) | A full transcription of the 1832 Latin, with the original Errata applied and the misprints marked |
 | [`graph/`](graph/), [`docs/`](docs/) | A dependency graph of the 43 sections: every citation, every concept, and the axioms each proof relies on — viewable in the browser |
 | [`Bolyai/`](Bolyai/) | Lean 4 + Mathlib proofs of the whole text from Tarski's axioms: every claim that we know of is proved, corrected or refuted ([`OPEN.md`](OPEN.md)) |
+| [`HYPERBOLIC.md`](HYPERBOLIC.md) | Hyperbolic geometry for other work: the results as theorems on one object, a hyperbolic plane or space, without the sections of the Appendix |
 
 **[Open the interactive graph →](https://csikiati.github.io/bolyai-appendix/)**
 
@@ -986,6 +987,29 @@ The seven triangles are greater than a small circle, because 7 : 2 > π, and sma
 them they are equal. Bolyai argues that the squaring needs a section of 2R; here the triangles give the section themselves.
 
 Build `Only.lean` and `Ratio.lean` first (`lake build Bolyai.Only Bolyai.Ratio`), then `lake env lean Nonnisi.lean`.
+
+## Hyperbolic geometry for other work
+
+The files above follow Bolyai's sections. Four more files gather what they prove into two objects and state it in the usual
+language; [`HYPERBOLIC.md`](HYPERBOLIC.md) lists the theorems, and says which are new. Lengths are in the unit i (curvature −1),
+angles in radians.
+
+* `Hyperbolic.lean`: `HypPlane`, a hyperbolic plane. It is a `MetricSpace` of Mathlib and isometric to Mathlib's upper
+  half-plane; both laws of cosines, the law of sines, the triangle from its angles, the area;
+* `HyperbolicCurves.lean`: parallels, circles, horocycles, lines at a constant distance, and their lengths (Mathlib's
+  `eVariationOn`);
+* `HyperbolicSpace.lean`: `HypSpace`, a hyperbolic space. Its planes are `HypPlane`s; the hyperboloid in ℝ⁴; the horosphere and
+  its Euclidean geometry; the sphere, the ball and the tube;
+* `Tiling.lean`: a test. A triangle with any three angles whose sum is less than π, the regular tile {p, q}, and the
+  inscribed circle, proved from `Hyperbolic.lean` alone.
+
+```lean
+import Bolyai.Hyperbolic
+open Bolyai
+
+example {P : Type*} (H : HypPlane P) {A B C : P} (n : H.Tri A B C) :
+    H.angle B A C + H.angle A B C + H.angle A C B < Real.pi := H.angle_sum_lt n
+```
 
 ## What is not proved yet
 

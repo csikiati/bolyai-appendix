@@ -38,6 +38,10 @@ import Bolyai.OwnWay
 import Bolyai.Ending
 import Bolyai.Polygon
 import Bolyai.Nonnisi
+import Bolyai.Hyperbolic
+import Bolyai.HyperbolicCurves
+import Bolyai.HyperbolicSpace
+import Bolyai.Tiling
 import Bolyai.Sec21Horosphere
 import Bolyai.Sec25Sigma
 import Bolyai.Sec29Parallel
