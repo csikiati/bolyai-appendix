@@ -1,0 +1,104 @@
+@c A két rendszer: §13–§16
+@13
+! f08 | .95 | 8. ábra |
+= Legyen $bn∥am$ és $cp∥dq$. Ha a $bam$ és az $abn$ szög összege $2\R$, akkor a $dcp$ és a $cdq$ szögé is (`bolyai_13`, egy síkban; `bolyai_13_space`, a tér bármely két párjára).
+Az „összegük $2\R$” mérték nélkül is kimondható: az egyik szög egyenlő a másik kiegészítő szögével (`Sum2R`). Egy párhuzamos párt egy metszővel, ha a szögek összege $2\R$, itt *sávnak* nevezünk (`EStrip`).
+
+# *A sáv szűkíthető.* Ha az $fx_2$ szélességű sávban az összeg $2\R$, akkor minden közbülső $x_1$-re az $fx_1$ szélességűben is (`strip_down`): az $x_1$-nél lévő szög két egyenlő szög közé szorul, a párhuzamosnál lévő külső szög miatt (`ext_par`).
+# *A sáv megkétszerezhető* (`strip_double`): tegyünk mellé egy vele egyenlőt. A §7 szerint a szélső egyenesek ismét párhuzamosak.
+# *Így minden szélesség elérhető* (`strip_ray`). Bolyai kétszerez „és így tovább, amíg”. Itt Dedekind axiómája végzi ezt: ha volnának rossz szélességek, volna határ a jók és a rosszak között. A határ jó, mert a felének a kétszerese; de akkor a kétszerese is jó, pedig az már túl van rajta. Ez ellentmondás.
+# *A szög megválasztható* (`strip_angle_gt`). Az $ab$ szélességű sávban legyen $e$ az $ab$ felezőpontja. A §4 szerint $am$-en van olyan $f$ pont, ahonnan $e$ az adott $cdq$ szög alatt látszik. Az $f$ pont $e$-re vonatkozó $g$ tükörképe $bn$-en van (`strip_reflect`), és az $fg$ szélességű sávban az összeg $2\R$, az $f$-nél lévő szög pedig $cdq$.
+# Vegyük ezen a sávon a $dc$ szélességet (3. lépés). Ez egybevágó a $c,d,p,q$ alakzattal, mert egy pontból csak egy párhuzamos indul (`par_cong`).
+
+A térben először a második párt átmásoljuk az első síkjába (`par_copy3`).
+~ Minden részében az ő bizonyítása. Csak az „ita porro, usquequo” lett metszéssé.
+
+@14
+= Ha a két szög összege egyetlen párhuzamos párnál kisebb $2\R$-nél, akkor minden párnál kisebb (`bolyai_14`, `bolyai_14_space`).
+Az összeg sosem nagyobb $2\R$-nél (`ext_par`). Ha valamelyik párnál pontosan $2\R$ volna, akkor a §13 szerint minden párnál annyi volna, az elsőnél is.
+
+@15
+! s15-two | .92 | A két rendszer |
+= **Σ** az a rendszer, amelyben valamely, és így minden párhuzamos párnál a szögek összege $2\R$ (`SigmaPar`). **S** az, amelyben az összeg kisebb $2\R$-nél (`SPar`).
+= Minden abszolút tér vagy Σ, vagy S (`sigma_or_S`), és pontosan akkor Σ, ha a XI. axióma, az A10 alakban, érvényes benne (`axiomXI_iff`).
+A szakasz definíció. Hogy a két eset kizárja egymást, és harmadik nincs, az a §13 és a §14. Hogy Bolyai Σ-ja ugyanaz, mint Tarski A10-e, az kétirányú tétel: Σ-ban a $t$-n át $bc$-vel húzott párhuzamos a szög mindkét szárát metszi (`a10_of_sigma`), S-ben pedig van olyan szög és benne olyan pont, amelyen át egyetlen egyenes sem metszi mindkét szárat.
+
+Egy tétel **abszolút**, ha a feltételei sem Σ-t, sem S-et nem említik. Ezt a fordító ellenőrzi.
+
+@16
+! f05 | .4 | 5. ábra | || s16-disc | .52 | A körmodellben |
+= Σ-ban $am$ $L$ vonala az $a$-ban $am$-re állított merőleges (`bolyai_16_sigma`). S-ben $L$-nek, illetve $F$-nek nincs három egy egyenesen lévő pontja (`bolyai_16_S`, `bolyai_16_S3`).
+*Σ-ban:* ha $bn≏am$, akkor a két szög egyenlő, és összegük $2\R$, tehát mindkettő $\R$. Megfordítva, a §13 szerint a merőleges minden pontja megfelel $a$-nak.
+
+*S-ben:* feleljenek meg egymásnak $a$, $b$, $c$, és legyenek egy egyenesen.
+
+# Ha $a$ van középen, akkor a $bam$ és a $cam$ szög egymás kiegészítője. De a §14 szerint mindkettő kisebb $\R$-nél.
+# Ha $b$ van középen, akkor $bn≏cq$ (§10). A $cbn$ szög $abn$ kiegészítője, $abn$ pedig egyenlő $bcq$-val; így a $bn$, $cq$ párnál az összeg $2\R$, a §14-gyel ellentétben.
+
+@c Az F felület és az L vonal: §17–§22
+@17
+! s17-half | .7 | A féltérmodellben |
+= S-ben az $am$-re egy $o$ pontban merőleges sík $o$ középpontú körben metszi $F$-et, ha $a$-n kívül egyáltalán metszi (`bolyai_17`, a megfordítása `bolyai_17_conv`).
+= $F$ bármelyik tengelye körül elforgatható (`bolyai_17_turn`), és eltolható úgy, hogy $a$ az $F$ bármely $b$ pontjába kerüljön (`bolyai_17_slide`).
+= S-ben egy ilyen kör síkja semelyik másik tengelyre sem merőleges (`bolyai_17_axis`).
+# *Forgatás.* Ha $y$ az $F$-en van, talppontja $am$-en $o$, és $oz\perp am$, akkor az $oz$ azon $y'$ pontja, amelyre $oy'\equiv oy$, szintén $F$-en van (`corr_copy3`): az $aoy$ és az $aoy'$ háromszög egyenlő, és ami egy párhuzamos párral egybevágó, az maga is párhuzamos pár (`par_cong3`).
+# *Minden félegyenesen egy pont.* Egy $oz\perp am$ félegyenesen $F$-nek legfeljebb egy pontja van (`foot_unique3`). Ha kettő volna, forgassuk az egyiket az ellentétes félegyenesre: $F$ három pontja volna egy egyenesen, a §16-tal ellentétben.
+# Ezért $F$ minden $o$ fölötti pontja egyenlő távol van $o$-tól.
+# *$F$ eltolása.* Legyen $dx$ az $ab$ felezőpontjában álló merőleges, a tengelyek síkjában. A §8 szerint mindkettővel párhuzamos. A $dx$ körüli félfordulat felcseréli $a$-t és $b$-t, és az $am$ félegyenest $bn$-be viszi (`corr_halfturn`). Ami $a$-nak felel meg, abból olyan pont lesz, amely $b$-nek felel meg, és ez a §12 szerint $F$ pontja.
+~ Az ő szavaival $F$ „önmagával fedésbe hozható úgy, hogy $a$ $b$-be essen”. A mozgás itt a tér távolságtartó leképezése; minden szükséges mozgáshoz elegendők a félfordulatok.
+
+@18
+! f07 | .46 | 7. ábra | || s18-half | .5 | A féltérmodellben |
+= S-ben tartalmazza egy sík $F$ egy $a$ pontját, de az $am$ tengelyt ne, és legyen benne $F$-nek még két pontja. Ekkor pontosan egy körben metszi $F$-et (`bolyai_18`).
+# Legyen $b$, $c$ a metszet két másik pontja. A §10 szerint az $ab$-t és az $ac$-t felező sík $F$ egy $fs$ tengelyében metszi egymást.
+# Legyen $h$ az $a$ talppontja $fs$-en. Az $fs$ minden pontja egyenlő távol van $a$-tól, $b$-től és $c$-től; ezért $ahf$, $bhf$, $chf$ derékszögek, és a sík $h$-ban merőleges $fs$-re.
+# A §12 szerint $fs$ ugyanolyan tengely, mint a többi. A §17 szerint a metszet az $a$-n átmenő, $h$ középpontú kör.
+~ Az ő bizonyítása.
+
+@19
+! f05 | .4 | 5. ábra | || s19-disc | .52 | A körmodellben |
+= S-ben a $bn$ tengelyre merőleges $bt$-nek $b$-n kívül nincs közös pontja $L$-lel (`bolyai_19`). A $tbn$ szögben haladó minden más $bq$ félegyenes egy második pontban is metszi $L$-et (`bolyai_19_S`).
+*Az első fele.* Ha volna $bt$-n $c≏b$, akkor $b$-nél és $c$-nél az egyenlő szögek mindketten derékszögek volnának, $2\R$ összeggel, a §14-gyel ellentétben.
+
+*A második fele.* Legyen a $qbn$ szög hegyes.
+
+# Van $bq$-ra olyan merőleges, amely nem metszi a $bn$ félegyenest (`perp_misses_S`, lásd alább).
+# A $bn$ pontjainak talppontjai $bq$-n ugyanúgy távolodnak, mint a pontok (`feet_mono`), és mind e merőleges előtt maradnak. Dedekind axiómája megadja a mindezek utáni $k$ pontot. A $k$-ban álló $kp$ merőleges párhuzamos $bn$-nel (`limit_perp`).
+# Tükrözzünk $kp$-re. A $b$ pont a $bq$ egy $c$ pontjába kerül, $bn$ pedig egy $cr$ félegyenesbe, amelyre $cr∥kp$, tehát $cr∥bn$ (§7). A $b$-nél és a $c$-nél lévő szög egyenlő. Tehát $c$ megfelel $b$-nek (`perp_miss_corr`).
+
+@s S-ben van merőleges, amely nem metsz: Legendre gondolata
+Bolyai a §18-ból veszi, hogy $bq$ metszi $L$-et. A közvetlen bizonyítás Legendre szellemében halad. Szögek összegére van szüksége, szögmérték pedig még nincs. A könyvtár ezért először azt definiálja, mit jelent, hogy „$abc$ és $def$ együtt $ghi$” (`SumA`), és bebizonyítja, hogy az ilyen összeg egyértelmű, felcserélhető, csoportosítható, és a részeivel együtt nő (`sumA_unique`, `sumA_comm`, `sumA_assoc`, `sumA_lta_left`).
+
+# Egy derékszögű háromszög két hegyesszöge együtt legfeljebb $\R$ (`right_tri_le`), Saccheri négyszöge alapján. Ami $\R$-hez hiányzik, azt *hiánynak* nevezzük.
+# Tegyük fel, hogy $bq$ minden merőlegese metszi $bn$-et. Így $byx$ derékszögű háromszögek egész családját kapjuk: $y$ a $bq$-n, fölötte $x$ a $bn$-en, minden $y$-hoz egy.
+# **A család valamelyik tagjának hiánya pozitív** (`seed_defect`). Ha nem, akkor az $x_1$-ben $x_1y_1$-re állított merőleges párhuzamos volna $bq$-val, és az összeg $2\R$ volna, S-sel ellentétben. Ehhez az kell, hogy egy pont az egyenesen elég messziről tetszőlegesen kis szög alatt látszik (`far_angle`).
+# **Ha $y$ kétszer olyan messze kerül, a hiány legalább megkétszereződik** (`doubling_geom`, `defect_doubling`): a nagyobb háromszögben a kisebbnek két példánya van, egy egyenlő szárú háromszöggel összekötve.
+# De a hiányok mind $\R$ alatt maradnak. Olyan szög, amely egy korlát alatt vég nélkül kétszerezhető, nincs: ez Arkhimédész axiómája szögekre, ismét Dedekindéből (`angle_dbl_bound`). Tehát valamelyik merőleges nem metszi $bn$-et.
+
+@20
+! s20-half | .6 | A féltérmodellben |
+= $F$ két pontján, $a$-n és $b$-n át van $L$ vonal, és csak egy (`bolyai_20`).
+= Két $L$ vonal szöge $a$-ban az $am$ tengelyen átmenő síkjaik szöge, és ez az egész tengely mentén ugyanaz (`dihedral_const`).
+Az $am$-en és $b$-n átmenő sík a $bn$ tengelyt is tartalmazza. $F$-et egy mindkét ponton átmenő $L$ vonalban metszi. Minden sík, amely mindkét pont tengelyét tartalmazza, ez a sík. Két $L$ vonal szöge definíció szerint az érintőiké, és azok a §19 szerint merőlegesek a tengelyre.
+
+@21
+! f06 | .42 | 6. ábra | || s21-half | .54 | A féltérmodellben |
+= Ha $F$-en két $L$ vonal egy harmadikkal az egyik oldalon $2\R$-nél kisebb összegű belső szögeket alkot, akkor azon az oldalon metszik egymást (`bolyai_21_right`, ha az egyik szög derékszög, a másik hegyes, `bolyai_21_acute`, ha mindkettő hegyes). A tompaszög esetét a következő tétel tartalmazza.
+= **$F$ Euklidész síkja** (`bolyai_21_F`): az abszolút térben $F$ pontjai, az $L$ vonalakkal mint egyenesekkel és a húrokkal mint távolságokkal, Tarski összes axiómáját kielégítik, A1–A11-et, a XI. axiómát is.
+= $F$-en az $L$ vonal mentén mért $r$ sugarú kör kerülete $2πr$, területe $πr^2$ (`bolyai_21_circle`).
+*Bolyai gondolatmenete.* Az $L$ vonalakat a párhuzamos tengelyeken átmenő síkok metszik ki, és a szögek a síkok szögei. A §9 szerint a síkok metszik egymást; a közös pont tengelye mindkét síkban benne van, és $F$ ezt a tengelyt (§11) olyan pontban metszi, amely mindkét $L$ vonalon rajta van. Két hegyesszög esetén előbb az $a$-beli merőleges $L$ vonalat húzzuk meg, a többit Pasch axiómája végzi el.
+
+*A többi axióma.* Bolyai így fejezi be: „ebből kitűnik, hogy a XI. axióma és mindaz, ami a síkgeometriában és a síktrigonometriában áll, $F$-en abszolút érvényes”. Ehhez $F$-en a többi axióma is kell, és ezeket nem említi. Az `EuclidF.lean` fájl egyenként bebizonyítja őket.
+
+# *„Között” $F$-en*: $y$ akkor van $x$ és $z$ között, ha a tengelye az övék között halad, vagyis ha metszi az $xz$ húrt (`cross`, `hit`). Az $L$ vonal sorrendje tehát egy egyenes húr sorrendje. Pasch axiómája és Dedekindé a térből jön át (`F_a7`, `F_a11`).
+# *Szakasz felmérése* (`F_a4`): az $L$ vonalnak minden húrtávolságban van pontja (`chord_point`). Ez a §8 visszafelé olvasva, és a párhuzamos létezését használja.
+# *Az ötszakasz-axióma* (`F_a5`): a tér egy mozgása két adott pontot a tengelyével együtt két másikba visz, $F$-et pedig önmagába; a harmadik pont következik, legfeljebb a tengelyek síkjára való tükrözéssel.
+# *Két dimenzió* (`F_a9`): $F$ azon pontjai, amelyek $x$-től és $y$-tól egyenlő távol vannak, egyetlen tengelysíkot alkotnak.
+# *A XI. axióma.* A formális bizonyítás nem a §9-et használja, hanem egy rövidebb utat. Minden S-ben van három pont, amely nincs egy egyenesen, és nincs egy körön sem (`no_circle_S`): vegyünk egy $b≏a$ pontot és $am$-re vonatkozó tükörképét, $c$-t; $ab$ és $ac$ felezőmerőlegese párhuzamos. De $F$ három pontja, ha nincsenek egy $L$ vonalon, mindig egy körön van $F$-en, mert a §10 szerint a felezősíkok metszik egymást (`F_circle`). $F$ geometriája tehát nem S. A §15 szerint Σ, és ott a XI. axióma érvényes.
+~ Ez a szakasz a mű szíve. Euklidész geometriájának modellje a másikon belül, évtizedekkel azelőtt, hogy bárki modellekről beszélt volna. Ami hiányzott belőle, az nem nehéz, de hosszú: 600 sor, a `Measure.lean` $L$ vonalaira építve.
+
+@22
+! f09 | .42 | 9. ábra | || s22-disc | .5 | A körmodellben |
+= Legyen $c$ az $am$-en. Ha $L$ minden $b$ pontjából a $bn$ tengelyre felmérjük a $bd\equiv ac$ darabot, a $d$ pontok $cm$ $L$ vonalát alkotják (`bolyai_22`).
+# Az a félfordulat, amely $a$-t és $b$-t, valamint az $am$ és a $bn$ félegyenest felcseréli (§17), $c$-t $d$-be viszi. Tehát $d≏c$ (`corr_shift`).
+# Megfordítva, legyen $d$ a $cm$ $L$ vonalán. Tengelye egy $b$ pontban metszi $am$ $F$-felületét (§11). A $b$-ből felmért pont az 1. lépés szerint $cm$ $L$ vonalán van, és rajta van $d$ tengelyén is, tehát ez $d$.

@@ -1,0 +1,175 @@
+\Chap{Area and the circle: \sect{39}–\sect{43}}
+\Tool{The defect is an area}
+The \textbf{defect} of a triangle is $2\R$ less the sum of its angles. In S it is positive (\lean{Area}{defect_pos}): for a right triangle this follows from \sect{14}, by turning the triangle about the midpoint of its hypotenuse (\lean{Area}{right_lt}); an altitude cuts every triangle into two right ones. It is additive, because the two angles at the foot of the cutting line make $2\R$ (\lean{Area}{defect_add}). So in S the defect is an area in the sense of the heading “What an area is” (\lean{Area}{defect_isArea}). What \sect{39}–\sect{42} show is that there is no other.
+
+\Par{39}{Triangles between two parallels}
+\par\medskip\noindent \onefig{.6}{fig/f19}{\figcap{Fig. 19}{}}\par\medskip
+\begin{claim}
+Let $m$, $n$ be the midpoints of the sides $ac$, $bc$, and $pq$ the line through $c$ at an equal distance from the line $mn$. Every triangle $abd$ with $d$ on $pq$ has the same area as $abc$, whatever the area (\lean{Midline}{bolyai_39_area}).
+\end{claim}
+\begin{steps}
+\item Drop from $a$, $b$, $c$ perpendiculars to $mn$. The half-turns about $m$ and $n$ show that all three are equal (\lean{Midline}{mid_feet}). The first step of Bolyai's proof, the two equal right triangles, is \lean{Absolute}{bolyai_39}.
+\item So the triangle is cut into pieces that make up the quadrilateral over $ab$ with its base on $mn$ (\lean{Area}{mslab}).
+\item If $c$ is far to one side, the pieces overlap. Then move $c$ by steps along $pq$: a parallelogram is halved by both of its diagonals (\lean{Area}{mshear}), and finitely many steps lead back to the first case (\lean{Area}{slide}, \lean{Midline}{mid_area}).
+\end{steps}
+\own{The method is Euclid's (I.35–38), as Bolyai says himself, on lines at equal distance instead of parallels.}
+
+\Par{40}{Equal triangles on one side}
+\par\medskip\noindent \onefig{.52}{fig/f20}{\figcap{Fig. 20}{}}\hfill \onefig{.44}{fig/s40-disc}{\figcap{In the disc}{}}\par\medskip
+\begin{claim}
+If $abc$ and $abd$, on one side of $ab$, have equal areas, then $d$ is on the line $pq$ of \sect{39}, and the two triangles have equal angle sums (\lean{Midline}{bolyai_40}). Together with \sect{39}: \lean{Midline}{bolyai_40_iff}.
+\end{claim}
+\begin{steps}
+\item Both triangles are equal to quadrilaterals on the summit $ab$ (\sect{39}). The quadrilateral with the longer legs would contain the other one (\lean{Area}{quad_le}). So equal areas give equal quadrilaterals (\lean{Midline}{quad_same}).
+\item Hence the line of the midpoints of $ad$, $bd$ is the line $mn$, and $d$ is at the same distance from it as $c$.
+\item The angle sum of the triangle is that of the two equal angles at $a$ and $b$ in the quadrilateral.
+\end{steps}
+\own{He argues by contradiction, with a triangle that would be smaller; the comparison of the two quadrilaterals is the same thought.}
+
+\Par{41}{Equal triangles, equal sums of angles}
+\par\medskip\noindent \onefig{.75}{fig/f21}{\figcap{Fig. 21}{}}\par\medskip
+\begin{claim}
+Triangles with equal areas have equal angle sums, in Σ and in S (\lean{Midline}{bolyai_41}). In S the converse holds: equal angle sums give equal areas (\lean{Midline}{bolyai_41_S}, \lean{Area}{equal_area}).
+\end{claim}
+\begin{steps}
+\item In Σ all angle sums are $2\R$ (\lean{Midline}{sigma_sum}). Let S hold, and let $ab\ge ac\ge bc$, and likewise $de$ the longest side of the other triangle, $de\ge ab$.
+\item By \sect{39} the vertex $c$ can be moved along its line until a side has the length $de$ (\lean{Area}{change_side}). This is Bolyai's circle about $a$ with the radius $df$, which cuts the line $gs$.
+\item Now both triangles have one side equal, and \sect{40} applies.
+\item \emph{Converse:} with one side equal and equal angle sums the two quadrilaterals have equal angles at the summit. If one had longer legs, the difference would be a figure with a positive defect. So they are equal (\lean{Area}{quad_eq}).
+\end{steps}
+
+\Par{42}{The area is as the complement of the angles}
+\par\medskip\noindent \onefig{.6}{fig/f22}{\figcap{Fig. 22}{}}\par\medskip
+\begin{claim}
+In S areas are as the defects: $\triangle abc:\triangle def=u:v$. Every area is $k$ times the defect, with one constant $k$ (\lean{Area}{bolyai_42}). No triangle is greater than $2\R\cdot k$ (\lean{Area}{bolyai_42_iff}).
+\par
+On the sphere, in absolute space, areas are as the excess of the angle sum over $2\R$. A triangle with the excess $e$ is $ep^2:4π^2$, $p$ the great circle (\lean{Excess}{bolyai_42_sphere}, \lean{Rings}{bolyai_42_rings}).
+\end{claim}
+\begin{steps}
+\item \emph{One triangle, cut.} In a right triangle $aho$ move a point $d$ along the leg $ho$. The defect of $ahd$ runs through all values from $0$ to the whole (\lean{Area}{cut_at}); this is Dedekind's axiom, and a small bound for the change (\lean{Area}{defect_lip}).
+\item By \sect{41} the area of $ahd$ depends on its defect only. So area is a function of the defect, it is additive and positive, hence it is proportional (\lean{Area}{additive_linear}). This includes the case without a common measure.
+\item Any two triangles can be compared with small parts of right ones. So $k$ is the same for all.
+\end{steps}
+
+\emph{On the sphere.}
+\begin{steps}
+\item The piece between two half circles, a \emph{lune}, has an area that depends on its angle only and is additive in it (\lean{Excess}{lune_slide}, \lean{Excess}{lune_linear}).
+\item The three lunes at the corners of a triangle make together half the sphere and twice the triangle. So the area is as the excess (\lean{Excess}{sph_excess}).
+\item That the excess is positive and additive follows from the law of cosines on the sphere, $\cos a=\cos b\cos c+\sin b\sin c\cosα$, proved in absolute space (\lean{Excess}{sphere_cos}, \lean{Excess}{excess_pos}, \lean{Excess}{excess_area}).
+\item The unit follows from small plots again: $\tang\tfrac12e=\sin a\sin b\sinγ:(1+\cos a+\cos b+\cos c)$ (\lean{Rings}{excess_half}), and the eight triangles of three great circles make $p^2:π$, as in \sect{32} VI.
+\end{steps}
+\own{He cuts both triangles into parts equal to one triangle $p$; steps 1 and 2 are this cutting, for any two triangles. “In the same way it is proved”, says Bolyai of the sphere; he gives no more. The lunes are the classical way.}
+
+\Par{43}{The area of the triangle and the quadrature of the circle}
+\par\medskip\noindent \onefig{.5}{fig/f15}{\figcap{Fig. 15}{}}\hfill \onefig{.46}{fig/s43-three}{\figcap{Three parallels, in the disc}{}}\par\medskip
+\emph{The area of the triangle.}
+\begin{claim}
+In S the area of a triangle is $\triangle=z\cdot i^2$, where $z=2\R-(\text{angle sum})$ in radians and $i$ is the length of \sect{30} (\lean{Free}{bolyai_43_S}).
+\end{claim}
+By \sect{42} only the constant $k$ is left to be found. There are two proofs.
+
+\emph{By small triangles} (\lean{Area}{area_unit}).
+\begin{steps}
+\item The sine of \sect{25} is the sine of analysis (\lean{Area}{trig_sin}): it satisfies the rule for the half angle, and an error would be halved again and again (\lean{Area}{sine_unique}).
+\item From \sect{31}, for a right triangle with the legs $a$, $b$ in units of $i$: $\sin z=\sinh a\sinh b:(1+\cosh a\cosh b)$ (\lean{Area}{trig_defect}).
+\item For small legs this is nearly $\tfrac12ab$. A small plot is flat, so $k=i^2$.
+\end{steps}
+
+\emph{Bolyai's way, by strips} (\lean{Ending}{LFrame.bolyai_43_strips}).
+\begin{steps}
+\item Let $b$ go to infinity. The triangle $abc$ becomes the figure $bacn$ between two parallels, and its defect tends to $z=\R-acn$. So $bacn=kz$.
+\item The strip $bdcn$ behind the arc $cd=r$ of an $L$-line is as $r$, and $r=i\tang z$ (\lean{Figures}{arc_tan}). It turns out that $bdcn:bacn=\tang z:z$, whatever $k$ is.
+\item The strip is $ri=i^2\tang z$ by \sect{32} V. Hence $bacn=zi^2$. In this proof the unit is fixed by thin strips, and no small triangle is measured.
+\end{steps}
+
+\emph{The figures that run to infinity} (\lean{Figures}{bolyai_43_figures}).
+\begin{claim}
+$bacn=zi^2$; three lines, each parallel to the two others, enclose $\sq =πi^2$, and this is the least number that no triangle exceeds; convex polygons have $i^2$ times their defect; a circle of radius $s=cd$ is $\odot s=\tang^2z\cdot\sq $, equal to the circle of radius $r$ on $F$.
+\end{claim}
+These figures have no area of their own here; “area” means the limit of the triangles inside.
+
+\par\medskip\noindent \onefig{.44}{fig/f23}{\figcap{Fig. 23}{}}\hfill \onefig{.5}{fig/s43-quad}{\figcap{In the disc}{}}\par\medskip
+\emph{The circle squared.}
+\begin{claim}
+In S ruler and compass give, from any two points, a triangle with the angles $\R$, $\tfrac12\R$, $\tfrac14\R$ and a segment $s$, such that eight of the triangles are equal to the circle of radius $s$; both are $πi^2$ (\lean{Free}{bolyai_quadrature_S}).
+\par
+For \emph{every} circle: ruler and compass give eight equal triangles that make $\sq $, and two arcs of one $L$-line whose ratio is $\tang^2z$, so that the circle is to $\sq $ as one arc to the other (\lean{Ending}{LFrame.bolyai_43_end}).
+\end{claim}
+\begin{steps}
+\item \emph{The triangle.} Its defect is $\tfrac14\R$, and eight times that is $2\R$. Hence $\sq $.
+\item \emph{Constructed the short way} (\lean{Construct}{rc_triangle}): \sect{35} turns an angle $θ$ into a length $u$ with $\cosh u=1:\sinθ$. From $\tfrac14\R$ and $\tfrac12\R$ one gets a hypotenuse and a leg.
+\item \emph{The radius} (\lean{Construct}{rc_radius}): $\sinh\tfrac12s=\tfrac12$, so $s=2i\log\tfrac12(1+\sqrt5)$; the golden ratio (\lean{Construct}{golden}). It is found with two right triangles and one parallel.
+\item \emph{Bolyai's way} (\lean{Ending}{LFrame.x_on_F}). The side $x$ between $\R$ and $\tfrac14\R$ has $X+X^{-1}=2\sqrt{2+\sqrt2}$. So $X$ is found by square roots, on $F$, where Euclid's constructions hold (\sect{37}, \lean{Ending}{root_angle}). \sect{38} turns $X$ into the length $x$.
+\item \emph{The ratio} $\tang^2z$ is a third proportional on $F$ (\lean{Ending}{third_prop}, \lean{Ending}{tan_sq_F}). In the plane it can be found without $F$ too (\lean{Ratio}{bolyai_43_tan}).
+\end{steps}
+
+\emph{Gauss's polygons.}
+\begin{claim}
+If $\tang^2z=m:n$ and $n$ has Gauss's form (a product of a power of $2$ and different primes $2^k+1$), then ruler and compass give the circle and a triangle of the area $\sq :8n$; $8m$ of these make the circle (\lean{Gauss}{bolyai_43_gauss}).
+\par
+For rational $\tang^2z$ this is possible \emph{only} for such $n$ (\lean{Only}{bolyai_43_only}).
+\end{claim}
+\begin{steps}
+\item \textbf{Gauss's theorem} (\lean{Gauss}{gauss_root}) is proved here: the roots of unity for a prime $p=2^r+1$ are ordered by his periods, and each period is halved by one square root (\lean{Gauss}{gauss_prime}).
+\item \textbf{From numbers to figures.} Cosines of constructed angles are multiplied with right triangles, divided with the parallels of \sect{34} and \sect{35}, and averaged. So every number given by square roots is, up to a power of $2$, such a cosine (\lean{Gauss}{rcos_qnum}), and every angle whose cosine is of this kind can be constructed in S (\lean{Gauss}{rang_of_cos}).
+\item \textbf{Only.} Ruler and compass do not lead out of the coordinates given by square roots (\lean{Regular}{rc_coord}, in the three coordinates of \sect{32}). Such numbers lie in fields whose degree is a power of $2$. If they contain the $n$-th roots of unity, then $φ(n)$ is a power of $2$, and $n$ has Gauss's form (\lean{Only}{gauss_only}). A constructed figure equal to the circle would give the angle $4\R:n$.
+\end{steps}
+
+\par\medskip\noindent \onefig{.8}{fig/s43-seven}{\figcap{Seven triangles and a circle}{}}\par\medskip
+\emph{Two sentences that are not true as they stand.}
+\begin{claim}
+“And only for such values of $z$” fails for one irrational value: there is a circle equal to seven constructed right triangles with both legs equal to its radius, and its $\tang^2z\approx0.4417$ is irrational (\lean{Nonnisi}{LFrame.bolyai_43_seven}).
+\par
+For algebraic $\tang^2z$ the sentence is true, \emph{if} the theorem of Gelfond and Schneider is granted (\lean{Nonnisi}{LFrame.bolyai_43_algebraic}).
+\par
+“Any rectilinear figure can be converted into a regular polygon of $n$ sides, if $n$ has Gauss's form” is true exactly for $n=2^m$ (\lean{Polygon}{LFrame.bolyai_43_which}).
+\end{claim}
+\begin{steps}
+\item \emph{Seven triangles.} For a small radius the seven triangles are greater than the circle, since $7:2>π$. For a large one the circle is greater, since the triangles stay below $7\sq $. Between them there is equality, for $T=\tang^2z$ with $\tang(πT:14)=T:(4+T)$ (\lean{Nonnisi}{seven_root}). Were $T$ rational, the cosine of a rational part of the circle would be rational, and it is easy to see that it is not one of the few possible values (\lean{Nonnisi}{niven}, \lean{Nonnisi}{seven_irrational}).
+\item \emph{Algebraic values.} A constructed figure has angles with algebraic cosines. So $(-1)^T$ would be algebraic, and by Gelfond and Schneider $T$ is rational. Then the case before applies.
+\item \emph{Polygons.} The angle of the regular polygon needs the $n$-th part of the defect of the figure. Halving gives it for $n=2^m$ (\lean{Polygon}{rang_pow}). For another $n$ take an odd prime $q$ of $n$, and a triangle with the defect $2\R:q$, or $\tfrac12\R$ if $q$ is not one of Gauss's primes: its $n$-th part cannot be constructed (\lean{Polygon}{bad_defect}, \lean{Polygon}{no_convert}). For $n=3$ the triangle with the angles $\R$, $\tfrac16\R$, $\tfrac16\R$ would need the angle of $40^{\circ}$ (\lean{Regular}{bolyai_43_regular}).
+\end{steps}
+\own{The figure with infinitely long sides, the squared circle and the unit are now proved both by the shortest way and by his own.}
+
+\Chap{The last sentence: neither can be proved}
+Bolyai ends with something that he leaves for another occasion: to show that it is impossible to decide, without any supposition, whether Σ or some S is true. Today this is a theorem, by models.
+
+\begin{claim}
+From the axioms of absolute space neither Axiom XI follows, nor its negation (\lean{Space}{sigma_or_S_undecidable}; for the plane \lean{Absolute}{axiomXI_not_provable}, \lean{Absolute}{axiomXI_not_refutable}).
+\par
+“And which S”: any two spaces S are the same, point by point, so that only the length of $i$, compared with a given thing, is left to ask (\lean{Quodnam}{spaces_S_same}). Every space Σ is $\mathbb R^3$. So an absolute space is one of exactly two (\lean{Sigma}{space_two}).
+\end{claim}
+
+\Tool{The two models}
+\begin{steps}
+\item \textbf{$\mathbb R^3$ is a Σ} (\lean{Space}{euclid3_sigma}). Points are triples of numbers, “between” and “equally far” are the usual ones. A7 is an identity between coordinates, A11 the completeness of the real numbers.
+\item \textbf{The hyperboloid is an S} (\lean{Space}{hyper3_absolute3}, \lean{Space}{hyper3_S}). Points are the vectors $(t,x,y,z)$ with $-t^2+x^2+y^2+z^2=-1$ and $t>0$; two pairs are equally far if their products $-tt'+xx'+yy'+zz'$ are equal; $b$ is between $a$ and $c$ if it is a sum of non-negative multiples of them.
+\item \emph{The axioms.} A4: go from a point in a given direction by $\cosh$ and $\sinh$. A5: the two partial lengths determine the multiples, and the product is linear. A7: the same linear combination, put back on the hyperboloid. The axioms of dimension: “equally far from $x$ and $y$” is one linear equation. A11: the central projection (Klein's model) takes straight lines to straight lines, so continuity comes over from $\mathbb R^3$.
+\item \emph{Axiom XI fails:} in the plane $z=0$ take a right angle with its corner at $(1,0,0)$, its arms along the axes, and the point $(3,2,2)$ inside it. Every segment with its ends on the two arms has $x+y\le t$, but $2+2>3$. All coordinates are rational; the check is arithmetic.
+\end{steps}
+
+If Axiom XI followed from the others, it would hold in the second model. If its negation followed, it would hold in the first.
+
+\Tool{Why there is only one S}
+\begin{steps}
+\item In a space S choose a plane, an axis in it, and a side. By \sect{32} III every point has three coordinates, and the distance is given by them (\lean{Surface}{coord3_all}, \lean{Surface}{coord3_dist}).
+\item These coordinates map the space one to one onto the hyperboloid, and “equally far” goes into “equally far” (\lean{Quodnam}{sheet_exists}, \lean{Quodnam}{sheet_iso}). “Between” follows from the distances. The length $d$ becomes the product $\cosh(d/i)$.
+\item For Σ the same is done with Cartesian coordinates: Pythagoras and Stewart's theorem make the square of every length a sum of three squares (\lean{Sigma}{gap_zero}, \lean{Sigma}{space_Sigma_model}).
+\end{steps}
+
+So the axioms of \sect{1}–\sect{43} describe two spaces completely, and Axiom XI alone decides between them.
+
+\Chap{What is not proved, and what is not true}
+\begin{itemize}
+\item \textbf{\sect{32} III:} the coefficient $\tfrac12$ printed for the solid is wrong. $\tfrac18$ is proved.
+\item \textbf{\sect{43}, “only for such values”:} true for rational $\tang^2z$. Not true for all: seven triangles make a circle with an irrational one.
+\item \textbf{\sect{43}, algebraic irrational values:} proved from the theorem of Gelfond and Schneider, which is not proved here. This is the only hypothesis of its kind.
+\item \textbf{\sect{43}, regular polygons:} true for $n=2^m$ and for no other $n$.
+\item \textbf{\sect{10}:} the case of perpendicular planes is not covered by \sect{9}. The theorem is true, and the case is proved.
+\item \textbf{\sect{25}:} the case of Σ is not mentioned. It is true and is proved.
+\item \textbf{\sect{32}, end:} “every expression” is proved for the expressions of the text.
+\item \textbf{Figures that run to infinity} (\sect{32} V, \sect{43}) have no area of their own; the limit is meant.
+\end{itemize}
+
+Definitions that Bolyai does not give, and that had to be chosen, are those of area, volume and curved surface (by their properties), of the length of a curve (by inscribed chains), of a uniform line, of curvature, and of a construction. Other choices are possible. These were made so that each of his sentences can be read literally.
+

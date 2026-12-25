@@ -1,0 +1,76 @@
+\Chap{Constructions: \sect{34}–\sect{38}}
+\Tool{What a construction is}
+“With ruler and compass” is defined as a rule that produces points (\lean{Construct}{RC}). From given points one gets step by step: the common point of two lines, a common point of a line and a circle, a common point of two circles. A line passes through two points already obtained; a circle has such a point as centre and the distance of two such points as radius. A theorem “one can construct” says: a point with the required property can be reached in finitely many such steps.
+
+Euclid's first constructions follow in absolute geometry: an equilateral triangle (\lean{Construct}{apex}), the midpoint (\lean{Construct}{rc_mid}), a perpendicular at a point and from a point (\lean{Construct}{rc_perp}, \lean{Construct}{rc_foot}). That two circles meet uses Dedekind's axiom.
+
+In space (\lean{OnF}{RC3}) a construction is done in planes; a plane may be used once three of its points are constructed.
+
+\Par{34}{To draw the parallel}
+\par\medskip\noindent \onefig{.52}{fig/f12b}{\figcap{Fig. 12}{}}\hfill \onefig{.44}{fig/s34-disc}{\figcap{In the disc}{}}\par\medskip
+\begin{claim}
+From $a$, $n$ and a point $d$ off the line $an$, ruler and compass give a point $m$ with $dm\ppar an$ (\lean{Free}{bolyai_34_abs}). It is not assumed whether Σ or S is true.
+\end{claim}
+\begin{steps}
+\item Let $b$ be the foot of $d$ on the line, $ac\perp ab$, and $e$ the foot of $d$ on $ac$. The circle about $a$ with the radius $de$ meets $bd$ in $o$. The angle $aob$ is laid off at $d$.
+\item \emph{In S this is the angle of the parallel} (\lean{Construct}{fig12}). By \sect{31} $\sinh ed=\cosh db\cdot\sinh ab$ and $\sinh ab=\sin aob\cdot\sinh ao$; with $ao=ed$ this gives $\sin aob\cdot\cosh db=1$. A ray at $d$ with this angle is parallel to $an$ (\lean{Construct}{par_of_sin}): a ray at a smaller angle closes a right triangle and meets the line, this one does not.
+\item \emph{In Σ} $de$ is equal to $ab$, the point $o$ falls on $b$, and the perpendicular is the parallel (\lean{Construct}{core34_sigma}).
+\end{steps}
+\own{The construction is his. He proves it by \sect{25} and \sect{27}, in the form $1:\sin z=\mdlgwhtcircle ed:\mdlgwhtcircle ab$; the proof here takes \sect{31}.}
+
+\Par{35}{The perpendicular to one side, parallel to the other}
+\par\medskip\noindent \onefig{.7}{fig/f18}{\figcap{Fig. 18}{}}\par\medskip
+\begin{claim}
+In S, from an acute angle $nbq$, ruler and compass give a point $h$ on $bq$ and a line $ho\perp bq$ with $ho\ppar bn$ (\lean{Free}{bolyai_35_S}).
+\end{claim}
+\begin{steps}
+\item \emph{The figure} (\lean{Construct}{plane35}). Take a line $am$ and on both sides of it $ab=ac$ so small that the angle $abn$ of the parallel $bn\ppar am$ is greater than the given one; halving a segment finitely often does it. Draw $bn$ and $cp$ parallel to $am$ (\sect{34}). Lay the given angle off at $bn$ and at $cp$. The rays meet in $d$. Make $dg=dc$ on $bd$, and let $h$ be the midpoint of $bg$. The perpendicular at $h$ is the line.
+\item \emph{Why} (\lean{Construct}{fig18}). A line of the wanted kind exists by \sect{19}; let $g'$ be the mirror image of $b$ in it. Then $g'\pc b$, and $c\pc b$, so $g'\pc c$ (\sect{10}). On $bg'$ there is a point $d'$ equally far from $g'$ and $c$. The angles at $g'$ and $c$ are equal, and those at the base $g'c$ are too; so $d'$ lies on the ray that was laid off at $cp$. Hence $d'=d$ and $g'=g$.
+\end{steps}
+\own{The construction is his, and \sect{10} is his key too. He argues forwards, from the crossing of the two rays; the formal proof argues backwards, from the line known to exist, and so gets the crossing for nothing.}
+
+\Par{36}{A line and a plane, two planes}
+\par\medskip\noindent \onefig{.5}{fig/f10b}{\figcap{Fig. 10}{}}\par\medskip
+\begin{claim}
+The common point of a line and a plane (\lean{OnF}{bolyai_36_line}), and the common line of two planes (\lean{OnF}{bolyai_36_planes}), can be constructed. Let $cb$ be perpendicular to the plane and $cp$ a ray. It meets the plane exactly if it runs inside the angle $bcq$, $cq$ the parallel to the line $bn$ in which the plane $bcp$ cuts it (\lean{OnF}{bolyai_36_meets}).
+\end{claim}
+\begin{steps}
+\item The perpendicular from a point to a plane is constructed as in Euclid XI.11 (\lean{OnF}{rc3_normal}).
+\item \emph{Line and plane:} drop $cb$, and raise $bn\perp bc$ in the plane $bcp$. This line lies in both planes, and the point sought is its crossing with $cp$, inside one plane.
+\item \emph{Two planes:} from a point $c$ off both drop two perpendiculars $cb$, $cr$. In the plane $bcr$ the perpendiculars at $b$ and at $r$ meet in a point $o$ of the common line; the common line is perpendicular there to $ob$.
+\end{steps}
+\own{His proof. The special cases (the foot $b$ falls on the common line) are hidden in his figure and take most of the space.}
+
+\Par{37}{Constructions on $F$}
+\par\medskip\noindent \onefig{.46}{fig/f07}{\figcap{Fig. 7}{}}\hfill \onefig{.46}{fig/s37-F}{\figcap{On $F$}{}}\par\medskip
+\begin{claim}
+Given $am\ppar bn$, ruler and compass give on $am$ the point $a$ with $am\pc bn$: by Bolyai's Fig. 7 (\lean{OwnWay}{bolyai_37_fig7_all}), or inside the plane alone (\lean{OnF}{corr37}).
+\par
+Every point that ruler and compass construct on $F$, with $L$-lines as lines and chords as distances, can be constructed in space with ordinary ruler and compass (\lean{OnF}{bolyai_37}). It holds in Σ and in S.
+\end{claim}
+\emph{By Fig. 7} (\lean{FigSeven}{bolyai_37_fig7}).
+\begin{steps}
+\item Take $t$ outside the plane, $gt\ppar bn$ (\sect{34}), $bg\perp gt$, $gc=gb$, $cp\ppar gt$. Then $b$, $g$, $c$ lie on one $F$, and $g$ is the middle of $bc$ there.
+\item At $gt$ lay off the angle of the planes that $am$ makes at $cp$ (\lean{OwnWay}{rc3_dih}). The half-plane cuts the plane of $am$ and $bn$ in a line $dq$ (\sect{36}).
+\item On $F$, which is Euclid's plane, $bgd$ and $bca$ are similar triangles with the ratio $1:2$ (\lean{FigSeven}{F_mid_cong}, \lean{FigSeven}{F_dih}). So $d$ is the middle of $ba$, and the mirror image of $b$ in $dq$ is the point $a$.
+\end{steps}
+
+\emph{Inside the plane:} the incenter of \sect{5} is found with two bisectors, and the mirror line exchanges $am$ and $bn$ (\lean{OnF}{rc_incenter}, \lean{OnF}{corr_mirror}).
+
+\emph{All constructions on $F$} (\lean{OnF}{rc3_of_rcF}). An $L$-line through two points is the section with the plane of their axes. A circle on $F$ lies in the plane perpendicular to the axis of its centre (\sect{17}). So each step on $F$ is a crossing of planes, axes and circles in space; the axis brings the result back to $F$ (\sect{34}, \sect{37}).
+\own{Both his proof and a shorter one are given. “All constructions” could be proved only after “construction” had been defined.}
+
+\Par{38}{To construct $x$ when $X$ is given; the unit $i$}
+\par\medskip\noindent \onefig{.95}{fig/f14b}{\figcap{Fig. 14}{}}\par\medskip
+\begin{claim}
+In S let $nbq$ be acute, $ho\perp bq$ with $ho\ppar bn$ (\sect{35}), and let $j$ on the line $ho$ correspond to $b$ (\sect{37}). For the distance $x=jh$, $X=1:\sin nbq$ (\lean{OnF}{bolyai_38}). With $nbq=\tfrac13\R$ this is $X=2$ (\lean{OnF}{bolyai_38_two}).
+\par
+The unit $i$ can be constructed as nearly as one wants: $nbq=\tfrac14\R$ gives a length between $0.96\,i$ and $0.961\,i$, and after $n$ more halvings there are two constructed lengths with $i$ between them, whose difference is at most $i:2^n$ (\lean{Unit}{bolyai_38_unit}).
+\end{claim}
+\begin{steps}
+\item $X=1:\sin nbq$ is \sect{28}; in the formal proof it is calculated in the triangle $jhb$ with \sect{31} (\lean{OnF}{core38}).
+\item $x=i$ exactly if $\sin nbq=1/e$. This angle lies between $\tfrac18\R$ and $\tfrac14\R$ (\lean{Unit}{sin_encloses}).
+\item Enclose it by halving (\lean{Unit}{rc_enclose}). The relative error of the length is not greater than that of the angle (\lean{Unit}{enclose}).
+\end{steps}
+\own{That the angle “can be so computed” is his remark; how, he does not say. The halving is our choice.}
+

@@ -1,0 +1,114 @@
+\Chap{Területek, testek és görbék: \sect{32}–\sect{33}}
+\Tool{Mi a terület}
+Bolyai területről és térfogatról beszél, de nem definiálja őket. A Leanben meg kell mondani, mit értünk rajtuk. A könyvtár úgy jár el, mint Euklidész: \textbf{a tulajdonságaikkal} adja meg őket, nem integrállal. A sík háromszögeinek területe (\lean{Area}{IsArea}) bármely olyan függvény, amely
+
+\begin{itemize}
+\item valódi háromszögön pozitív, és nem függ a csúcsok sorrendjétől,
+\item egybevágó háromszögeken egyenlő,
+\item additív: egy csúcsból a szemközti oldalhoz húzott szakasz két olyan háromszögre vágja a háromszöget, amelyek területe összeadódik.
+\end{itemize}
+
+Az ilyen függvény csak állandó szorzó erejéig meghatározott. Az egységet a földmérő szabálya rögzíti: \textbf{a kis telek sík} (\lean{Area}{FlatSmall}). Kis $x$, $y$ befogójú derékszögű háromszögre a terület úgy aránylik $\tfrac12xy$-hoz, mint közelítőleg $1$ az $1$-hez, tetszőlegesen kis relatív hibával.
+
+A \sect{39}–\sect{43} fejezetében bebizonyítjuk, hogy S-ben pontosan egy ilyen terület van: a háromszög radiánban mért hiányának $i^2$-szerese. A \sect{32} tételei ezt az eredményt használják, noha a szövegben később áll; a \sect{39}–\sect{43}-ban viszont semmi sem épül a \sect{32}-re, tehát nincs körben forgás.
+
+\emph{A görbe vonalú idomokat} úgy kezeljük, mint Arkhimédész. A görbe vonalú idom területe az az egyetlen szám, amely nem kisebb egyetlen beírt és nem nagyobb egyetlen körülírt sokszögénél sem. Hogy csak egy ilyen szám van, az minden tételnek része.
+
+\emph{A térfogatot és a görbe felületet} szintén a tulajdonságaival adjuk meg: a részek összeadódnak, és a vékony rész közel hasáb, illetve közel szélesség szorozva hosszúsággal. Mindig két dolgot bizonyítunk: van ilyen tulajdonságú térfogat, és az értéke csak a képletbeli lehet. Bolyai többször is mondja, hogy eredményei „integrálás nélkül” is megkaphatók. Itt így bizonyítjuk őket.
+
+\Par{32}{Feladatok S-ben: hosszak, területek, testek}
+\par\medskip\noindent \onefig{.5}{fig/f17}{\figcap{17. ábra}{}}\hfill \onefig{.44}{fig/s32-solid}{\figcap{A III. teste}{}}\par\medskip
+\emph{I. és II.: bármely görbe.}
+\begin{claim}
+Legyen $y=f(x)$ egy tengely fölötti görbe, $f>0$, minden $x$-nél van meredeksége, és legyen $bh=\cosh(y/i)\,dx$ az $y$ távolságban haladó vonal íve. Ekkor a húr egy érintőhöz tart, amely $bh$-val olyan szöget alkot, amelyre $\tang=\lim dy/bh$; és $dz^2:(dy^2+bh^2)\to1$, a húrra és, ahol a meredekség folytonos, az ívre is. Ha egy függvény meredeksége $\lim dz/dx$, akkor a növekménye a $z$ hosszúságot adja, ha pedig $i\sinh(y/i)$, akkor a görbe alatti $u$ területet (\lean{Tangent}{bolyai_32_curve}).
+\par
+Az $L$ vonal: $Y=X+\sqrt{X^2-1}$, íve $z=i\sqrt{X^2-1}=i\cot cbn$, és amelyik pont kielégíti az egyenletet, az $L$-en van (\lean{Sine}{bolyai_32_line}, \lean{Tangent}{bolyai_32_L}).
+\end{claim}
+\begin{steps}
+\item \emph{A koszinusztétel} egy magassággal következik a \sect{31}-ből (\lean{Tangent}{law_cos}). Ezzel a görbe két pontjának húrja felírható a koordinátáikkal (\lean{Tangent}{tube_two}): $i$ egységben $\sinh^2\tfrac12e=\sinh^2\tfrac12dy+\cosh y_1\cosh y_2\sinh^2\tfrac12dx$.
+\item Kicsiben $\sinh$ helyettesíthető az argumentumával (\lean{Tangent}{small_triangle}). Ez adja II.-t a húrra. A húr és az ordináta szögéből jön az érintő (\lean{Tangent}{curve_tangent}).
+\item \emph{Integrál helyett „araszolás”} (\lean{Tangent}{creep}): ami egy szakasz minden pontja közelében áll, és összerakható, az az egész szakaszon áll. Ha minden $x$ közelében a húrok közel $g(x)\,dx$ hosszúak, és $Z$ meredeksége $g$, akkor a beírt töröttvonalak legkisebb felső korlátja $Z$ növekménye (\lean{Tangent}{arc_of_slope}); ugyanígy a területre (\lean{Tangent}{area_of_slope}).
+\item \emph{Az $L$-re:} ha $c$ a $b$ talppontja $am$-en, akkor a \sect{28} szerint $X=1:\sin cbn$, a \sect{29} szerint $Y=\cot\tfrac12cbn$.
+\end{steps}
+
+\emph{III.: a} $cabdc$ \emph{idom az egyenlő távolságban haladó vonal alatt.}
+\begin{claim}
+Ha $ab=p$ és $ac=q$, akkor $cabdc=\tfrac12pi(e^{q/i}-e^{-q/i})$ (\lean{Curves}{bolyai_32_areas}).
+\par
+\emph{A párhuzamos felület és a test.} Egy $p$ területű háromszög fölött az $x$ távolságban lévő felület $t=\tfrac14(e^{x/i}+e^{-x/i})^2\,p$, a test pedig $q$ magasságig $\tfrac18pi(e^{2q/i}-e^{-2q/i})+\tfrac12pq$ (\lean{Solid}{bolyai_32_solid}). Az 1832-es szövegben $\tfrac18$ helyett $\tfrac12$ áll, és ugyanez a tétel mutatja, hogy a $\tfrac12$ minden $p$-re és $q$-ra hibás.
+\end{claim}
+\begin{steps}
+\item \emph{Az idom.} Vágjuk $ab$-t $n$ egyenlő részre. A fél húrok beírt, az érintők körülírt idomokat adnak. Mindegyik három derékszögű négyszög, amelynek területe a hiányzó szög $i^2$-szerese (\lean{Curves}{lamb_area}). A kétféle összeg összetart (\lean{Curves}{equi_area}).
+\item \emph{A felület.} A párhuzamos felület húrjára $\sinh\tfrac12a'c'=\cosh x\cdot\sinh\tfrac12ac$ (\lean{Solid}{stands_chord}). A kis háromszögek tehát $\cosh^2x:1$ arányban nőnek, és mivel bármely két terület arányos, mind így nő (\lean{Solid}{surf_eq}).
+\item \emph{A test.} Az $x$ magasságban lévő vékony réteg közel $\cosh^2(x/i)\,p\,dx$. Az $F(x)=\tfrac18i(e^{2x/i}-e^{-2x/i})+\tfrac12x$ függvény növekménye kicsiben éppen ennyi. Két additív függvény, amely a vékony rétegeken ilyen jól egyezik, egyenlő (\lean{Solid}{layers}, \lean{Solid}{vol_eq}). A $\tfrac18$ a $\cosh^2=\tfrac12(1+\cosh2x)$ azonosságból jön.
+\end{steps}
+
+\par\medskip\noindent \onefig{.46}{fig/s32-uniform}{\figcap{Egyenletes vonalak a körmodellben}{}}\par\medskip
+\emph{III.: amit Bolyai csak megnevez.} Itt először definíciót kellett találni.
+\begin{claim}
+\textbf{Bármely felületnek}, amelyet két vonalsereg folytonos meredekségekkel befed, van területe, és ezt $\sqrt{EG-F^2}$ kétszeri integrálása adja; a háló egy cellája alapszor magasságnak számít (\lean{Surface}{bolyai_32_surface}).
+\par
+\textbf{A kör, az egyenes és a kúpszelet}: egyenletük derékszögű koordinátákban, és az alattuk lévő terület egyetlen integrállal (\lean{Conic}{bolyai_32_conic}).
+\par
+\textbf{Egyenletes vonalak.} Az a vonal, amely önmagában elcsúszhat, kör, egy egyenestől állandó távolságban haladó vonal, egyenes vagy $L$ (\lean{Uniform}{bolyai_32_uniform}).
+\par
+\textbf{Görbület.} A sík három pontján át pontosan egy egyenletes vonal megy. Ha a pontok egy görbén összefutnak, ennek fajtája és mérete határértékhez tart, amelyre van képlet; ez a görbület (\lean{Curvature}{bolyai_32_curvature}).
+\par
+\textbf{Evoluták.} Ahol a görbe úgy görbül, mint a kör, ott a középpontok evolutát írnak le. A görbe normálisai érintik, és az íve a sugarak különbsége (\lean{Evolute}{bolyai_32_evolute}).
+\end{claim}
+\begin{steps}
+\item \emph{Mindehhez egyetlen eszköz kell.} Adjunk a $ξ$ abszcisszájú, $η$ ordinátájú pontnak ($i$ egységben) három számot: $w=(\coshη\coshξ,\ \coshη\sinhξ,\ \sinhη)$. Ekkor $w_1^2-w_2^2-w_3^2=1$, és két pont távolságának $\cosh$-a $w_1w_1'-w_2w_2'-w_3w_3'$ (\lean{Uniform}{coord_dist}). A síkból hiperboloid lett, de nem modellként, hanem az axiómákból bizonyított tételként.
+\item \emph{Egyenletes vonalak} (\lean{Uniform}{uniform_kind}). Ha egy vonal önmagában csúszik, akkor négy, egyenlő lépésben egymást követő pontja közül a két szélsőt és a két belsőt összekötő vektor párhuzamos; a négy pont tehát a három koordináta egy síkjában van (\lean{Uniform}{Slide.four}). A lépéseket felezve az egész vonal egy síkban van (\lean{Uniform}{Slide.plane}). A síkmetszet pedig a sík állása szerint a felsorolt fajták egyike.
+\item \emph{Görbület.} Három pont tehát síkot határoz meg, így egyenletes vonalat is (\lean{Curvature}{three_points}). A síknak van határhelyzete, amelyet az első és a második derivált ad meg (\lean{Curvature}{second_diff}, \lean{Curvature}{bend_limit}). A róla leolvasott szám körre $\coth(r/i)$, $L$-re $1$, a $q$ távolságban haladó vonalra $\tanh(q/i)$.
+\item \emph{Evoluta.} A középpont merőleges a görbe első két deriváltjára. Ezért csak a normális mentén mozoghat, és pontosan olyan gyorsan, ahogy a sugár változik (\lean{Evolute}{centre_deriv}, \lean{Evolute}{evolute_arc}).
+\item \emph{Kúpszeletek.} A kúpot a csúcsánál lévő szög írja le; a térbeli koszinusztétel (\lean{Conic}{space_law}) ezt $\cosh^2y\cdot Q(x)=κ^2$ alakú egyenletté alakítja, és a kör meg az egyenes egyenlete ugyanilyen alakú (\lean{Conic}{cone_eq}, \lean{Conic}{circle_eq}, \lean{Conic}{line_any}).
+\end{steps}
+
+\par\medskip\noindent \onefig{.48}{fig/s32-strip}{\figcap{Az V. sávja}{}}\par\medskip
+\emph{IV. és V.: a kör és a sáv.}
+\begin{claim}
+$\odot x=πi^2(e^{x/i}-2+e^{-x/i})$ (\lean{Area}{disc_area}).
+\par
+Az $L$ egy $ab=r$ íve és az $x$ távolságban lévő következő $L$ vonal közötti sáv $ri(1-e^{-x/i})$; ha $x\to\infty$, ez $ri$-hez tart (\lean{Curves}{bolyai_32_areas}). Az $F$ egy $p$ idoma alatti, a tengelyek által határolt test $q$ mélységig $\tfrac12pi(1-e^{-2q/i})$, és $\tfrac12pi$-hez tart (\lean{SolidF}{bolyai_32_F}).
+\end{claim}
+\begin{steps}
+\item \emph{A kör.} Vágjuk a beírt sokszöget a középpontból háromszögekre. Olyan derékszögű háromszögre, amelynek a középpontnál $a$ a szöge, és $g=a+\text{hiány}$, teljesül, hogy $\tang g=\cosh c\cdot\tang a$ és $\sin g=\cosh b\cdot\sin a$ (\lean{Area}{sector}). Az első szerint a beírt háromszögek legfeljebb, a második szerint a körülírtak legalább akkorák, mint a körből rájuk eső rész (\lean{Area}{in_bound}, \lean{Area}{out_bound}). A sokoldalú szabályos sokszögek tetszőlegesen közel jönnek.
+\item \emph{A sáv.} Két tengely közötti darab, amelyet az egyik tengelyre állított két merőleges vág ki, $i^2(g_1-g_2)$ területű, ahol $g$ a párhuzamossági szög pótszöge (\lean{Curves}{strip_quad}). Fél húrokkal és érintőkkel ez közrefogja a sávot (\lean{Curves}{strip_area}).
+\item \emph{Az $F$ alatt.} $F$ Euklidész síkja, ezért megvan rajta Euklidész területe (\lean{SolidF}{F_area}). Magát ezt a területet is itt építjük fel az axiómákból, Σ-ra: az oldal és a magasság szorzatának fele nem függ attól, melyik oldalt választjuk, és additív (\lean{SolidF}{sigma_isArea}). Az $x$ mélységben minden ív $e^{-x/i}$, minden terület $e^{-2x/i}$ arányban kisebb (\lean{SolidF}{surfF_eq}); azután jönnek a vékony rétegek.
+\end{steps}
+
+\emph{VI. és VII.: a gömb és a forgástestek} (\lean{Round}{bolyai_32_round}).
+\begin{claim}
+A gömbnek a pólustól $u$ szögig terjedő szelete $(1-\cos u)p^2:2π$, ahol $p$ a főkör; az egész gömb $p^2:π$. Az $x$ sugarú golyó $\tfrac12πi^3(e^{2x/i}-e^{-2x/i})-2πi^2x$. A $cd$ vonal $ab$ körül $\tfrac12πip(e^{2q/i}-e^{-2q/i})$ felületet, $cabdc$ pedig $\tfrac14πi^2p(e^{q/i}-e^{-q/i})^2$ testet ír le.
+\end{claim}
+A forgásfelületet övekre, a forgástestet gyűrűkre vágjuk. A keskeny öv közel a szélessége szorozva azzal a körrel, amelyen fut (\lean{Round}{IsBand}, \lean{Round}{IsRing}). Az értékek összeadással jönnek ki (\lean{Round}{sphere_band}, \lean{Round}{sphere_ring}). Ugyanezek a területek adódnak a felület általános definíciójából (\lean{Corollaries}{bolyai_32_round_patch}), a gömbre pedig háromszögekből is (\sect{42}).
+\own{Az utolsó test képlete az Errata szerinti; magában a szövegben ott sajtóhiba van.}
+
+\par\medskip\noindent \onefig{.72}{fig/s32-table}{\figcap{S és Σ}{}}\par\medskip
+\emph{A befejezés: „abszolút érvényes”.}
+\begin{claim}
+Σ vagy S feltevése nélkül: van olyan $i$ hosszúság, hogy a \sect{30}–\sect{32} minden képlete érvényes, ha az $i$-t tartalmazó kifejezést úgy olvassuk, ahogy Bolyai mondja: ha S a valóság, úgy, ahogy áll, ha pedig Σ, akkor az $i\to\infty$ határértékeként (\lean{Limit}{bolyai_32_absolute}).
+\end{claim}
+\begin{steps}
+\item Ez az olvasat definíció (\lean{Limit}{HocSensu}).
+\item A határértékeket kiszámítjuk (\lean{Limit}{bolyai_32_limits}); a \sect{31} III. első egyenlete azonossággá válik, ahogy mondja.
+\item Ugyanezeket a területeket, testeket és kerületeket Σ-ra közvetlenül az axiómákból, ugyanazokból a definíciókból is megkapjuk (\lean{Limit}{bolyai_32_sigma_values}, \lean{Sine}{bolyai_32_sigma}). Egyenlők a határértékekkel.
+\end{steps}
+\own{A „minden kifejezés”-t a szöveg kifejezéseire bizonyítjuk, egyenként. Ha minden lehetséges képletről akarnánk állítani, ahhoz a „képlet” definíciója kellene.}
+
+\Par{33}{Mit jelent ez az elmélet}
+\par\medskip\noindent \onefig{.5}{fig/s33-disc}{\figcap{A körmodellben}{}}\par\medskip
+\begin{claim}
+S-ben legyen egy háromszög számokkal megadva: két oldala egy egység $x$-szerese és $y$-szorosa, és adott a közbezárt szög. Ezek a számok nem határozzák meg az alakját. Bármilyen arányt nevezzünk meg a harmadik oldalra, vagy bármilyen szögeket, van olyan háromszög az adott számokkal, amelyre ez hibás (\lean{Unknown}{bolyai_33}).
+\par
+Ha az arány vagy a másik két szög összege egyetlen egységre ismert, az egység meg van határozva. Ha egyetlen $a$ hosszúságra ismerjük $A$-t, a háromszög megoldható.
+\par
+Σ-ban a számok mindent meghatároznak (\lean{Unknown}{bolyai_33_sigma}).
+\end{claim}
+\begin{steps}
+\item Nőjön az egység $λ>1$-szeresére. Ekkor a harmadik oldal $λ$-nál nagyobb arányban nő (\lean{Unknown}{third_side}): a koszinusztételben $\coshλs$ mint $\cosh s$ függvénye konvex, és az érintője fölött halad (\lean{Unknown}{cosh_tangent}).
+\item Az arány tehát szigorúan nő az egységgel (\lean{Unknown}{ratio_grows}), a másik két szög összege csökken (\lean{Unknown}{angles_fall}), és mindkettő $0$-hoz tart (\lean{Unknown}{angles_vanish}).
+\item Ezért egyetlen szám sem lehet jó minden egységre (\lean{Unknown}{no_answer}), és egyetlen ismert eset rögzíti az egységet.
+\end{steps}
+\own{A szakasz megjegyzés. Az I., II., IV. és V. mondata az egész műről szól; a III. matematikai állítás. A „lehetetlen a priori meghatározni”-t így olvassuk: ugyanazok a számok különböző alakú háromszögekhez tartoznak.}
+

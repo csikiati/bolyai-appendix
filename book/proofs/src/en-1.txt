@@ -1,0 +1,154 @@
+@c The axioms, and the way to angles
+Bolyai begins with the parallel. He supposes everything in Euclid that comes before the parallel postulate: that segments and angles can be laid off, that triangles with equal sides are equal, that perpendiculars exist, that a line has two sides. The first quarter of `Absolute.lean` proves all of this from Tarski's axioms, after the book of Schwabhäuser, Szmielew and Tarski, *Metamathematische Methoden in der Geometrie* (1983), called SST below.
+
+@s Tarski's axioms
+There is one sort of objects, points, and there are two relations between them:
+
+- $B(a,b,c)$: the point $b$ lies between $a$ and $c$, where $b=a$ and $b=c$ are allowed;
+- $ab\equiv cd$: the segments $ab$ and $cd$ are equal.
+
+Lines, angles, planes, right angles and parallels are not primitive. They are defined from these two relations.
+
+- **A1.** $ab\equiv ba$.
+- **A2.** If $ab\equiv cd$ and $ab\equiv ef$, then $cd\equiv ef$.
+- **A3.** If $ab\equiv cc$, then $a=b$.
+- **A4** (laying off a segment). For all $a,b,c,d$ there is an $e$ with $B(a,b,e)$ and $be\equiv cd$.
+- **A5** (five segments). Let $a\ne b$, $B(a,b,c)$, $B(a',b',c')$, and $ab\equiv a'b'$, $bc\equiv b'c'$, $ad\equiv a'd'$, $bd\equiv b'd'$. Then $cd\equiv c'd'$. This takes the place of side–angle–side, without speaking of angles.
+- **A6.** If $B(a,b,a)$, then $a=b$.
+- **A7** (Pasch). If $B(a,x,c)$ and $B(b,y,c)$, there is a $z$ with $B(x,z,b)$ and $B(y,z,a)$: two lines drawn from two corners of a triangle to the opposite sides meet.
+- **A8.** There are three points not on one line.
+- **A9** (the plane is not more than a plane). If $x\ne y$ and each of $a,b,c$ is equally far from $x$ and $y$, then $a,b,c$ are on one line.
+- **A10** (Axiom XI). If $B(a,d,t)$, $B(b,d,c)$ and $a\ne d$, there are $x$, $y$ with $B(a,b,x)$, $B(a,c,y)$ and $B(x,t,y)$: through a point inside an angle there is a line that meets both sides.
+- **A11** (Dedekind). Let $X$, $Y$ be sets of points and $a$ a point with $B(a,x,y)$ for all $x\in X$, $y\in Y$. Then there is a $b$ with $B(x,b,y)$ for all of them.
+
+The structure `IsAbsolute` holds all of them except A10. That is what Bolyai calls *absolute* in §15.
+
+@s Order and equality of segments (SST 2–5)
+First come the simple rules: equality of segments is an equivalence (`cong_refl`, `cong_symm`, `cong_trans`), sums of equal segments are equal (`seg_add`), a segment can be laid off in one way only (`construction_unique`), and betweenness is symmetric and can be chained in all the usual ways (`bet_symm`, `bet_inner_trans`, `bet_outer_trans`). The inner five-segment theorem `ifsc` turns A5 inward: the missing point may lie inside the segment. With it, differences of equal segments are equal (`cong_inner`) and a point of a segment can be carried to an equal segment (`transfer`).
+
+The first hard theorem is Gupta's: if $c$ and $d$ both lie beyond $b$ as seen from $a$, one of them lies between $a$ and the other (`l5_1`). It was once an axiom. The proof lays off $cd$ beyond $d$ and beyond $c$; the four points make a rhombus whose diagonals halve each other, and three more points force it to collapse. After this, points on a ray are ordered, a ray depends only on its direction (`out_trans`), two lines have at most one common point (`l6_21`), and any two segments can be compared (`le_cases`).
+
+@s Midpoints and right angles (SST 7–8)
+The mirror image of $x$ in a point $m$ is the point beyond $m$ at the same distance. That this keeps distances (`l7_13`) is proved with A5 alone. An angle $abc$ is called **right** if $a$ is equally far from $c$ and from the mirror image of $c$ in $b$. This is a definition with “equally far” only, and no measure of angles.
+
+That every segment has a midpoint is not evident here: SST prove it without continuity (`midpoint_exists`).
+
+# If a point $c$ is equally far from $a$ and $b$, then $ab$ has a midpoint: extend $ca$ and $cb$ by equal pieces, cross the diagonals, and use Pasch (`l7_25`).
+# The lemma of the hoof (`l7_22`): if two isosceles triangles hang on one point $c$ in opposite directions, $c$ lies between the midpoints of their bases.
+# From this a perpendicular can be dropped from any point to a line (`perp_foot`), and raised at any point of it (`perp_raise`).
+# Raise perpendiculars at $a$ and at $b$ on different sides of $ab$, cut equal lengths off them, and join the ends: this line crosses $ab$ in the midpoint.
+
+@s The two sides of a line, and reflections (SST 9–10)
+Two points are on **different sides** of a line if some point of the line lies between them (`TS`). They are on the **same side** if both are on a different side from some third point (`OS`). That these two really exclude each other, and that moving along a ray does not change the side, is `l9_5`, `l9_8_2` and `l9_9`. The other form of Pasch's axiom, for a line that leaves a triangle, is `outer_pasch`.
+
+The mirror image in a line (`ReflectL`) exists, is unique and keeps distances (`l10_10`). In the plane this is a reflection. In space the same definition gives the *half-turn* about the line. The proofs below use it again and again for what Bolyai says with the word “revolvatur”.
+
+A9 comes in only now: two perpendiculars at one point of a line coincide (`per_per_col`), and a point off a line is on one side or on the other (`ts_or_os`).
+
+@s Angles (SST 11)
+Two angles are equal (`CongA`) if equal pieces cut off on their arms always have equal chords; one such pair of pieces is enough (`l11_3_bis`). An angle can be copied to any ray, on any side (`l11_15`), and in one way only (`conga_os_out`). An angle is **smaller** than another (`LtA`) if it is equal to an angle that lies strictly inside it. Any two angles can be compared (`lta_trichotomy`).
+
+Euclid's fourth postulate, that all right angles are equal, is a theorem here (`l11_16`). So are the equality of vertical angles (`l11_14`), of the angles at the base of an isosceles triangle (`conga_isosceles`), and the theorem that the exterior angle of a triangle is greater than either of the opposite interior angles (`exterior_angle`), with Euclid's own proof by the midpoint of a side.
+
+All of this uses A1–A8; statements that compare angles on one side of a line need A9 too. Neither continuity nor anything on parallels has been used so far.
+
+@c The parallel: §1–§8
+From here on Bolyai speaks. The sections §1–§8 take place in one plane, with the axioms A1–A9 and A11.
+
+@1
+! f01 | .44 | Fig. 1 | || s01-disc | .5 | In the disc |
+= **Definition** (`BolyaiPar`). Let $b$ be off the line $am$. The ray $bn$ is parallel to the ray $am$, $bn∥am$, if it does not meet the ray $am$, but every other ray from $b$ inside the angle $abn$ does.
+= **Existence** (`bolyai_par_exists`). From every point $b$ off the line $am$ there is a ray $bn∥am$. (A1–A9, A11.)
+= **Uniqueness** (`bolyai_par_unique`). There is only one. (A1–A9.)
+“Inside the angle $abn$” is defined by Pasch: a ray $bp$ is inside if it crosses the segment $an$. That this does not depend on the points chosen on the arms has to be proved (`inangle_out`). So does the statement that $n$ lies on $m$'s side of $ab$, which the figure shows (`bolyai_par_os`).
+
+*Existence.* Bolyai turns a ray about $b$ “until it first does not cut” $am$. The word “first” is the use of continuity.
+
+# There is a ray that does not meet $am$: turn the line $am$ by half a turn about the midpoint of $ab$. The image $bq$ runs through $b$ and has no point in common with the line $am$, since a common point and its image would be on two different lines at once (`alt_ray`).
+# On the segment $aq$ separate the points $x$ for which the ray $bx$ meets $am$ from those for which it does not. If $bx$ meets it, so does every ray that is turned less (`meets_mono`). So the first kind all lie before the second.
+# Dedekind's axiom gives a point $n$ between the two kinds.
+# The ray $bn$ itself does not meet $am$. If it did, at $z$, take a point $z'$ of $am$ beyond $z$: the ray $bz'$ is turned further than $bn$ and still meets $am$, against the choice of $n$.
+
+*Uniqueness.* Of two different rays on one side of $ab$, one lies inside the angle of the other (`os_inangle`). If both were parallel to $am$, the inner one would have to meet it.
+~ The proof is his. The machine asks for two things more: a ray that does not meet $am$ must be shown before one can speak of the first, and the ray found as a limit must be shown to be of the second kind.
+
+@2
+! f02 | .42 | Fig. 2 |
+= If $bn∥am$ and $c$ is any point of the line $bn$, then the ray from $c$ in the same direction is parallel to $am$ (`bolyai_2a` for $c$ on the ray, `bolyai_2b` for $c$ behind $b$).
+*First case, $c$ between $b$ and $n$.*
+# Let $cp$ run inside the angle $acn$. It crosses $an$ at a point $e$.
+# The ray $be$ is inside $abn$, so it meets $am$ at some $y$.
+# The point $e$ lies between $b$ and $y$; otherwise Pasch would make $am$ meet $bn$.
+# So $cp$ enters the triangle with the corners $a$, $y$ and the crossing point of $eb$ with $ca$, and has to leave it through $ay$.
+
+*Second case, $c$ behind $b$.*
+# Let $cp$ run inside $acn$, and draw $bq∥cp$ (§1).
+# $bq$ lies inside $abn$, for otherwise it would meet $cp$. So it meets $am$ at some $y$.
+# The line $cp$ separates $a$ from $b$. It must cross $ay$ or $by$; it cannot cross $by$, which lies on its parallel $bq$. So it crosses $ay$.
+~ Both proofs are his. The first case needs no continuity. The second does, because it draws a new parallel. That $bn$ does not meet the *whole line* $am$, not only the ray, is a separate theorem: `bolyai_par_line`.
+
+@3
+= If $br∥am$ and $cs∥am$, and $c$ is not on the line $br$, then $br$ and $cs$ do not meet (`bolyai_3`).
+A common point $d$ would have two parallels to $am$, $dr$ and $ds$ (§2). By §1 they coincide, and then $c$ is on the line $br$. This is Bolyai's proof, word for word. For the whole lines the same is `bolyai_lines_disjoint`.
+
+@4
+! f03 | .44 | Fig. 3 |
+= If the angle $man$ is greater than $mab$, there is on the ray $am$ a point $c$ with $bcm$ equal to $nam$ (`bolyai_4`).
+# Somewhere on $am$ the angle is already larger: there is a $d$ with $bdm>nam$ (`bolyai_4_step`). Draw $bk∥am$ and lay off, from $bk$ towards $a$, the supplement $γ$ of $nam$. The ray meets $am$ at $c$. Take $d$ beyond $c$ with $cd\equiv cb$. The triangle $bcd$ is isosceles, so $adb$ is equal to $cbd$, which is smaller than $γ$. Hence $bdm$ is greater than $nam$.
+# Between $a$ and $d$ the angle at which $b$ is seen takes every value between $bam$ and $bdm$ (`angle_cont`).
+~ Step 1 is his. For step 2 he lets the angle slide along $am$ “until $an$ falls into $dp$”, and it passes through $b$ on the way. That a sliding angle does not jump over $b$ is a real theorem. Its proof is the next heading.
+
+@s Why the sliding angle does not jump
+Bolyai's sliding angle must take all the values in between. Angles are hard to follow when a point moves, but the *distance* from a line is easy: it changes at most by as much as the point is moved. So the proof fixes the angle and varies the distance.
+
+# **Archimedes' axiom** follows from Dedekind's (`archimedes`): if all multiples of a segment stayed on this side of a point, the cut between them and the rest would have a multiple just before it, and the next one beyond it.
+# **Saccheri's quadrilateral** (`Saccheri`): right angles at $a$ and $b$, equal legs $ad$ and $bc$. The angles at the summit $dc$ are equal (`sacc_summit`), and the line through the midpoints of base and summit is perpendicular to both (`sacc_mid`).
+# **The summit angles are never obtuse** (`sacc_not_obtuse`), Saccheri's theorem of 1733. If they were, the summit would be shorter than the base (`sacc_obtuse_lt`). Lay $n$ copies side by side (`sacc_chain`): the base outruns the broken line of the summits by $n$ times the difference. But the broken line, with two legs added, is a way from one end of the base to the other, and it cannot be shorter than the base. For large $n$ this is a contradiction.
+# So **the summit is never shorter than the base** (`sacc_summit_ge`). Hence, if a point moves along a ray to twice the distance from its origin, its distance from a line through the origin is at least doubled (`dist_double`).
+# So **the arm of an angle rises above every height** (`ray_high`, Aristotle's axiom). By Dedekind it also has a point at exactly any given height (`ray_at_height`).
+# Hence there is a **right triangle with a given leg and a given opposite angle** (`right_tri`). Put it on the perpendicular from $b$ to $am$: this gives the point $c$, for an acute angle. A right angle is trivial, and an obtuse one reduces to its acute supplement (`anglecont_acute`, `anglecont_right`).
+
+The result, `angle_cont`, needs A1–A9 and A11, and nothing on parallels.
+
+@5
+! f01 | .4 | Fig. 1 | || s05-disc | .52 | In the disc |
+= If $bn∥am$, there is on the line $am$ a point $f$ with $bfm$ equal to $fbn$ (`bolyai_5`, and by a second proof `corr_point`).
+We say then that $f$ and $b$ **correspond**. Together with the parallelism of the lines this is written $bn≏am$ when the point is $a$ (`Corr`).
+
+*Bolyai's proof.* Let $u=bpm$ and $v=pbn$ for a point $p$ of $am$.
+
+# As $p$ moves forward, $u$ grows (`u_increasing`) and $v$ falls (`v_decreasing`).
+# Far out $u>v$, by §4 (`par_far_point`). Going back from a point $c$ to $e$ with $ce\equiv cb$ gives $u<v$ (`par_near_point`).
+# Dedekind's axiom gives the point $f$ where $u<v$ ends (`bolyai_5_cut`). There neither $u<v$ nor $v<u$ can hold: by the continuity of the sliding angle the inequality would still hold a little beyond $f$, or already a little before it (`bolyai_5_not_uv`, `bolyai_5_not_vu`).
+
+*A second proof, without sliding.* The bisectors of the angles at $a$ and $b$ meet in a point $o$, the incenter of the triangle whose third corner is infinitely far (`incenter`). Its distances from $am$ and from $bn$ are equal. The reflection in the line that halves the angle between these two perpendiculars exchanges the lines $am$ and $bn$, and the image of $b$ is $f$ (`corr_point_detail`).
+~ The second proof is new. It pays later: it uses only bisectors and perpendiculars, so it is at once a construction with ruler and compass (§37).
+
+@6
+= If $bn∥fw$ and $bfw$ is equal to $fbn$, then also $fw∥bn$ (`bolyai_6`). So being parallel and corresponding is symmetric, and hence $am∥bn$ whenever $bn∥am$ (`bolyai_par_symm`).
+# Let $fp$ be a ray inside $bfw$. Copy the angle $bfp$ to $b$, inside $fbn$.
+# This ray meets $fw$ at $x$, because $bn∥fw$. Take $x'$ on $fp$ with $fx'\equiv bx$.
+# The triangles $fbx'$ and $bfx$ have equal sides about equal angles, so the angle $fbx'$ is equal to $bfw$, that is to $fbn$. So $x'$ lies on $bn$, and $fp$ meets $bn$.
+~ His proof (“the figure is the same from both ends”), without any continuity. The general symmetry then follows: §5 gives the corresponding point, §6 turns the figure round, §2 moves the origin back.
+
+@7
+! f04 | .42 | Fig. 4 | || s07-half | .5 | In the half-space |
+= If $bn∥am$ and $cq∥am$, and $b$ is off the line $cq$, then $bn∥cq$, in the plane (`bolyai_7`) and in space (`bolyai_7_space`).
+*In the plane, $am$ in the middle* (`bolyai_7_mid`).
+# A ray $bp$ inside $cbn$ meets $am$, at $x$, because $bn∥am$.
+# Beyond $x$ it lies inside the angle between $xc$ and the direction of $am$. Since $am∥cq$ (§6), it meets $cq$.
+
+*In the plane, another line in the middle.* That one of the three lines lies between the other two must be proved: if none did, the ray from $a$ to $b$ or to $c$ would meet one of the parallels on the wrong side. Then draw the parallel to the middle line from an outer point; by the first case and by uniqueness it is the third line.
+
+*In space.* Bolyai turns the plane of $bn$ and $c$ about $bc$ until it leaves $am$. The formal proof has no motion. It uses the planes $bcn$, $acm$, $abm$ and two facts on planes, which are proved in the next chapter: two planes with a common point have a second one (`planes_meet`), and a plane has two sides (`tsp_parity`).
+
+# *$cq$ lies in the plane of $bn$ and $c$.* If not, the plane $bcq$ cuts the plane $abm$ in another line through $b$. Looking at the sides of the plane $bcn$ one finds that the segment $aq$ crosses this plane at some $z$. The ray $cz$ then runs inside $acq$, so it meets $am$, in a point that lies in the planes $bcn$ and $abm$, that is on $bn$. But $bn$ does not meet $am$.
+# *Every ray $bx$ inside $cbn$ meets $cq$.* The plane $abx$ separates $c$ from $n$, and therefore from $m$. So $cm$ crosses it at $y$. The ray $ay$ is inside $cam$; by $am∥cq$ it meets $cq$, in a point of the plane $abx$ and of the plane $bcn$, that is on the line $bx$.
+~ The planar part is his. In space the turning is replaced by the sides of planes; the idea, that the parallel must stay in the common line of the two planes, is the same.
+
+@8
+! f05 | .44 | Fig. 5 |
+= If $bn≏cq$ in a plane and $am$ is the perpendicular to $bc$ at its midpoint $a$, on the side of $n$, then $am∥bn$ (`bolyai_8`).
+# Every point $z$ of $am$ is equally far from $b$ and $c$, so the angles $zbc$ and $zcb$ are equal. Hence $z$ lies on $bn$ exactly if it lies on $cq$. Since these do not meet, $am$ meets neither.
+# A ray from $b$ inside $abn$ meets $cq$ at some $y$. The points $c$ and $y$ are on one side of $am$, and $b$ on the other. So the segment $by$ crosses $am$.
+~ His proof. It needs no continuity.

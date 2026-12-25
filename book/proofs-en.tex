@@ -1,0 +1,30 @@
+\input{preamble}
+\input{proofs/style}
+\newcommand\booktitle{The Appendix: the proofs in Lean}
+\newcommand\ownlabel{Compared with Bolyai.}\newcommand\defn{(definition)}\newcommand\where[2]{line #1, length #2}
+\hypersetup{pdftitle={Bolyai's Appendix: the proofs in Lean},pdfauthor={csikiati/bolyai-appendix}}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{24mm}{\LA\color{sepia}\Huge\addfontfeatures{LetterSpace=14}APPENDIX\par}\vspace{9mm}
+{\LARGE\itshape The proofs in Lean\par}\vspace{9mm}{\color{sepia}\rule{22mm}{.6pt}}\vspace{9mm}
+
+{\large How each of the 43 sections is proved\\from Tarski's axioms and checked by machine\par}\vspace{6mm}
+{A companion to the book \emph{Bolyai's Appendix}\par}\vfill
+{\small\color{quiet}github.com/csikiati/bolyai-appendix\par}
+\end{center}\newpage
+\renewcommand\contentsname{Contents}\contents\newpage
+\IfFileExists{proofs/en/0.tex}{\input{proofs/en/0}}{}
+\IfFileExists{proofs/en/1.tex}{\input{proofs/en/1}}{}
+\IfFileExists{proofs/en/2.tex}{\input{proofs/en/2}}{}
+\IfFileExists{proofs/en/3.tex}{\input{proofs/en/3}}{}
+\IfFileExists{proofs/en/4.tex}{\input{proofs/en/4}}{}
+\IfFileExists{proofs/en/5.tex}{\input{proofs/en/5}}{}
+\IfFileExists{proofs/en/6.tex}{\input{proofs/en/6}}{}
+\IfFileExists{proofs/en/7.tex}{\input{proofs/en/7}}{}
+\IfFileExists{proofs/en/8.tex}{\input{proofs/en/8}}{}
+\Chap{Table of the theorems}
+Every name that occurs in this book, file by file. After each name stand the line where it begins, its length, and up to seven of the larger lemmas that its proof uses directly. The line numbers are those of 25 December 2026.
+
+\begingroup\input{proofs/table}\endgroup
+\end{document}

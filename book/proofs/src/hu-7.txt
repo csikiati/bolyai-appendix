@@ -1,0 +1,53 @@
+@c Szerkesztések: §34–§38
+@s Mi a szerkesztés
+A „körzővel és vonalzóval” olyan szabályként van definiálva, amely pontokat állít elő (`RC`). Adott pontokból lépésenként ezeket kapjuk: két egyenes közös pontját, egy egyenes és egy kör közös pontját, két kör közös pontját. Az egyenes két már megkapott ponton megy át; a kör középpontja ilyen pont, sugara két ilyen pont távolsága. Az „ezt meg lehet szerkeszteni” tétel azt mondja: a kívánt tulajdonságú pont véges sok ilyen lépéssel elérhető.
+
+Euklidész első szerkesztései az abszolút geometriában következnek: szabályos háromszög (`apex`), felezőpont (`rc_mid`), merőleges egy pontban és egy pontból (`rc_perp`, `rc_foot`). Hogy két kör metszi egymást, ahhoz Dedekind axiómája kell.
+
+A térben (`RC3`) síkokban szerkesztünk; egy sík akkor használható, ha három pontja már megvan.
+
+@34
+! f12b | .52 | 12. ábra | || s34-disc | .44 | A körmodellben |
+= Az $a$, $n$ és az $an$ egyenesen kívüli $d$ pontból körzővel és vonalzóval megkapunk egy $m$ pontot, amelyre $dm∥an$ (`bolyai_34_abs`). Nem tesszük fel, hogy Σ vagy S igaz.
+# Legyen $b$ a $d$ talppontja az egyenesen, $ac\perp ab$, és $e$ a $d$ talppontja $ac$-n. Az $a$ középpontú, $de$ sugarú kör $o$-ban metszi $bd$-t. Az $aob$ szöget felmérjük $d$-nél.
+# *S-ben ez a párhuzamos szöge* (`fig12`). A §31 szerint $\sinh ed=\cosh db\cdot\sinh ab$ és $\sinh ab=\sin aob\cdot\sinh ao$; $ao=ed$ miatt ebből $\sin aob\cdot\cosh db=1$. A $d$-ből ilyen szögben induló félegyenes párhuzamos $an$-nel (`par_of_sin`): a kisebb szögben induló derékszögű háromszöget zár be és metszi az egyenest, ez nem.
+# *Σ-ban* $de$ egyenlő $ab$-vel, az $o$ pont $b$-be esik, és a merőleges a párhuzamos (`core34_sigma`).
+~ A szerkesztés az övé. Ő a §25-ből és a §27-ből bizonyítja, $1:\sin z=○ed:○ab$ alakban; az itteni bizonyítás a §31-et használja.
+
+@35
+! f18 | .7 | 18. ábra |
+= S-ben egy $nbq$ hegyesszögből körzővel és vonalzóval megkapunk $bq$-n egy $h$ pontot és egy $ho\perp bq$ egyenest, amelyre $ho∥bn$ (`bolyai_35_S`).
+# *Az ábra* (`plane35`). Vegyünk egy $am$ egyenest, és két oldalán olyan kicsi $ab=ac$ szakaszt, hogy a $bn∥am$ párhuzamos $abn$ szöge nagyobb legyen az adottnál; ehhez elég egy szakaszt véges sokszor felezni. Húzzuk meg $am$-mel párhuzamosan $bn$-et és $cp$-t (§34). Mérjük fel az adott szöget $bn$-nél és $cp$-nél. A félegyenesek $d$-ben metszik egymást. Legyen $bd$-n $dg=dc$, és $h$ a $bg$ felezőpontja. A $h$-ban álló merőleges a keresett egyenes.
+# *Miért* (`fig18`). A kívánt fajta egyenes a §19 szerint létezik; legyen $g'$ a $b$ tükörképe erre. Ekkor $g'≏b$ és $c≏b$, tehát $g'≏c$ (§10). A $bg'$-n van olyan $d'$ pont, amely $g'$-től és $c$-től egyenlő távol van. A $g'$-nél és a $c$-nél lévő szög egyenlő, és a $g'c$ alapon fekvők is; ezért $d'$ azon a félegyenesen van, amelyet $cp$-nél mértünk fel. Így $d'=d$ és $g'=g$.
+~ A szerkesztés az övé, és a kulcs nála is a §10. Ő előrefelé érvel, a két félegyenes metszéspontjából; a formális bizonyítás visszafelé, a már tudottan létező egyenesből, és így a metszéspontot ingyen kapja.
+
+@36
+! f10b | .5 | 10. ábra |
+= Egy egyenes és egy sík közös pontja (`bolyai_36_line`) és két sík közös egyenese (`bolyai_36_planes`) megszerkeszthető. Legyen $cb$ merőleges a síkra, $cp$ pedig egy félegyenes. Ez pontosan akkor metszi a síkot, ha a $bcq$ szögben halad, ahol $cq$ párhuzamos azzal a $bn$ egyenessel, amelyben a $bcp$ sík metszi (`bolyai_36_meets`).
+# Egy pontból egy síkra merőlegest úgy szerkesztünk, mint Euklidész XI.11-ben (`rc3_normal`).
+# *Egyenes és sík:* bocsássuk le $cb$-t, és emeljük a $bcp$ síkban a $bn\perp bc$ merőlegest. Ez az egyenes mindkét síkban benne van, és a keresett pont a metszéspontja $cp$-vel, egyetlen síkon belül.
+# *Két sík:* egy mindkettőn kívüli $c$ pontból bocsássunk két merőlegest, $cb$-t és $cr$-t. A $bcr$ síkban a $b$-ben és az $r$-ben emelt merőleges a közös egyenes egy $o$ pontjában metszi egymást; a közös egyenes ott merőleges $ob$-re.
+~ Az ő bizonyítása. A különleges esetek (a $b$ talppont a közös egyenesre esik) az ábrájában rejtve maradnak, itt viszont a hely nagy részét ezek foglalják el.
+
+@37
+! f07 | .46 | 7. ábra | || s37-F | .46 | Az $F$-en |
+= Ha $am∥bn$ adott, körzővel és vonalzóval megkapjuk $am$-en azt az $a$ pontot, amelyre $am≏bn$: Bolyai 7. ábrájával (`bolyai_37_fig7_all`), vagy csak a síkban maradva (`corr37`).
+= Minden pont, amelyet körző és vonalzó $F$-en megszerkeszt, ahol az egyenesek az $L$ vonalak, a távolságok a húrok, a térben a szokásos körzővel és vonalzóval is megszerkeszthető (`bolyai_37`). Σ-ban és S-ben is érvényes.
+*A 7. ábrával* (`bolyai_37_fig7`).
+# Vegyük a $t$ pontot a síkon kívül, $gt∥bn$ (§34), $bg\perp gt$, $gc=gb$, $cp∥gt$. Ekkor $b$, $g$, $c$ egy $F$-en van, és ott $g$ a $bc$ közepe.
+# Mérjük fel $gt$-nél azt a síkszöget, amely $cp$-nél $am$ felé áll (`rc3_dih`). A félsík $am$ és $bn$ síkját egy $dq$ egyenesben metszi (§36).
+# $F$-en, amely Euklidész síkja, $bgd$ és $bca$ hasonló háromszög, $1:2$ arányban (`F_mid_cong`, `F_dih`). Ezért $d$ a $ba$ közepe, és $b$ tükörképe $dq$-ra az $a$ pont.
+
+*A síkon belül:* a §5 beírt köri középpontját két szögfelezővel megkapjuk, és a tükörtengely felcseréli $am$-et és $bn$-et (`rc_incenter`, `corr_mirror`).
+
+*Minden szerkesztés $F$-en* (`rc3_of_rcF`). A két ponton átmenő $L$ vonal a tengelyeik síkjával való metszet. Az $F$-en lévő kör a középpontja tengelyére merőleges síkban van (§17). Az $F$-en tett minden lépés tehát a térben síkok, tengelyek és körök metszése; az eredményt a tengely viszi vissza $F$-re (§34, §37).
+~ Az ő bizonyítása is itt van, és egy rövidebb is. A „minden szerkesztés”-t csak azután lehetett bizonyítani, hogy a „szerkesztés”-t definiáltuk.
+
+@38
+! f14b | .95 | 14. ábra | 
+= S-ben legyen $nbq$ hegyesszög, $ho\perp bq$, $ho∥bn$ (§35), és feleljen meg a $ho$ egyenes $j$ pontja $b$-nek (§37). Az $x=jh$ távolságra $X=1:\sin nbq$ (`bolyai_38`). Ha $nbq=⅓\R$, akkor $X=2$ (`bolyai_38_two`).
+= Az $i$ egység tetszőleges pontossággal megszerkeszthető: $nbq=¼\R$ egy $0{,}96\,i$ és $0{,}961\,i$ közötti hosszt ad, és további $n$ felezés után két olyan szerkesztett hosszunk van, amelyek közrefogják $i$-t, és különbségük legfeljebb $i:2^n$ (`bolyai_38_unit`).
+# Az $X=1:\sin nbq$ a §28; a formális bizonyítás a $jhb$ háromszögben, a §31-gyel számítja ki (`core38`).
+# Pontosan akkor $x=i$, ha $\sin nbq=1/e$. Ez a szög $⅛\R$ és $¼\R$ között van (`sin_encloses`).
+# Felezéssel fogjuk közre (`rc_enclose`). A hossz relatív hibája nem nagyobb a szögénél (`enclose`).
+~ Hogy a szög „úgy számítható”, az az ő megjegyzése; hogy hogyan, azt nem mondja. A felezés a mi választásunk.

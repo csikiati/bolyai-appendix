@@ -86,6 +86,10 @@ it for this edition, his figures redrawn and new ones true to scale, and a box t
 section and the axioms they use. Three places where the text itself must be corrected are marked in red (§32.III and
 two sentences of §43). The PDFs are in the folder; `latexmk -xelatex appendix-en.tex` builds them.
 
+A second volume, *The proofs in Lean* ([English](book/proofs-en.pdf), [Hungarian](book/proofs-hu.pdf)), describes the
+proofs themselves: for each section the exact statement, the proof step by step with the names of the lemmas, where it
+follows Bolyai and where it does not; before that, the way from Tarski's axioms to angles, lengths, arcs and areas.
+
 ## The Lean proofs
 
 | File | Proves |

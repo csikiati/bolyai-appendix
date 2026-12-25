@@ -1,0 +1,175 @@
+\Chap{Terület és kör: \sect{39}–\sect{43}}
+\Tool{A hiány terület}
+Egy háromszög \textbf{hiánya} az, amivel a szögeinek összege kisebb $2\R$-nél. S-ben ez pozitív (\lean{Area}{defect_pos}): derékszögű háromszögre a \sect{14}-ből következik, ha a háromszöget elforgatjuk az átfogója felezőpontja körül (\lean{Area}{right_lt}); minden háromszöget két derékszögűre vág egy magasság. A hiány additív, mert a metsző szakasz talppontjánál lévő két szög összege $2\R$ (\lean{Area}{defect_add}). S-ben tehát a hiány terület a „Mi a terület” cím alatti értelemben (\lean{Area}{defect_isArea}). A \sect{39}–\sect{42} azt mutatja meg, hogy más nincs is.
+
+\Par{39}{Háromszögek két párhuzamos között}
+\par\medskip\noindent \onefig{.6}{fig/f19}{\figcap{19. ábra}{}}\par\medskip
+\begin{claim}
+Legyen $m$ és $n$ az $ac$ és a $bc$ oldal felezőpontja, $pq$ pedig a $c$-n átmenő, az $mn$ egyenestől egyenlő távolságban haladó vonal. Minden $abd$ háromszög területe, ha $d$ a $pq$-n van, egyenlő $abc$ területével, bármi legyen is a terület (\lean{Midline}{bolyai_39_area}).
+\end{claim}
+\begin{steps}
+\item Bocsássunk $a$-ból, $b$-ből, $c$-ből merőlegest $mn$-re. Az $m$ és az $n$ körüli félfordulat mutatja, hogy mindhárom egyenlő (\lean{Midline}{mid_feet}). Bolyai bizonyításának első lépése, a két egybevágó derékszögű háromszög: \lean{Absolute}{bolyai_39}.
+\item A háromszög tehát olyan darabokra vágható, amelyek az $ab$ alatti, $mn$-en álló négyszöget adják ki (\lean{Area}{mslab}).
+\item Ha $c$ messze oldalt van, a darabok átfedik egymást. Ekkor léptessük $c$-t $pq$ mentén: a paralelogrammát mindkét átlója felezi (\lean{Area}{mshear}), és véges sok lépés visszavezet az első esethez (\lean{Area}{slide}, \lean{Midline}{mid_area}).
+\end{steps}
+\own{A módszer Euklidészé (I.35–38), ahogy Bolyai maga is mondja, csak párhuzamosok helyett egyenlő távolságban haladó vonalakkal.}
+
+\Par{40}{Egyenlő háromszögek közös oldalon}
+\par\medskip\noindent \onefig{.52}{fig/f20}{\figcap{20. ábra}{}}\hfill \onefig{.44}{fig/s40-disc}{\figcap{A körmodellben}{}}\par\medskip
+\begin{claim}
+Ha $abc$ és $abd$ az $ab$ egy oldalán van, és területük egyenlő, akkor $d$ a \sect{39} $pq$ vonalán van, és a két háromszög szögösszege egyenlő (\lean{Midline}{bolyai_40}). A \sect{39}-cel együtt: \lean{Midline}{bolyai_40_iff}.
+\end{claim}
+\begin{steps}
+\item Mindkét háromszög egyenlő egy $ab$ tetejű négyszöggel (\sect{39}). A hosszabb szárú négyszög tartalmazná a másikat (\lean{Area}{quad_le}). Egyenlő terület tehát egyenlő négyszögeket ad (\lean{Midline}{quad_same}).
+\item Ezért $ad$ és $bd$ felezőpontjainak egyenese az $mn$ egyenes, és $d$ ugyanolyan távol van tőle, mint $c$.
+\item A háromszög szögösszege a négyszög $a$-nál és $b$-nél lévő két egyenlő szögének összege.
+\end{steps}
+\own{Ő indirekt módon érvel, egy olyan háromszöggel, amely kisebb volna; a két négyszög összehasonlítása ugyanez a gondolat.}
+
+\Par{41}{Egyenlő háromszögek, egyenlő szögösszegek}
+\par\medskip\noindent \onefig{.75}{fig/f21}{\figcap{21. ábra}{}}\par\medskip
+\begin{claim}
+Egyenlő területű háromszögek szögösszege egyenlő, Σ-ban és S-ben (\lean{Midline}{bolyai_41}). S-ben a megfordítása is igaz: egyenlő szögösszeghez egyenlő terület tartozik (\lean{Midline}{bolyai_41_S}, \lean{Area}{equal_area}).
+\end{claim}
+\begin{steps}
+\item Σ-ban minden szögösszeg $2\R$ (\lean{Midline}{sigma_sum}). Legyen S érvényes, $ab\ge ac\ge bc$, a másik háromszög leghosszabb oldala pedig $de$, és $de\ge ab$.
+\item A \sect{39} szerint a $c$ csúcs addig mozgatható a vonalán, amíg az egyik oldal $de$ hosszú nem lesz (\lean{Area}{change_side}). Ez Bolyai $a$ középpontú, $df$ sugarú köre, amely metszi a $gs$ vonalat.
+\item Most a két háromszög egy-egy oldala egyenlő, és alkalmazható a \sect{40}.
+\item \emph{A megfordítás:} ha egy-egy oldal és a szögösszeg egyenlő, akkor a két négyszög tetőnél lévő szögei egyenlők. Ha az egyik szárai hosszabbak volnának, a különbség pozitív hiányú idom volna. Tehát egyenlők (\lean{Area}{quad_eq}).
+\end{steps}
+
+\Par{42}{A terület úgy aránylik, mint a szögek kiegészítője}
+\par\medskip\noindent \onefig{.6}{fig/f22}{\figcap{22. ábra}{}}\par\medskip
+\begin{claim}
+S-ben a területek úgy aránylanak, mint a hiányok: $\triangle abc:\triangle def=u:v$. Minden terület a hiány $k$-szorosa, egyetlen $k$ állandóval (\lean{Area}{bolyai_42}). Egyetlen háromszög sem nagyobb $2\R\cdot k$-nál (\lean{Area}{bolyai_42_iff}).
+\par
+A gömbön, az abszolút térben, a területek úgy aránylanak, mint a szögösszegek $2\R$ fölötti feleslege. Az $e$ feleslegű háromszög $ep^2:4π^2$, ahol $p$ a főkör (\lean{Excess}{bolyai_42_sphere}, \lean{Rings}{bolyai_42_rings}).
+\end{claim}
+\begin{steps}
+\item \emph{Egy háromszög, felvágva.} Mozogjon az $aho$ derékszögű háromszögben a $d$ pont a $ho$ befogón. Az $ahd$ hiánya minden értéket felvesz $0$-tól az egészig (\lean{Area}{cut_at}); ez Dedekind axiómája és a változás kis korlátja (\lean{Area}{defect_lip}).
+\item A \sect{41} szerint $ahd$ területe csak a hiányától függ. A terület tehát a hiány függvénye, additív és pozitív, így arányos vele (\lean{Area}{additive_linear}). Ebben benne van az összemérhetetlen eset is.
+\item Bármely két háromszög összehasonlítható derékszögűek kis darabjaival. Ezért $k$ mindre ugyanaz.
+\end{steps}
+
+\emph{A gömbön.}
+\begin{steps}
+\item Két félkör közötti rész, a \emph{gömbkétszög} területe csak a szögétől függ, és abban additív (\lean{Excess}{lune_slide}, \lean{Excess}{lune_linear}).
+\item A háromszög csúcsainál lévő három gömbkétszög együtt a fél gömb és a háromszög kétszerese. A terület tehát a felesleggel arányos (\lean{Excess}{sph_excess}).
+\item Hogy a felesleg pozitív és additív, az a gömbi koszinusztételből következik, $\cos a=\cos b\cos c+\sin b\sin c\cosα$, amelyet az abszolút térben bizonyítunk (\lean{Excess}{sphere_cos}, \lean{Excess}{excess_pos}, \lean{Excess}{excess_area}).
+\item Az egység ismét a kis telkekből jön: $\tang\tfrac12e=\sin a\sin b\sinγ:(1+\cos a+\cos b+\cos c)$ (\lean{Rings}{excess_half}), és három főkör nyolc háromszöge $p^2:π$-t ad, ahogy a \sect{32} VI.-ban.
+\end{steps}
+\own{Ő mindkét háromszöget egy $p$ háromszöggel egyenlő részekre vágja; az 1. és 2. lépés ez a felvágás, bármely két háromszögre. A gömbről annyit mond: „ugyanígy bizonyítható”, többet nem. A gömbkétszögek útja a klasszikus.}
+
+\Par{43}{A háromszög területe és a kör négyszögesítése}
+\par\medskip\noindent \onefig{.5}{fig/f15}{\figcap{15. ábra}{}}\hfill \onefig{.46}{fig/s43-three}{\figcap{Három párhuzamos a körmodellben}{}}\par\medskip
+\emph{A háromszög területe.}
+\begin{claim}
+S-ben a háromszög területe $\triangle=z\cdot i^2$, ahol $z=2\R-(\text{szögösszeg})$ radiánban, $i$ pedig a \sect{30} hosszúsága (\lean{Free}{bolyai_43_S}).
+\end{claim}
+A \sect{42} után már csak a $k$ állandót kell megtalálni. Két bizonyítás van rá.
+
+\emph{Kis háromszögekkel} (\lean{Area}{area_unit}).
+\begin{steps}
+\item A \sect{25} szinusza az analízis szinusza (\lean{Area}{trig_sin}): teljesíti a félszögre vonatkozó szabályt, és az eltérés újra meg újra feleződne (\lean{Area}{sine_unique}).
+\item A \sect{31}-ből az $a$, $b$ befogójú derékszögű háromszögre ($i$ egységben): $\sin z=\sinh a\sinh b:(1+\cosh a\cosh b)$ (\lean{Area}{trig_defect}).
+\item Kis befogókra ez közel $\tfrac12ab$. A kis telek sík, tehát $k=i^2$.
+\end{steps}
+
+\emph{Bolyai útján, sávokkal} (\lean{Ending}{LFrame.bolyai_43_strips}).
+\begin{steps}
+\item Tartson $b$ a végtelenbe. Az $abc$ háromszögből a két párhuzamos közötti $bacn$ idom lesz, hiánya pedig $z=\R-acn$-hez tart. Ezért $bacn=kz$.
+\item Az $L$ vonal $cd=r$ íve mögötti $bdcn$ sáv arányos $r$-rel, és $r=i\tang z$ (\lean{Figures}{arc_tan}). Az adódik, hogy $bdcn:bacn=\tang z:z$, bármi legyen is $k$.
+\item A sáv a \sect{32} V. szerint $ri=i^2\tang z$. Ezért $bacn=zi^2$. Ebben a bizonyításban az egységet vékony sávok rögzítik, és kis háromszöget sehol sem mérünk.
+\end{steps}
+
+\emph{A végtelenbe nyúló idomok} (\lean{Figures}{bolyai_43_figures}).
+\begin{claim}
+$bacn=zi^2$; három egyenes, amelyek közül bármelyik párhuzamos a másik kettővel, $\sq =πi^2$ területet zár be, és ez a legkisebb szám, amelyet egyetlen háromszög sem halad meg; a konvex sokszög területe a hiányának $i^2$-szerese; az $s=cd$ sugarú kör $\odot s=\tang^2z\cdot\sq $, és egyenlő az $F$-en lévő $r$ sugarú körrel.
+\end{claim}
+Ezeknek az idomoknak itt nincs saját területük; „terület” a bennük lévő háromszögek határértékét jelenti.
+
+\par\medskip\noindent \onefig{.44}{fig/f23}{\figcap{23. ábra}{}}\hfill \onefig{.5}{fig/s43-quad}{\figcap{A körmodellben}{}}\par\medskip
+\emph{A négyszögesített kör.}
+\begin{claim}
+S-ben körző és vonalzó bármely két pontból megad egy $\R$, $\tfrac12\R$, $\tfrac14\R$ szögű háromszöget és egy $s$ szakaszt úgy, hogy nyolc ilyen háromszög egyenlő az $s$ sugarú körrel; mindkettő $πi^2$ (\lean{Free}{bolyai_quadrature_S}).
+\par
+\emph{Minden} körre: körző és vonalzó megad nyolc egyenlő háromszöget, amelyek együtt $\sq $, és egy $L$ vonal két ívét, amelyek aránya $\tang^2z$, úgy hogy a kör úgy aránylik $\sq $-hez, mint egyik ív a másikhoz (\lean{Ending}{LFrame.bolyai_43_end}).
+\end{claim}
+\begin{steps}
+\item \emph{A háromszög.} Hiánya $\tfrac14\R$, ennek nyolcszorosa $2\R$. Ezért $\sq $.
+\item \emph{A rövid szerkesztés} (\lean{Construct}{rc_triangle}): a \sect{35} egy $θ$ szögből olyan $u$ hosszt csinál, amelyre $\cosh u=1:\sinθ$. A $\tfrac14\R$-ből és a $\tfrac12\R$-ből így egy átfogót és egy befogót kapunk.
+\item \emph{A sugár} (\lean{Construct}{rc_radius}): $\sinh\tfrac12s=\tfrac12$, tehát $s=2i\log\tfrac12(1+\sqrt5)$; ez az aranymetszés (\lean{Construct}{golden}). Két derékszögű háromszöggel és egy párhuzamossal megkapható.
+\item \emph{Bolyai útja} (\lean{Ending}{LFrame.x_on_F}). A $\R$ és $\tfrac14\R$ közötti $x$ oldalra $X+X^{-1}=2\sqrt{2+\sqrt2}$. $X$ tehát négyzetgyökökkel megkapható, $F$-en, ahol Euklidész szerkesztései érvényesek (\sect{37}, \lean{Ending}{root_angle}). A \sect{38} $X$-ből megadja az $x$ hosszt.
+\item \emph{A} $\tang^2z$ \emph{arány} harmadik arányos $F$-en (\lean{Ending}{third_prop}, \lean{Ending}{tan_sq_F}). A síkban $F$ nélkül is megkapható (\lean{Ratio}{bolyai_43_tan}).
+\end{steps}
+
+\emph{Gauss sokszögei.}
+\begin{claim}
+Ha $\tang^2z=m:n$, és $n$ Gauss-féle alakú (2 hatványának és különböző $2^k+1$ alakú prímeknek a szorzata), akkor körző és vonalzó megadja a kört és egy $\sq :8n$ területű háromszöget; ebből $8m$ darab adja ki a kört (\lean{Gauss}{bolyai_43_gauss}).
+\par
+Racionális $\tang^2z$ esetén ez \emph{csak} ilyen $n$-re lehetséges (\lean{Only}{bolyai_43_only}).
+\end{claim}
+\begin{steps}
+\item \textbf{Gauss tételét} (\lean{Gauss}{gauss_root}) itt be is bizonyítjuk: egy $p=2^r+1$ prímre az egységgyököket az ő periódusai rendezik, és minden periódust egy-egy négyzetgyök felez (\lean{Gauss}{gauss_prime}).
+\item \textbf{A számoktól az ábrákig.} Szerkesztett szögek koszinuszait derékszögű háromszögekkel szorozzuk, a \sect{34} és a \sect{35} párhuzamosaival osztjuk, és átlagoljuk. Ezért minden négyzetgyökökkel megadott szám, 2 egy hatványától eltekintve, ilyen koszinusz (\lean{Gauss}{rcos_qnum}), és S-ben minden szög megszerkeszthető, amelynek ilyen a koszinusza (\lean{Gauss}{rang_of_cos}).
+\item \textbf{Csak.} Körző és vonalzó nem vezet ki a négyzetgyökökkel megadott koordináták közül (\lean{Regular}{rc_coord}, a \sect{32} három koordinátájában). Az ilyen számok olyan testekben vannak, amelyek foka 2 hatványa. Ha ezekben benne vannak az $n$-edik egységgyökök, akkor $φ(n)$ 2 hatványa, és $n$ Gauss-féle alakú (\lean{Only}{gauss_only}). Egy szerkesztett, a körrel egyenlő idom pedig megadná a $4\R:n$ szöget.
+\end{steps}
+
+\par\medskip\noindent \onefig{.8}{fig/s43-seven}{\figcap{Hét háromszög és egy kör}{}}\par\medskip
+\emph{Két mondat, amely így nem igaz.}
+\begin{claim}
+Az „és csakis $z$ ilyen értékeire” egy irracionális értékre megdől: van olyan kör, amely egyenlő hét szerkesztett derékszögű háromszöggel, amelyeknek mindkét befogója a kör sugara, és $\tang^2z\approx0{,}4417$ irracionális (\lean{Nonnisi}{LFrame.bolyai_43_seven}).
+\par
+Algebrai $\tang^2z$-re a mondat igaz, \emph{ha} elfogadjuk Gelfond és Schneider tételét (\lean{Nonnisi}{LFrame.bolyai_43_algebraic}).
+\par
+Az, hogy „bármely egyenes vonalú idom átalakítható $n$ oldalú szabályos sokszöggé, ha $n$ Gauss-féle alakú”, pontosan $n=2^m$-re igaz (\lean{Polygon}{LFrame.bolyai_43_which}).
+\end{claim}
+\begin{steps}
+\item \emph{Hét háromszög.} Kis sugárra a hét háromszög nagyobb a körnél, mert $7:2>π$. Nagy sugárra a kör a nagyobb, mert a háromszögek $7\sq $ alatt maradnak. Közben egyenlőség van, arra a $T=\tang^2z$-re, amelyre $\tang(πT:14)=T:(4+T)$ (\lean{Nonnisi}{seven_root}). Ha $T$ racionális volna, akkor a kör egy racionális részének racionális volna a koszinusza, és könnyen látszik, hogy ez nem a kevés lehetséges érték egyike (\lean{Nonnisi}{niven}, \lean{Nonnisi}{seven_irrational}).
+\item \emph{Algebrai értékek.} Egy szerkesztett idom szögeinek koszinusza algebrai. Ezért $(-1)^T$ algebrai volna, és Gelfond és Schneider szerint $T$ racionális. Innen az előző eset érvényes.
+\item \emph{Sokszögek.} A szabályos sokszög szögéhez az idom hiányának $n$-ed része kell. Ezt $n=2^m$-re felezés adja (\lean{Polygon}{rang_pow}). Más $n$-re vegyük $n$ egy páratlan $q$ prímtényezőjét és egy $2\R:q$ hiányú háromszöget, illetve $\tfrac12\R$ hiányút, ha $q$ nem Gauss-féle prím: ennek $n$-ed része nem szerkeszthető meg (\lean{Polygon}{bad_defect}, \lean{Polygon}{no_convert}). $n=3$-ra a $\R$, $\tfrac16\R$, $\tfrac16\R$ szögű háromszöghöz a $40^{\circ}$-os szög kellene (\lean{Regular}{bolyai_43_regular}).
+\end{steps}
+\own{A végtelenbe nyúló idomot, a négyszögesített kört és az egységet most már a legrövidebb úton is, az ő útján is bebizonyítottuk.}
+
+\Chap{Az utolsó mondat: egyik sem bizonyítható}
+Bolyai olyasmivel zárja a művet, amit alkalmasabb időre hagy: annak a megmutatásával, hogy minden föltevés nélkül lehetetlen eldönteni, Σ vagy valamely S áll-e fenn. Ma ez tétel, modellek segítségével.
+
+\begin{claim}
+Az abszolút tér axiómáiból sem a XI. axióma, sem a tagadása nem következik (\lean{Space}{sigma_or_S_undecidable}; a síkra \lean{Absolute}{axiomXI_not_provable}, \lean{Absolute}{axiomXI_not_refutable}).
+\par
+„És melyik S”: bármely két S tér pontról pontra ugyanaz, így csak az marad kérdés, milyen hosszú $i$ valamely adott dologhoz képest (\lean{Quodnam}{spaces_S_same}). Minden Σ tér $\mathbb R^3$. Az abszolút tér tehát pontosan kettő közül az egyik (\lean{Sigma}{space_two}).
+\end{claim}
+
+\Tool{A két modell}
+\begin{steps}
+\item \textbf{$\mathbb R^3$ egy Σ} (\lean{Space}{euclid3_sigma}). A pontok számhármasok, a „között” és az „egyenlő távol” a szokásos. A7 a koordináták közötti azonosság, A11 a valós számok teljessége.
+\item \textbf{A hiperboloid egy S} (\lean{Space}{hyper3_absolute3}, \lean{Space}{hyper3_S}). A pontok azok a $(t,x,y,z)$ vektorok, amelyekre $-t^2+x^2+y^2+z^2=-1$ és $t>0$; két pár akkor van egyenlő távol, ha $-tt'+xx'+yy'+zz'$ szorzatuk egyenlő; $b$ akkor van $a$ és $c$ között, ha nemnegatív többszöröseik összege.
+\item \emph{Az axiómák.} A4: egy pontból adott irányban $\cosh$-sal és $\sinh$-val haladunk tovább. A5: a két részhossz meghatározza a szorzókat, és a szorzat lineáris. A7: ugyanaz a lineáris kombináció, a hiperboloidra visszahúzva. A dimenzió axiómái: „egyenlő távol $x$-től és $y$-tól” egyetlen lineáris egyenlet. A11: a középpontos vetítés (Klein modellje) egyenest egyenesbe visz, így a folytonosság $\mathbb R^3$-ból jön át.
+\item \emph{A XI. axióma nem teljesül:} a $z=0$ síkban vegyünk egy derékszöget, csúcsa $(1,0,0)$, szárai a tengelyek mentén, és benne a $(3,2,2)$ pontot. Minden szakaszon, amelynek végpontjai a két száron vannak, $x+y\le t$, de $2+2>3$. Minden koordináta racionális; az ellenőrzés számolás.
+\end{steps}
+
+Ha a XI. axióma következne a többiből, a második modellben is teljesülne. Ha a tagadása következne, az elsőben is teljesülne.
+
+\Tool{Miért van csak egy S}
+\begin{steps}
+\item Válasszunk egy S térben egy síkot, benne egy tengelyt és egy oldalt. A \sect{32} III. szerint minden pontnak három koordinátája van, és ezek megadják a távolságot (\lean{Surface}{coord3_all}, \lean{Surface}{coord3_dist}).
+\item Ezek a koordináták a teret kölcsönösen egyértelműen a hiperboloidra képezik, és az „egyenlő távol” az „egyenlő távol”-ba megy át (\lean{Quodnam}{sheet_exists}, \lean{Quodnam}{sheet_iso}). A „között” a távolságokból következik. A $d$ hosszúságból a $\cosh(d/i)$ szorzat lesz.
+\item Σ-ra ugyanez derékszögű koordinátákkal: Pitagorasz és Stewart tétele szerint minden hossz négyzete három négyzet összege (\lean{Sigma}{gap_zero}, \lean{Sigma}{space_Sigma_model}).
+\end{steps}
+
+A \sect{1}–\sect{43} axiómái tehát teljesen leírnak két teret, és egyedül a XI. axióma dönt közöttük.
+
+\Chap{Ami nincs bizonyítva, és ami nem igaz}
+\begin{itemize}
+\item \textbf{\sect{32} III.:} a testnél nyomtatott $\tfrac12$ együttható hibás. A $\tfrac18$ van bizonyítva.
+\item \textbf{\sect{43}, „csakis ilyen értékekre”:} racionális $\tang^2z$-re igaz. Mindre nem: hét háromszög kiad egy olyan kört, amelynél ez irracionális.
+\item \textbf{\sect{43}, algebrai irracionális értékek:} Gelfond és Schneider tételéből bizonyítva, amelyet itt nem bizonyítunk. Ez az egyetlen ilyen feltétel.
+\item \textbf{\sect{43}, szabályos sokszögek:} $n=2^m$-re igaz, más $n$-re nem.
+\item \textbf{\sect{10}:} a merőleges síkok esetét a \sect{9} nem fedi le. A tétel igaz, és ez az eset is bizonyítva van.
+\item \textbf{\sect{25}:} a Σ esete nincs megemlítve. Igaz, és bizonyítva van.
+\item \textbf{\sect{32} vége:} a „minden kifejezés” a szöveg kifejezéseire van bizonyítva.
+\item \textbf{A végtelenbe nyúló idomoknak} (\sect{32} V., \sect{43}) nincs saját területük; a határértéket értjük rajtuk.
+\end{itemize}
+
+Olyan definíciókat, amelyeket Bolyai nem ad meg, nekünk kellett választanunk: a területét, a térfogatét és a görbe felületét (a tulajdonságaikkal), a görbe hosszáét (beírt láncokkal), az egyenletes vonalét, a görbületét és a szerkesztését. Más választás is lehetséges. Ezek úgy készültek, hogy minden mondata szó szerint olvasható legyen.
+

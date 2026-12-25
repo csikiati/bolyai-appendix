@@ -1,0 +1,104 @@
+@c Two systems: §13–§16
+@13
+! f08 | .95 | Fig. 8 |
+= Let $bn∥am$ and $cp∥dq$. If the angles $bam$ and $abn$ together make $2\R$, so do $dcp$ and $cdq$ (`bolyai_13`, in a plane; `bolyai_13_space`, for any two pairs in space).
+“Together $2\R$” is said without measure: one angle is equal to the supplement of the other (`Sum2R`). A pair of parallels with a transversal, whose angles make $2\R$, is called a *strip* here (`EStrip`).
+
+# *A strip narrows.* If the strip on $fx_2$ has the sum $2\R$, so has that on $fx_1$ for every $x_1$ between (`strip_down`): the angle at $x_1$ is caught between two equal ones, by the exterior angle at a parallel (`ext_par`).
+# *A strip doubles* (`strip_double`): put an equal one next to it. By §7 the outer lines are parallel again.
+# *So every width is reached* (`strip_ray`). Bolyai doubles “and so on, until”. Here Dedekind's axiom does it: were some widths bad, there would be a limit between good and bad ones. The limit is good, as the double of its half; then its double, which lies beyond it, is good too. That is a contradiction.
+# *The angle can be chosen* (`strip_angle_gt`). In the strip on $ab$ let $e$ be the midpoint of $ab$. By §4 there is a point $f$ of $am$ from which $e$ is seen under the given angle $cdq$. The image $g$ of $f$ in $e$ lies on $bn$ (`strip_reflect`), and the strip on $fg$ has the sum $2\R$ and the angle $cdq$ at $f$.
+# On this strip take the width $dc$ (step 3). It is congruent to the figure $c,d,p,q$, for the parallel from a point is unique (`par_cong`).
+
+In space the second pair is first copied into the plane of the first (`par_copy3`).
+~ His proof in all its parts. Only “ita porro, usquequo” has become a cut.
+
+@14
+= If the two angles at one pair of parallels make less than $2\R$, so they do at every pair (`bolyai_14`, `bolyai_14_space`).
+They never make more than $2\R$ (`ext_par`). If at some pair they made exactly $2\R$, then by §13 they would do so at every pair, also at the first.
+
+@15
+! s15-two | .92 | The two systems |
+= **Σ** is the system in which some pair of parallels, and so every pair, has the angle sum $2\R$ (`SigmaPar`). **S** is the one in which the sum is less than $2\R$ (`SPar`).
+= Every absolute space is a Σ or an S (`sigma_or_S`), and it is a Σ exactly if Axiom XI, in the form A10, holds in it (`axiomXI_iff`).
+The section is a definition. That the two cases exclude each other and leave no third is §13 and §14. That Bolyai's Σ is the same as Tarski's A10 is a theorem with two halves: in Σ the parallel through $t$ to $bc$ meets both sides of the angle (`a10_of_sigma`), and in S there is an angle and a point inside it through which no line meets both sides.
+
+A theorem is **absolute** if its hypotheses mention neither Σ nor S. The compiler checks this.
+
+@16
+! f05 | .4 | Fig. 5 | || s16-disc | .52 | In the disc |
+= In Σ the line $L$ of $am$ is the perpendicular to $am$ at $a$ (`bolyai_16_sigma`). In S no three points of $L$, or of $F$, are on one straight line (`bolyai_16_S`, `bolyai_16_S3`).
+*In Σ:* if $bn≏am$, the two angles are equal and make $2\R$, so each is $\R$. Conversely every point of the perpendicular corresponds to $a$, by §13.
+
+*In S:* let $a$, $b$, $c$ correspond and lie on one line.
+
+# If $a$ is in the middle, the angles $bam$ and $cam$ are supplements. But each is smaller than $\R$ by §14.
+# If $b$ is in the middle, then $bn≏cq$ (§10). The angle $cbn$ is the supplement of $abn$, and $abn$ is equal to $bcq$; so the pair $bn$, $cq$ has the sum $2\R$, against §14.
+
+@c The surface F and the line L: §17–§22
+@17
+! s17-half | .7 | In the half-space |
+= In S a plane perpendicular to $am$ at a point $o$ meets $F$ in a circle about $o$, if it meets $F$ at all outside $a$ (`bolyai_17`, with the converse `bolyai_17_conv`).
+= $F$ can be turned about any of its axes (`bolyai_17_turn`), and moved so that $a$ falls on any point $b$ of $F$ (`bolyai_17_slide`).
+= In S the plane of such a circle is perpendicular to no other axis (`bolyai_17_axis`).
+# *Turning.* If $y$ is on $F$ with the foot $o$ on $am$, and $oz\perp am$, then the point $y'$ of $oz$ with $oy'\equiv oy$ is on $F$ (`corr_copy3`): the triangles $aoy$ and $aoy'$ are equal, and a figure equal to a pair of parallels is a pair of parallels (`par_cong3`).
+# *One point on each ray.* A ray $oz\perp am$ has at most one point of $F$ (`foot_unique3`). If it had two, turn one of them to the opposite ray: three points of $F$ would lie on one line, against §16.
+# So all points of $F$ over $o$ are equally far from $o$.
+# *Moving $F$.* Let $dx$ be the perpendicular to $ab$ at its midpoint, in the plane of the axes. By §8 it is parallel to both. The half-turn about $dx$ exchanges $a$ and $b$ and takes the ray $am$ into $bn$ (`corr_halfturn`). A point that corresponds to $a$ goes to a point that corresponds to $b$, and by §12 this is a point of $F$.
+~ In his words $F$ “can be made to coincide with itself so that $a$ falls on $b$”. A motion here is a map of space that keeps distances; the half-turns are enough for all motions needed.
+
+@18
+! f07 | .46 | Fig. 7 | || s18-half | .5 | In the half-space |
+= In S let a plane contain a point $a$ of $F$ but not the axis $am$, and let it hold two more points of $F$. Then it meets $F$ exactly in a circle (`bolyai_18`).
+# Let $b$, $c$ be two other points of the section. By §10 the planes bisecting $ab$ and $ac$ meet in an axis $fs$ of $F$.
+# Let $h$ be the foot of $a$ on $fs$. Every point of $fs$ is equally far from $a$, $b$, $c$; so $ahf$, $bhf$, $chf$ are right angles, and the plane is perpendicular to $fs$ at $h$.
+# By §12 $fs$ is an axis like any other. By §17 the section is the circle about $h$ through $a$.
+~ His proof.
+
+@19
+! f05 | .4 | Fig. 5 | || s19-disc | .52 | In the disc |
+= In S the perpendicular $bt$ to the axis $bn$ has no point in common with $L$ but $b$ (`bolyai_19`). Every other ray $bq$ inside the angle $tbn$ meets $L$ in a second point (`bolyai_19_S`).
+*First half.* If $c≏b$ were on $bt$, the equal angles at $b$ and $c$ would both be right, with the sum $2\R$, against §14.
+
+*Second half.* Let the angle $qbn$ be acute.
+
+# Some perpendicular to $bq$ does not meet the ray $bn$ (`perp_misses_S`, see below).
+# The feet on $bq$ of the points of $bn$ move out as the points do (`feet_mono`), and all stay before that perpendicular. Dedekind's axiom gives the point $k$ after all of them. The perpendicular $kp$ at $k$ is parallel to $bn$ (`limit_perp`).
+# Reflect in $kp$. The point $b$ goes to a point $c$ of $bq$, and $bn$ to a ray $cr$ with $cr∥kp$, so $cr∥bn$ (§7). The angles at $b$ and $c$ are equal. So $c$ corresponds to $b$ (`perp_miss_corr`).
+
+@s In S a perpendicular misses: Legendre's argument
+Bolyai takes from §18 that $bq$ meets $L$. The direct proof is in the spirit of Legendre. It needs sums of angles, and there is no measure of angles yet. So the library first defines what “$abc$ and $def$ together make $ghi$” means (`SumA`), and proves that such sums are unique, commutative, associative, and grow with their parts (`sumA_unique`, `sumA_comm`, `sumA_assoc`, `sumA_lta_left`).
+
+# The acute angles of a right triangle together make at most $\R$ (`right_tri_le`), by Saccheri's quadrilateral. What is missing to $\R$ is called the *defect*.
+# Suppose that all perpendiculars to $bq$ meet $bn$. This gives a family of right triangles $byx$, with $y$ on $bq$ and $x$ above it on $bn$, one for every $y$.
+# **Some member has a positive defect** (`seed_defect`). If not, the perpendicular at $x_1$ to $x_1y_1$ would be parallel to $bq$ and make the sum $2\R$ with it, against S. For this one needs that a point far out on a line is seen under an arbitrarily small angle (`far_angle`).
+# **When $y$ goes to twice the distance, the defect at least doubles** (`doubling_geom`, `defect_doubling`): the larger triangle contains two copies of the smaller one, joined by an isosceles triangle.
+# But the defects all stay below $\R$. Angles that can be doubled for ever below a bound do not exist: this is Archimedes' axiom for angles, again from Dedekind's (`angle_dbl_bound`). So some perpendicular misses.
+
+@20
+! s20-half | .6 | In the half-space |
+= Through two points $a$, $b$ of $F$ there is one line $L$, and only one (`bolyai_20`).
+= The angle of two lines $L$ at $a$ is that of the planes through the axis $am$, and it is the same along the whole axis (`dihedral_const`).
+The plane through $am$ and $b$ holds the axis $bn$ too. It cuts $F$ in an $L$-line through both points. Every plane that contains the axes of both is this plane. The angle of two $L$-lines is by definition that of their tangents, which are perpendicular to the axis by §19.
+
+@21
+! f06 | .42 | Fig. 6 | || s21-half | .54 | In the half-space |
+= On $F$, two $L$-lines that make with a third one interior angles with a sum of less than $2\R$ on one side meet on that side (`bolyai_21_right` for a right and an acute angle, `bolyai_21_acute` for two acute ones). The case of an obtuse angle is contained in the next theorem.
+= **$F$ is Euclid's plane** (`bolyai_21_F`): in absolute space the points of $F$, with the $L$-lines as lines and the chords as distances, satisfy all of Tarski's axioms A1–A11, Axiom XI included.
+= On $F$ the circle of radius $r$, measured along an $L$-line, has the circumference $2πr$ and the area $πr^2$ (`bolyai_21_circle`).
+*Bolyai's argument.* The $L$-lines are cut out by planes through the parallel axes, and the angles are those of the planes. By §9 the planes meet; a common point has an axis in both planes, and $F$ meets this axis (§11) in a point of both $L$-lines. For two acute angles the perpendicular $L$-line at $a$ is drawn first; Pasch's axiom does the rest.
+
+*The other axioms.* Bolyai concludes: “hence Axiom XI and everything in plane geometry and trigonometry holds absolutely on $F$”. For this the other axioms are needed on $F$ too, and he does not mention them. The file `EuclidF.lean` proves them one by one.
+
+# *Between* on $F$: $y$ is between $x$ and $z$ if its axis runs between theirs, that is, if it crosses the chord $xz$ (`cross`, `hit`). So the order on an $L$-line is the order on a straight chord. Pasch's axiom and Dedekind's come over from space (`F_a7`, `F_a11`).
+# *Laying off a segment* (`F_a4`): an $L$-line has a point at every chord distance (`chord_point`). This is §8 read backwards, and uses the existence of a parallel.
+# *The five-segment axiom* (`F_a5`): a motion of space takes two given points with their axes to two others and $F$ to itself; the third point follows, up to a reflection in the plane of the axes.
+# *Two dimensions* (`F_a9`): the points of $F$ equally far from $x$ and $y$ are those of one plane of axes.
+# *Axiom XI.* The formal proof does not use §9 but a shorter way. In every S there are three points that lie on no line and on no circle (`no_circle_S`): take $b≏a$ and its image $c$ in $am$; the perpendicular bisectors of $ab$ and $ac$ are parallel. But three points of $F$ on no $L$-line always lie on a circle of $F$, since by §10 the bisecting planes meet (`F_circle`). So the geometry of $F$ is not an S. By §15 it is a Σ, and there Axiom XI holds.
+~ The section is the heart of the work. It is a model of Euclid's geometry inside the other one, decades before anybody spoke of models. What was missing is not hard, but it is long: 600 lines, on top of the $L$-lines of `Measure.lean`.
+
+@22
+! f09 | .42 | Fig. 9 | || s22-disc | .5 | In the disc |
+= Let $c$ be on $am$. If from every point $b$ of $L$ the piece $bd\equiv ac$ is laid off on its axis $bn$, the points $d$ form the line $L$ of $cm$ (`bolyai_22`).
+# The half-turn that exchanges $a$ and $b$ and the rays $am$ and $bn$ (§17) takes $c$ to $d$. So $d≏c$ (`corr_shift`).
+# Conversely let $d$ be on the $L$ of $cm$. Its axis meets the $F$ of $am$ in one point $b$ (§11). The point laid off from $b$ is on the $L$ of $cm$ by step 1 and on the axis of $d$, so it is $d$.

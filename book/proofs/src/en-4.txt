@@ -1,0 +1,74 @@
+@c Numbers: lengths, angles, arcs, and §23–§26
+Up to §22 there is no number in the text. From §23 on Bolyai speaks of ratios of arcs, of circumferences and of sines. Tarski's axioms know no real numbers. So the lengths of segments, the size of angles and the lengths of arcs have to be *defined*, and their properties proved. This is the file `Measure.lean`.
+
+@s The length of a segment
+Choose a segment $oe$ as the unit. Halve it again and again (`half`), and lay the $n$-th half $k$ times along the ray $oe$ (`mult`). The **length** of $ab$ is the least upper bound of all numbers $k/2^n$ for which $k$ of the $n$-th halves fit into $ab$ (`len`).
+
+# Some multiple of the unit exceeds $ab$, by Archimedes, so the bound is finite (`le_mult_bound`). Some half fits into every proper segment, so the length is positive (`half_le_of_ne`, `len_pos`).
+# Lengths add along a line (`len_add`). What fits into the parts fits into the whole; and at level $n$ the whole contains at most two steps more than the parts. The error $2/2^n$ goes to 0.
+# Equal lengths mean equal segments, and the order is the same (`cong_iff_len_eq`, `le_iff_len_le`).
+# Every real number $x\ge0$ is the length of a segment (`len_surj`): Dedekind's axiom cuts the ray between the points nearer than $x$ and those farther.
+
+@s The size of an angle
+It is the same with angles, and the right angle is the unit. Every angle has a bisector (`angle_bisect_exists`). Halving the right angle again and again gives a protractor: at level $n$ it has $2^{n+1}$ equal steps from $0$ to $2\R$ (`W`, `step_conga`). The measure `ameas` is the least upper bound of the numbers of steps that fit. It adds up (`ameas_add`), it is $1$ for $\R$ (`ameas_right`), supplements make $2$ together (`ameas_supp`), it keeps the order (`ameas_lt`), and it takes every value between $0$ and $2$ (`ameas_surj`).
+
+@s Arcs of $L$
+An arc of $L$ is halved by the axis through the midpoint of its chord (§8). It is laid off again by the half-turn about an axis, which maps $L$ to itself (§17). This gives a graduation of the $L$-line, as for the segment (`LFrame`, `g`). Two things are needed for a measure:
+
+# *Order.* The chord from $a$ grows along the $L$-line (`chord_grows`). For if $x$ lies between $a$ and $y$ on $L$, the chord $ay$ crosses the axis of $x$ ahead of $x$ (`chord_ahead`); otherwise the two angles at $x$ would make $2\R$ or more. Then the larger angle faces the longer side.
+# *The levels agree.* Two steps of level $n+1$ make one of level $n$ (`grad_double`), because at a given distance from a point of $L$ there are only two points of $L$, one on each side (`at_dist`).
+
+The measure of the arc $ax$ is again a least upper bound (`alen`). It is additive (`alen_add`). All $L$-lines are congruent: a motion of space takes any one to any other (`frame_transport`), and it keeps the measure (`alen_transport`). So **an arc is known by its chord** (`chordAlen`).
+
+That the halvings of an arc become as small as one wants is not evident. For the time being it is written into the theorems as a hypothesis, *arc continuity* (`ArcCont`). It is used only where it is named, and it is proved later (heading “Three gaps that were closed”).
+
+@23
+! f09 | .42 | Fig. 9 | || s23-half | .55 | In the half-space |
+= Let the axes of $L$ cut two $L$-lines, at a distance $x$ from each other, in the arcs $ab$ and $cd$. The ratio $ab:cd$ is the same for all arcs (`bolyai_23_ratio`). It is called $X$ (`bigX`).
+# *Equal steps go to equal steps* (`bolyai_23`). If $ab$ and $be$ are equal arcs, the half-turn about the axis $bn$ exchanges $a$ and $e$ together with their axes, and so also $c$ and $f$. Hence $cd\equiv df$.
+# So the whole graduation of the outer line goes into a graduation of the inner one, with its halvings (`bolyai_23_dyadic`).
+# *The order is kept* (`carry_le_iff`): what is longer outside is longer inside. So every arc has inside the same measure, in the inner unit, as outside in the outer unit.
+~ Step 1 is his. For arcs that have no common measure he says nothing in §23; here the least upper bound does it, and no hypothesis of continuity is needed.
+
+@24
+! s24-half | .7 | In the half-space |
+= If $x$, $y$ are two distances and $X$, $Y$ the ratios that belong to them, then $Y=X^{y/x}$ (`bolyai_24_abs`).
+= In Σ always $X=1$ (`bigX_sigma`), in S always $X>1$ (`bigX_S`). In S every number above 1 occurs as an $X$; so a wider strip between two axes contains a part that is congruent to a narrower one (`bolyai_24_every`).
+# *$X$ depends on the distance only* (`ratio_shift_invariant`). There is a motion that pushes the axis $am$ along itself (`translation_exists`, two half-turns).
+# *The ratios multiply* when the distances are added: $ab:gk=(ab:cd)\cdot(cd:gk)$ (`ratio_mul`).
+# *$X\ge1$.* Let $en∥am$, and let equal pieces $ac$, $ek$ be laid off. The angles at the parallels make at most $2\R$; so by the theorem of the hinge the chord $ck$ is not longer than $ae$ (`par_chord`). It is equal in Σ and shorter in S.
+# A function of the distance that turns sums into products and never grows is a power (`mul_mono_pow`). Cut the distance into $2^n$ parts: the value at $y$ is caught between two powers that come together.
+~ His proof is step 2 for distances with a common measure; the other case, he says, “is easily extended”. The extension is step 4.
+
+@s The sine, read on $F$
+Before §25 it has to be said what a sine is. Bolyai uses the sine of Euclid's geometry, which by §21 holds on $F$: draw on $F$ a right triangle of $L$-lines with the given angle; the sine is the leg over the hypotenuse. In Lean this is first taken literally. A *right L-triangle* (`RightL`) has a corner $a$ on $F$, the hypotenuse in one plane of axes and the leg $dc$ perpendicular to another.
+
+# *Similar triangles* (`similar_legs`). Two such triangles with the same angle at $a$ have proportional sides. Carry the triangle along the axes to a parallel surface (§22): all arcs shrink in one ratio (§23). Move it back along the axis: the result is a smaller triangle on the old $F$ with the same angle (`scale_step`). By §24 every ratio can be reached in this way.
+# Any two right L-triangles with equal angles, anywhere in space, can be brought together by a motion. So the quotient depends on the angle only (`sin_welldef`).
+
+This does not use that $F$ is Euclid's plane. Later the sine so defined is identified with the sine of analysis (`trig_sin`, in the chapter on area).
+
+@25
+! f10 | .44 | Fig. 10 | || s25-half | .5 | In the half-space |
+= In every triangle the circumferences of the circles that have the sides as radii are to each other as the sines of the opposite angles: $○a:○b:○c=\sin α:\sin β:\sin γ$. This holds in absolute space, with $○$ the limit of the inscribed regular polygons and the sine that of analysis (`bolyai_25_abs`).
+= Bolyai's own figure in S: for a triangle right at $b$, $○ac:○bc=1:\sin cab$ (`bolyai_25_ratio`, `bolyai_25_circ`).
+*Bolyai's proof.* Let $abc$ be right at $b$, $am$ perpendicular to its plane, and $bn$, $cp$ parallel to $am$.
+
+# $cb$ is perpendicular to the plane $ambn$; so the planes $cpbn$ and $ambn$ are perpendicular (`bolyai_25`).
+# The $F$ of $cp$ meets $bn$ in $d$ and $am$ in $e$. The $L$-triangle $ced$ on it has a right angle at $d$, and at $e$ the angle of the planes, which is $cab$ (§20).
+# The circle about $am$ through $c$ lies on this $F$, by §17. On $F$ it is a circle with the radius $ec$, measured along $L$. In the same way the circle about $bn$ through $c$ has the radius $dc$. By §21 circumferences on $F$ are as their radii: $○ac:○bc=ec:dc=1:\sin ced$.
+
+*What had to be added.* That $○$ depends on the radius only, and not on the axis chosen for the figure, is proved by a rotation about $ac$ (`circ_rot`). And the figure needs S: in step 3 §17 is an S-theorem.
+
+*The case of Σ.* Bolyai's §25 is stated absolutely, but its proof uses §18, which is about S. In Σ the surface $F$ is a plane, and the theorem is the ordinary law of sines. `Sine.lean` proves it from the axioms: in Σ the leg is proportional to the hypotenuse for a given angle (`sigma_sine`); this ratio is a function that satisfies $S(θ)^2+S(\R-θ)^2=1$ and the law for the half angle, and the only such function is the sine (`sigma_sin`, `sine_unique`). An altitude then leads from right triangles to all (`sine_law`).
+~ The figure and the argument are his. The gap (one unstated case, trivial for him) is closed, not repaired: nothing in the statement changes.
+
+@26
+! f11 | .48 | Fig. 11 |
+= In every spherical triangle the sines of the sides are as the sines of the opposite angles, in absolute space (`bolyai_26_abs`). For a right angle at $b$: $\sin bc=\sin ac\cdot\sin a$ (`bolyai_26_right`).
+# Let $o$ be the centre and the angle at $b$ right. Draw $cd\perp ob$ and $ce\perp oa$. Then $ced$ is the angle of the triangle at $a$, and $cde$ is right.
+# §25 in the triangles $coe$, $cod$, $ced$ gives $○ec=\sin ac\cdot○oc$, $○dc=\sin bc\cdot○oc$, $○dc=\sin a\cdot○ec$ (`bolyai_26`).
+# Divide.
+
+*In general* the height from $c$ to the plane $oab$ is found from two edges: it is $\sin a\cdot\sin ac$, read at $oa$, and $\sin b\cdot\sin bc$, read at $ob$ (`edge_height`). That the foot of this perpendicular exists is `plane_foot`.
+~ His proof. In the first version the feet $d$, $e$ were given; here they are constructed. As he says, this makes spherical trigonometry independent of Axiom XI.

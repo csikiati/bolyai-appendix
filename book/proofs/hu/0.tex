@@ -1,0 +1,28 @@
+\Chap{Hogyan olvassuk ezt a könyvet}
+A rövid könyvben a latin szöveg, a fordítás és minden szakaszhoz egy keret áll, amely megnevezi a tételeket. Ez a könyv azt mondja el, hogyan bizonyítjuk ezeket a tételeket. Bolyai sorrendjét követi. Ahol a gépnek olyasmire is szüksége volt, amit ő magától értetődőnek vesz, az ott szerepel, ahol először kell.
+
+Minden számozott szakasz egyformán épül fel:
+
+\begin{itemize}
+\item \textbf{az állítás}, zöld keretben: amit a Lean ellenőrzött, szavakba öntve, minden feltételével együtt;
+\item \textbf{a bizonyítás}, számozott lépésekben, annak a segédtételnek a nevével, amely az adott lépést elvégzi;
+\item \textbf{összevetés Bolyaival}: hol övé a bizonyítás, hol nem, és miért.
+\end{itemize}
+
+Az olyan nevek, mint \lean{Absolute}{bolyai_10}, a GitHubon lévő fájlra mutatnak. A könyv végén táblázat sorolja fel az itt említett összes tételt: hol találhatók, milyen hosszúak, és mely segédtételekre épülnek közvetlenül.
+
+\Tool{Mit ellenőrzött a gép}
+Egy Lean-tétel egy formális nyelven megfogalmazott állítás és annak bizonyítása. A bizonyítás minden lépése egy logikai szabálynak, egy axiómának vagy egy korábbi tételnek az alkalmazása. Minden lépést egy kis program, a mag ellenőriz. Semmit sem fogad el azért, mert nyilvánvaló, vagy mert az ábrán látszik.
+
+A geometriában nincs rejtett axióma. Tarski axiómái nem a Lean axiómái: a tételek \emph{feltételei}. Egy síkbeli tétel lényegében így kezdődik: „legyen adott egy ponthalmaz két relációval, amelyekre A1, …, A9 és A11 teljesül”. Egy tétel feltételeinek listája tehát azoknak az axiómáknak a listája, amelyeket a bizonyítása használhat, és a Lean figyelmeztet, ha valamelyikre nincs szükség. Így mondhatja a könyv egy tételről például azt, hogy nem kell hozzá folytonosság.
+
+Ami ez alatt van, az már magának a Leannek a logikája: a három szokásos axióma (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), amelyeken a Mathlib könyvtár szinte egésze nyugszik. A valós számok, a határértékek, a szinusz és a logaritmus a Mathlibből valók, és ott be vannak bizonyítva.
+
+Az egész könyvtár mintegy 65\,800 sor és 2200 tétel. A munka nagyját két fájl végzi: az \href{https://github.com/csikiati/bolyai-appendix/blob/main/Bolyai/Absolute.lean}{\texttt{\color{proof}Absolute.lean}} (15\,900 sor, \sect{1}–\sect{22}, számok nélkül) és a \href{https://github.com/csikiati/bolyai-appendix/blob/main/Bolyai/Measure.lean}{\texttt{\color{proof}Measure.lean}} (13\,250 sor, hosszúságok, ívek és \sect{23}–\sect{31}). A többi fájl erre a kettőre épül.
+
+\Tool{Mi maradt feltétel}
+A könyvtárban egyetlen tétel nyugszik olyan megnevezett feltételen, amelyet ott nem bizonyítunk: a \sect{43} végén a $\tang^2z$ algebrai értékeiről szóló állítás felteszi Gelfond és Schneider 1934-es tételét. Minden más az axiómákból következik, illetve Σ-ból vagy S-ből, ahol a szakasz ezek egyikéről szól.
+
+\Tool{Jelek}
+A jelek Bolyaiéi, mint a rövid könyvben: $bn\ppar am$ a \sect{1} párhuzamosa; $bn\pc am$ azt is mondja, hogy $a$ és $b$ megfelelnek egymásnak (\sect{5}); $\R$ a derékszög; Σ az a rendszer, amelyben a XI. axióma érvényes, S az, amelyben nem. A derékszög jele $\R$, a felé $\tfrac12\R$; ahol radiánban mérünk, ott ezt külön mondjuk. A pontokat kisbetűk jelölik. „Az $am$ félegyenes” $a$-ból indul és átmegy $m$-en; „az $am$ egyenes” mindkét irányban fut. $\mdlgwhtcircle r$ az $r$ sugarú kör kerülete, $\odot r$ a területe. $\cosh$, $\sinh$, $\tanh$ a hiperbolikus függvények: $\cosh x=\tfrac12(e^x+e^{-x})$, $\sinh x=\tfrac12(e^x-e^{-x})$; Bolyai mindig kiírja őket.
+

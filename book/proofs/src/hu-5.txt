@@ -1,0 +1,72 @@
+@c Az S trigonometriája: §27–§31
+@s A görbe vonalnak is van hossza
+A §27 egy görbét egyenessel hasonlít össze, ezért kell a görbe hossza. Ez a beírt húrláncok hosszának legkisebb felső korlátja.
+
+- *Az $ab$-től egyenlő távol haladó vonal*: húrjai Saccheri-négyszögek tetői. A tető csak az alaptól és a magasságtól függ (`sacc_summit_cong`), és az alapban szubadditív. A láncok ezért nőnek, ha a lépéseket felezzük, és a hossz a felső korlátjuk (`equiPath`).
+- *A kör*: $○$ a beírt, $4\cdot2^n$ oldalú szabályos sokszögek kerületének legkisebb felső korlátja (`circ`).
+
+Mindkét korlátot $[0,\infty]$-ben vesszük. Hogy végesek, azt bizonyítani kell. A fejezet tételeit először két olyan feltétellel bizonyítottuk, amelyek ezt mondják ki: a *tetőkorláttal* (`SummitBound`) és a *húrkorláttal* (`ChordBound`). Az ívfolytonossággal együtt ez az a három hézag, amelyet a fejezet végén betömünk.
+
+@27
+! f12 | .5 | 12. ábra | || s27-disc | .44 | A körmodellben |
+= Legyen $ac$ és $bd$ merőleges $ab$-re, és mozogjon $ac$ az $ab$ mentén, mindig merőlegesen. A $c$ pont $cd$ útja úgy aránylik $ab$-hez, mint $\sin u:\sin v$, ahol $u$ és $v$ az $ad$ szöge $ac$-vel, illetve $bd$-vel (`bolyai_27_sin_S`). Az abszolút térben: $cd:ab=○ed:○ab$, ahol $de\perp ac$ (`bolyai_27_abs`).
+= Ha $dm∥bn$, ahol $n$ az $ab$ egyenesen van, és $z$ az $mdb$ szög, akkor $cd:ab=1:\sin z$ (`bolyai_27_sin_z`).
+# *Bolyai forgatása.* Forgassuk a $bacd$ alakzatot $ac$ körül. Ekkor $b$ az $○ab$, $d$ az $○ed$ kört írja le. Két helyzetben $b_1b_2d_2d_1$ Saccheri-négyszög, szárai $bd$ hosszúak (`revol_pair`). Az $○ed$-be írt sokszög minden oldala tehát az $○ab$-be írt sokszög oldala fölötti tető (`circ_revol`).
+# *A tető és az alap arányának van határértéke*, $κ$, ha az alap $0$-hoz tart (`kappa_limit`): szubadditív, és a tetőkorlát miatt korlátos. Az $ab$ alap fölötti út pontosan $κ\cdot ab$ (`equiPath_eq`).
+# A sokszögek oldalai $0$-hoz tartanak, tehát $○ed=κ\cdot○ab$ (`circ_kappa`). Ez a második állítás.
+# *A szinuszokhoz.* A két kör két $F$ felületen van. A kör kis húrjai közel egyenlők az $L$-ívükkel, rögzített arányban; ezért $κ$ egyúttal a két kör $L$-sugarának aránya (`kappa_ratio`). A §25 szerint $○ed:○ad=\sin u$ és $○ab:○ad=\sin v$.
+# *A párhuzamos esete.* Tartson $a$ a végtelenbe. A $cd:ab$ arány ugyanaz marad, $u$ tart $\R$-hez, $v$ pedig $z$-hez.
+~ Minden lépésben az ő bizonyítása. Ahol a 2. lépés a húrokról a görbékre tér át, ő annyit mond: „nyilván”.
+
+@28
+! f13 | .46 | 13. ábra | || s28-half | .46 | A féltérmodellben |
+= Legyen $bn≏am$, $c$ az $am$-en, $ac=x$. Ekkor $X=\sin u:\sin v$, ahol $u=bca$, $v=cbn$, ha $u$ hegyesszög, mint a 13. ábrán (`bolyai_28_S`). Ha $u=\R$, akkor $X=1:\sin v$ (`bolyai_28_right_S`).
+# Az $am$ körüli, $b$-n átmenő kör $b$ $F$-felületén van, és $L$-sugara az $ab$ ív. A $bn$ körüli, $c$-n átmenő kör $c$ $F$-felületén van, és $L$-sugara egy $cg$ ív.
+# A $cg$ ívet ugyanazok a tengelyek vágják ki, $x$ távolságban; ezért $ab=X\cdot cg$ (§23).
+# A §25 szerint a $bc$ átfogójú két derékszögű háromszögben az első kör úgy aránylik $○bc$-hez, mint $\sin u$ az $1$-hez, a második úgy, mint $\sin v$ az $1$-hez. Osszunk.
+
+@29
+! f14 | .95 | 14. ábra |
+= Legyen $bam=\R$, $ab=y$, $bn∥am$ és $u=abn$. Ekkor S-ben $Y=\cot½u$ (`bolyai_29_S`).
+Az $Y=e^{y/i}$ egyenlőséggel (§30) ez a párhuzamossági szög képlete.
+
+# *Az ábra* (`fig14`). Legyen $c$ a $b$ tükörképe $am$-re, és $cp∥am$. A $pcq$ szög $cd$ felezőjének van olyan $ds$ merőlegese, amely párhuzamos $cp$-vel (§19, `limit_perp3`). A $ds$ egyenesen legyen $f≏c$; ekkor $f≏b$ is (§10). Legyen $be$ a $b$-ből erre az egyenesre bocsátott merőleges.
+# *A távolságok.* A $cd$ körüli félfordulat $cp$-t $cq$-ba, $f$-et egy $k$ pontba viszi, amelyre $fd\equiv dk$; a $be$ körüli $bn$-et a $bq$ egyenesbe. A $bcq$ egyenes mentén az $L$ vonalak egyenlő darabokat vágnak ki (§22). Ezért $2fe=2fd+2ab$, azaz $de\equiv ab=y$.
+# *Kétszer a §28*, az $e$-nél és a $d$-nél lévő derékszöggel: tartozzon $Z$ és $V$ az $fe$ és az $fd$ távolsághoz. Ekkor $Z=1:\sin½u$ és $V=1:\sin(\R-½u)$, mert $be$ és $cd$ ott az $u$, illetve a $2\R-u$ szöget felezi.
+# A §24 szerint $Z=V\cdot Y$. Ezért $Y=\sin(\R-½u):\sin½u=\cot½u$.
+~ Az ő bizonyítása az ő ábrájával. A gép szigorúan vette az $f$, $d$, $e$ pontok sorrendjét az egyenesen, amit a rajz magától értetődőnek mutat; a `fig14` 270 sorának nagy része erről szól.
+
+@30
+! f15 | .48 | 15. ábra | || s30-graph | .46 | A kerület |
+= S-ben van egy olyan $i$ hosszúság, hogy minden $x$ távolságra $X=e^{x/i}$ (`bolyai_30_S`).
+= Az $y$ sugarú kör sugara $L$ mentén mérve $r=½i(Y-Y^{-1})=i\cdot\tang z$, ahol $Y=e^{y/i}$, $z$ pedig az $y$-hoz tartozó párhuzamossági szög pótszöge.
+= A kerület $○y=πi(e^{y/i}-e^{-y/i})$ (`circ_value`).
+# *Egy hányados, amely nem függ az ábrától.* Legyen $ac=y$, $am\perp ac$, $b$ az $am$-en, $ab=p$ és $u=acb$. A §25-ből és a §27-ből: $○y\cdot\tang u=○p:κ(p)$ (`fig_step`). A jobb oldalon nincs $y$.
+# Növeljük $p$-t. A $cb$ félegyenes tetszőlegesen közel fordul a $cn$ párhuzamoshoz (`ray_near`). Ezért $\tang u$ tart $\tang acn=\cot z$-hez, és $○y:\tang z$ a jobb oldal határértéke (`fig_limit`). Ez egy $am$ egyenes mentén minden $y$-ra ugyanaz (`fig_const`), és mozgással a tér minden ilyen ábrájára (`fig_constant`).
+# *A §29-ből:* a 14. ábrán egy $L$ vonal $fb$, $fc$, $cb$ íve körök $L$-sugara, és $fb=fc+cb$. A 2. lépéssel ebből $2○y=j(Y-Y^{-1})$, egyetlen $j$ állandóval (`two_rho`).
+# A §24 szerint $Y=e^{y/i}$ valamely $i$ hosszúsággal. Már csak azt kell látni, hogy $j$ éppen ez az $i$: a $2y$ húr és az íve összesimul, ha $y\to0$, és $(e^{y/i}-e^{-y/i}):2y\to1:i$ (`sinh_lim`). Bolyai ezt a határértéket $e$ helyett egy ismeretlen $I$-vel írja fel, és arra jut, hogy $I=e$; ez a határérték önmagában: `sec30_I_eq_e`.
+# A $π$-vel felírt kerülethez: a $4\cdot2^n$ oldalú szabályos sokszög $s$ oldalára $\sinh½s=\sinh y\cdot\sin(π:4\cdot2^n)$ (`polygon_side`); azután jön a határérték.
+~ Minden lépésben az ő útja: a határérték, az állandó, a §29, az egység.
+
+@31
+! f16 | .48 | 16. ábra | || s31-disc | .48 | A körmodellben |
+= Ha a háromszög $c$-nél derékszögű, oldalai $i$ egységben $a,b,c$, szögei $α,β$, akkor S-ben (`bolyai_31_S`):
+= I. $\sin α\cdot\sinh c=\sinh a$; II. $\cos α=\cosh a\cdot\sin β$; III. $\cosh c=\cosh a\cdot\cosh b$; továbbá $\cot α\cdot\cot β=\cosh c$.
+= Három ilyenből a többi mind kiküszöböléssel adódik, az öt adat közül bármely háromhoz egy (`elimination`, `bolyai_31_all`).
+# **I.** a §25 a §30-cal: $○c:○a=1:\sin α$, és $○y$ a $\sinh(y/i)$ állandószorosa.
+# **II. Bolyai útján** (`LFrame.bolyai_31_II`). A §27 szerint $\cos α:\sin β$ az $a$ magasságban haladó görbe és az alapja $κ(a)$ aránya. Ez az arány nem változik, ha $α$ csúcsa a végtelenbe távolodik (`kappa_sin_limit`): $\cos α\to1$ és $\sin β\to\sin u$, ahol $u$ az $a$-hoz tartozó párhuzamossági szög. Ezért $\cos α:\sin β=1:\sin u$.
+# A §29 (és a §30) szerint $\cos u:\sin u=½(A-A^{-1})$. $F$-en Euklidész geometriája érvényes, tehát $\sin^2u+\cos^2u=1$; azt a téglalapot, amelynek ez a Pitagorasz-tétele, a térben építjük fel (`F_rect`, `rho_pyth`). Ezért $1:\sin u=½(A+A^{-1})$ (`sin_par`).
+# **II. más úton** (`kappa_turn`). Forgassunk el egy derékszögű háromszöget az átfogója felezőpontja körül. A §27-ből és a §25-ből minden derékszögű háromszögre $\cosh c=κ(b)\cosh a$; tehát $κ(b):\cosh b$ egyetlen szám, és $b\to0$ esetén $1$. Ebből $κ=\cosh$, és egyúttal **III.** is.
+# A negyedik egyenlet a mindkét szögre felírt II.-ből és III.-ból következik.
+~ II.-re mindkét bizonyítás megvan a könyvtárban; az övé később került bele. III.-hoz ő párhuzamos egyenesek mentén mozgatja a háromszöget, és mindhárom oldalára alkalmazza a II. arányát. Itt III. a félfordulatból adódik, és az ő ábráját nem használjuk.
+
+@s Három betömött hézag
+A §24-től a bizonyítások legfeljebb három olyan állítást használtak, amelyet Bolyai magától értetődőnek vesz: egy ív felezései tetszőlegesen kicsivé válnak (ívfolytonosság), a tető kis alapnak legfeljebb állandószorosa (tetőkorlát), a húr kis ívnek legfeljebb állandószorosa (húrkorlát). A `Free.lean` mindhármat egyetlen gondolattal bizonyítja: **a görbébe írt lánc nem hosszabb a fölötte lévő érintőnél** (`fan_le`).
+
+# Legyen $p_0,p_1,p_2,\dots$ egyenlő húrokból álló lánc, és minden pontján át egy egyenes, amely a húrokkal legfeljebb $\R$ szöget alkot. Ezek az egyenesek nem metszik egymást. Messe mindet egy $p_0$-n átmenő egyenes.
+# Az egyenesre való vetítés nem nyújt; ezért minden húr legfeljebb akkora, mint az egyenesnek ugyanazon két vonal közé eső darabja (`base_le`).
+# Összeadva: $k$ egyenlő húr együtt nem hosszabb egyetlen egyenes szakasznál.
+
+*A tetőknél* a vonalak az egyenlő lépésenként állított merőlegesek, az egyenes pedig az első szárra a tetőnél állított merőleges (`perps_fan`, `summitBound_S`). *Az íveknél* a vonalak $L$ tengelyei, az egyenes az érintő; ezért az $n$-edik felezés $2^n$ húrja belefér egyetlen rögzített szakaszba (`halving_le`), és ebből a másik két állítás következik (`arcCont_S`, `chordBound_S`). Σ-ban a tető egyenlő az alappal (`sigma_summit`).
+
+Ezután a §24–§31 tételeit a feltételek nélkül is kimondjuk. Ezek azok a változatok, amelyeknek a neve S-re vagy abs-ra végződik.

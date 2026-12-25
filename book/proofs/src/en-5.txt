@@ -1,0 +1,72 @@
+@c The trigonometry of S: §27–§31
+@s Curved lines have a length
+§27 compares a curve with a straight line, so the length of a curve is needed. It is the least upper bound of the inscribed chains of chords.
+
+- *The line at an equal distance* from $ab$: its chords are summits of Saccheri quadrilaterals. The summit depends only on base and height (`sacc_summit_cong`), and it is subadditive in the base. So the chains grow when the steps are halved, and the length is their upper bound (`equiPath`).
+- *The circle*: $○$ is the least upper bound of the inscribed regular polygons with $4\cdot2^n$ sides (`circ`).
+
+Both bounds are taken in $[0,\infty]$. That they are finite must be proved. The theorems of this chapter were first proved with two hypotheses that say so, the *summit bound* (`SummitBound`) and the *chord bound* (`ChordBound`). Together with arc continuity these are the three gaps closed at the end of the chapter.
+
+@27
+! f12 | .5 | Fig. 12 | || s27-disc | .44 | In the disc |
+= Let $ac$ and $bd$ be perpendicular to $ab$, and let $ac$ be moved along $ab$, always at right angles. The path $cd$ of $c$ is to $ab$ as $\sin u:\sin v$, $u$ and $v$ the angles of $ad$ with $ac$ and with $bd$ (`bolyai_27_sin_S`). In absolute space: $cd:ab=○ed:○ab$, with $de\perp ac$ (`bolyai_27_abs`).
+= If $dm∥bn$, with $n$ on the line $ab$, and $z$ is the angle $mdb$, then $cd:ab=1:\sin z$ (`bolyai_27_sin_z`).
+# *Bolyai's revolution.* Turn the figure $bacd$ about $ac$. Then $b$ describes the circle $○ab$ and $d$ the circle $○ed$. For two positions, $b_1b_2d_2d_1$ is a Saccheri quadrilateral with the legs $bd$ (`revol_pair`). So every side of the polygon in $○ed$ is the summit over the side of the polygon in $○ab$ (`circ_revol`).
+# *The ratio of summit to base has a limit* $κ$, when the base goes to $0$ (`kappa_limit`): it is subadditive, and bounded by the summit bound. The path over the base $ab$ is exactly $κ\cdot ab$ (`equiPath_eq`).
+# The sides of the polygons go to $0$, so $○ed=κ\cdot○ab$ (`circ_kappa`). This is the second statement.
+# *To the sines.* The two circles lie on two surfaces $F$. The small chords of a circle are nearly their arcs of $L$, in a fixed ratio; so $κ$ is also the ratio of the $L$-radii of the two circles (`kappa_ratio`). By §25, $○ed:○ad=\sin u$ and $○ab:○ad=\sin v$.
+# *The case of the parallel.* Let $a$ go to infinity. The ratio $cd:ab$ stays the same, $u$ tends to $\R$, and $v$ to $z$.
+~ His proof in all steps. He says “manifestly” where step 2 passes from the chords to the curves.
+
+@28
+! f13 | .46 | Fig. 13 | || s28-half | .46 | In the half-space |
+= Let $bn≏am$, let $c$ be on $am$ and $ac=x$. Then $X=\sin u:\sin v$ with $u=bca$, $v=cbn$, if $u$ is acute as in Fig. 13 (`bolyai_28_S`). If $u=\R$, then $X=1:\sin v$ (`bolyai_28_right_S`).
+# The circle about $am$ through $b$ lies on the $F$ of $b$, and its $L$-radius is the arc $ab$. The circle about $bn$ through $c$ lies on the $F$ of $c$, and its $L$-radius is an arc $cg$.
+# The arc $cg$ is cut off by the same axes at the distance $x$; so $ab=X\cdot cg$ (§23).
+# By §25 in the two right triangles with the hypotenuse $bc$: the first of these circles is to $○bc$ as $\sin u$ to $1$, and the second as $\sin v$ to $1$. Divide.
+
+@29
+! f14 | .95 | Fig. 14 |
+= Let $bam=\R$, $ab=y$, $bn∥am$ and $u=abn$. Then in S $Y=\cot½u$ (`bolyai_29_S`).
+With $Y=e^{y/i}$ (§30) this is the formula for the angle of parallelism.
+
+# *The figure* (`fig14`). Let $c$ be the mirror image of $b$ in $am$, and $cp∥am$. The bisector $cd$ of the angle $pcq$ has a perpendicular $ds$ parallel to $cp$ (§19, `limit_perp3`). On the line $ds$ take $f$ with $f≏c$; then $f≏b$ too (§10). Let $be$ be the perpendicular from $b$ to this line.
+# *The distances.* The half-turn about $cd$ maps $cp$ to $cq$ and $f$ to a point $k$ with $fd\equiv dk$; that about $be$ maps $bn$ into the line $bq$. Along the line $bcq$ the $L$-lines cut equal pieces (§22). So $2fe=2fd+2ab$, that is $de\equiv ab=y$.
+# *§28 twice*, with the right angles at $e$ and at $d$: let $Z$, $V$ belong to $fe$ and $fd$. Then $Z=1:\sin½u$ and $V=1:\sin(\R-½u)$, for $be$ and $cd$ bisect the angles $u$ and $2\R-u$ there.
+# By §24 $Z=V\cdot Y$. Hence $Y=\sin(\R-½u):\sin½u=\cot½u$.
+~ His proof with his figure. The machine was strict about the order of the points $f$, $d$, $e$ on the line, which the drawing takes for granted; that is most of the 270 lines of `fig14`.
+
+@30
+! f15 | .48 | Fig. 15 | || s30-graph | .46 | The circumference |
+= In S there is one length $i$ such that for every distance $x$: $X=e^{x/i}$ (`bolyai_30_S`).
+= The circle of radius $y$ has, measured along $L$, the radius $r=½i(Y-Y^{-1})=i\cdot\tang z$, $Y=e^{y/i}$, $z$ the complement of the angle of parallelism that belongs to $y$.
+= The circumference is $○y=πi(e^{y/i}-e^{-y/i})$ (`circ_value`).
+# *A quotient that does not depend on the figure.* Let $ac=y$, $am\perp ac$, and $b$ on $am$ with $ab=p$; let $u=acb$. From §25 and §27: $○y\cdot\tang u=○p:κ(p)$ (`fig_step`). The right side does not contain $y$.
+# Let $p$ grow. The ray $cb$ turns into the parallel $cn$, as near as one wants (`ray_near`). So $\tang u$ tends to $\tang acn=\cot z$, and $○y:\tang z$ is the limit of the right side (`fig_limit`). It is the same for all $y$, along one line $am$ (`fig_const`), and by a motion for all figures in space (`fig_constant`).
+# *From §29:* in Fig. 14 the arcs $fb$, $fc$, $cb$ of one $L$-line are the $L$-radii of circles, and $fb=fc+cb$. With step 2 this gives $2○y=j(Y-Y^{-1})$ with one constant $j$ (`two_rho`).
+# By §24, $Y=e^{y/i}$ for some length $i$. It remains to see that $j$ is this $i$: the chord $2y$ and its arc come together when $y\to0$, and $(e^{y/i}-e^{-y/i}):2y\to1:i$ (`sinh_lim`). Bolyai writes this limit with an unknown $I$ in place of $e$ and concludes $I=e$; this limit alone is `sec30_I_eq_e`.
+# For the circumference with $π$: the side of the regular polygon with $4\cdot2^n$ sides is given by $\sinh½s=\sinh y\cdot\sin(π:4\cdot2^n)$ (`polygon_side`); then the limit.
+~ His route in every step: the limit, the constant, §29, the unit.
+
+@31
+! f16 | .48 | Fig. 16 | || s31-disc | .48 | In the disc |
+= For a triangle with the right angle at $c$, sides $a,b,c$ in units of $i$ and angles $α,β$, in S (`bolyai_31_S`):
+= I. $\sin α\cdot\sinh c=\sinh a$; II. $\cos α=\cosh a\cdot\sin β$; III. $\cosh c=\cosh a\cdot\cosh b$; and $\cot α\cdot\cot β=\cosh c$.
+= From three of these all the others follow by elimination, one for any three of the five parts (`elimination`, `bolyai_31_all`).
+# **I** is §25 with §30: $○c:○a=1:\sin α$ and $○y$ is a multiple of $\sinh(y/i)$.
+# **II, Bolyai's way** (`LFrame.bolyai_31_II`). By §27, $\cos α:\sin β$ is the ratio $κ(a)$ of the curve at the height $a$ to its base. This ratio does not change when the vertex of $α$ goes to infinity (`kappa_sin_limit`): $\cos α\to1$, and $\sin β\to\sin u$, $u$ the angle of parallelism of $a$. So $\cos α:\sin β=1:\sin u$.
+# By §29 (and §30) $\cos u:\sin u=½(A-A^{-1})$. On $F$ Euclid's geometry holds, so $\sin^2u+\cos^2u=1$; the rectangle of which this is the Pythagoras is built in space (`F_rect`, `rho_pyth`). Hence $1:\sin u=½(A+A^{-1})$ (`sin_par`).
+# **II, a second way** (`kappa_turn`). Turn a right triangle about the midpoint of its hypotenuse. From §27 and §25 this gives $\cosh c=κ(b)\cosh a$ for all right triangles; so $κ(b):\cosh b$ is one number, and for $b\to0$ it is $1$. This gives $κ=\cosh$ and, at once, **III**.
+# The fourth equation follows from II for both angles, and III.
+~ For II both proofs are in the library; his own was added later. For III he moves the triangle along parallel lines, and applies the ratio of II to each of its three sides. Here III falls out of the half-turn, and his figure is not used.
+
+@s Three gaps that were closed
+From §24 on the proofs used up to three statements that Bolyai takes for granted: the halvings of an arc become arbitrarily small (arc continuity), the summit is at most a fixed multiple of a small base (summit bound), the chord at most a fixed multiple of a small arc (chord bound). `Free.lean` proves all three with one idea: **a chain inscribed in a curve is not longer than the tangent over it** (`fan_le`).
+
+# Let $p_0,p_1,p_2,\dots$ be a chain with equal chords and a line through each point that makes with the chords angles of at most $\R$. These lines do not meet. Let a straight line through $p_0$ cross them all.
+# The projection on a line does not lengthen; hence each chord is at most the piece of the straight line between the same two lines (`base_le`).
+# Adding up: $k$ equal chords are together not longer than one straight segment.
+
+*For the summits* the lines are the perpendiculars at equal steps, and the straight line is the perpendicular to the first leg at the summit (`perps_fan`, `summitBound_S`). *For the arcs* the lines are the axes of $L$, and the straight line is the tangent; so $2^n$ chords of the $n$-th halving fit into one fixed segment (`halving_le`), and both other statements follow (`arcCont_S`, `chordBound_S`). In Σ the summit is equal to the base (`sigma_summit`).
+
+After this the theorems of §24–§31 are restated without the hypotheses. These are the versions whose names end in S or abs.

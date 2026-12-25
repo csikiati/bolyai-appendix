@@ -1,0 +1,61 @@
+@c Ki a térbe: §9–§12
+A §9 párhuzamosai nincsenek egy síkban, és Bolyai innentől a térben dolgozik. Tarski axiómáit ott kell kicserélni, ahol a dimenzióról szólnak.
+
+@s A tér axiómái
+**Sík** mostantól azoknak a pontoknak a halmaza, amelyek két adott $p\ne q$ ponttól egyenlő távol vannak. Az A9 síkaxiómát elhagyjuk, és két axióma lép a helyére:
+
+- **Normal3**: egy $a$ pontban bármely két $ab$ és $ac$ egyenesnek van közös merőlegese, $ax$. Ez azt mondja, hogy a tér legalább háromdimenziós; a síkban hamis.
+- **Upper3**: minden síkban igaz, hogy három pont, amely a sík két különböző pontjától egyenlő távol van, egy egyenesen fekszik. Ez A9 minden egyes síkra, és négy dimenzióban hamis.
+
+Az abszolút tér (`IsAbsolute3`): A1–A8, A11, Normal3 és Upper3. Hogy ezek az axiómák nem mondanak ellent egymásnak, azt modellek mutatják: $\mathbb R^3$-ban teljesülnek (`euclid3_absolute3`), és a hiperbolikus térben is (`hyper3_absolute3`, utolsó fejezet).
+
+@s Síkok
+# Egy sík bármely két pontjával együtt az egész egyenesüket tartalmazza (`plane_col`).
+# **Minden sík önmagában véve kielégíti az összes síkaxiómát** (`plane_absolute`). Ezért minden eddigi síkbeli tétel érvényes a tér minden síkjában. A félegyenes, a szög és a párhuzamos ugyanazt jelenti, akár a síkban, akár a térben olvassuk, és kis segédtételek viszik át őket egyikből a másikba (`par_to_T`, `par_of_T`).
+# Bármely három ponton át van sík (`plane_through`), és ha nincsenek egy egyenesen, akkor csak egy (`plane_eq`).
+# Ha két síknak van közös pontja, akkor van még egy, tehát közös egyenese is (`planes_meet`). Normal3 szerint mindkét síknak van merőlegese a közös pontban, és a két merőlegesnek van közös merőlegese; ez mindkét síkban benne van.
+# A síknak két oldala van (`tsp_parity`): ha három, a síkon kívüli pont közül kettő különböző oldalon van, akkor a harmadik e kettő közül pontosan az egyiktől van a túloldalon. A három pont síkjában ez az egyenes két oldaláról szóló tétel.
+# Ha egy egyenes merőleges a sík két egyenesére, akkor az egész síkra merőleges (`normal_all`, Euklidész XI.4), és egy pontban csak egy merőleges van (`normal_unique`).
+# Két közös élű félsík szöge, az élre emelt két merőlegessel mérve, az él minden pontjában ugyanaz (`dihedral_const`). Tükrözzük az ábrát a két pont felezőpontjára, majd az egyik pontra: a merőlegesek egymásba mennek át, a távolságok megmaradnak.
+
+@9
+! f06 | .48 | 6. ábra | || s09-floor | .46 | A féltérmodellben |
+= Legyen $bn∥am$ és $ma\perp ab$. Egy $bn$-en átmenő félsík alkosson hegyesszöget az $abn$ síkkal. Ekkor metszi azt a félsíkot, amely $am$ mentén merőleges az $abn$ síkra, ugyanazon az oldalon (`bolyai_9`). Folytonosság nem kell.
+# Legyen $c$ az $a$ talppontja $bn$-en, $ce$ pedig a $bn$-re merőleges az adott félsíkban. Az $ace$ szög hegyes, ezért $a$-nak a $ce$ egyenesen lévő $f$ talppontja a $ce$ félegyenesre esik (`acute_foot3`).
+# Ekkor $af<ac$, mert a befogó rövidebb az átfogónál (`per_lt`).
+# Másoljuk át az $abf$ háromszöget az $abn$ síkba, $abf'$-ként, $n$ oldalára. Bolyai $ab$ körül forgatja. Az $ac$ a legrövidebb út $a$-tól $bn$-ig, és $af'$ ennél rövidebb. Ezért $bf'$ az $abn$ szögben halad.
+# Mivel $bn∥am$, a $bf'$ félegyenes valamely $x'$-ben metszi $am$-et. A $bax'$ szög derékszög.
+# Forgassuk vissza: a $bf$ félegyenes azon $x$ pontjánál, amelyre $bx\equiv bx'$, a $bax$ szög derékszög. Tehát $x$ mindkét félsíkban benne van.
+~ Az ő bizonyítása. Az $ab$ körüli forgatás helyett a háromszöget kétszer mérjük fel. A §21-hez szükséges alakban, ahol a párhuzamosoknak nem kell merőleges talppontjából indulniuk, a tétel neve `bolyai_9_gen`.
+
+@10
+! f07 | .5 | 7. ábra | || s10-half | .46 | A féltérmodellben |
+= Ha $bn≏am$ és $cp≏am$, akkor $bn≏cp$ (`bolyai_10`). Minden abszolút térben érvényes.
+*Első eset: $c$ az $abm$ síkon kívül van* (`bolyai_10_meet`).
+# Az $ab$-t merőlegesen felező síkban van $am$-mel párhuzamos: a felezőpontban álló merőleges, a §8 szerint (`corr_bisector`). Ugyanígy az $ac$-t felező síkban is.
+# Tegyük fel, hogy a két síknak van egy közös $f$ pontja. Az $f$-ből $am$-mel húzott párhuzamos mindkettőben benne van, mert az a sík, amely tartalmaz egy $am$-mel párhuzamost, minden pontjából tartalmazza a párhuzamost (`omega_in_plane`).
+# Ennek az $fs$ párhuzamosnak minden pontja egyenlő távol van $a$-tól, $b$-től és $c$-től. Ezért $fs$ a $bc$-t felező síkban van, és vele együtt a $bc$ felezőpontjából, $g$-ből húzott $gt$ párhuzamos is.
+# A §7 szerint $gt∥bn$ és $gt∥cp$. Az ábra $b$-ből és $c$-ből nézve ugyanaz: $gb\equiv gc$, és $g$-nél derékszögek vannak. Ezért a $cbn$ és a $bcp$ szög egyenlő (`par_cong_angle`).
+
+*Második eset: minden egy síkban van.* Ahogy Bolyai teszi: vegyünk a síkon kívül egy $fs≏am$ párhuzamost, és alkalmazzuk háromszor az első esetet.
+
+@s Metszik-e egymást a felezősíkok?
+Az első esetben feltettük a közös $f$ pontot. Bolyai azt mondja, hogy ez „a §9-ből könnyen következik”. De a §9-nek feltétele van, két sík hegyesszöge, és ez a feltétel nem mindig teljesül.
+
+# Legyen $α$ az $abm$, $β$ az $acm$ sík. Ha $α$ és $β$ szöge nem derékszög, akkor ez a szög vagy a kiegészítője hegyes. Ekkor a §9 szerint az $ab$-t felező sík metszi $β$-t valamely $x_1$ pontban (`bisect_step1`).
+# Alkalmazzuk újra a §9-et, most $β$ az alapsík, a párhuzamosok pedig a két felezősíknak $β$-ban fekvő párhuzamosai. Ez a két sík közös pontját adja (`bisect_step2`). Itt is ki kell zárni a derékszöget, és ez sikerül: ha $β$ merőleges volna az $ab$-t felező síkra, akkor $a$-ból két merőleges indulna erre a síkra, és $b$ a $β$-ban volna (`no_perp_bisect`).
+# Marad az $α\perp β$ eset, amelyről a §9 semmit sem mond. *Ez az eset valóban előfordul.* Úgy bizonyítjuk, hogy elmegyünk $a$-ból, majd visszatérünk (`bisectMeetRight_holds`). Válasszunk $F$-en (azaz $a$-nak megfelelve) egy $d$ pontot $α$-n és $β$-n kívül. Az $am$ és $d$ síkja nem merőleges $α$-ra, mert $am$-en át csak egy merőleges sík van, és az $β$ (`planePerp_same`). Így a 2. lépés alkalmazható $b,d$-re és $c,d$-re: $b$ is, $c$ is megfelel $d$-nek.
+# A $d$-ből nézve a $b$-hez és a $c$-hez tartozó sík általában nem alkot derékszöget, és akkor a már bizonyított eset szerint $b≏c$. Ha mégis, akkor veszünk még egy $h$ pontot az egyik ilyen síkban; $h$-ból a szög már nem derékszög, mert egy harmadikra merőleges két sík csak akkor metszheti egymást azon kívül, ha ottani egyeneseik metszik egymást (`planePerp_apart`).
+# Most már $b$ és $c$ megfelelnek egymásnak. A $bn$-nél a síkok szöge nem derékszög, és a §9 $b$-ből mégiscsak megadja a felezősíkok közös pontját.
+~ Az első húsz szakaszban ez az egyetlen hely, ahol valóban hiányzott egy eset. Csábító volna $F$-en az euklideszi axiómával pótolni a hiányt, hiszen ott az állítás az, hogy egy derékszögű háromszög két oldalának felezőmerőlegesei metszik egymást. Ez azonban körben forgó érvelés volna, mert a §21 a §10-re épül.
+
+@11
+! s11-disc | .48 | A körmodellben | || s11-ball | .48 | A térben |
+= **Definíció.** $F$ az $a$ pontból és mindazokból az $x$ pontokból áll, amelyekre valamely $n$-nel $xn≏am$ (`FSurf`). $L$ az $F$ metszete egy $am$-en átmenő síkkal (`LCurve`).
+= Minden $am$-mel párhuzamos egyenesnek pontosan egy közös pontja van $F$-fel (`bolyai_11`).
+*Legalább egy:* §5 és §6 (`corr_exists`). *Legfeljebb egy* (`corr_unique`): tegyük fel, hogy a $bn$ félegyenesen $b$ is, $b'$ is megfelel $a$-nak, és $b'$ van előrébb. Az $a$-nál lévő szög $b'$ felé kisebb, mint $b$ felé. A $b'$-nél lévő külső szög viszont nagyobb a $b$-nél lévő belsőnél. Mivel megfelelő pontoknál a szögek egyenlők, ez ellentmondás (`corr_ahead`).
+
+@12
+! s12-disc | .55 | A körmodellben |
+= Ha $b$ az $F$-en van, és $bn≏am$, akkor $am$ és $bn$ $F$-felülete ugyanaz (`bolyai_12`). Ugyanez igaz az $am$-en átmenő síkokban lévő $L$ vonalakra (`bolyai_12_L`).
+Ha $x≏a$, akkor a §10 szerint $x≏b$, és fordítva. Ennyi az egész, és ebből látszik, mire való a §10: $F$-nek nincs kitüntetett pontja és nincs kitüntetett tengelye.

@@ -1,0 +1,76 @@
+@c Areas, solids and curves: §32–§33
+@s What an area is
+Bolyai speaks of areas and volumes without defining them. In Lean one has to say what is meant. The library does it as Euclid does: **by the properties**, not by an integral. An area of the triangles of a plane (`IsArea`) is any function that
+
+- is positive on proper triangles and does not depend on the order of the corners,
+- is the same for congruent triangles,
+- is additive: a line from a corner to the opposite side cuts the triangle into two whose areas add up.
+
+Such a function is fixed up to a constant factor only. The unit is fixed by the surveyor's rule: **a small plot is flat** (`FlatSmall`). For right triangles with small legs $x$, $y$ the area is to $½xy$ nearly as $1$ to $1$, with a relative error as small as we please.
+
+In the chapter on §39–§43 it is proved that in S there is exactly one such area: $i^2$ times the defect of the triangle, in radians. The theorems of §32 use this result, although it comes later in the text; nothing in §39–§43 depends on §32, so there is no circle.
+
+*Curved figures* are treated as Archimedes did. The area of a curved figure is the one number that is not less than any inscribed and not greater than any circumscribed polygon. That there is only one such number is part of each theorem.
+
+*Volumes and curved surfaces* are again given by their properties: parts add up, and a thin part is nearly a prism, or nearly its width times its length. In every case two things are proved: a volume with these properties exists, and it has only the value of the formula. Bolyai says several times that his results can be found “also without integration”. That is how they are proved here.
+
+@32
+! f17 | .5 | Fig. 17 | || s32-solid | .44 | The solid of III |
+*I and II: any curve.*
+= Let $y=f(x)$ be a curve over an axis, $f>0$, with a slope at every $x$, and let $bh=\cosh(y/i)\,dx$ be the arc on the line at the distance $y$. Then the chord tends to a tangent that makes with $bh$ the angle with $\tang=\lim dy/bh$; and $dz^2:(dy^2+bh^2)\to1$, for the chord and, where the slope is continuous, for the arc. A function with the slope $\lim dz/dx$ gives the length $z$ by its increments, and one with the slope $i\sinh(y/i)$ the area $u$ under the curve (`bolyai_32_curve`).
+= The line $L$: $Y=X+\sqrt{X^2-1}$, its arc is $z=i\sqrt{X^2-1}=i\cot cbn$, and a point that satisfies the equation lies on $L$ (`bolyai_32_line`, `bolyai_32_L`).
+# *The law of cosines* follows from §31 by an altitude (`law_cos`). With it the chord of two points of the curve can be written with their coordinates (`tube_two`): $\sinh^2½e=\sinh^2½dy+\cosh y_1\cosh y_2\sinh^2½dx$ in units of $i$.
+# In the small $\sinh$ may be replaced by its argument (`small_triangle`). This gives II for the chord. The angle of the chord with the ordinate gives the tangent (`curve_tangent`).
+# *Instead of an integral, “creeping”* (`creep`): what holds near every point of an interval, and can be put together, holds for the whole interval. If the chords near each $x$ are nearly $g(x)\,dx$, and $Z$ has the slope $g$, then the inscribed polygons have the increment of $Z$ as their least upper bound (`arc_of_slope`); likewise for the area (`area_of_slope`).
+# *For $L$:* with the foot $c$ of $b$ on $am$, §28 gives $X=1:\sin cbn$ and §29 $Y=\cot½cbn$.
+
+*III: the figure* $cabdc$ *under the line at an equal distance.*
+= If $ab=p$ and $ac=q$, then $cabdc=½pi(e^{q/i}-e^{-q/i})$ (`bolyai_32_areas`).
+= *The parallel surface and the solid.* Over a triangle of the area $p$ the surface at the distance $x$ is $t=¼(e^{x/i}+e^{-x/i})^2\,p$, and the solid up to the height $q$ is $⅛pi(e^{2q/i}-e^{-2q/i})+½pq$ (`bolyai_32_solid`). The text of 1832 prints $½$ in place of $⅛$, and the same theorem shows that $½$ is wrong for every $p$ and $q$.
+# *The figure.* Cut $ab$ into $n$ equal parts. Half chords give inscribed figures, tangents circumscribed ones. Each is a quadrilateral with three right angles, whose area is $i^2$ times the angle that is missing (`lamb_area`). The sums of both kinds come together (`equi_area`).
+# *The surface.* A chord of the parallel surface is given by $\sinh½a'c'=\cosh x\cdot\sinh½ac$ (`stands_chord`). So small triangles grow in the ratio $\cosh^2x:1$, and since any two areas are proportional, all do (`surf_eq`).
+# *The solid.* A thin layer at the height $x$ is nearly $\cosh^2(x/i)\,p\,dx$. The function $F(x)=⅛i(e^{2x/i}-e^{-2x/i})+½x$ has just this increment in the small. Two additive functions that agree so well on thin layers are equal (`layers`, `vol_eq`). The factor $⅛$ comes from $\cosh^2=½(1+\cosh2x)$.
+
+! s32-uniform | .46 | Uniform lines, in the disc |
+*III: what Bolyai only names.* Here definitions had to be found first.
+= **Any surface** covered by two families of lines, with continuous slopes, has an area that is found by two integrations of $\sqrt{EG-F^2}$; a cell of the grid counts as base times height (`bolyai_32_surface`).
+= **The circle, the straight line, the conic section**: their equations in rectangular coordinates, and the area under them as one integral (`bolyai_32_conic`).
+= **Uniform lines.** A line that can slide along itself is a circle, a line at a constant distance from a straight line, a straight line or an $L$ (`bolyai_32_uniform`).
+= **Curvature.** Through three points of the plane there is just one uniform line. When the points run together on a curve, its kind and size have a limit, with a formula; this is the curvature (`bolyai_32_curvature`).
+= **Evolutes.** Where a curve is curved like circles, the centres run along an evolute. The normals of the curve touch it, and its arc is the difference of the radii (`bolyai_32_evolute`).
+# *One tool serves all of these.* Give a point with the abscissa $ξ$ and the ordinate $η$ (units of $i$) the three numbers $w=(\coshη\coshξ,\ \coshη\sinhξ,\ \sinhη)$. Then $w_1^2-w_2^2-w_3^2=1$, and $\cosh$ of the distance of two points is $w_1w_1'-w_2w_2'-w_3w_3'$ (`coord_dist`). The plane has become the hyperboloid, but as a theorem from the axioms, not as a model.
+# *Uniform lines* (`uniform_kind`). If a line slides in itself, of four points in equal steps the outer two and the inner two are joined by parallel vectors; so the four lie in one plane of the three coordinates (`Slide.four`). Halving the steps, the whole line lies in one plane (`Slide.plane`). A plane section is of one of the kinds named, according to the direction of the plane.
+# *Curvature.* So three points determine a plane, hence a uniform line (`three_points`). The plane has a limit given by the first and second derivatives (`second_diff`, `bend_limit`). The number read from it is $\coth(r/i)$ for a circle, $1$ for $L$, $\tanh(q/i)$ for a line at the distance $q$.
+# *Evolute.* The centre is perpendicular to the first two derivatives of the curve. Hence it can only move along the normal, and exactly as fast as the radius changes (`centre_deriv`, `evolute_arc`).
+# *Conics.* The cone is described by the angle at its vertex; the law of cosines in space (`space_law`) turns this into an equation of the form $\cosh^2y\cdot Q(x)=κ^2$, and the circle and the line have the same form (`cone_eq`, `circle_eq`, `line_any`).
+
+! s32-strip | .48 | The strip of V |
+*IV and V: the circle and the strip.*
+= $⊙x=πi^2(e^{x/i}-2+e^{-x/i})$ (`disc_area`).
+= The strip between an arc $ab=r$ of $L$ and the next $L$-line at the distance $x$ is $ri(1-e^{-x/i})$; for $x\to\infty$ it tends to $ri$ (`bolyai_32_areas`). The solid under a figure $p$ of $F$, between its axes, is $½pi(1-e^{-2q/i})$ down to the depth $q$, and tends to $½pi$ (`bolyai_32_F`).
+# *The circle.* Cut the inscribed polygon at the centre into triangles. For a right triangle with the angle $a$ at the centre and $g=a+\text{defect}$, $\tang g=\cosh c\cdot\tang a$ and $\sin g=\cosh b\cdot\sin a$ (`sector`). By the first the inscribed triangles are at most their share of the circle, by the second the circumscribed ones at least (`in_bound`, `out_bound`). Regular polygons with many sides come as near as we please.
+# *The strip.* A piece between two axes, cut off by two perpendiculars to one of them, has the area $i^2(g_1-g_2)$, $g$ the complement of the angle of parallelism (`strip_quad`). With half chords and tangents this encloses the strip (`strip_area`).
+# *Under $F$.* $F$ is Euclid's plane; so it carries Euclid's area (`F_area`). This area is itself constructed here from the axioms, for Σ: half of side times height does not depend on the side chosen, and is additive (`sigma_isArea`). At the depth $x$ all arcs are shorter by $e^{-x/i}$, all areas by $e^{-2x/i}$ (`surfF_eq`); then thin layers.
+
+*VI and VII: the sphere and the solids of revolution* (`bolyai_32_round`).
+= A segment of the sphere, up to the angle $u$ from the pole, is $(1-\cos u)p^2:2π$ with $p$ the great circle; the whole sphere is $p^2:π$. The ball of radius $x$ is $½πi^3(e^{2x/i}-e^{-2x/i})-2πi^2x$. The line $cd$ describes about $ab$ the surface $½πip(e^{2q/i}-e^{-2q/i})$, and $cabdc$ the solid $¼πi^2p(e^{q/i}-e^{-q/i})^2$.
+A surface of revolution is cut into bands, a solid into rings. A narrow band is nearly its width times the circle on which it runs (`IsBand`, `IsRing`). The values follow by adding up (`sphere_band`, `sphere_ring`). The same areas come out of the general definition of a surface (`bolyai_32_round_patch`), and for the sphere also by triangles (§42).
+~ The formula for the last solid is that of the Errata; the text itself has a misprint there.
+
+! s32-table | .72 | S and Σ |
+*The end: “absolutely valid”.*
+= Without assuming Σ or S: there is a length $i$ such that all formulas of §30–§32 hold, if an expression with $i$ is read as Bolyai says: as it stands if S is real, and as its limit for $i\to\infty$ if Σ is (`bolyai_32_absolute`).
+# This reading is a definition (`HocSensu`).
+# The limits are calculated (`bolyai_32_limits`); the first equation of §31 III becomes identical, as he says.
+# The same areas, solids and circumferences are found for Σ directly from the axioms, from the same definitions (`bolyai_32_sigma_values`, `bolyai_32_sigma`). They are equal to the limits.
+~ “Every expression” is proved for the expressions of the text, one by one. As a statement on all formulas whatever it would need a definition of “formula”.
+
+@33
+! s33-disc | .5 | In the disc |
+= In S let a triangle be given by numbers: two sides $x$, $y$ times a unit, and the angle between them. These numbers do not determine the shape. Whatever ratio of the third side, or whatever angles, one names, there is a triangle with the given numbers for which they are wrong (`bolyai_33`).
+= If the ratio or the sum of the two other angles is known for one unit, the unit is fixed. If $A$ is known for one length $a$, the triangle is solved.
+= In Σ the numbers determine everything (`bolyai_33_sigma`).
+# Let the unit grow by the factor $λ>1$. Then the third side grows by more than $λ$ (`third_side`): in the law of cosines $\coshλs$, as a function of $\cosh s$, is convex and lies above its tangent (`cosh_tangent`).
+# So the ratio grows strictly with the unit (`ratio_grows`), the sum of the other angles falls (`angles_fall`), and both tend to $0$ (`angles_vanish`).
+# Hence no number can be right for all units (`no_answer`), and one known case fixes the unit.
+~ The section is a remark. Its sentences I, II, IV and V are statements about the whole work; III is a mathematical claim. “Impossible to determine a priori” is read as: the same numbers belong to triangles of different shape.

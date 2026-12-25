@@ -1,0 +1,30 @@
+\input{preamble}
+\input{proofs/style}
+\newcommand\booktitle{Az Appendix bizonyításai Leanben}
+\newcommand\ownlabel{Bolyaival összevetve.}\newcommand\defn{(definíció)}\newcommand\where[2]{#1. sor, hossza #2}
+\hypersetup{pdftitle={Bolyai Appendixe: a bizonyítások Leanben},pdfauthor={csikiati/bolyai-appendix}}
+\begin{document}\HU
+\thispagestyle{empty}
+\begin{center}
+\vspace*{24mm}{\LA\color{sepia}\Huge\addfontfeatures{LetterSpace=14}APPENDIX\par}\vspace{9mm}
+{\LARGE\itshape A bizonyítások Leanben\par}\vspace{9mm}{\color{sepia}\rule{22mm}{.6pt}}\vspace{9mm}
+
+{\large Hogyan bizonyítjuk mind a 43 szakaszt\\Tarski axiómáiból, gépi ellenőrzéssel\par}\vspace{6mm}
+{A \emph{Bolyai Appendixe} című könyv kísérőkötete\par}\vfill
+{\small\color{quiet}github.com/csikiati/bolyai-appendix\par}
+\end{center}\newpage
+\renewcommand\contentsname{Tartalom}\contents\newpage
+\IfFileExists{proofs/hu/0.tex}{\input{proofs/hu/0}}{}
+\IfFileExists{proofs/hu/1.tex}{\input{proofs/hu/1}}{}
+\IfFileExists{proofs/hu/2.tex}{\input{proofs/hu/2}}{}
+\IfFileExists{proofs/hu/3.tex}{\input{proofs/hu/3}}{}
+\IfFileExists{proofs/hu/4.tex}{\input{proofs/hu/4}}{}
+\IfFileExists{proofs/hu/5.tex}{\input{proofs/hu/5}}{}
+\IfFileExists{proofs/hu/6.tex}{\input{proofs/hu/6}}{}
+\IfFileExists{proofs/hu/7.tex}{\input{proofs/hu/7}}{}
+\IfFileExists{proofs/hu/8.tex}{\input{proofs/hu/8}}{}
+\Chap{A tételek táblázata}
+Minden név, amely ebben a könyvben előfordul, fájlonként. A név után a kezdősor száma, a hossza, és legfeljebb hét azok közül a nagyobb segédtételek közül, amelyeket a bizonyítása közvetlenül használ. A sorszámok a 2026. december 25-i állapotra vonatkoznak.
+
+\begingroup\input{proofs/table}\endgroup
+\end{document}

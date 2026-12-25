@@ -1,0 +1,199 @@
+\Chap{Az axiómák, és az út a szögekig}
+Bolyai a párhuzamossal kezdi. Felteszi mindazt, ami Euklidésznél a párhuzamossági posztulátum előtt áll: hogy szakaszt és szöget fel lehet mérni, hogy az egyenlő oldalú háromszögek egybevágók, hogy van merőleges, hogy az egyenesnek két oldala van. Az \href{https://github.com/csikiati/bolyai-appendix/blob/main/Bolyai/Absolute.lean}{\texttt{\color{proof}Absolute.lean}} első negyede mindezt Tarski axiómáiból bizonyítja be, Schwabhäuser, Szmielew és Tarski könyve nyomán (\emph{Metamathematische Methoden in der Geometrie}, 1983; a továbbiakban SST).
+
+\Tool{Tarski axiómái}
+Egyféle dolog van: pont, és a pontok között két reláció:
+
+\begin{itemize}
+\item $B(a,b,c)$: a $b$ pont $a$ és $c$ között van, ahol $b=a$ és $b=c$ is megengedett;
+\item $ab\equiv cd$: az $ab$ és a $cd$ szakasz egyenlő.
+\end{itemize}
+
+Az egyenes, a szög, a sík, a derékszög és a párhuzamos nem alapfogalom. Mindet ebből a két relációból definiáljuk.
+
+\begin{itemize}
+\item \textbf{A1.} $ab\equiv ba$.
+\item \textbf{A2.} Ha $ab\equiv cd$ és $ab\equiv ef$, akkor $cd\equiv ef$.
+\item \textbf{A3.} Ha $ab\equiv cc$, akkor $a=b$.
+\item \textbf{A4} (szakasz felmérése). Bármely $a,b,c,d$-hez van olyan $e$, amelyre $B(a,b,e)$ és $be\equiv cd$.
+\item \textbf{A5} (öt szakasz). Legyen $a\ne b$, $B(a,b,c)$, $B(a',b',c')$, továbbá $ab\equiv a'b'$, $bc\equiv b'c'$, $ad\equiv a'd'$, $bd\equiv b'd'$. Ekkor $cd\equiv c'd'$. Ez lép az „oldal–szög–oldal” helyére, anélkül hogy szögről beszélne.
+\item \textbf{A6.} Ha $B(a,b,a)$, akkor $a=b$.
+\item \textbf{A7} (Pasch). Ha $B(a,x,c)$ és $B(b,y,c)$, akkor van olyan $z$, amelyre $B(x,z,b)$ és $B(y,z,a)$: egy háromszög két csúcsából a szemközti oldalakhoz húzott két szakasz metszi egymást.
+\item \textbf{A8.} Van három pont, amely nincs egy egyenesen.
+\item \textbf{A9} (a sík nem több síknál). Ha $x\ne y$, és $a,b,c$ mindegyike egyenlő távol van $x$-től és $y$-tól, akkor $a,b,c$ egy egyenesen van.
+\item \textbf{A10} (a XI. axióma). Ha $B(a,d,t)$, $B(b,d,c)$ és $a\ne d$, akkor van olyan $x$ és $y$, hogy $B(a,b,x)$, $B(a,c,y)$ és $B(x,t,y)$: egy szög belső pontján át húzható olyan egyenes, amely mindkét szárat metszi.
+\item \textbf{A11} (Dedekind). Legyenek $X$ és $Y$ ponthalmazok, $a$ pedig olyan pont, amelyre $B(a,x,y)$ minden $x\in X$, $y\in Y$ esetén. Ekkor van olyan $b$, hogy mindezekre $B(x,b,y)$.
+\end{itemize}
+
+Az \lean{Absolute}{IsAbsolute} struktúra mindet tartalmazza A10 kivételével. Ezt nevezi Bolyai a \sect{15}-ben \emph{abszolútnak}.
+
+\Tool{Szakaszok sorrendje és egyenlősége (SST 2–5)}
+Először az egyszerű szabályok jönnek: a szakaszok egyenlősége ekvivalencia (\lean{Absolute}{cong_refl}, \lean{Absolute}{cong_symm}, \lean{Absolute}{cong_trans}), egyenlő szakaszok összege egyenlő (\lean{Absolute}{seg_add}), szakaszt csak egyféleképpen lehet felmérni (\lean{Absolute}{construction_unique}), a „között” szimmetrikus, és a szokásos módokon összefűzhető (\lean{Absolute}{bet_symm}, \lean{Absolute}{bet_inner_trans}, \lean{Absolute}{bet_outer_trans}). A belső ötszakasztétel, \lean{Absolute}{ifsc}, befelé fordítja A5-öt: a keresett pont a szakasz belsejében is lehet. Ezzel egyenlő szakaszok különbsége is egyenlő (\lean{Absolute}{cong_inner}), és egy szakasz pontja átvihető egy vele egyenlő szakaszra (\lean{Absolute}{transfer}).
+
+Az első nehéz tétel Guptáé: ha $a$-ból nézve $c$ és $d$ is túl van $b$-n, akkor egyikük $a$ és a másik között van (\lean{Absolute}{l5_1}). Valaha ez is axióma volt. A bizonyítás $d$-n és $c$-n túl is felméri $cd$-t; a négy pont rombuszt alkot, amelynek átlói felezik egymást, és további három pont arra kényszeríti, hogy elfajuljon. Ezután egy félegyenes pontjai rendezettek, a félegyenes csak az irányától függ (\lean{Absolute}{out_trans}), két egyenesnek legfeljebb egy közös pontja van (\lean{Absolute}{l6_21}), és bármely két szakasz összehasonlítható (\lean{Absolute}{le_cases}).
+
+\Tool{Felezőpont és derékszög (SST 7–8)}
+Az $x$ tükörképe az $m$ pontra az a pont, amely $m$-en túl, ugyanakkora távolságban van. Hogy a tükrözés távolságtartó (\lean{Absolute}{l7_13}), azt egyedül A5-tel bizonyítjuk. Az $abc$ szög \textbf{derékszög}, ha $a$ egyenlő távol van $c$-től és $c$-nek $b$-re vonatkozó tükörképétől. Ez a definíció csak az „egyenlő távol”-t használja, szögmértéket nem.
+
+Az, hogy minden szakasznak van felezőpontja, itt nem magától értetődő: SST folytonosság nélkül bizonyítja (\lean{Absolute}{midpoint_exists}).
+
+\begin{steps}
+\item Ha egy $c$ pont egyenlő távol van $a$-tól és $b$-től, akkor $ab$-nek van felezőpontja: hosszabbítsuk meg $ca$-t és $cb$-t egyenlő darabokkal, metsszük az átlókat, és alkalmazzuk Pascht (\lean{Absolute}{l7_25}).
+\item A pata-lemma (\lean{Absolute}{l7_22}): ha két egyenlő szárú háromszög közös $c$ csúcsból ellentétes irányba néz, akkor $c$ az alapok felezőpontjai között van.
+\item Ebből bármely pontból lehet merőlegest bocsátani egy egyenesre (\lean{Absolute}{perp_foot}), és bármely pontjában lehet merőlegest állítani rá (\lean{Absolute}{perp_raise}).
+\item Állítsunk merőlegest $a$-ban és $b$-ben $ab$ két különböző oldalán, mérjünk rájuk egyenlő hosszakat, és kössük össze a végpontokat: ez az egyenes a felezőpontban metszi $ab$-t.
+\end{steps}
+
+\Tool{Az egyenes két oldala és a tükrözés (SST 9–10)}
+Két pont egy egyenes \textbf{különböző oldalán} van, ha az egyenes valamely pontja közöttük van (\lean{Absolute}{TS}). \textbf{Egy oldalon} vannak, ha mindkettő a túloldalán van egy harmadik pontnak (\lean{Absolute}{OS}). Hogy ez a kettő valóban kizárja egymást, és hogy félegyenes mentén mozogva az oldal nem változik, azt az \lean{Absolute}{l9_5}, az \lean{Absolute}{l9_8_2} és az \lean{Absolute}{l9_9} mondja ki. Pasch axiómájának másik alakja, amikor az egyenes kilép a háromszögből: \lean{Absolute}{outer_pasch}.
+
+Az egyenesre vonatkozó tükörkép (\lean{Absolute}{ReflectL}) létezik, egyértelmű, és távolságtartó (\lean{Absolute}{l10_10}). A síkban ez tükrözés. A térben ugyanez a definíció az egyenes körüli \emph{félfordulatot} adja. A továbbiakban a bizonyítások újra meg újra ezt használják arra, amit Bolyai a „revolvatur” szóval mond.
+
+A9 csak most lép be: egy egyenes egy pontjában álló két merőleges egybeesik (\lean{Absolute}{per_per_col}), és az egyenesen kívüli pont vagy az egyik, vagy a másik oldalon van (\lean{Absolute}{ts_or_os}).
+
+\Tool{Szögek (SST 11)}
+Két szög egyenlő (\lean{Absolute}{CongA}), ha a szárakon levágott egyenlő darabok végpontjai mindig egyenlő távol vannak egymástól; ehhez egyetlen ilyen pár is elég (\lean{Absolute}{l11_3_bis}). Szög bármely félegyenesre, bármelyik oldalra átmásolható (\lean{Absolute}{l11_15}), és csak egyféleképpen (\lean{Absolute}{conga_os_out}). Az egyik szög \textbf{kisebb} a másiknál (\lean{Absolute}{LtA}), ha egyenlő egy olyan szöggel, amely szigorúan a másik belsejében van. Bármely két szög összehasonlítható (\lean{Absolute}{lta_trichotomy}).
+
+Euklidész negyedik posztulátuma, hogy minden derékszög egyenlő, itt tétel (\lean{Absolute}{l11_16}). Ugyanígy tétel a csúcsszögek egyenlősége (\lean{Absolute}{l11_14}), az egyenlő szárú háromszög alapon fekvő szögeinek egyenlősége (\lean{Absolute}{conga_isosceles}), és az, hogy a háromszög külső szöge nagyobb bármelyik nem mellette fekvő belső szögnél (\lean{Absolute}{exterior_angle}), Euklidész saját bizonyításával, egy oldal felezőpontján át.
+
+Mindehhez A1–A8 kell; azokhoz az állításokhoz, amelyek egy egyenes egyik oldalán lévő szögeket hasonlítanak össze, A9 is. Eddig sem folytonosságot, sem bármit a párhuzamosokról nem használtunk.
+
+\Chap{A párhuzamos: \sect{1}–\sect{8}}
+Innentől Bolyaié a szó. A \sect{1}–\sect{8} egyetlen síkban játszódik, az A1–A9 és az A11 axiómával.
+
+\Par{1}{A párhuzamos}
+\par\medskip\noindent \onefig{.44}{fig/f01}{\figcap{1. ábra}{}}\hfill \onefig{.5}{fig/s01-disc}{\figcap{A körmodellben}{}}\par\medskip
+\begin{claim}
+\textbf{Definíció} (\lean{Absolute}{BolyaiPar}). Legyen $b$ az $am$ egyenesen kívül. A $bn$ félegyenes párhuzamos az $am$ félegyenessel, $bn\ppar am$, ha nem metszi az $am$ félegyenest, de az $abn$ szögben haladó minden más, $b$-ből induló félegyenes metszi.
+\par
+\textbf{Létezés} (\lean{Absolute}{bolyai_par_exists}). Az $am$ egyenesen kívüli minden $b$ pontból indul $bn\ppar am$ félegyenes. (A1–A9, A11.)
+\par
+\textbf{Egyértelműség} (\lean{Absolute}{bolyai_par_unique}). Csak egy ilyen van. (A1–A9.)
+\end{claim}
+Azt, hogy „az $abn$ szögben”, Pasch módjára definiáljuk: a $bp$ félegyenes a szögben van, ha metszi az $an$ szakaszt. Hogy ez nem függ attól, mely pontokat választottuk a szárakon, azt bizonyítani kell (\lean{Absolute}{inangle_out}). Ugyanígy azt is, amit az ábra mutat: hogy $n$ az $ab$ egyenesnek ugyanazon az oldalán van, mint $m$ (\lean{Absolute}{bolyai_par_os}).
+
+\emph{Létezés.} Bolyai egy félegyenest forgat $b$ körül, „amíg először nem metszi” $am$-et. Az „először” szó a folytonosság használata.
+
+\begin{steps}
+\item Van olyan félegyenes, amely nem metszi $am$-et: forgassuk el az $am$ egyenest fél fordulattal $ab$ felezőpontja körül. A $bq$ kép átmegy $b$-n, és nincs közös pontja az $am$ egyenessel, mert a közös pont és a képe egyszerre két különböző egyenesen volna rajta (\lean{Absolute}{alt_ray}).
+\item Válasszuk szét az $aq$ szakaszon azokat az $x$ pontokat, amelyekre a $bx$ félegyenes metszi $am$-et, azoktól, amelyekre nem. Ha $bx$ metszi, akkor minden kevésbé elforgatott félegyenes is metszi (\lean{Absolute}{meets_mono}). Az első fajta pontok tehát mind a másodikak előtt vannak.
+\item Dedekind axiómája ad egy $n$ pontot a két fajta között.
+\item Maga a $bn$ félegyenes nem metszi $am$-et. Ha $z$-ben metszené, vegyünk $am$-en $z$-n túl egy $z'$ pontot: a $bz'$ félegyenes jobban el van forgatva $bn$-nél, és még mindig metszi $am$-et, ellentétben $n$ választásával.
+\end{steps}
+
+\emph{Egyértelműség.} Két különböző félegyenes közül, ha $ab$ egy oldalán vannak, az egyik a másik szögében halad (\lean{Absolute}{os_inangle}). Ha mindkettő párhuzamos volna $am$-mel, a belsőnek metszenie kellene.
+\own{A bizonyítás az övé. A gép két dologgal kér többet: mutatni kell egy félegyenest, amely nem metszi $am$-et, mielőtt az elsőről beszélhetnénk, és meg kell mutatni, hogy a határként kapott félegyenes a második fajtába tartozik.}
+
+\Par{2}{A párhuzamos az egyenes más pontjából}
+\par\medskip\noindent \onefig{.42}{fig/f02}{\figcap{2. ábra}{}}\par\medskip
+\begin{claim}
+Ha $bn\ppar am$, és $c$ a $bn$ egyenes bármely pontja, akkor a $c$-ből ugyanabba az irányba induló félegyenes párhuzamos $am$-mel (\lean{Absolute}{bolyai_2a}, ha $c$ a félegyenesen van, \lean{Absolute}{bolyai_2b}, ha $c$ a $b$ mögött van).
+\end{claim}
+\emph{Első eset: $c$ a $b$ és $n$ között van.}
+\begin{steps}
+\item Haladjon $cp$ az $acn$ szögben. Az $an$ szakaszt egy $e$ pontban metszi.
+\item A $be$ félegyenes az $abn$ szögben van, ezért valamely $y$-ban metszi $am$-et.
+\item Az $e$ pont $b$ és $y$ között van; különben Pasch szerint $am$ metszené $bn$-et.
+\item A $cp$ tehát belép abba a háromszögbe, amelynek csúcsai $a$, $y$ és $eb$ metszéspontja $ca$-val, és $ay$-on át kell kilépnie belőle.
+\end{steps}
+
+\emph{Második eset: $c$ a $b$ mögött van.}
+\begin{steps}
+\item Haladjon $cp$ az $acn$ szögben, és húzzuk meg a $bq\ppar cp$ félegyenest (\sect{1}).
+\item A $bq$ az $abn$ szögben van, mert különben metszené $cp$-t. Ezért valamely $y$-ban metszi $am$-et.
+\item A $cp$ egyenes elválasztja $a$-t $b$-től. Metszenie kell $ay$-t vagy $by$-t; $by$-t nem metszheti, mert az a vele párhuzamos $bq$-n van. Tehát $ay$-t metszi.
+\end{steps}
+\own{Mindkét bizonyítás az övé. Az első esethez nem kell folytonosság. A másodikhoz kell, mert új párhuzamost húz. Hogy $bn$ az \emph{egész $am$ egyenest} sem metszi, nemcsak a félegyenest, az külön tétel: \lean{Absolute}{bolyai_par_line}.}
+
+\Par{3}{Egy egyenes két párhuzamosa nem metszi egymást}
+\begin{claim}
+Ha $br\ppar am$ és $cs\ppar am$, és $c$ nincs a $br$ egyenesen, akkor $br$ és $cs$ nem metszi egymást (\lean{Absolute}{bolyai_3}).
+\end{claim}
+Egy közös $d$ pontból két párhuzamos indulna $am$-hez, $dr$ és $ds$ (\sect{2}). A \sect{1} szerint ezek egybeesnek, de akkor $c$ a $br$ egyenesen van. Ez szóról szóra Bolyai bizonyítása. Az egész egyenesekre ugyanez: \lean{Absolute}{bolyai_lines_disjoint}.
+
+\Par{4}{A csúszó szög}
+\par\medskip\noindent \onefig{.44}{fig/f03}{\figcap{3. ábra}{}}\par\medskip
+\begin{claim}
+Ha a $man$ szög nagyobb a $mab$ szögnél, akkor az $am$ félegyenesen van olyan $c$ pont, amelyre $bcm$ egyenlő $nam$-mal (\lean{Absolute}{bolyai_4}).
+\end{claim}
+\begin{steps}
+\item Az $am$ valamely pontjában a szög már nagyobb: van olyan $d$, amelyre $bdm>nam$ (\lean{Absolute}{bolyai_4_step}). Húzzuk meg $bk\ppar am$-et, és mérjük fel $bk$-tól $a$ felé $nam$ kiegészítő szögét, $γ$-t. A félegyenes $c$-ben metszi $am$-et. Legyen $d$ a $c$-n túl, $cd\equiv cb$. A $bcd$ háromszög egyenlő szárú, ezért $adb$ egyenlő $cbd$-vel, amely kisebb $γ$-nál. Ezért $bdm$ nagyobb $nam$-nál.
+\item Az $a$ és $d$ között az a szög, amely alatt $b$ látszik, minden értéket felvesz $bam$ és $bdm$ között (\lean{Absolute}{angle_cont}).
+\end{steps}
+\own{Az 1. lépés az övé. A 2. lépésben a szöget csúsztatja $am$ mentén, „amíg $an$ $dp$-be nem ér”, és az közben áthalad $b$-n. Az, hogy a csúszó szög nem ugorja át $b$-t, igazi tétel. A bizonyítása a következő cím alatt áll.}
+
+\Tool{Miért nem ugrik a csúszó szög}
+Bolyai csúszó szögének minden közbülső értéket fel kell vennie. Ha egy pont mozog, a szöget nehéz követni, az egyenestől mért \emph{távolságot} viszont könnyű: legfeljebb annyit változik, amennyit a pont elmozdult. A bizonyítás ezért rögzíti a szöget, és a távolságot változtatja.
+
+\begin{steps}
+\item \textbf{Arkhimédész axiómája} következik Dedekindéből (\lean{Absolute}{archimedes}): ha egy szakasz minden többszöröse egy ponton innen maradna, akkor a köztük és a többi pont közötti metszés közvetlen közelében, előtte volna egy többszörös, és a következő már túl volna rajta.
+\item \textbf{Saccheri négyszöge} (\lean{Absolute}{Saccheri}): $a$-nál és $b$-nél derékszög, az $ad$ és $bc$ szár egyenlő. A $dc$ tetőnél lévő szögek egyenlők (\lean{Absolute}{sacc_summit}), és az alap meg a tető felezőpontját összekötő egyenes mindkettőre merőleges (\lean{Absolute}{sacc_mid}).
+\item \textbf{A tetőnél lévő szögek sosem tompák} (\lean{Absolute}{sacc_not_obtuse}): ez Saccheri 1733-as tétele. Ha tompák volnának, a tető rövidebb volna az alapnál (\lean{Absolute}{sacc_obtuse_lt}). Tegyünk egymás mellé $n$ példányt (\lean{Absolute}{sacc_chain}): az alap a különbség $n$-szeresével hagyja le a tetők törött vonalát. De a törött vonal a két szárral együtt út az alap egyik végétől a másikig, ezért nem lehet rövidebb az alapnál. Nagy $n$-re ez ellentmondás.
+\item Ezért \textbf{a tető sosem rövidebb az alapnál} (\lean{Absolute}{sacc_summit_ge}). Ha tehát egy pont a félegyenesen a kezdőponttól kétszer olyan messzire kerül, akkor a kezdőponton átmenő egyenestől mért távolsága legalább kétszeresére nő (\lean{Absolute}{dist_double}).
+\item Ezért \textbf{a szög szára minden magasság fölé emelkedik} (\lean{Absolute}{ray_high}, Arisztotelész axiómája). Dedekind szerint pontosan az adott magasságban is van pontja (\lean{Absolute}{ray_at_height}).
+\item Ezért van \textbf{derékszögű háromszög adott befogóval és adott szemközti szöggel} (\lean{Absolute}{right_tri}). Tegyük a $b$-ből $am$-re bocsátott merőlegesre: hegyesszögre ez adja a $c$ pontot. A derékszög esete egyszerű, a tompaszögé pedig visszavezethető a hegyes kiegészítő szögre (\lean{Absolute}{anglecont_acute}, \lean{Absolute}{anglecont_right}).
+\end{steps}
+
+Az eredményhez, \lean{Absolute}{angle_cont}, A1–A9 és A11 kell, és semmi, ami a párhuzamosokról szól.
+
+\Par{5}{A megfelelő pont}
+\par\medskip\noindent \onefig{.4}{fig/f01}{\figcap{1. ábra}{}}\hfill \onefig{.52}{fig/s05-disc}{\figcap{A körmodellben}{}}\par\medskip
+\begin{claim}
+Ha $bn\ppar am$, akkor az $am$ egyenesen van olyan $f$ pont, amelyre $bfm$ egyenlő $fbn$-nel (\lean{Absolute}{bolyai_5}, és egy második bizonyítással \lean{Absolute}{corr_point}).
+\end{claim}
+Ilyenkor azt mondjuk, hogy $f$ és $b$ \textbf{megfelelnek} egymásnak. Az egyenesek párhuzamosságával együtt ennek jele $bn\pc am$, ha a pont $a$ (\lean{Absolute}{Corr}).
+
+\emph{Bolyai bizonyítása.} Legyen $am$ egy $p$ pontjára $u=bpm$ és $v=pbn$.
+
+\begin{steps}
+\item Ha $p$ előrehalad, $u$ nő (\lean{Absolute}{u_increasing}), $v$ pedig csökken (\lean{Absolute}{v_decreasing}).
+\item Elég messze $u>v$, a \sect{4} szerint (\lean{Absolute}{par_far_point}). Ha egy $c$ pontból visszalépünk $e$-be úgy, hogy $ce\equiv cb$, ott $u<v$ (\lean{Absolute}{par_near_point}).
+\item Dedekind axiómája megadja azt az $f$ pontot, ahol az $u<v$ véget ér (\lean{Absolute}{bolyai_5_cut}). Itt sem $u<v$, sem $v<u$ nem lehet: a csúszó szög folytonossága miatt az egyenlőtlenség $f$-en kicsit túl is, illetve már kicsivel előtte is fennállna (\lean{Absolute}{bolyai_5_not_uv}, \lean{Absolute}{bolyai_5_not_vu}).
+\end{steps}
+
+\emph{Második bizonyítás, csúsztatás nélkül.} Az $a$-nál és $b$-nél lévő szög szögfelezői egy $o$ pontban metszik egymást: ez annak a háromszögnek a beírt köri középpontja, amelynek harmadik csúcsa végtelen távol van (\lean{Absolute}{incenter}). Az $am$-től és a $bn$-től mért távolsága egyenlő. A két merőleges szögét felező egyenesre való tükrözés felcseréli az $am$ és a $bn$ egyenest, és $b$ képe éppen $f$ (\lean{Absolute}{corr_point_detail}).
+\own{A második bizonyítás új. Később megtérül: csak szögfelezőt és merőlegest használ, ezért egyúttal körzős-vonalzós szerkesztés is (\sect{37}).}
+
+\Par{6}{A párhuzamosság kölcsönös}
+\begin{claim}
+Ha $bn\ppar fw$, és $bfw$ egyenlő $fbn$-nel, akkor $fw\ppar bn$ is fennáll (\lean{Absolute}{bolyai_6}). A párhuzamosság a megfeleléssel együtt tehát kölcsönös, és ezért $am\ppar bn$, valahányszor $bn\ppar am$ (\lean{Absolute}{bolyai_par_symm}).
+\end{claim}
+\begin{steps}
+\item Legyen $fp$ a $bfw$ szögben haladó félegyenes. Másoljuk át a $bfp$ szöget $b$-hez, $fbn$ belsejébe.
+\item Ez a félegyenes $x$-ben metszi $fw$-t, mert $bn\ppar fw$. Legyen $x'$ az $fp$-n úgy, hogy $fx'\equiv bx$.
+\item Az $fbx'$ és a $bfx$ háromszögben egyenlő oldalak fognak közre egyenlő szögeket, ezért az $fbx'$ szög egyenlő $bfw$-vel, vagyis $fbn$-nel. Tehát $x'$ a $bn$-en van, és $fp$ metszi $bn$-et.
+\end{steps}
+\own{Az ő bizonyítása („az ábra mindkét végéről nézve ugyanaz”), folytonosság nélkül. Ebből jön az általános kölcsönösség: \sect{5} megadja a megfelelő pontot, \sect{6} megfordítja az ábrát, \sect{2} visszaviszi a kezdőpontot.}
+
+\Par{7}{Ami ugyanazzal párhuzamos, egymással is az}
+\par\medskip\noindent \onefig{.42}{fig/f04}{\figcap{4. ábra}{}}\hfill \onefig{.5}{fig/s07-half}{\figcap{A féltérmodellben}{}}\par\medskip
+\begin{claim}
+Ha $bn\ppar am$ és $cq\ppar am$, és $b$ nincs a $cq$ egyenesen, akkor $bn\ppar cq$, a síkban (\lean{Absolute}{bolyai_7}) és a térben is (\lean{Absolute}{bolyai_7_space}).
+\end{claim}
+\emph{A síkban, ha $am$ van középen} (\lean{Absolute}{bolyai_7_mid}).
+\begin{steps}
+\item A $cbn$ szögben haladó $bp$ félegyenes metszi $am$-et, mondjuk $x$-ben, mert $bn\ppar am$.
+\item Az $x$-en túl az $xc$ és az $am$ iránya közötti szögben halad. Mivel $am\ppar cq$ (\sect{6}), metszi $cq$-t.
+\end{steps}
+
+\emph{A síkban, ha másik egyenes van középen.} Bizonyítani kell, hogy a három egyenes közül az egyik a másik kettő között van: ha egyik sem volna ott, az $a$-ból $b$-hez vagy $c$-hez húzott félegyenes rossz oldalon metszené valamelyik párhuzamost. Ezután egy szélső pontból húzzunk párhuzamost a középső egyenessel; az első eset és az egyértelműség szerint ez a harmadik egyenes.
+
+\emph{A térben.} Bolyai a $bn$ és $c$ síkját addig forgatja $bc$ körül, amíg el nem hagyja $am$-et. A formális bizonyításban nincs mozgás. A $bcn$, $acm$, $abm$ síkokat használja, és két tényt a síkokról, amelyeket a következő fejezet bizonyít: ha két síknak van közös pontja, akkor van még egy (\lean{Absolute}{planes_meet}), és a síknak két oldala van (\lean{Absolute}{tsp_parity}).
+
+\begin{steps}
+\item \emph{A $cq$ a $bn$ és $c$ síkjában van.} Ha nem, akkor a $bcq$ sík az $abm$ síkot egy másik, $b$-n átmenő egyenesben metszi. Ha megnézzük a $bcn$ sík oldalait, azt kapjuk, hogy az $aq$ szakasz valamely $z$ pontban metszi ezt a síkot. A $cz$ félegyenes ekkor az $acq$ szögben halad, ezért metszi $am$-et, mégpedig olyan pontban, amely a $bcn$ és az $abm$ síkban is benne van, azaz $bn$-en. De $bn$ nem metszi $am$-et.
+\item \emph{A $cbn$ szögben haladó minden $bx$ félegyenes metszi $cq$-t.} Az $abx$ sík elválasztja $c$-t $n$-től, és ezért $m$-től is. Így $cm$ metszi, mondjuk $y$-ban. Az $ay$ félegyenes a $cam$ szögben van; mivel $am\ppar cq$, metszi $cq$-t, olyan pontban, amely az $abx$ és a $bcn$ síkban is benne van, vagyis a $bx$ egyenesen.
+\end{steps}
+\own{A síkbeli rész az övé. A térben a forgatás helyére a síkok oldalai lépnek; a gondolat, hogy a párhuzamosnak a két sík közös egyenesében kell maradnia, ugyanaz.}
+
+\Par{8}{A középen emelt merőleges}
+\par\medskip\noindent \onefig{.44}{fig/f05}{\figcap{5. ábra}{}}\par\medskip
+\begin{claim}
+Ha egy síkban $bn\pc cq$, és $am$ a $bc$ felezőpontjában, $a$-ban, az $n$ oldalán emelt merőleges, akkor $am\ppar bn$ (\lean{Absolute}{bolyai_8}).
+\end{claim}
+\begin{steps}
+\item Az $am$ minden $z$ pontja egyenlő távol van $b$-től és $c$-től, ezért a $zbc$ és a $zcb$ szög egyenlő. Így $z$ pontosan akkor van $bn$-en, ha $cq$-n is rajta van. Mivel ezek nem metszik egymást, $am$ egyiket sem metszi.
+\item Az $abn$ szögben $b$-ből induló félegyenes valamely $y$-ban metszi $cq$-t. A $c$ és az $y$ az $am$ egyik oldalán van, $b$ a másikon. A $by$ szakasz tehát metszi $am$-et.
+\end{steps}
+\own{Az ő bizonyítása. Folytonosság nem kell hozzá.}
+

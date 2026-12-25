@@ -1,0 +1,28 @@
+\Chap{How to read this book}
+The short book gives the Latin text, a translation, and for each section a box that names the theorems. This one tells how those theorems are proved. It follows Bolyai's order. Wherever the machine needed something that he takes for granted, that is inserted where it is first needed.
+
+Every numbered section has the same parts:
+
+\begin{itemize}
+\item \textbf{the statement}, in a green frame: what Lean has checked, put into words, with all its conditions;
+\item \textbf{the proof}, in numbered steps, with the name of the lemma that does each step;
+\item \textbf{a comparison with Bolyai}: where the proof is his, where it is not, and why.
+\end{itemize}
+
+Names like \lean{Absolute}{bolyai_10} are links to the file on GitHub. The table at the end lists all theorems named here, with their place, their length, and the lemmas each of them uses directly.
+
+\Tool{What the machine has checked}
+A theorem in Lean is a statement in a formal language together with a proof in which each step is an application of a rule of logic, of an axiom, or of an earlier theorem. A small program, the kernel, checks every step. Nothing is accepted because it is evident or because a figure shows it.
+
+The geometry has no hidden axiom. The axioms of Tarski are not declared as axioms of Lean: they are \emph{hypotheses} of the theorems. A theorem on the plane begins, in effect, with “let a set of points with two relations be given, for which A1, …, A9 and A11 hold”. So the list of hypotheses of a theorem is the list of the axioms its proof may use, and Lean warns if one of them is not used. This is how the book can say of a theorem, for example, that it needs no continuity.
+
+What remains below that is the logic of Lean itself: its three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), on which almost all of the library Mathlib rests. The real numbers, limits, sines and logarithms come from Mathlib and are proved there.
+
+The whole library has about 65\,800 lines and 2200 theorems. Two files carry most of the weight: \href{https://github.com/csikiati/bolyai-appendix/blob/main/Bolyai/Absolute.lean}{\texttt{\color{proof}Absolute.lean}} (15\,900 lines, \sect{1}–\sect{22} without numbers) and \href{https://github.com/csikiati/bolyai-appendix/blob/main/Bolyai/Measure.lean}{\texttt{\color{proof}Measure.lean}} (13\,250 lines, lengths, arcs and \sect{23}–\sect{31}). The other files stand on these two.
+
+\Tool{What is still a hypothesis}
+Only one theorem in the library rests on a named hypothesis that is not proved there: the statement on algebraic values of $\tang^2z$ at the end of \sect{43} assumes the theorem of Gelfond and Schneider of 1934. Everything else follows from the axioms, together with Σ or S where the section speaks of one of them.
+
+\Tool{Signs}
+The signs are Bolyai's, as in the short book: $bn\ppar am$ is the parallel of \sect{1}, $bn\pc am$ says in addition that $a$ and $b$ correspond (\sect{5}), $\R$ is a right angle, Σ is the system in which Axiom XI holds, S the one in which it does not. A right angle is written $\R$, and half of it $\tfrac12\R$; where an angle is measured in radians this is said. Points are small letters. “The ray $am$” starts at $a$ and passes through $m$; “the line $am$” runs both ways. $\mdlgwhtcircle r$ is the circumference of the circle of radius $r$, $\odot r$ its area. $\cosh$, $\sinh$, $\tanh$ are the hyperbolic functions: $\cosh x=\tfrac12(e^x+e^{-x})$, $\sinh x=\tfrac12(e^x-e^{-x})$; Bolyai writes them out.
+

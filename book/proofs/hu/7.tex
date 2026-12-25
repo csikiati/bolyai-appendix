@@ -1,0 +1,76 @@
+\Chap{Szerkesztések: \sect{34}–\sect{38}}
+\Tool{Mi a szerkesztés}
+A „körzővel és vonalzóval” olyan szabályként van definiálva, amely pontokat állít elő (\lean{Construct}{RC}). Adott pontokból lépésenként ezeket kapjuk: két egyenes közös pontját, egy egyenes és egy kör közös pontját, két kör közös pontját. Az egyenes két már megkapott ponton megy át; a kör középpontja ilyen pont, sugara két ilyen pont távolsága. Az „ezt meg lehet szerkeszteni” tétel azt mondja: a kívánt tulajdonságú pont véges sok ilyen lépéssel elérhető.
+
+Euklidész első szerkesztései az abszolút geometriában következnek: szabályos háromszög (\lean{Construct}{apex}), felezőpont (\lean{Construct}{rc_mid}), merőleges egy pontban és egy pontból (\lean{Construct}{rc_perp}, \lean{Construct}{rc_foot}). Hogy két kör metszi egymást, ahhoz Dedekind axiómája kell.
+
+A térben (\lean{OnF}{RC3}) síkokban szerkesztünk; egy sík akkor használható, ha három pontja már megvan.
+
+\Par{34}{A párhuzamos szerkesztése}
+\par\medskip\noindent \onefig{.52}{fig/f12b}{\figcap{12. ábra}{}}\hfill \onefig{.44}{fig/s34-disc}{\figcap{A körmodellben}{}}\par\medskip
+\begin{claim}
+Az $a$, $n$ és az $an$ egyenesen kívüli $d$ pontból körzővel és vonalzóval megkapunk egy $m$ pontot, amelyre $dm\ppar an$ (\lean{Free}{bolyai_34_abs}). Nem tesszük fel, hogy Σ vagy S igaz.
+\end{claim}
+\begin{steps}
+\item Legyen $b$ a $d$ talppontja az egyenesen, $ac\perp ab$, és $e$ a $d$ talppontja $ac$-n. Az $a$ középpontú, $de$ sugarú kör $o$-ban metszi $bd$-t. Az $aob$ szöget felmérjük $d$-nél.
+\item \emph{S-ben ez a párhuzamos szöge} (\lean{Construct}{fig12}). A \sect{31} szerint $\sinh ed=\cosh db\cdot\sinh ab$ és $\sinh ab=\sin aob\cdot\sinh ao$; $ao=ed$ miatt ebből $\sin aob\cdot\cosh db=1$. A $d$-ből ilyen szögben induló félegyenes párhuzamos $an$-nel (\lean{Construct}{par_of_sin}): a kisebb szögben induló derékszögű háromszöget zár be és metszi az egyenest, ez nem.
+\item \emph{Σ-ban} $de$ egyenlő $ab$-vel, az $o$ pont $b$-be esik, és a merőleges a párhuzamos (\lean{Construct}{core34_sigma}).
+\end{steps}
+\own{A szerkesztés az övé. Ő a \sect{25}-ből és a \sect{27}-ből bizonyítja, $1:\sin z=\mdlgwhtcircle ed:\mdlgwhtcircle ab$ alakban; az itteni bizonyítás a \sect{31}-et használja.}
+
+\Par{35}{Az egyik szárra merőleges, a másikkal párhuzamos egyenes}
+\par\medskip\noindent \onefig{.7}{fig/f18}{\figcap{18. ábra}{}}\par\medskip
+\begin{claim}
+S-ben egy $nbq$ hegyesszögből körzővel és vonalzóval megkapunk $bq$-n egy $h$ pontot és egy $ho\perp bq$ egyenest, amelyre $ho\ppar bn$ (\lean{Free}{bolyai_35_S}).
+\end{claim}
+\begin{steps}
+\item \emph{Az ábra} (\lean{Construct}{plane35}). Vegyünk egy $am$ egyenest, és két oldalán olyan kicsi $ab=ac$ szakaszt, hogy a $bn\ppar am$ párhuzamos $abn$ szöge nagyobb legyen az adottnál; ehhez elég egy szakaszt véges sokszor felezni. Húzzuk meg $am$-mel párhuzamosan $bn$-et és $cp$-t (\sect{34}). Mérjük fel az adott szöget $bn$-nél és $cp$-nél. A félegyenesek $d$-ben metszik egymást. Legyen $bd$-n $dg=dc$, és $h$ a $bg$ felezőpontja. A $h$-ban álló merőleges a keresett egyenes.
+\item \emph{Miért} (\lean{Construct}{fig18}). A kívánt fajta egyenes a \sect{19} szerint létezik; legyen $g'$ a $b$ tükörképe erre. Ekkor $g'\pc b$ és $c\pc b$, tehát $g'\pc c$ (\sect{10}). A $bg'$-n van olyan $d'$ pont, amely $g'$-től és $c$-től egyenlő távol van. A $g'$-nél és a $c$-nél lévő szög egyenlő, és a $g'c$ alapon fekvők is; ezért $d'$ azon a félegyenesen van, amelyet $cp$-nél mértünk fel. Így $d'=d$ és $g'=g$.
+\end{steps}
+\own{A szerkesztés az övé, és a kulcs nála is a \sect{10}. Ő előrefelé érvel, a két félegyenes metszéspontjából; a formális bizonyítás visszafelé, a már tudottan létező egyenesből, és így a metszéspontot ingyen kapja.}
+
+\Par{36}{Egyenes és sík, két sík}
+\par\medskip\noindent \onefig{.5}{fig/f10b}{\figcap{10. ábra}{}}\par\medskip
+\begin{claim}
+Egy egyenes és egy sík közös pontja (\lean{OnF}{bolyai_36_line}) és két sík közös egyenese (\lean{OnF}{bolyai_36_planes}) megszerkeszthető. Legyen $cb$ merőleges a síkra, $cp$ pedig egy félegyenes. Ez pontosan akkor metszi a síkot, ha a $bcq$ szögben halad, ahol $cq$ párhuzamos azzal a $bn$ egyenessel, amelyben a $bcp$ sík metszi (\lean{OnF}{bolyai_36_meets}).
+\end{claim}
+\begin{steps}
+\item Egy pontból egy síkra merőlegest úgy szerkesztünk, mint Euklidész XI.11-ben (\lean{OnF}{rc3_normal}).
+\item \emph{Egyenes és sík:} bocsássuk le $cb$-t, és emeljük a $bcp$ síkban a $bn\perp bc$ merőlegest. Ez az egyenes mindkét síkban benne van, és a keresett pont a metszéspontja $cp$-vel, egyetlen síkon belül.
+\item \emph{Két sík:} egy mindkettőn kívüli $c$ pontból bocsássunk két merőlegest, $cb$-t és $cr$-t. A $bcr$ síkban a $b$-ben és az $r$-ben emelt merőleges a közös egyenes egy $o$ pontjában metszi egymást; a közös egyenes ott merőleges $ob$-re.
+\end{steps}
+\own{Az ő bizonyítása. A különleges esetek (a $b$ talppont a közös egyenesre esik) az ábrájában rejtve maradnak, itt viszont a hely nagy részét ezek foglalják el.}
+
+\Par{37}{Szerkesztések $F$-en}
+\par\medskip\noindent \onefig{.46}{fig/f07}{\figcap{7. ábra}{}}\hfill \onefig{.46}{fig/s37-F}{\figcap{Az $F$-en}{}}\par\medskip
+\begin{claim}
+Ha $am\ppar bn$ adott, körzővel és vonalzóval megkapjuk $am$-en azt az $a$ pontot, amelyre $am\pc bn$: Bolyai 7. ábrájával (\lean{OwnWay}{bolyai_37_fig7_all}), vagy csak a síkban maradva (\lean{OnF}{corr37}).
+\par
+Minden pont, amelyet körző és vonalzó $F$-en megszerkeszt, ahol az egyenesek az $L$ vonalak, a távolságok a húrok, a térben a szokásos körzővel és vonalzóval is megszerkeszthető (\lean{OnF}{bolyai_37}). Σ-ban és S-ben is érvényes.
+\end{claim}
+\emph{A 7. ábrával} (\lean{FigSeven}{bolyai_37_fig7}).
+\begin{steps}
+\item Vegyük a $t$ pontot a síkon kívül, $gt\ppar bn$ (\sect{34}), $bg\perp gt$, $gc=gb$, $cp\ppar gt$. Ekkor $b$, $g$, $c$ egy $F$-en van, és ott $g$ a $bc$ közepe.
+\item Mérjük fel $gt$-nél azt a síkszöget, amely $cp$-nél $am$ felé áll (\lean{OwnWay}{rc3_dih}). A félsík $am$ és $bn$ síkját egy $dq$ egyenesben metszi (\sect{36}).
+\item $F$-en, amely Euklidész síkja, $bgd$ és $bca$ hasonló háromszög, $1:2$ arányban (\lean{FigSeven}{F_mid_cong}, \lean{FigSeven}{F_dih}). Ezért $d$ a $ba$ közepe, és $b$ tükörképe $dq$-ra az $a$ pont.
+\end{steps}
+
+\emph{A síkon belül:} a \sect{5} beírt köri középpontját két szögfelezővel megkapjuk, és a tükörtengely felcseréli $am$-et és $bn$-et (\lean{OnF}{rc_incenter}, \lean{OnF}{corr_mirror}).
+
+\emph{Minden szerkesztés $F$-en} (\lean{OnF}{rc3_of_rcF}). A két ponton átmenő $L$ vonal a tengelyeik síkjával való metszet. Az $F$-en lévő kör a középpontja tengelyére merőleges síkban van (\sect{17}). Az $F$-en tett minden lépés tehát a térben síkok, tengelyek és körök metszése; az eredményt a tengely viszi vissza $F$-re (\sect{34}, \sect{37}).
+\own{Az ő bizonyítása is itt van, és egy rövidebb is. A „minden szerkesztés”-t csak azután lehetett bizonyítani, hogy a „szerkesztés”-t definiáltuk.}
+
+\Par{38}{$x$ szerkesztése, ha $X$ adott; az $i$ egység}
+\par\medskip\noindent \onefig{.95}{fig/f14b}{\figcap{14. ábra}{}}\par\medskip
+\begin{claim}
+S-ben legyen $nbq$ hegyesszög, $ho\perp bq$, $ho\ppar bn$ (\sect{35}), és feleljen meg a $ho$ egyenes $j$ pontja $b$-nek (\sect{37}). Az $x=jh$ távolságra $X=1:\sin nbq$ (\lean{OnF}{bolyai_38}). Ha $nbq=\tfrac13\R$, akkor $X=2$ (\lean{OnF}{bolyai_38_two}).
+\par
+Az $i$ egység tetszőleges pontossággal megszerkeszthető: $nbq=\tfrac14\R$ egy $0{,}96\,i$ és $0{,}961\,i$ közötti hosszt ad, és további $n$ felezés után két olyan szerkesztett hosszunk van, amelyek közrefogják $i$-t, és különbségük legfeljebb $i:2^n$ (\lean{Unit}{bolyai_38_unit}).
+\end{claim}
+\begin{steps}
+\item Az $X=1:\sin nbq$ a \sect{28}; a formális bizonyítás a $jhb$ háromszögben, a \sect{31}-gyel számítja ki (\lean{OnF}{core38}).
+\item Pontosan akkor $x=i$, ha $\sin nbq=1/e$. Ez a szög $\tfrac18\R$ és $\tfrac14\R$ között van (\lean{Unit}{sin_encloses}).
+\item Felezéssel fogjuk közre (\lean{Unit}{rc_enclose}). A hossz relatív hibája nem nagyobb a szögénél (\lean{Unit}{enclose}).
+\end{steps}
+\own{Hogy a szög „úgy számítható”, az az ő megjegyzése; hogy hogyan, azt nem mondja. A felezés a mi választásunk.}
+

@@ -1,0 +1,61 @@
+@c Into space: §9–§12
+The parallel lines of §9 do not lie in one plane, and from there on Bolyai works in space. Tarski's axioms have to be replaced where they speak of dimension.
+
+@s The axioms of space
+A **plane** is now the set of all points equally far from two given points $p\ne q$. The plane axiom A9 is dropped, and two axioms take its place:
+
+- **Normal3**: at a point $a$, any two lines $ab$ and $ac$ have a common perpendicular $ax$. This says that space has at least three dimensions; in a plane it is false.
+- **Upper3**: in every plane, three points equally far from two different points of that plane are on one line. This is A9 for each plane, and it is false in four dimensions.
+
+Absolute space (`IsAbsolute3`) is A1–A8, A11, Normal3 and Upper3. That these axioms do not contradict each other is shown by models: $\mathbb R^3$ satisfies them (`euclid3_absolute3`), and so does hyperbolic space (`hyper3_absolute3`, last chapter).
+
+@s Planes
+# A plane contains the whole line through any two of its points (`plane_col`).
+# **Each plane, taken for itself, satisfies all the plane axioms** (`plane_absolute`). So every theorem proved so far for the plane holds in each plane of space. The notions of ray, angle and parallel mean the same whether they are read in the plane or in space, and small lemmas carry them over (`par_to_T`, `par_of_T`).
+# Through any three points there is a plane (`plane_through`), and if they are not on one line there is only one (`plane_eq`).
+# Two planes with a common point have a second one, and so a common line (`planes_meet`). By Normal3 each plane has a perpendicular at the common point, and the two perpendiculars have a common perpendicular; it lies in both planes.
+# A plane has two sides (`tsp_parity`): of three points off the plane, two of them on different sides, the third is on a different side from exactly one of the two. In the plane through the three points this is the theorem on the two sides of a line.
+# A line perpendicular to two lines of a plane is perpendicular to all of it (`normal_all`, Euclid XI.4), and the perpendicular at a point is unique (`normal_unique`).
+# The angle of two half-planes with a common edge, measured by two perpendiculars to the edge, is the same at every point of the edge (`dihedral_const`). Reflect the figure in the midpoint of the two points and then in one of them: each perpendicular goes into the other, and distances stay.
+
+@9
+! f06 | .48 | Fig. 6 | || s09-floor | .46 | In the half-space |
+= Let $bn∥am$ and $ma\perp ab$. Let a half-plane through $bn$ make an acute angle with the plane $abn$. Then it meets the half-plane that stands on the plane $abn$ along $am$, on the same side (`bolyai_9`). No continuity is needed.
+# Let $c$ be the foot of $a$ on $bn$, and $ce$ a perpendicular to $bn$ in the given half-plane. The angle $ace$ is acute, so the foot $f$ of $a$ on the line $ce$ falls on the ray $ce$ (`acute_foot3`).
+# Then $af<ac$, since a leg is shorter than the hypotenuse (`per_lt`).
+# Copy the triangle $abf$ into the plane $abn$, as $abf'$ on the side of $n$. Bolyai turns it about $ab$. Now $ac$ is the shortest way from $a$ to $bn$, and $af'$ is shorter. So $bf'$ runs inside the angle $abn$.
+# Since $bn∥am$, the ray $bf'$ meets $am$, at some $x'$. The angle $bax'$ is right.
+# Turn back: the point $x$ of the ray $bf$ with $bx\equiv bx'$ has a right angle $bax$. So it lies in both half-planes.
+~ His proof. The turning about $ab$ is replaced by laying off the triangle twice. In the form needed for §21, where the parallels need not start at the foot of a perpendicular, the theorem is `bolyai_9_gen`.
+
+@10
+! f07 | .5 | Fig. 7 | || s10-half | .46 | In the half-space |
+= If $bn≏am$ and $cp≏am$, then $bn≏cp$ (`bolyai_10`). It holds in every absolute space.
+*First case: $c$ is off the plane $abm$* (`bolyai_10_meet`).
+# The plane that bisects $ab$ at right angles contains a parallel to $am$: the perpendicular at the midpoint, by §8 (`corr_bisector`). The plane that bisects $ac$ does too.
+# Suppose that the two planes have a common point $f$. The parallel to $am$ from $f$ lies in both of them, because a plane that holds one parallel to $am$ holds the parallel from each of its points (`omega_in_plane`).
+# Each point of this parallel $fs$ is equally far from $a$, $b$ and $c$. So $fs$ lies in the plane that bisects $bc$, and with it the parallel $gt$ from the midpoint $g$ of $bc$.
+# By §7 $gt∥bn$ and $gt∥cp$. The figure looks the same from $b$ and from $c$: $gb\equiv gc$, and the angles at $g$ are right. So the angles $cbn$ and $bcp$ are equal (`par_cong_angle`).
+
+*Second case: all in one plane.* As Bolyai does, take a parallel $fs≏am$ outside the plane and use the first case three times.
+
+@s Do the bisecting planes meet?
+In the first case a common point $f$ was supposed. Bolyai says that this “easily follows by §9”. But §9 has a condition, an acute angle of two planes, and the condition does not always hold.
+
+# Let $α$ be the plane $abm$ and $β$ the plane $acm$. If the angle of $α$ and $β$ is not right, it or its supplement is acute. By §9 the plane bisecting $ab$ then meets $β$ in a point $x_1$ (`bisect_step1`).
+# Use §9 again, now with $β$ as the base plane and with the parallels in $β$ that lie in the two bisecting planes. This gives a common point of the two planes (`bisect_step2`). Here too a right angle has to be excluded, and it is: if $β$ were perpendicular to the plane bisecting $ab$, there would be two perpendiculars from $a$ to that plane, and $b$ would lie in $β$ (`no_perp_bisect`).
+# There remains the case $α\perp β$, where §9 says nothing. *The case is real.* It is proved by going away from $a$ and coming back (`bisectMeetRight_holds`). Choose a point $d$ of $F$ (that is, $d$ corresponds to $a$) off $α$ and off $β$. The plane of $am$ and $d$ is not perpendicular to $α$, because there is only one perpendicular plane through $am$, and that is $β$ (`planePerp_same`). So step 2 applies to $b,d$ and to $c,d$: both $b$ and $c$ correspond to $d$.
+# Seen from $d$, the planes to $b$ and to $c$ in general do not make a right angle, and then $b≏c$ by the case already proved. If they do, one more point $h$ is taken in one of these planes; from $h$ the angle is not right, since two planes perpendicular to a third one can only meet outside it if their lines there meet (`planePerp_apart`).
+# Now $b$ and $c$ correspond. At $bn$ the angle of the planes is not right, and §9 from $b$ gives the common point of the bisecting planes after all.
+~ This is the only place in the first twenty sections where a case was really missing. One is tempted to close the gap with Euclid's axiom on $F$, where the statement is that the perpendicular bisectors of two sides of a right triangle meet. That would be circular, since §21 rests on §10.
+
+@11
+! s11-disc | .48 | In the disc | || s11-ball | .48 | In space |
+= **Definition.** $F$ is the set of the point $a$ and of all points $x$ with $xn≏am$ for some $n$ (`FSurf`). $L$ is the section of $F$ with a plane through $am$ (`LCurve`).
+= Every line parallel to $am$ has exactly one point in common with $F$ (`bolyai_11`).
+*At least one:* §5 and §6 (`corr_exists`). *At most one* (`corr_unique`): suppose that $b$ and $b'$ on the ray $bn$ both correspond to $a$, with $b'$ ahead. The angle at $a$ to $b'$ is smaller than that to $b$. But the exterior angle at $b'$ is larger than the interior one at $b$. Since the angles at corresponding points are equal, this is a contradiction (`corr_ahead`).
+
+@12
+! s12-disc | .55 | In the disc |
+= If $b$ is on $F$ and $bn≏am$, then the $F$ of $am$ and the $F$ of $bn$ are the same surface (`bolyai_12`). The same holds for the lines $L$ in a plane through $am$ (`bolyai_12_L`).
+A point $x$ with $x≏a$ has $x≏b$ by §10, and conversely. This is all, and it shows what §10 is for: $F$ has no distinguished point and no distinguished axis.

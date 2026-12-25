@@ -1,0 +1,99 @@
+\Chap{Számok: hosszúság, szög, ív, és \sect{23}–\sect{26}}
+A \sect{22}-ig nincs szám a szövegben. A \sect{23}-tól Bolyai ívek arányáról, kerületekről és szinuszokról beszél. Tarski axiómái nem ismernek valós számokat. A szakaszok hosszát, a szögek nagyságát és az ívek hosszát tehát \emph{definiálni} kell, és bizonyítani kell a tulajdonságaikat. Ez a \href{https://github.com/csikiati/bolyai-appendix/blob/main/Bolyai/Measure.lean}{\texttt{\color{proof}Measure.lean}} fájl.
+
+\Tool{Egy szakasz hossza}
+Válasszunk egységül egy $oe$ szakaszt. Felezzük újra meg újra (\lean{Measure}{half}), és mérjük fel az $n$-edik felet $k$-szor az $oe$ félegyenesre (\lean{Measure}{mult}). Az $ab$ \textbf{hossza} az összes olyan $k/2^n$ szám legkisebb felső korlátja, amelyre $k$ darab $n$-edik fél belefér $ab$-be (\lean{Measure}{len}).
+
+\begin{steps}
+\item Az egység valamely többszöröse nagyobb $ab$-nél, Arkhimédész szerint, tehát a korlát véges (\lean{Measure}{le_mult_bound}). Minden valódi szakaszba belefér valamelyik fél, tehát a hossz pozitív (\lean{Measure}{half_le_of_ne}, \lean{Measure}{len_pos}).
+\item Egy egyenes mentén a hosszak összeadódnak (\lean{Measure}{len_add}). Ami a részekbe belefér, az az egészbe is; az $n$-edik szinten pedig az egész legfeljebb két lépéssel tartalmaz többet, mint a részek. A $2/2^n$ hiba 0-hoz tart.
+\item Egyenlő hossz egyenlő szakaszt jelent, és a sorrend is ugyanaz (\lean{Measure}{cong_iff_len_eq}, \lean{Measure}{le_iff_len_le}).
+\item Minden $x\ge0$ valós szám egy szakasz hossza (\lean{Measure}{len_surj}): Dedekind axiómája kettévágja a félegyenest az $x$-nél közelebbi és a távolabbi pontok között.
+\end{steps}
+
+\Tool{Egy szög nagysága}
+A szögekkel ugyanígy van, és az egység a derékszög. Minden szögnek van szögfelezője (\lean{Measure}{angle_bisect_exists}). Ha a derékszöget újra meg újra felezzük, szögmérőt kapunk: az $n$-edik szinten $2^{n+1}$ egyenlő lépés van $0$-tól $2\R$-ig (\lean{Measure}{W}, \lean{Measure}{step_conga}). Az \lean{Measure}{ameas} mérték a beleférő lépésszámok legkisebb felső korlátja. Összeadódik (\lean{Measure}{ameas_add}), $\R$-re $1$ (\lean{Measure}{ameas_right}), kiegészítő szögekre együtt $2$ (\lean{Measure}{ameas_supp}), megtartja a sorrendet (\lean{Measure}{ameas_lt}), és minden értéket felvesz $0$ és $2$ között (\lean{Measure}{ameas_surj}).
+
+\Tool{Az L ívei}
+Egy $L$-ívet a húrja felezőpontján átmenő tengely felez (\sect{8}). Továbbmérni a tengely körüli félfordulattal lehet, amely $L$-et önmagába viszi (\sect{17}). Ez beosztást ad az $L$ vonalon, ahogy a szakaszon (\lean{Measure}{LFrame}, \lean{Measure}{g}). A mértékhez két dolog kell:
+
+\begin{steps}
+\item \emph{Sorrend.} Az $a$-ból húzott húr az $L$ vonal mentén nő (\lean{Measure}{chord_grows}). Ha ugyanis $x$ az $L$-en $a$ és $y$ között van, akkor az $ay$ húr $x$ tengelyét $x$ előtt, a tengely irányában metszi (\lean{Measure}{chord_ahead}); különben az $x$-nél lévő két szög összege legalább $2\R$ volna. A nagyobb szöggel pedig hosszabb oldal van szemben.
+\item \emph{A szintek összeillenek.} Az $(n+1)$-edik szint két lépése egy lépés az $n$-ediken (\lean{Measure}{grad_double}), mert $L$ egy pontjától adott távolságban $L$-nek csak két pontja van, mindkét oldalon egy (\lean{Measure}{at_dist}).
+\end{steps}
+
+Az $ax$ ív mértéke ismét legkisebb felső korlát (\lean{Measure}{alen}). Összeadódik (\lean{Measure}{alen_add}). Minden $L$ vonal egybevágó: a tér mozgása bármelyiket bármelyikbe átviszi (\lean{Measure}{frame_transport}), és a mérték megmarad (\lean{Measure}{alen_transport}). Ezért \textbf{az ívet meghatározza a húrja} (\lean{Measure}{chordAlen}).
+
+Az, hogy egy ív felezései tetszőlegesen kicsivé válnak, nem magától értetődő. Egyelőre feltételként írjuk a tételekbe, \emph{ívfolytonosság} néven (\lean{Measure}{ArcCont}). Csak ott használjuk, ahol megnevezzük, és később bebizonyítjuk („Három betömött hézag” cím).
+
+\Par{23}{Az $X$ arány}
+\par\medskip\noindent \onefig{.42}{fig/f09}{\figcap{9. ábra}{}}\hfill \onefig{.55}{fig/s23-half}{\figcap{A féltérmodellben}{}}\par\medskip
+\begin{claim}
+Messék ki az $L$ tengelyei két, egymástól $x$ távolságra lévő $L$ vonalból az $ab$ és a $cd$ ívet. Az $ab:cd$ arány minden ívre ugyanaz (\lean{Measure}{bolyai_23_ratio}). Neve $X$ (\lean{Measure}{bigX}).
+\end{claim}
+\begin{steps}
+\item \emph{Egyenlő lépésből egyenlő lépés lesz} (\lean{Absolute}{bolyai_23}). Ha $ab$ és $be$ egyenlő ív, a $bn$ tengely körüli félfordulat felcseréli $a$-t és $e$-t a tengelyükkel együtt, így $c$-t és $f$-et is. Ezért $cd\equiv df$.
+\item A külső vonal egész beosztása tehát a belső beosztásába megy át, a felezésekkel együtt (\lean{Measure}{bolyai_23_dyadic}).
+\item \emph{A sorrend megmarad} (\lean{Measure}{carry_le_iff}): ami kívül hosszabb, az belül is hosszabb. Ezért minden ív mértéke belül, a belső egységben ugyanannyi, mint kívül a külsőben.
+\end{steps}
+\own{Az 1. lépés az övé. Az összemérhetetlen ívekről a \sect{23}-ban nem beszél; itt a legkisebb felső korlát intézi el őket, és folytonossági feltétel nem kell.}
+
+\Par{24}{$Y=X^{y/x}$}
+\par\medskip\noindent \onefig{.7}{fig/s24-half}{\figcap{A féltérmodellben}{}}\par\medskip
+\begin{claim}
+Ha $x$ és $y$ két távolság, $X$ és $Y$ a hozzájuk tartozó arány, akkor $Y=X^{y/x}$ (\lean{Free}{bolyai_24_abs}).
+\par
+Σ-ban mindig $X=1$ (\lean{Measure}{bigX_sigma}), S-ben mindig $X>1$ (\lean{Measure}{bigX_S}). S-ben minden 1-nél nagyobb szám előfordul $X$-ként; ezért két tengely között egy szélesebb sávnak van olyan része, amely egybevágó egy keskenyebbel (\lean{Corollaries}{bolyai_24_every}).
+\end{claim}
+\begin{steps}
+\item \emph{$X$ csak a távolságtól függ} (\lean{Measure}{ratio_shift_invariant}). Van olyan mozgás, amely az $am$ tengelyt önmaga mentén eltolja (\lean{Measure}{translation_exists}, két félfordulat).
+\item \emph{Az arányok összeszorzódnak}, ha a távolságok összeadódnak: $ab:gk=(ab:cd)\cdot(cd:gk)$ (\lean{Measure}{ratio_mul}).
+\item \emph{$X\ge1$.} Legyen $en\ppar am$, és mérjük fel az egyenlő $ac$ és $ek$ darabot. A párhuzamosoknál lévő szögek összege legfeljebb $2\R$; ezért a csuklótétel szerint a $ck$ húr nem hosszabb $ae$-nél (\lean{Measure}{par_chord}). Σ-ban egyenlő vele, S-ben rövidebb.
+\item A távolság olyan függvénye, amely összegből szorzatot csinál, és sosem nő, hatvány (\lean{Measure}{mul_mono_pow}). Vágjuk a távolságot $2^n$ részre: az $y$-beli érték két, egymáshoz közeledő hatvány közé szorul.
+\end{steps}
+\own{Az ő bizonyítása a 2. lépés, összemérhető távolságokra; a másik esetre, mondja, „könnyen kiterjeszthető”. A kiterjesztés a 4. lépés.}
+
+\Tool{A szinusz, F-en leolvasva}
+A \sect{25} előtt meg kell mondani, mi a szinusz. Bolyai az euklideszi geometria szinuszát használja, amely a \sect{21} szerint $F$-en érvényes: rajzoljunk $F$-en $L$ vonalakból derékszögű háromszöget az adott szöggel; a szinusz a befogó és az átfogó hányadosa. A Leanben ezt először szó szerint vesszük. A \emph{derékszögű L-háromszög} (\lean{Measure}{RightL}) $a$ csúcsa $F$-en van, átfogója egy tengelysíkban, $dc$ befogója pedig merőleges egy másikra.
+
+\begin{steps}
+\item \emph{Hasonló háromszögek} (\lean{Measure}{similar_legs}). Két ilyen háromszög, ha $a$-nál a szögük egyenlő, arányos oldalú. Vigyük át a háromszöget a tengelyek mentén egy párhuzamos felületre (\sect{22}): minden ív egy arányban rövidül (\sect{23}). Toljuk vissza a tengely mentén: a régi $F$-en egy kisebb háromszöget kapunk ugyanazzal a szöggel (\lean{Measure}{scale_step}). A \sect{24} szerint így minden arány elérhető.
+\item Bármely két derékszögű L-háromszög, amelynek szöge egyenlő, bárhol van is a térben, mozgással egymásra vihető. A hányados tehát csak a szögtől függ (\lean{Measure}{sin_welldef}).
+\end{steps}
+
+Ez nem használja fel, hogy $F$ Euklidész síkja. Később az így definiált szinuszról kiderül, hogy az analízis szinusza (\lean{Area}{trig_sin}, a területről szóló fejezetben).
+
+\Par{25}{A szinusztétel}
+\par\medskip\noindent \onefig{.44}{fig/f10}{\figcap{10. ábra}{}}\hfill \onefig{.5}{fig/s25-half}{\figcap{A féltérmodellben}{}}\par\medskip
+\begin{claim}
+Minden háromszögben az oldalakkal mint sugarakkal rajzolt körök kerületei úgy aránylanak egymáshoz, mint a szemközti szögek szinuszai: $\mdlgwhtcircle a:\mdlgwhtcircle b:\mdlgwhtcircle c=\sin α:\sin β:\sin γ$. Ez az abszolút térben érvényes, ahol $\mdlgwhtcircle $ a beírt szabályos sokszögek határértéke, a szinusz pedig az analízisé (\lean{Sine}{bolyai_25_abs}).
+\par
+Bolyai saját ábrája S-ben: ha a háromszög $b$-nél derékszögű, $\mdlgwhtcircle ac:\mdlgwhtcircle bc=1:\sin cab$ (\lean{Measure}{bolyai_25_ratio}, \lean{Measure}{bolyai_25_circ}).
+\end{claim}
+\emph{Bolyai bizonyítása.} Legyen $abc$ derékszögű $b$-nél, $am$ merőleges a síkjára, $bn$ és $cp$ párhuzamos $am$-mel.
+
+\begin{steps}
+\item A $cb$ merőleges az $ambn$ síkra, ezért a $cpbn$ és az $ambn$ sík merőleges egymásra (\lean{Absolute}{bolyai_25}).
+\item A $cp$ $F$-felülete $bn$-et $d$-ben, $am$-et $e$-ben metszi. A rajta lévő $ced$ $L$-háromszögben $d$-nél derékszög van, $e$-nél pedig a síkok szöge, vagyis $cab$ (\sect{20}).
+\item Az $am$ körüli, $c$-n átmenő kör ezen az $F$-en van, a \sect{17} szerint. $F$-en ez $ec$ sugarú kör, $L$ mentén mérve. Ugyanígy a $bn$ körüli, $c$-n átmenő kör sugara $dc$. A \sect{21} szerint $F$-en a kerületek úgy aránylanak, mint a sugarak: $\mdlgwhtcircle ac:\mdlgwhtcircle bc=ec:dc=1:\sin ced$.
+\end{steps}
+
+\emph{Amit hozzá kellett tenni.} Hogy $\mdlgwhtcircle $ csak a sugártól függ, és nem attól, milyen tengelyt választottunk az ábrához, azt egy $ac$ körüli forgatás bizonyítja (\lean{Measure}{circ_rot}). És az ábrához S kell: a 3. lépésben a \sect{17} S-beli tétel.
+
+\emph{A Σ esete.} Bolyai \sect{25}-e abszolút állítás, de a bizonyítása a \sect{18}-at használja, amely S-ről szól. Σ-ban az $F$ felület sík, és a tétel a szokásos szinusztétel. A \href{https://github.com/csikiati/bolyai-appendix/blob/main/Bolyai/Sine.lean}{\texttt{\color{proof}Sine.lean}} ezt az axiómákból bizonyítja: Σ-ban adott szögnél a befogó arányos az átfogóval (\lean{Sine}{sigma_sine}); ez az arány olyan függvény, amelyre $S(θ)^2+S(\R-θ)^2=1$ és a félszögre vonatkozó szabály is teljesül, és ilyen függvény csak a szinusz (\lean{Sine}{sigma_sin}, \lean{Area}{sine_unique}). A derékszögű háromszögekről ezután egy magasság vezet át az összes háromszögre (\lean{Sine}{sine_law}).
+\own{Az ábra és a gondolat az övé. A hézagot (egy kimondatlan, számára nyilvánvaló esetet) betömtük, javítani nem kellett: az állításon semmi sem változik.}
+
+\Par{26}{A gömbi trigonometria abszolút}
+\par\medskip\noindent \onefig{.48}{fig/f11}{\figcap{11. ábra}{}}\par\medskip
+\begin{claim}
+Minden gömbháromszögben az oldalak szinuszai úgy aránylanak egymáshoz, mint a szemközti szögek szinuszai, az abszolút térben (\lean{Sphere}{bolyai_26_abs}). Ha $b$-nél derékszög van: $\sin bc=\sin ac\cdot\sin a$ (\lean{Sphere}{bolyai_26_right}).
+\end{claim}
+\begin{steps}
+\item Legyen $o$ a középpont, $b$-nél pedig derékszög. Húzzuk meg $cd\perp ob$-t és $ce\perp oa$-t. Ekkor $ced$ a háromszög $a$-nál lévő szöge, és $cde$ derékszög.
+\item A \sect{25} a $coe$, $cod$, $ced$ háromszögben: $\mdlgwhtcircle ec=\sin ac\cdot\mdlgwhtcircle oc$, $\mdlgwhtcircle dc=\sin bc\cdot\mdlgwhtcircle oc$, $\mdlgwhtcircle dc=\sin a\cdot\mdlgwhtcircle ec$ (\lean{Measure}{bolyai_26}).
+\item Osszunk.
+\end{steps}
+
+\emph{Általában} a $c$-ből az $oab$ síkra bocsátott magasságot két él felől is megkapjuk: $oa$-nál leolvasva $\sin a\cdot\sin ac$, $ob$-nél leolvasva $\sin b\cdot\sin bc$ (\lean{Sphere}{edge_height}). Hogy ennek a merőlegesnek van talppontja, az \lean{Sphere}{plane_foot}.
+\own{Az ő bizonyítása. Az első változatban a $d$ és az $e$ talppont adott volt; itt megszerkesztjük őket. Ahogy mondja, a gömbi trigonometria ezzel független a XI. axiómától.}
+
