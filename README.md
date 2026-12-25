@@ -12,7 +12,6 @@ This repository takes it apart and puts it back together in four ways:
 | [`Bolyai/`](Bolyai/) | Lean 4 + Mathlib proofs of the whole text from Tarski's axioms: every claim that we know of is proved, corrected or refuted ([`OPEN.md`](OPEN.md)) |
 
 **[Open the interactive graph →](https://csikiati.github.io/bolyai-appendix/)**
-<!-- replace with your GitHub Pages address after enabling Pages (see below) -->
 
 ## The graph
 
