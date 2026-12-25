@@ -19,6 +19,8 @@ This repository takes it apart and puts it back together in four ways:
 The Lean proofs were written with Claude, an AI model made by Anthropic. The author of this repository chose what to prove
 and which way to go, and checked every file by compiling it with Lean. No Lean expert has reviewed the code yet.
 
+The books, the translations and the graph were also made with Claude.
+
 ## The graph
 
 Each of the 43 sections is a node; each "§ n" citation is an edge (111 printed citations,
